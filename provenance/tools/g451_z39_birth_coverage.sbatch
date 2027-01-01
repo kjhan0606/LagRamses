@@ -47,9 +47,13 @@ for name in origins.csv.gz history.csv membership.csv; do
     show "results/$origin/artifacts.sha256" | awk -v name="$name" '$2 == name' |
         sha256sum --strict --status -c -
 done
+if [[ $model == q && $writer == 1910324 ]]; then
+    show results/g451_z39_birth_coverage_1918661/birth_coverage.json >reference.json
+fi
 sha256sum "$run/"{COMPLETE,artifacts.sha256,checkpoint.sha256,effective.nml,summary.json} >parents.sha256
 printf '%s\n' 'Read the verified native HDF5 checkpoint. Zero new snapshots and backups.' >output-policy.txt
 sha256sum job.sbatch revision.txt output-policy.txt parents.sha256 *.py origins.csv.gz history.csv membership.csv >inputs.sha256
+if [[ -f reference.json ]]; then sha256sum reference.json >>inputs.sha256; fi
 
 # Verify the sealed input in parallel with the native cell scan.
 (
@@ -82,7 +86,13 @@ writer_summary = json.loads((run / "summary.json").read_text())
 densest_zone = max((zone for zone, result in coverage["zones"].items() if result["peak"]),
                    key=lambda zone: coverage["zones"][zone]["peak"]["nh_cm3"])
 result = dict(writer_job=writer, stars=gas["active_stars"], births=gas["births"],
+              gas_refinement=gas["gas_refinement"],
               sinks=writer_summary["sinks"], densest_zone=densest_zone, **coverage)
+if model == "q" and writer == "1910324":
+    original = json.loads(Path("reference.json").read_text())
+    assert {k: v for k, v in result.items() if k != "gas_refinement"} == original
+    assert result["gas_refinement"]["parents"][12]["tagged_leaves"] == gas["tagged_leaves_by_level"][12]
+    print("Reproduced the full birth census from job 1918661.")
 with Path("birth_coverage.staged.json").open("x") as stream:
     json.dump(result, stream, indent=2, allow_nan=False)
     print(file=stream)

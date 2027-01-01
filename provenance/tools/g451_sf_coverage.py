@@ -14,6 +14,33 @@ from lcdm_g205_spatial_refinement_z49 import CHILD_BITS, grid_parent_coordinates
 
 
 ZONES = ("outside_untagged", "outside_tagged", "inside_untagged", "inside_tagged")
+BASE, FINEST = 8, 20
+
+
+def parent_levels(cfg, first, aexp, sph, nunit):
+    """Gas contribution to refinement of each parent in the two G451 decks."""
+    if (first not in (12, 13) or cfg["cooling"] != ".true."
+            or cfg.get("q_refine_holdback", ".true.") != ".true."
+            or int(cfg.get("nlevel_collapse", "0")) != 0
+            or float(cfg.get("dr_proper", "0").replace("d", "e")) != 0):
+        raise ValueError("Unexpected G451 cooling or mass refinement policy")
+    # read_params shifts m_refine(1) to levelmin. With dr_proper=0 the
+    # effective threshold in flag_utils is the input coefficient.
+    coeff = []
+    for token in cfg["m_refine"].split(","):
+        count, _, value = token.rpartition("*")
+        coeff.extend([float(value.replace("d", "e"))] * int(count or 1))
+    if coeff[first-BASE:FINEST-BASE] != [8.] * (FINEST-first):
+        raise ValueError("Unexpected G451 gas refinement threshold")
+    levels = {}
+    for level in range(first, FINEST):
+        held = level > first and aexp < 4.**(1./3) * 2.**(level-FINEST)
+        levels[level] = dict(cooling_holdback=held,
+                             gas_threshold_nh_cm3=coeff[level-BASE]*sph*8**level*nunit,
+                             leaves=0, tagged_leaves=0, peak_tagged_nh_cm3=None,
+                             peak_tagged_gas_over_threshold=None,
+                             tagged_at_mass_cut=0, untagged_at_mass_cut=0)
+    return levels
 
 
 def checks(level, tracer, density, temperature, threshold, minimum):
@@ -69,12 +96,35 @@ class BirthCoverage:
         self.nbar = ob / self.om * self.nunit
         self.limit = max(values[0], values[1] * self.nbar)
         self.minimum_gas_code = 2 * values[2] * self.sph * (1 + values[3])
+        if model == "q" and np.asarray(header["qumond_initial_particle_level"]).item() != finest_ic_level:
+            raise ValueError("Wrong initial QUMOND level")
+        self.parents = parent_levels(cfg, finest_ic_level, self.aexp, self.sph, self.nunit)
+        self.sph_msun = self.sph * ud * ul**3 / birth.MSUN_G
+        # Each box contains 2^60 finest cells. Floating-point volume sums
+        # can lose entire L20 cells outside the small target region.
+        self.volume_units = [0] * len(ZONES)
         empty = np.empty(0)
         names = checks(20, empty, empty, empty, 0., 0.).keys()
         self.bins = [dict(leaves=0, volume=0., mass_code=0., peak=None,
                           counts=dict.fromkeys(names, 0)) for _ in ZONES]
 
     def add(self, level, coord, inside, density, tracer, gas, section, leaf_indices):
+        if not BASE <= level <= FINEST:
+            raise ValueError("Unexpected G451 mesh level")
+        if level in self.parents:
+            parent = self.parents[level]
+            tagged = tracer > .5
+            cut = 8. * self.sph * 8**level
+            enough = density >= cut
+            parent["leaves"] += len(density)
+            parent["tagged_leaves"] += int(np.count_nonzero(tagged))
+            parent["tagged_at_mass_cut"] += int(np.count_nonzero(enough & tagged))
+            parent["untagged_at_mass_cut"] += int(np.count_nonzero(enough & ~tagged))
+            if tagged.any():
+                peak = float(density.max(where=tagged, initial=0.))
+                if peak / cut > (parent["peak_tagged_gas_over_threshold"] or 0.):
+                    parent["peak_tagged_gas_over_threshold"] = peak / cut
+                    parent["peak_tagged_nh_cm3"] = peak * self.nunit
         group = inside.astype(np.int8) * 2 + (tracer > .5)
         threshold = self.limit / self.nunit
         dense = density > threshold
@@ -96,7 +146,7 @@ class BirthCoverage:
                 continue
             volume = 8.**(-level)
             row["leaves"] += len(sel)
-            row["volume"] += len(sel) * volume
+            self.volume_units[index] += len(sel) * 8**(FINEST-level)
             row["mass_code"] += float(density[sel].sum() * volume)
             j = sel[density[sel].argmax()]
             peak = float(density[j] * self.nunit)
@@ -107,11 +157,21 @@ class BirthCoverage:
                 for name, mask in masks.items():
                     row["counts"][name] += int(np.count_nonzero(mask & (dense_groups == index)))
 
+    def refinement(self):
+        """Leaf statistics at output time, before any inference about mesh flags."""
+        return dict(gas_mass_unit_msun=self.sph_msun,
+                    parent_gas_threshold_msun=8. * self.sph_msun,
+                    birth_mass_floor_nh_cm3=self.minimum_gas_code * 8**FINEST * self.nunit,
+                    parents=self.parents)
+
     def report(self, summary, fixed_cells):
         assert sum(row["leaves"] for row in self.bins) == summary["leaves"]
         assert sum(row["leaves"] for row in self.bins[1::2]) == summary["tagged_leaves"]
-        assert sum(row["volume"] for row in self.bins) == 1.
-        assert sum(row["volume"] for row in self.bins[2:]) == fixed_cells / 256**3
+        if (sum(self.volume_units) != 8**FINEST or
+                sum(self.volume_units[2:]) != int(fixed_cells) * 8**(FINEST-BASE)):
+            raise ValueError("Incomplete or overlapping G451 leaf volume")
+        for row, units in zip(self.bins, self.volume_units, strict=True):
+            row["volume"] = units / 8**FINEST
         np.testing.assert_allclose(sum(row["mass_code"] for row in self.bins),
                                    summary["gas_mass_box"], rtol=1.e-11, atol=0)
         counts = {name: sum(row["counts"][name] for row in self.bins) for name in self.bins[0]["counts"]}

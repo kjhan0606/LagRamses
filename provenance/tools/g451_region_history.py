@@ -149,6 +149,7 @@ def measure(path, model, ids, masks, lookup, *, coverage_ic_level=None):
         tag_to_inner_kpc=float(separation_kpc(peaks["tag"]["xyz_box"], peaks["intersection"]["xyz_box"], box)))
     if coverage is not None:
         row["birth_coverage"] = coverage.report(summary, ids.size)
+        row["gas_refinement"] = coverage.refinement()
     return mass/(ob/om), marker/(ob/om), row
 
 

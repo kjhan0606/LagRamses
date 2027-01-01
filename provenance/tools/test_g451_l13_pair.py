@@ -148,6 +148,72 @@ class ComparisonReadiness(unittest.TestCase):
 
 
 class BirthMaskCoverage(unittest.TestCase):
+    def qumond(self, first=13, a=.025):
+        with TemporaryDirectory() as folder:
+            run = Path(folder)
+            out = run / "output_00005"
+            out.mkdir()
+            coeff = "262144.,32768.,4096.,512.,64.,8*8." if first == 13 else "32768.,4096.,512.,64.,9*8."
+            (run / "effective.nml").write_text(
+                "n_star=1\n del_star=200\n m_star=.1\n f_w=0\n gamma=1.666666666666667\n"
+                "rar_birth_level=20\n rar_birth_cut=.5\n eps_star=.01\n"
+                "rar_composite_birth=.true.\n rar_early_gas_refine=.true.\n"
+                "sf_virial=.false.\n pressure_fix=.false.\n cooling=.true.\n m_refine=" + coeff + "\n")
+            (out / "info_00005.txt").write_text("unit_l=1e24\n unit_t=1e16\n unit_d=1e-25\n")
+            header = dict(aexp=a, omega_m=.0493017, omega_b=.0493017,
+                          mass_sph=8.**(-first), qumond_initial_particle_level=first)
+            return BirthCoverage(out / "data_00005.h5", "q", header, first)
+
+    def test_whole_box_and_fixed_region_count_every_level20_cell(self):
+        c = self.qumond()
+        fixed = 2015
+        # Preload the uniform background, then refine one L8 cell outside
+        # the target. The L18 and L19 leaves leave 49 octs at L20.
+        for i, n in [(0, 256**3-fixed-1), (2, fixed)]:
+            c.bins[i].update(leaves=n, mass_code=n/256**3)
+            c.volume_units[i] = n * 8**12
+        counts = [7]*9 + [1, 7, 392]
+        old = (256**3-fixed-1)/256**3
+        for level, n in enumerate(counts, 9):
+            old += n / 8**level
+            c.add(level, np.zeros((n, 3)), np.zeros(n, bool), np.ones(n),
+                  np.zeros(n), {}, slice(None), np.arange(n))
+        self.assertNotEqual(old + fixed/256**3, 1.)
+        summary = dict(leaves=256**3-1+sum(counts), tagged_leaves=0,
+                       gas_mass_box=1., model="q", step=9)
+        result = c.report(summary, fixed)
+        self.assertEqual(result["zones"]["outside_untagged"]["volume"], 1-fixed/256**3)
+        for delta in (-1, 1):
+            c.volume_units[0] += delta
+            with self.assertRaisesRegex(ValueError, "volume"):
+                c.report(summary, fixed)
+            c.volume_units[2] -= delta
+            with self.assertRaisesRegex(ValueError, "volume"):
+                c.report(summary, fixed)
+            c.volume_units[2] += delta
+            c.volume_units[0] -= delta
+
+    def test_cooling_and_tagged_gas_refinement(self):
+        for first in (12, 13):
+            c = self.qumond(first)
+            row = c.parents[19]
+            self.assertFalse(c.parents[first]["cooling_holdback"])
+            self.assertTrue(row["cooling_holdback"])
+            self.assertFalse(self.qumond(first, 1.).parents[19]["cooling_holdback"])
+            self.assertIsNone(row["peak_tagged_gas_over_threshold"])
+            cut = 8 * c.sph * 8**19
+            rho = np.array([cut, np.nextafter(cut, 0.), cut*2])
+            gas = {f"uold_{i}": np.zeros(3) for i in (2, 3, 4)}
+            gas["uold_5"] = rho * 1e4 / c.tunit
+            c.add(19, np.zeros((3, 3)), np.ones(3, bool), rho,
+                  np.array([.51, .75, .5]), gas, slice(None), np.arange(3))
+            self.assertEqual(row["tagged_leaves"], 2)
+            self.assertEqual(row["tagged_at_mass_cut"], 1)
+            self.assertEqual(row["untagged_at_mass_cut"], 1)
+            self.assertEqual(row["peak_tagged_gas_over_threshold"], 1.)
+            self.assertAlmostEqual(row["gas_threshold_nh_cm3"] / c.refinement()["birth_mass_floor_nh_cm3"], 5.)
+            self.assertTrue(all(p["leaves"] == 0 for k, p in c.parents.items() if k != 19))
+
     def test_uses_l13_event_mass_and_partitions_dense_cool_gas(self):
         om, ob = .315, .0493017
         with TemporaryDirectory() as folder:
@@ -158,7 +224,8 @@ class BirthMaskCoverage(unittest.TestCase):
                 "n_star=1\n del_star=200\n m_star=.1\n f_w=0\n gamma=1.666666666666667\n"
                 "rar_birth_level=20\n rar_birth_cut=.5\n eps_star=.01\n"
                 "rar_adaptive_birth=.true.\n rar_early_gas_refine=.true.\n"
-                "sf_virial=.false.\n pressure_fix=.false.\n")
+                "sf_virial=.false.\n pressure_fix=.false.\n"
+                "cooling=.true.\n m_refine=100*8.0d0\n")
             (out / "info_00001.txt").write_text("unit_l=1e24\n unit_t=1e16\n unit_d=1e-25\n")
             header = dict(aexp=EPOCH, omega_m=om, omega_b=ob, mass_sph=ob / om * 8.**(-13))
             snapshot = out / "data_00001.h5"
