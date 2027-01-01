@@ -10,30 +10,35 @@ from g451_force_points import frame_directions
 from ramses_snapshot_units import M_PER_KPC, proper_radial_moments
 
 
-def collect(root, meta, nranks):
+def collect(root, meta, nranks, *, potential=False):
     spec = (root/'clock_cells.txt').read_text().splitlines()
     epoch,n = map(int,spec[0].split())
     keys = [tuple(map(int,s.split())) for s in spec[1:]]
     assert keys == sorted(set(keys)) and len(keys)==n and epoch==meta['step']
     index = {key:i for i,key in enumerate(keys)}
-    values = np.full((2,n,11),np.nan)
+    values = np.full((2, n, 12 if potential else 11), np.nan)
     owners = np.full((2,n),-1)
     for rank in range(1,nranks+1):
         for raw in (root/f'clock_{rank:05d}.txt').read_text().splitlines():
             words = raw.split()
             step,phase,level,key = map(int,words[:4])
-            assert len(words)==15 and step==epoch and phase in (1,2)
+            assert len(words) in (15, 16) and step == epoch and phase in (1, 2)
+            if potential and len(words) != 16:
+                raise ValueError("The clock record lacks a synchronized potential")
             k = index[level,key]
             assert owners[phase-1,k]==-1
             owners[phase-1,k] = rank
-            values[phase-1,k] = np.asarray(words[4:],float)
+            values[phase-1, k] = np.asarray(words[4:(16 if potential else 15)], dtype=float)
     assert (owners>0).all() and np.isfinite(values).all()
     np.testing.assert_array_equal(owners[0],owners[1])
     np.testing.assert_array_equal(values[0,:,:3],values[1,:,:3])
     for col,key in enumerate(('a','time')):
         np.testing.assert_allclose(values[:,:,col],meta[key],rtol=2.e-14,atol=0)
     assert np.all(values[:,:,2]>0)
-    return values[0,:,3:],values[1,:,3:],values[0,:,2],np.asarray(keys)
+    records = (values[0, :, 3:11], values[1, :, 3:11], values[0, :, 2], np.asarray(keys))
+    if potential:
+        return (*records, values[:, :, 11])
+    return records
 
 
 def internal(x):

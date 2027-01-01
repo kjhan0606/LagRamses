@@ -1,4 +1,5 @@
 """Map rotation frames to exact AMR leaf addresses for a native force replay."""
+import argparse
 import json
 from pathlib import Path
 import sys
@@ -26,7 +27,7 @@ def frame_directions(frame, count):
     return radial, np.cross(normal, radial)
 
 
-def at_level(f, level, rows):
+def at_level(f, level, rows, *, potential=False):
     group = 'level_'+str(level)
     amr = f['amr'][group]
     assert np.all(take_cells(amr['son_flag'],rows)==0)
@@ -35,11 +36,13 @@ def at_level(f, level, rows):
     fields = np.column_stack([take_cells(f[name][group][prefix+str(d)],rows)
                               for name,prefix,n in [('gravity','f_',3),('hydro','uold_',5)]
                               for d in range(1,n+1)])
-    assert fields.shape==(len(rows),8) and np.isfinite(fields).all() and np.all(fields[:,3]>0)
+    if potential:
+        fields = np.column_stack((fields, take_cells(f["gravity"][group]["phi"], rows)))
+    assert fields.shape == (len(rows), 8 + potential) and np.isfinite(fields).all() and np.all(fields[:, 3] > 0)
     return key, fields
 
 
-def plan(snapshot, frames, model='l', *, native=None, ranks=None):
+def plan(snapshot, frames, model='l', *, native=None, ranks=None, potential=False):
     """Keep distinct AMR keys even when several rays sample the same leaf."""
     if native is None:
         writer, epoch, particles, leaf_count = {
@@ -86,7 +89,7 @@ def plan(snapshot, frames, model='l', *, native=None, ranks=None):
         points = np.array(points)
         levels,indices,old = leaf_forces(f,points,8,20)
         requests = list(zip(levels.tolist(),indices.tolist(),strict=True))
-        if native is None:
+        if native is None or potential:
             all_leaves = 0
             for level in range(8,21):
                 group = 'level_'+str(level)
@@ -99,11 +102,12 @@ def plan(snapshot, frames, model='l', *, native=None, ranks=None):
                 draw = rng.choice(leaves,size=min(512,len(leaves)),replace=False)
                 random[str(level)] = slice(len(requests),len(requests)+len(draw))
                 requests.extend((level,int(i)) for i in draw)
-            assert all_leaves==leaf_count
+            expected = leaf_count if native is None else native['leaves']
+            assert all_leaves == expected
         rows, maps = [], {}
         for level in sorted(set(l for l,_ in requests)):
             ids = np.unique([i for l,i in requests if l==level])
-            keys, data = at_level(f,level,ids)
+            keys, data = at_level(f, level, ids, potential=potential)
             for j in np.argsort(keys):
                 maps[level,ids[j]] = len(rows)
                 rows.append((int(level),int(keys[j]),data[j]))
@@ -116,17 +120,27 @@ def plan(snapshot, frames, model='l', *, native=None, ranks=None):
     assert addr==sorted(set(addr)) and len(addr)<100000
     Path('clock_cells.txt').write_text(f'{step} {len(addr)}\n'+''.join(f'{l} {k}\n' for l,k in addr))
     # Only the cell addresses and scalar measurements are needed for the archive.
-    np.save('checkpoint_sample.npy',values,allow_pickle=False)
+    np.save('checkpoint_sample.npy', values[:, :8], allow_pickle=False)
+    if potential:
+        np.save('checkpoint_phi.npy', values[:, 8], allow_pickle=False)
     Path('geometry.json').write_text(json.dumps(meta,indent=2,allow_nan=False)+'\n')
     print('Unique leaves',len(addr),'sampled levels',list(random),'frames',list(frames),file=sys.stderr)
 
 
 if __name__=='__main__':
     assert not sys.flags.optimize
-    model = sys.argv[2] if len(sys.argv)>2 else 'l'
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("snapshot", type=Path)
+    parser.add_argument("model", nargs="?", choices=("l", "q"), default="l")
+    parser.add_argument("--potential", action="store_true")
+    parser.add_argument("--summary", type=Path)
+    parser.add_argument("--ranks", type=int)
+    args = parser.parse_args()
+    model = args.model
     selection = json.loads(Path('measurements.json').read_text())['centre_rings'][model]
     profiles = selection['profiles']
     names = {'tag','full','intersection','partner_full'}
     assert set(selection['selections'])==names and set(selection['selections'].values())==set(profiles)
     assert set(profiles)==({'tag','partner_full'} if model=='l' else names)
-    plan(Path(sys.argv[1]),profiles,model)
+    native = None if args.summary is None else json.loads(args.summary.read_text())
+    plan(args.snapshot, profiles, model, native=native, ranks=args.ranks, potential=args.potential)

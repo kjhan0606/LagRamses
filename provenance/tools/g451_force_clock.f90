@@ -6,7 +6,7 @@ subroutine g451_force_clock(lev,phase)
        t, aexp, dtnew, xg, nsubcycle
   use amr_parameters, only: dp, i8b, ndim, levelmin, nlevelmax
   use hydro_commons, only: uold
-  use poisson_commons, only: f
+  use poisson_commons, only: f,phi
 #include "amr_index.h"
   implicit none
   integer, intent(in) :: lev,phase
@@ -65,8 +65,8 @@ subroutine g451_force_clock(lev,phase)
            child=1+int(keys(k)-first)
            idx=ICELL_OF(g,child)
            if(son(idx)/=0)error stop 'force clock requested a covered cell'
-           write(fd,'(4(I0,1X),11(ES26.17E3,1X))') epoch,phase,lev,keys(k),aexp,t,dtnew(lev),&
-                f(idx,1:3),uold(idx,1:5)
+           write(fd,'(4(I0,1X),12(ES26.17E3,1X))') epoch,phase,lev,keys(k),aexp,t,dtnew(lev),&
+                f(idx,1:3),uold(idx,1:5),phi(idx)
         enddo
      endif
      g=next(g)
