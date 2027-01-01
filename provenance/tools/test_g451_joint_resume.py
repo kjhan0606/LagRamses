@@ -5,7 +5,7 @@ import subprocess
 import unittest
 from unittest.mock import patch
 
-from g451_joint_resume import continuation_request, register_resume
+from g451_joint_resume import continuation_request, register_followup, register_resume
 from g451_l13_history import EPOCHS
 import test_g451_first_rar_observer as fixtures
 
@@ -20,7 +20,8 @@ class ResumeRegistration(unittest.TestCase):
         self.addCleanup(self.fixture.doCleanups)
         self.fixture.joint_measurement()
         self.directory = self.fixture.analysis / "g451_joint_measure_501"
-        (self.directory / "restart.sbatch").write_text("synthetic source")
+        for name in ("restart.sbatch", "resolution.sbatch", "job.sbatch"):
+            (self.directory / name).write_text("synthetic source")
         self.claim = self.fixture.analysis / "g451_joint_resume_registration_303"
         self.revision = "e" * 40
         self.commands = []
@@ -37,7 +38,7 @@ class ResumeRegistration(unittest.TestCase):
             self.assertEqual(args[:2], ["sbatch", "--parsable"])
             if self.reject_submission:
                 return subprocess.CompletedProcess(args, 1, "", "uncertain reply")
-            return subprocess.CompletedProcess(args, 0, "701;grammar\n", "")
+            return subprocess.CompletedProcess(args, 0, f"{700 + len(self.submissions())};grammar\n", "")
 
         def account(args, **kwargs):
             self.commands.append(args)
@@ -98,6 +99,41 @@ class ResumeRegistration(unittest.TestCase):
         self.assertEqual((self.claim / "submission.txt").read_text(), "uncertain reply")
         self.assertEqual(self.register()["status"], "already_claimed")
         self.assertEqual(len(self.submissions()), 1)
+
+    def test_followup_waits_for_the_resumed_native_pair_and_reuses_the_measured_low_plan(self):
+        resumed = self.register()
+        (self.directory / "resume-registration.json").write_text(json.dumps(resumed))
+        self.live = "701|rar-g451-l13-z29-plan|PENDING\n"
+        self.accounting = "701|rar-g451-l13-z29-plan|PENDING|0:0\n"
+        follow = register_followup(self.fixture.base, self.directory, self.revision, "501")
+        self.assertEqual((follow["registrar"], follow["observer"], follow["low_plan"]), ("702", "703", "201"))
+        _, registrar, observer = self.submissions()
+        self.assertIn("--dependency=afterok:501:701", registrar)
+        self.assertEqual(registrar[-6:], ["register-first-rar", "1914681", "701", "201", "z29", "l12-z39"])
+        self.assertIn("--dependency=afterok:702", observer)
+        self.assertEqual(observer[-6:], ["wait", "702", "702", *fixtures.EARLY.values()])
+        self.assertEqual(register_followup(self.fixture.base, self.directory, self.revision, "501")["status"],
+                         "already_claimed")
+        self.assertEqual(len(self.submissions()), 3)
+
+    def test_followup_from_z49_uses_the_z39_planner_already_in_the_run(self):
+        self.fixture.chain("z49")
+        observed = fixtures.resolve_first(self.fixture.base)
+        for name in ("observed.json", "verified.json"):
+            (self.directory / name).write_text(json.dumps(observed))
+        fixtures.receipt(self.fixture.analysis / "g451_l13_z49_plan_202", "G451_L13_Z49_RUNS_SUBMITTED",
+                         **{"children.txt": "l 103\nq 104\n", "z39-planner.txt": "203\n"})
+        (self.directory / "resume-registration.json").write_text(json.dumps(dict(status="existing_z39_plan",
+                                                                               epoch="z49")))
+        self.live = ""
+        self.accounting = "203|rar-g451-l13-z39-plan|COMPLETED|0:0\n"
+        follow = register_followup(self.fixture.base, self.directory, self.revision, "501")
+        self.assertEqual((follow["high_planner"], follow["low_kind"]), ("203", "l12-z39-comparison"))
+        registrar, observer = self.submissions()
+        self.assertIn("--dependency=afterok:501", registrar)
+        self.assertEqual(registrar[-6:], ["register-first-rar", "1914681", "203", fixtures.EARLY["z39"],
+                                         "z39", "l12-z39-comparison"])
+        self.assertIn("--dependency=afterok:701", observer)
 
 
 if __name__ == "__main__":

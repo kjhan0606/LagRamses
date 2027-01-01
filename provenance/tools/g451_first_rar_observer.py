@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import sys
 
-from g451_l13_history import EPOCHS, L12_AFTER_Z29, projection_decision
+from g451_l13_history import EPOCHS, L12_AFTER_Z29, l12_origin_epoch, projection_decision
 from g451_z49_registration import JOB
 
 
@@ -148,7 +148,7 @@ def verify_comparison(base, job, epoch, product, registration, candidate, native
                 snapshots=snapshots, writers=writers, evidence=evidence)
 
 
-def observe(base, root, fixed):
+def observe(base, root, fixed, *, include_plans=False):
     job = job_id(root)
     stage = base / "initial_conditions" / f"g451_reader_inputs_{STAGE}"
     stage_manifest = stage / "artifacts.sha256"
@@ -158,6 +158,7 @@ def observe(base, root, fixed):
     parse_manifest(read_small(stage_manifest, evidence))
     mode = "register-first-rar"
     visited = {STAGE}
+    resumed_plans = None
     while True:
         if job in visited:
             raise ValueError(f"Repeated G451 registrar or comparison {job}")
@@ -169,8 +170,11 @@ def observe(base, root, fixed):
         if mode.startswith("compare-"):
             if marker != f"G451_IC_RESOLUTION_VERIFIED {mode}":
                 raise ValueError("Invalid comparison marker")
-            return verify_comparison(base, job, epoch, product, registration, candidate, native,
-                                     stage_manifest, evidence)
+            result = verify_comparison(base, job, epoch, product, registration, candidate, native,
+                                       stage_manifest, evidence)
+            if include_plans:
+                result["plans"] = {level: job_id(registration[level]["job"]) for level in ("l12", "l13")}
+            return result
 
         parents = product("parents.sha256")
         require_parent(parents, stage_manifest, evidence)
@@ -197,10 +201,15 @@ def observe(base, root, fixed):
                     raise ValueError("Invalid pre-registered RAR action")
                 job = job_id(fixed[action[1]])
             elif marker == "G451_FIRST_RAR_COMPARISON_REGISTERED":
-                if len(action) != 5 or action[0] != "register" or action[1] not in L12_AFTER_Z29:
+                if len(action) == 5 and action[0] == "register" and action[1] in L12_AFTER_Z29:
+                    job_id(action[2])
+                    job_id(action[3])
+                elif (len(action) == 6 and action[0] == "register-from-l12"
+                        and action[1] in ("z29", *L12_AFTER_Z29) and action[2].startswith("l12-")):
+                    l12_origin_epoch(action[1], action[2].removeprefix("l12-"))
+                    resumed_plans = (action[2], job_id(action[3]), job_id(action[4]))
+                else:
                     raise ValueError("Invalid late RAR action")
-                job_id(action[2])
-                job_id(action[3])
                 job = job_id(product("analysis_job.txt").strip())
             else:
                 raise ValueError("Unexpected G451 first-RAR marker")
@@ -225,6 +234,10 @@ def observe(base, root, fixed):
             return dict(status="review", reason=action[0], job=job)
         low, high = registration["l12"], registration["l13"]
         plans = [job_id(row["job"]) for row in (low, high)]
+        if resumed_plans is not None:
+            if resumed_plans != (low["kind"], *plans) or high["kind"] != f"l13-{epoch}":
+                raise ValueError("The resumed registrar changed its L12 or L13 source")
+            resumed_plans = None
         if plans[0] == plans[1] or visited.intersection(plans):
             raise ValueError("Repeated G451 resolution plan")
         if action[0] == "follow":
@@ -248,12 +261,12 @@ def observe(base, root, fixed):
             raise ValueError("Repeated resolution child")
 
 
-def resolve_first(base: Path, root, fixed):
+def resolve_first(base: Path, root, fixed, *, include_plans=False):
     """Return the next unresolved job, a verified result or a reason for review."""
     try:
         if set(fixed) != set(EARLY_EPOCHS) or len({STAGE, job_id(root), *map(job_id, fixed.values())}) != 5:
             raise ValueError("Invalid G451 first-RAR registrations")
-        return observe(base, root, fixed)
+        return observe(base, root, fixed, include_plans=include_plans)
     except (OSError, ValueError, TypeError, KeyError, IndexError) as exc:
         return dict(status="review", reason=str(exc))
 

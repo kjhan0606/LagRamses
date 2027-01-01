@@ -638,6 +638,37 @@ class L13Restart(unittest.TestCase):
                 account("1910324", 64, 36000)
                 with patch("g451_l13_restart.check_snapshot",
                            return_value={"max_particles_per_rank": 0}):
+                    # A post-comparison restart can reuse z39 even when z29 was never made.
+                    direct = fixed_epoch(base, "2000", "6011", "6012", table, base,
+                                         initial_level=12, destination="z7", origin="z39")
+                    self.assertTrue(direct["ready"])
+                    self.assertEqual(direct["output_label"], "z7-part")
+                    aout = direct["models"]["q"]["scheduled_aout"]
+                    self.assertTrue(at_epoch("z7-part", aout, initial_level=12, origin="z39"))
+                    early = (EPOCHS["z39"] + EPOCHS["z29"]) / 2
+                    self.assertTrue(at_epoch("z7-part", early, initial_level=12, origin="z39"))
+                    self.assertFalse(at_epoch("z7-part", early, initial_level=12))
+                    for model, job in (("l", "10011"), ("q", "10012")):
+                        arm = direct["models"][model]
+                        self.assertEqual(arm["l12_origin"], "z39")
+                        self.assertEqual(arm["parent_marker"], f"G451_L12_Z39_VERIFIED {model}")
+                        self.assertEqual((arm["input_number"], arm["output_number"]), (5, 6))
+                        self.assertEqual((arm["dumps"], arm["backups"]), (1, 0))
+                        run = runs / f"g451_l12_z7-part_{model}_{job}"
+                        saved = dict(model=model, aexp=aout,
+                                     step=arm["start_step"] + arm["estimated_steps"], checkpoint_bytes=685)
+                        checkpoint(run, saved, (base / f"{model}.nml").read_text(), 6)
+                        (run / "policy.json").write_text(json.dumps(arm))
+                        account(job, arm["ranks"], 30000)
+                    continued = fixed_epoch(base, "2000", "10011", "10012", table, base,
+                                            initial_level=12, destination="z7-continue", origin="z39")
+                    self.assertTrue(continued["ready"])
+                    self.assertEqual(continued["models"]["q"]["l12_origin"], "z39")
+                    self.assertEqual(continued["models"]["q"]["parent_marker"], "G451_L12_Z7-PART_VERIFIED q")
+                    with self.assertRaisesRegex(ValueError, "changed its L12 source epoch"):
+                        fixed_epoch(base, "2000", "10011", "10012", table, base,
+                                    initial_level=12, destination="z7-continue", origin="z29")
+
                     z29 = fixed_epoch(base, "2000", "6011", "6012", table, base,
                                       initial_level=12, destination="z29")
                     self.assertTrue(z29["ready"])

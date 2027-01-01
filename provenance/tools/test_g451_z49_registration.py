@@ -156,6 +156,20 @@ class RegisterZ49(unittest.TestCase):
                                     "l13-z7", "51", target="z7")
         self.assertEqual(action, ["compare", "105", "106", "103", "104"])
 
+    def test_late_comparison_reuses_verified_earlier_llf_writers(self):
+        for origin, low, target, high in (("z39", "71", "z24", "81"), ("z24", "72", "z19", "82")):
+            self.planner(f"l12-{origin}", low, f"G451_L12_{origin.upper()}_RUNS_SUBMITTED",
+                         **{"children.txt": "l 111\nq 112\n"})
+            self.planner(f"l13-{target}", high, f"G451_L13_{target.upper()}_RUNS_SUBMITTED",
+                         **{"children.txt": "l 113\nq 114\n"})
+            action, branches, _ = registration(self.base, "99", "10", f"l12-{origin}", low,
+                                               f"l13-{target}", high, target=target)
+            self.assertEqual(action, ["advance-resolution", low, "111", "112", high])
+            self.assertEqual(branches[0].kind, f"l12-{origin}")
+        for invalid in ("z49", "z14"):
+            with self.assertRaisesRegex(ValueError, "Invalid L12 restart source"):
+                registration(self.base, "99", "10", f"l12-{invalid}", "71", "l13-z19", "82", target="z19")
+
     def test_resource_review_records_both_branches_without_a_submission(self):
         self.root_receipts()
         self.planner("l12-z49", "21", "G451_L12_Z49_RESOURCE_REVIEW", **{"plan.json": "{}\n"})

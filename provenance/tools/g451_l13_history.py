@@ -70,18 +70,32 @@ def projection_decision(report, phase):
     return "common_rotation_only" if inclinations else "no_matched_projection"
 
 
-def checkpoint_parents(label, initial_level):
+def l12_origin_epoch(target, origin=None):
+    """Validate the supplied source epoch of a matched L12 restart."""
+    if target in ("z49", "z39", "z29"):
+        expected = PARENTS[target][0]
+        if origin is None or origin == expected:
+            return expected
+    elif target in L12_AFTER_Z29:
+        origin = "z29" if origin is None else origin
+        # The low-resolution pair adopts the common LLF transport at z39.
+        if origin in ("z39", "z29", *L12_AFTER_Z29) and EPOCHS[origin] < EPOCHS[target]:
+            return origin
+    raise ValueError(f"Invalid L12 restart source {origin} for {target}")
+
+
+def checkpoint_parents(label, initial_level, *, origin=None):
     target = PARTIAL_OUTPUTS.get(label, label)
     if initial_level == 12 and target in L12_AFTER_Z29:
-        return "z29", f"{target}-part"
+        return l12_origin_epoch(target, origin), f"{target}-part"
     return PARENTS[label]
 
 
-def at_epoch(label, scale_factor, *, initial_level=13):
+def at_epoch(label, scale_factor, *, initial_level=13, origin=None):
     if label in PARTIAL_OUTPUTS:
         target = PARTIAL_OUTPUTS[label]
-        origin = checkpoint_parents(target, initial_level)[0]
-        return EPOCHS[origin] < scale_factor < EPOCHS[target]
+        source = checkpoint_parents(target, initial_level, origin=origin)[0]
+        return EPOCHS[source] < scale_factor < EPOCHS[target]
     return math.isclose(scale_factor, EPOCHS[label], rel_tol=1.e-11)
 
 
@@ -135,13 +149,21 @@ def history(runs, label, model, job, *, initial_level=13):
         expected = number - 1
         job = plan["parent_job"]
         parent = Path(plan["parent"])
-        for candidate in checkpoint_parents(label, initial_level):
+        origin = plan.get("l12_origin")
+        for candidate in checkpoint_parents(label, initial_level, origin=origin):
             if parent == runs / f"g451_l{initial_level}_{candidate}_{model}_{job}":
                 if label in PARTIAL_OUTPUTS or candidate in PARTIAL_OUTPUTS:
                     start, end = plan["start_aexp"], plan["scheduled_aout"]
-                    if (not at_epoch(candidate, start, initial_level=initial_level)
-                            or not at_epoch(label, end, initial_level=initial_level) or start >= end):
+                    if (not at_epoch(candidate, start, initial_level=initial_level, origin=origin)
+                            or not at_epoch(label, end, initial_level=initial_level, origin=origin)
+                            or start >= end):
                         raise ValueError("The G451 continuation record has an invalid expansion interval")
+                    if initial_level == 12 and candidate in PARTIAL_OUTPUTS:
+                        target = PARTIAL_OUTPUTS[candidate]
+                        if target in L12_AFTER_Z29:
+                            prior = json.loads((parent / "policy.json").read_text()).get("l12_origin")
+                            if l12_origin_epoch(target, prior) != l12_origin_epoch(target, origin):
+                                raise ValueError("The G451 partial restart changed its L12 source epoch")
                 label = candidate
                 break
         else:

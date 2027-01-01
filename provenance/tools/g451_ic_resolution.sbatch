@@ -16,7 +16,7 @@ rev=$1 mode=$2 id=${SLURM_JOB_ID:?}
 late_epoch='z(39|29|24|19|14|9|7|4|3|2|1|0)'
 fixed_epoch_register="^register-(z49|$late_epoch)$"
 [[ $rev =~ ^[0-9a-f]{40}$ && $mode =~ ^((register|compare|replay)(-z(71|49))?|(register|compare)-$late_epoch|register-l12-z39|register-first-rar)$ ]]
-if [[ ! $mode =~ $fixed_epoch_register && $mode != register-l12-z39 ]]; then
+if [[ ! $mode =~ $fixed_epoch_register && $mode != register-l12-z39 && $mode != register-first-rar ]]; then
     for job in "${@:3}"; do [[ $job =~ ^[1-9][0-9]*$ ]]; done
 fi
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
@@ -81,13 +81,15 @@ submit_comparison(){
 }
 
 if [[ $mode == register-first-rar ]]; then
-    [[ $# == 5 && $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 1 ]]
+    [[ ( $# == 5 || $# == 7 ) && $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 1 ]]
+    for job in "$3" "$4" "$5"; do [[ $job =~ ^[1-9][0-9]*$ ]]; done
     first_stage=$3 high_start=$4 low_registrar=$5
+    resumed_search=("${@:6}")
     for f in g451_first_rar g451_z49_registration g451_l13_history; do
         show "tools/$f.py" >"$f.py"
     done
     select_first_rar(){
-        py g451_first_rar.py "$base" "$id" "$first_stage" "$high_start" "$low_registrar" >prerequisites.txt
+        py g451_first_rar.py "$base" "$id" "$first_stage" "$high_start" "$low_registrar" "${resumed_search[@]}" >prerequisites.txt
         read -r -a action <prerequisites.txt
         sha256sum --strict --status -c parents.sha256
     }
@@ -142,17 +144,22 @@ if candidate:
                 --kill-on-invalid-dep=yes --dependency="afterok:$dependencies" \
                 --job-name=rar-g451-ic-resolution-first-rar --partition=normal,normal1,normal2 \
                 --ntasks=1 --cpus-per-task=1 --mem=2G --time=00:10:00 --nice=100 \
-                "$out/job.sbatch" "$rev" "$mode" "$3" "$4" "$5"
+                "$out/job.sbatch" "$rev" "$mode" "${@:3}"
             ;;
-        register)
-            read -r _ target lower higher projected <prerequisites.txt
+        register|register-from-l12)
+            if [[ ${action[0]} == register ]]; then
+                read -r _ target lower higher projected <prerequisites.txt
+                lower_kind=l12-z29
+            else
+                read -r _ target lower_kind lower higher projected <prerequisites.txt
+            fi
             dependencies=$(analysis_dependencies "$lower" "$higher" "$projected")
             submit_comparison "$base/analysis/g451_first_rar_epoch_${3}_$target" \
                 G451_FIRST_RAR_COMPARISON_REGISTERED \
                 --kill-on-invalid-dep=yes --dependency="afterok:$dependencies" \
                 --job-name="rar-g451-ic-resolution-$target-register" --partition=normal,normal1,normal2 \
                 --ntasks=1 --cpus-per-task=1 --mem=2G --time=00:10:00 --nice=100 \
-                "$out/job.sbatch" "$rev" "register-$target" "$3" l12-z29 "$lower" "l13-$target" "$higher"
+                "$out/job.sbatch" "$rev" "register-$target" "$3" "$lower_kind" "$lower" "l13-$target" "$higher"
             ;;
         already-registered|resource-review|no-comparable-epoch)
             sha256sum job.sbatch revision.txt parents.sha256 prerequisites.txt \
@@ -269,6 +276,7 @@ if [[ $mode =~ $fixed_epoch_register || $mode == register-l12-z39 ]]; then
         advance-resolution)
             [[ $target =~ ^$late_epoch$ && $target != z39 && ${#action[@]} == 5 ]]
             read -r _ origin low_l low_q high_plan <prerequisites.txt
+            origin_epoch=$(py -c 'import json; print(json.load(open("z49-registration.json"))["l12"]["kind"].removeprefix("l12-"))')
             dependencies=$(analysis_dependencies "$low_l" "$low_q")
             printf '%s\n' "$dependencies" >dependency.txt
             show tools/g451_l13_restart.sbatch >restart.sbatch
@@ -277,7 +285,7 @@ if [[ $mode =~ $fixed_epoch_register || $mode == register-l12-z39 ]]; then
                 --kill-on-invalid-dep=yes --dependency="afterok:$dependencies" \
                 --job-name="rar-g451-l12-$target-plan" --partition=normal,normal1,normal2 --ntasks=1 \
                 --cpus-per-task=1 --mem-per-cpu=4G --time=00:20:00 --nice=100 --chdir="$out" \
-                "$out/restart.sbatch" "$rev" "plan-l12-$target" "$3" "$low_l" "$low_q" "$origin"
+                "$out/restart.sbatch" "$rev" "plan-l12-$target" "$3" "$low_l" "$low_q" "$origin" "$origin_epoch"
             read -r low_plan <l12-planner.txt
             registrar_products+=(dependency.txt restart.sbatch l12-planner.txt l12-scheduler.txt)
             submit_comparison "$base/analysis/g451_${target}_wait_${3}_${low_plan}_${high_plan}" \

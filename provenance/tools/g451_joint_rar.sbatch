@@ -131,15 +131,25 @@ else
     fi
     products+=(sparc-status.txt)
     show g451_l13_restart.sbatch >restart.sbatch
+    show g451_ic_resolution.sbatch >resolution.sbatch
     # A resumed planner depends on this job and rechecks its completed
     # measurement before it can submit either hydro writer.
-    if "$py" -sB g451_joint_resume.py "$base" "$rev" "$id" >resume-registration.json 2>resume-registration.err; then
+    if "$py" -sB g451_joint_resume.py resume "$base" "$rev" "$id" >resume-registration.json 2>resume-registration.err; then
         echo evaluated >resume-status.txt
+        if "$py" -sB g451_joint_resume.py follow "$base" "$rev" "$id" >followup-registration.json 2>followup-registration.err; then
+            echo evaluated >followup-status.txt
+        else
+            echo registration_failed >followup-status.txt
+            cat followup-registration.err >&2
+        fi
     else
         echo registration_failed >resume-status.txt
+        echo awaiting_resume_registration >followup-status.txt
+        touch followup-registration.json followup-registration.err
         cat resume-registration.err >&2
     fi
-    products+=(restart.sbatch resume-registration.json resume-registration.err resume-status.txt)
+    products+=(restart.sbatch resolution.sbatch resume-registration.json resume-registration.err resume-status.txt
+               followup-registration.json followup-registration.err followup-status.txt)
 fi
 sha256sum job.sbatch revision.txt prerequisite.txt policy.txt *.py observed.json "${products[@]}" >artifacts.sha256
 sha256sum --strict --status -c artifacts.sha256

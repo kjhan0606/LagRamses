@@ -8,7 +8,7 @@ import re
 import subprocess
 import sys
 
-from g451_l13_history import L12_AFTER_Z29, LATE_PREDECESSORS
+from g451_l13_history import L12_AFTER_Z29, LATE_PREDECESSORS, l12_origin_epoch
 
 
 PLANNERS = {
@@ -154,9 +154,16 @@ def registration(base, own_job, stage, low_kind, low_job, high_kind=None, high_j
         "z39": ("l12-z39-registration", "l12-z39"),
         "z29": ("l12-z39-registration", "l12-z39", "l12-z29"),
     }
-    low_phases.update({epoch: ("l12-z29", f"l12-{epoch}") for epoch in L12_AFTER_Z29})
-    if target not in low_phases:
-        raise ValueError("Unexpected G451 resolution comparison epoch")
+    low_target = target
+    if target in L12_AFTER_Z29:
+        if not low_kind.startswith("l12-"):
+            raise ValueError(f"Unexpected G451 L12 comparison source {low_kind}")
+        if low_kind != f"l12-{target}":
+            low_target = l12_origin_epoch(target, low_kind.removeprefix("l12-"))
+    elif low_kind not in low_phases.get(target, ()):
+        raise ValueError(f"Unexpected G451 L12 {target} job or phase")
+    elif target == "z29" and low_kind != "l12-z29":
+        low_target = "z39"
     high_phases = ("l13-z71", "l13-z59", "l13-z49")
     if target != "z49":
         high_phases += ("l13-z39", "l13-z39-mid")
@@ -164,18 +171,12 @@ def registration(base, own_job, stage, low_kind, low_job, high_kind=None, high_j
         high_phases += ("l13-z39-pair", "l13-z29", "l13-z29-mid")
     if target in L12_AFTER_Z29:
         high_phases = (f"l13-{target}", f"l13-{target}-mid")
-    low_target = target
-    if target == "z29" and low_kind != "l12-z29":
-        low_target = "z39"
-    elif target in L12_AFTER_Z29 and low_kind == "l12-z29":
-        low_target = "z29"
     selected = [(low_kind, low_job, low_target)]
     if high_kind is not None:
         if high_kind not in high_phases or not high_job:
             raise ValueError(f"Unexpected G451 L13 {target} job or phase")
         selected.append((high_kind, high_job, target))
     if (not all(JOB.fullmatch(i) for i in (own_job, stage, *(job for _, job, _ in selected)))
-            or low_kind not in low_phases[target]
             or (high_kind is None and (high_job is not None or target != "z49"))):
         raise ValueError(f"Unexpected G451 {target} job or phase")
 

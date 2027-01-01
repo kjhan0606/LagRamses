@@ -12,7 +12,7 @@ from g451_budget import interval, measured_series, project
 from g451_l13_continue import GIB, L12, MAX_HOURS, l13_layout, mpi_accounting
 from g451_l13_history import (
     EPOCHS, L12_AFTER_Z29, LATE_PREDECESSORS, MAX_OUTPUT_NUMBER, MIDPOINTS, PARENTS, PARTIAL_OUTPUTS,
-    at_epoch, history, projection_decision,
+    at_epoch, history, l12_origin_epoch, projection_decision,
 )
 from g451_population import stellar_budget, transition
 from g451_rank_epoch import edit_hydro_transport, replace
@@ -416,7 +416,8 @@ def l12_reference_rate(runs, model, ranks, background, table, target):
                                    ideal_rank_scaled_elapsed_s=rank_scaled))
 
 
-def fixed_epoch(base, stage, left, right, table, output, *, destination="z49", initial_level=13):
+def fixed_epoch(base, stage, left, right, table, output, *,
+                destination="z49", initial_level=13, origin=None):
     """Continue the pair from verified checkpoints at a shared scale factor."""
     if initial_level == 12 and destination.removesuffix("-continue") not in ("z49", "z39", "z29", *L12_AFTER_Z29):
         raise ValueError("Unexpected matched L12 continuation epoch")
@@ -426,9 +427,15 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49", i
         raise ValueError("Expected verified G451 L13 inputs")
 
     runs = base / "runs"
-    parent_stage = "z29" if initial_level == 12 and destination in L12_AFTER_Z29 else PARENT_EPOCH[destination]
     label = destination.removesuffix("-tail").removesuffix("-continue")
     goal = label.removesuffix("-mid")
+    parent_stage = PARENT_EPOCH[destination]
+    if initial_level == 12:
+        origin = l12_origin_epoch(goal, origin)
+        if not destination.endswith("-continue"):
+            parent_stage = origin
+    elif origin is not None:
+        raise ValueError("An explicit origin is only supported for the L12 restart")
     target = reference_a(runs, label) if label in L12_REFERENCES else EPOCHS[label]
     tail_target = EPOCHS[goal] if goal != label else None
     if destination == "z59":
@@ -442,6 +449,7 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49", i
         parent, (start_stage, start_path) = ancestry[0][1], ancestry[1]
         root_run = ancestry[-1][1]
         parent_policy = read(parent / "policy.json")
+        previous_origin = parent_policy.get("l12_origin")
         if initial_level == 13:
             if read(root_run / "capacity.json") != capacity:
                 raise ValueError("L13 history used a different input layout")
@@ -452,10 +460,12 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49", i
             if (parent_policy["ranks"] != ranks or parent_policy["rank_gib"] != rank_gib
                     or parent_policy["expected_cdm"] != cdm):
                 raise ValueError("L12 continuation changed its verified layout")
+            if parent_stage.endswith("-part") and l12_origin_epoch(goal, previous_origin) != origin:
+                raise ValueError("The G451 partial restart changed its L12 source epoch")
         saved, start = read(parent / "summary.json"), read(start_path / "summary.json")
         if (any(row["model"] != model for row in (saved, start))
-                or not at_epoch(parent_stage, saved["aexp"], initial_level=initial_level)
-                or not at_epoch(start_stage, start["aexp"], initial_level=initial_level)
+                or not at_epoch(parent_stage, saved["aexp"], initial_level=initial_level, origin=previous_origin)
+                or not at_epoch(start_stage, start["aexp"], initial_level=initial_level, origin=previous_origin)
                 or not matches(saved["aexp"], parent_policy["scheduled_aout"])
                 or saved["step"] > parent_policy["nstepmax"]
                 or start["step"] != parent_policy["start_step"]
@@ -510,6 +520,8 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49", i
                                  rank_gib=rank_gib, node_gib=(16 if initial_level == 13 else ranks) * rank_gib,
                                  input_number=number, output_number=number + 1,
                                  parent_marker=f"G451_L{initial_level}_{parent_stage.upper()}_VERIFIED {model}")
+        if initial_level == 12:
+            model_plans[model]["l12_origin"] = origin
         if archived_rate is not None:
             model_plans[model]["archived_l12_rate"] = archived_rate
     if (not matches(model_plans["l"]["start_aexp"], model_plans["q"]["start_aexp"])
@@ -576,11 +588,14 @@ if __name__ == "__main__":
         report = plan(Path(root), stage, left, right, read_accounting("accounting.psv"), Path.cwd(),
                       initial_level=initial_level)
     elif mode.startswith("plan-"):
-        root, stage, left, right = args
+        root, stage, left, right, *source = args
+        origin = None
+        if source:
+            origin, = source
         initial_level = 12 if mode.startswith("plan-l12-") else 13
         destination = mode.removeprefix("plan-").removeprefix("l12-")
         report = fixed_epoch(Path(root), stage, left, right, read_accounting("accounting.psv"),
-                             Path.cwd(), destination=destination, initial_level=initial_level)
+                             Path.cwd(), destination=destination, initial_level=initial_level, origin=origin)
     elif mode == "audit":
         model, parent, outfile, policy = args
         report = audit(model, Path(parent), Path(outfile), Path.cwd(), read(Path(policy)))

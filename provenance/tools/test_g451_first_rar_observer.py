@@ -187,6 +187,29 @@ class ObserverTest(unittest.TestCase):
         (self.analysis / "g451_l13_z29_projected_302/snapshots.txt").write_text("changed")
         self.assertIn("Checksum mismatch", resolve_first(self.base)["reason"])
 
+    def test_resumed_measurement_tracks_the_declared_l12_origin(self):
+        self.chain("z24")
+        first = self.node("register-first-rar", "1919174")
+        old = json.loads((first / "first-rar.json").read_text())
+        pair = self.analysis / "g451_l13_z24_pair_301/artifacts.sha256"
+        sky = self.analysis / "g451_l13_z24_projected_302/artifacts.sha256"
+        self.first("COMPARISON_REGISTERED", ["register-from-l12", "z24", "l12-z39", "200", "202", "302"],
+                   candidate=old["stellar_clock"], sources=record(pair, sky), **{"analysis_job.txt": "401"})
+        register = self.node("register-z24", "401")
+        register.rename(self.node("register-z24", "405"))
+        high = dict(kind="l13-z24", state="ready", job="202", writers=["103", "104"])
+        for origin, succeeds in (("200", True), ("299", False)):
+            low = dict(kind="l12-z39", state="ready", job=origin, writers=["99", "100"])
+            receipt(register, "G451_IC_RESOLUTION_Z24_L12_SUBMITTED",
+                    **{"parents.sha256": self.initial, "analysis_job.txt": "405", "l12-planner.txt": "201",
+                       "prerequisites.txt": f"advance-resolution {origin} 99 100 202",
+                       "z49-registration.json": dict(action="advance-resolution", l12=low, l13=high)})
+            actual = resolve_first(self.base)
+            if succeeds:
+                self.assertEqual(actual["comparison_job"], "402")
+            else:
+                self.assertIn("changed its L12 or L13 source", actual["reason"])
+
     def test_profile_must_use_same_snapshot(self):
         for level in ("l12", "l13"):
             self.chain("z39", swap=level)

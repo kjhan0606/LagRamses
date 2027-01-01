@@ -213,24 +213,21 @@ PY
         echo G451_L12_Z49_PLANNER_SUBMITTED >COMPLETE
         ;;
     plan-l12-z[0-9]*)
-        [[ $# == 6 && $3 =~ ^[1-9][0-9]*$ && $4 =~ ^[1-9][0-9]*$ && $5 =~ ^[1-9][0-9]*$ && $4 != "$5" && $6 =~ ^[1-9][0-9]*$ ]]
+        [[ ( $# == 6 || $# == 7 ) && $3 =~ ^[1-9][0-9]*$ && $4 =~ ^[1-9][0-9]*$ && $5 =~ ^[1-9][0-9]*$ &&
+           $4 != "$5" && $6 =~ ^[1-9][0-9]*$ ]]
         stage=$3 left=$4 right=$5 origin=$6
         goal=${mode#plan-l12-}
         goal=${goal%-continue}
-        case $goal in
-            z49) origin_epoch=z71 ;;
-            z39) origin_epoch=z49 ;;
-            z29) origin_epoch=z39 ;;
-            z24|z19|z14|z9|z7|z4|z3|z2|z1|z0) origin_epoch=z29 ;;
-            *) exit 2 ;;
-        esac
-        previous=$origin_epoch
-        if [[ $mode == *-continue ]]; then previous=$goal-part; fi
+        [[ $goal =~ ^z(49|39|29|24|19|14|9|7|4|3|2|1|0)$ ]]
         staged=$base/initial_conditions/g451_reader_inputs_$stage
-        low=$base/analysis/g451_l12_${origin_epoch}_plan_$origin
         out=$base/analysis/g451_l12_${goal}_plan_$SLURM_JOB_ID
         init
         verify "$staged" G451_PAIRED_READER_INPUTS_VERIFIED
+        modules
+        origin_epoch=$(py -c 'import sys; from g451_l13_history import l12_origin_epoch; print(l12_origin_epoch(sys.argv[1], sys.argv[2] or None))' "$goal" "${7-}")
+        low=$base/analysis/g451_l12_${origin_epoch}_plan_$origin
+        previous=$origin_epoch
+        if [[ $mode == *-continue ]]; then previous=$goal-part; fi
         verify "$low" "G451_L12_${origin_epoch^^}_RUNS_SUBMITTED"
         grep -Fxq "$(sha256sum "$staged/artifacts.sha256")" "$low/parents.sha256"
         sha256sum "$staged/artifacts.sha256" "$low/artifacts.sha256" >parents.sha256
@@ -243,7 +240,6 @@ PY
             sha256sum "$llf"/{artifacts.sha256,summary.json,policy.json} >>parents.sha256
             accounts+=,1910324
         fi
-        modules
         for spec in "l:$left:1802556" "q:$right:1802555"; do
             IFS=: read -r model id reference <<<"$spec"
             old=$base/runs/g451_resume_${model}_$reference
@@ -273,7 +269,7 @@ PY
         done
         sacct -P --units=K -j "$accounts" \
             -o JobID,AllocCPUS,NTasks,MaxRSS,State,ExitCode,ElapsedRaw >accounting.psv
-        py g451_l13_restart.py "$mode" "$base" "$stage" "$left" "$right" >plan.json
+        py g451_l13_restart.py "$mode" "$base" "$stage" "$left" "$right" "$origin_epoch" >plan.json
         cat plan.json
         products=(plan.json l.nml q.nml)
         marker=G451_L12_${goal^^}_RESOURCE_REVIEW
@@ -296,7 +292,7 @@ print(plan["ranks"], plan["rank_gib"], plan["requested_hours"])' "$model")
                 read -r _ l < <(sed -n '1p' children.txt)
                 read -r _ q < <(sed -n '2p' children.txt)
                 submit "rar-g451-l12-$goal-plan" "$SLURM_JOB_ID:$l:$q" --nice=100 --chdir="$out" \
-                    "$out/job.sbatch" "$rev" "plan-l12-$goal-continue" "$stage" "$l" "$q" "$origin" >"$goal-planner.txt"
+                    "$out/job.sbatch" "$rev" "plan-l12-$goal-continue" "$stage" "$l" "$q" "$origin" "$origin_epoch" >"$goal-planner.txt"
                 products+=("$goal-planner.txt")
             fi
         fi

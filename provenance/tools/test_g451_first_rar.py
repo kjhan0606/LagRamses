@@ -122,6 +122,24 @@ class FirstProjectedRAR(unittest.TestCase):
         self.assertEqual(action, ["register", "z19", "81", "32", "34"])
         self.assertEqual(selected, candidate)
 
+    def test_resumed_search_uses_the_measured_z39_control_at_the_next_eligible_epoch(self):
+        self.high("z29")
+        self.high("z24", projected=True, inclinations=(60,), outward=(60,))
+        self.fixture.planner("l12-z39", "81", "G451_L12_Z39_RUNS_SUBMITTED",
+                             **{"children.txt": "l 401\nq 402\n"})
+        action, receipts, candidate = first_rar(self.base, "99", "10", "26", "81", "z29", "l12-z39")
+        self.assertEqual(action, ["register-from-l12", "z24", "l12-z39", "81", "29", "31"])
+        self.assertEqual(candidate["epoch"], "z24")
+        self.assertIn(self.analysis / "g451_l12_z39_plan_81/artifacts.sha256", receipts)
+        self.assertFalse(any("g451_l13_z49" in str(receipt) for receipt in receipts))
+
+    def test_resumed_z29_candidate_registers_against_the_new_l13_plan(self):
+        self.high("z29", projected=True, inclinations=(60,), outward=(60,))
+        self.fixture.planner("l12-z39", "81", "G451_L12_Z39_RUNS_SUBMITTED",
+                             **{"children.txt": "l 401\nq 402\n"})
+        action, _, _ = first_rar(self.base, "99", "10", "26", "81", "z29", "l12-z39")
+        self.assertEqual(action, ["register-from-l12", "z29", "l12-z39", "81", "26", "28"])
+
     def test_selection_at_the_present_epoch_does_not_need_a_successor(self):
         for phase in SCIENCE_EPOCHS:
             self.high(phase)
