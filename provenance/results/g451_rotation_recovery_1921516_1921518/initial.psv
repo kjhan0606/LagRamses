@@ -1,0 +1,3 @@
+1919689|rar-g451-same-plane|FAILED|sbatch --parsable provenance/tools/g451_same_plane.sbatch 209d8b56cfea894a8e0ba7128745f736d88359cb
+1919726|rar-g451-z39-proper-rotation|PENDING|sbatch --parsable --partition=debug,normal,normal1,normal2 --job-name=rar-g451-z39-proper-rotation --kill-on-invalid-dep=yes --dependency=afterok:1914530 provenance/tools/g451_rotation_extent.sbatch eee9ad905482ac6de67915ea5adc9621b7f3b595 1914530 8764a176dc621ac37f10b2e28d8b329feb454d72 z39
+1919769|rar-g451-register-rotation29|PENDING|sbatch --parsable --kill-on-invalid-dep=yes --dependency=afterok:1914530 /home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_z29_rotation.sbatch 0e74d6524d306bbdec6b26a19d91c841f0f94c72

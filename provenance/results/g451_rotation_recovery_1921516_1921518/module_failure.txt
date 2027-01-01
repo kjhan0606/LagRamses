@@ -1,0 +1,8 @@
+Lmod has detected the following error: Cannot load module
+"intel/compiler/2025.3.0". At least one of these module(s) must be loaded:
+   intel/tbb
+
+While processing the following module(s):
+    Module fullname          Module Filename
+    ---------------          ---------------
+    intel/compiler/2025.3.0  /opt/ohpc/pub/modulefiles/intel/compiler/2025.3.0
