@@ -1,0 +1,97 @@
+{
+  "protected": {
+    "/gpfs/kjhan/RAR_QUMOND/analysis/dwarf_catalog_1756883/catalog.csv": [
+      45,
+      664583955,
+      401787,
+      409600,
+      1,
+      1797344416001581000,
+      1797344416001212760
+    ],
+    "/gpfs/kjhan/RAR_QUMOND/analysis/dwarf_catalog_1756883/catalog_summary.json": [
+      45,
+      664583956,
+      2757,
+      512,
+      1,
+      1797344416007259599,
+      1797344416007259599
+    ],
+    "/gpfs/kjhan/RAR_QUMOND/analysis/dwarf_catalog_1756883/groups.tag": [
+      45,
+      664583952,
+      67108888,
+      67125248,
+      1,
+      1797344412689987045,
+      1797344412689987045
+    ],
+    "/gpfs/kjhan/RAR_QUMOND/analysis/dwarf_catalog_1756883/converted/id_by_row.npy": [
+      45,
+      620910098,
+      134217856,
+      134234112,
+      1,
+      1797344408175415819,
+      1797344408175415819
+    ],
+    "/gpfs/kjhan/RAR_QUMOND/analysis/dwarf_catalog_1756883/converted/conversion.json": [
+      45,
+      620910114,
+      515,
+      512,
+      1,
+      1797344411891736991,
+      1797344411891736991
+    ],
+    "/gpfs/kjhan/RAR_QUMOND/runs/lcdm_z0_parent_direct_1271100/output_00003/data_00003.h5": [
+      45,
+      619762265,
+      3150426808,
+      3150430208,
+      1,
+      1793911082414948300,
+      1793911082414948300
+    ],
+    "/gpfs/kjhan/RAR_QUMOND/analysis/hop_lcdm_z0_1271118/converted/simple.dat": [
+      45,
+      618339816,
+      201326628,
+      201342976,
+      1,
+      1793911126308707266,
+      1793911126308707266
+    ],
+    "/gpfs/kjhan/RAR_QUMOND/analysis/dwarf_catalog_1756883/COMPLETE": [
+      45,
+      664583954,
+      27,
+      512,
+      1,
+      1797344452726072609,
+      1797344452726072609
+    ],
+    "/gpfs/kjhan/RAR_QUMOND/analysis/hop_lcdm_z0_1271118/COMPLETE": [
+      45,
+      621354719,
+      0,
+      0,
+      1,
+      1793911352619177773,
+      1793911352619177773
+    ]
+  },
+  "duplicate": "/gpfs/kjhan/RAR_QUMOND/analysis/dwarf_catalog_1756883/converted/simple.dat",
+  "identity": [
+    45,
+    620910101,
+    201326628,
+    201342976,
+    1,
+    1797344409100661135,
+    1797344409100661135
+  ],
+  "reference": "/gpfs/kjhan/RAR_QUMOND/analysis/hop_lcdm_z0_1271118/converted/simple.dat",
+  "sha256": "13bc7a5ad620608fa71ccdaf94d69bef767b43b0511fdd0015a9e3469860f77a"
+}
