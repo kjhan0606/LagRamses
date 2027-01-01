@@ -1,12 +1,13 @@
 """Check an endpoint capture and the next QUMOND restart in the two-body fixture."""
 
 import json
-import math
+import re
 from pathlib import Path
 
 import h5py
 import numpy as np
 
+from check_qumond_cosmo_step import records
 from g451_cooling_reuse_compare import compare_native_snapshots
 from validate_smbh_capture_ledger import validate_ledger
 
@@ -37,12 +38,56 @@ def check_remnant(native, event, survivor):
         np.testing.assert_allclose(sinks[column][slot], sum(m[member_key] for m in members), rtol=1.e-12, atol=0.)
 
 
+CAPTURE = "RAR_QUMOND_CAPTURE_V1"
+SOURCE = "RAR_NATIVE_SINK_SOURCE_V1"
+FEEDBACK = "RAR_NATIVE_SINK_INVENTORY_V1after_feedback"
+
+
+def check_seed_input(parent):
+    """Require a synchronized, self-describing live checkpoint before submitting."""
+    h = parent["header"].attrs
+    expected = dict(ncpu=4, nstep_coarse=4, nlevelmax=10, qumond_sync_schema=2,
+                    qumond_previous_step=3, qumond_source_generation=4, qumond_source_mode=127,
+                    qumond_force_enabled=1, qumond_birth_level=5, qumond_initial_particle_level=5,
+                    qumond_cloud_schema=1, qumond_cloud_kernel=1, qumond_cloud_units=1,
+                    qumond_cloud_boxlen=1., qumond_particle_cloud_width=0.03125, qumond_sink_cloud_width=0.03125)
+    for key, value in expected.items():
+        if key not in h or h[key].item() != value:
+            raise ValueError(f"Invalid seeded restart attribute {key}")
+    np.testing.assert_allclose(h["aexp"].item(), .02012, rtol=1.e-12, atol=0.)
+    particles = parent["particles"]
+    tags = particles["ptypep"][:]
+    stars = particles["identity"][:][tags == 1]
+    if (len(stars) != 33 or len(set(stars)) != 33 or np.any(stars <= 0)
+            or particles.attrs["nstar_tot"].item() != 33 or np.count_nonzero(tags == 2) != 4218
+            or len(tags) != 4251 or parent["sinks/idsink"][:].tolist() != [1, 2]
+            or parent["sinks"].attrs["nindsink"].item() != 2):
+        raise ValueError("Unexpected input to the two-tracer promotion")
+    return stars
+
+
+def capture_history(text, final_sinks):
+    """Read list-directed records including wrapped lines and adjacent labels."""
+    text = re.sub(r"RAR_NATIVE_SINK_INVENTORY_V1[ \t]+after_feedback", FEEDBACK, text)
+    sources = records(text, SOURCE, 7)
+    if not len(sources) or sources[-1, 2] != final_sinks:
+        raise ValueError("Unexpected final QUMOND source catalogue")
+    events = records(text, CAPTURE, 5)
+    if len(events) == 1:
+        step, time, incoming, remaining, loss = events[0]
+        if step != int(step) or (incoming, remaining) != (2, 1) or loss <= 0.:
+            raise ValueError("Invalid two-body capture")
+        prior, following = text.split(CAPTURE)
+        feedback = records(prior, FEEDBACK, 13)
+        refreshed = records(following, SOURCE, 7)
+        if (not len(feedback) or not np.array_equal(feedback[-1, :3], (step, time, incoming))
+                or not len(refreshed) or not np.array_equal(refreshed[0, :3], (step, time, final_sinks))):
+            raise ValueError("Expected feedback before capture and a refreshed remnant force afterwards")
+    return events
+
+
 def read_arm(arm, should_capture, final_sinks, *, survivor=2, checkpoint=None):
-    tokens = [line.split() for line in (arm / "rank_0.log").read_text().splitlines()]
-    events = [(i, row[1:]) for i, row in enumerate(tokens) if row[:1] == ["RAR_QUMOND_CAPTURE_V1"]]
-    sources = [row for row in tokens if row[:1] == ["RAR_NATIVE_SINK_SOURCE_V1"]]
-    if not sources or int(sources[-1][3]) != final_sinks:
-        raise ValueError(f"Unexpected final QUMOND source catalogue in {arm}")
+    events = capture_history((arm / "rank_0.log").read_text(), final_sinks)
     ledger = arm / "smbh_capture_ledger_v1.jsonl"
     blocks = []
     if ledger.exists():
@@ -54,21 +99,14 @@ def read_arm(arm, should_capture, final_sinks, *, survivor=2, checkpoint=None):
     if not should_capture:
         return
 
-    i, (step, time, incoming, remaining, loss) = events[0]
+    step, _, _, _, loss = events[0]
     event = blocks[0]
     if survivor is None:
         primary = max(event.members, key=lambda m: (m["mass_code"], -m["member_index"]))
         survivor = primary["sink_id"]
-    if (event.begin["nstep_coarse"] != int(step) or (incoming, remaining) != ("2", "1")
+    if (event.begin["nstep_coarse"] != int(step)
             or {m["sink_id"] for m in event.members} != {1, 2} or event.begin["primary_sink_id"] != survivor):
         raise ValueError(f"Unexpected capture or survivor in {arm}")
-    if not math.isfinite(float(loss)) or float(loss) <= 0.:
-        raise ValueError("The tangential encounter must shed relative kinetic energy")
-    feedback = ["RAR_NATIVE_SINK_INVENTORY_V1", "after_feedback", step, time, incoming]
-    source = ["RAR_NATIVE_SINK_SOURCE_V1", step, time, str(final_sinks)]
-    if (not any(row[:5] == feedback for row in tokens[:i])
-            or not any(row[:4] == source for row in tokens[i + 1:])):
-        raise ValueError("The old roster must receive feedback and the remnant must source the next force")
     if checkpoint is not None:
         check_remnant(checkpoint, event, survivor)
     return dict(step=int(step), survivor=survivor, relative_kinetic_loss_code=float(loss))
@@ -83,24 +121,24 @@ def output(arm, number):
 
 
 def check_seeded(arm):
-    logs = (arm / "rank_0.log").read_text().splitlines()
-    flag_changes = [line.split()[1:] for line in logs if line.split()[:1] == ["RAR_QUMOND_CAPTURE_RESTART_V1"]]
-    if flag_changes != [["4", "127", "255"]]:
+    logs = (arm / "rank_0.log").read_text()
+    flag_changes = records(logs, "RAR_QUMOND_CAPTURE_RESTART_V1", 3)
+    if not np.array_equal(flag_changes, [[4, 127, 255]]):
         raise ValueError("A guarded two-tracer QUMOND checkpoint must promote only the capture policy")
     with h5py.File(output(arm, 1), "r") as parent:
-        ids = parent["particles/identity"][:]
-        parent_stars = ids[ids > 0]
-        if (len(parent_stars) != 33 or parent["sinks/idsink"][:].tolist() != [1, 2]
-                or parent["header"].attrs["qumond_source_mode"].item() != 127):
-            raise ValueError("Unexpected input to the two-tracer promotion")
+        parent_stars = check_seed_input(parent)
     with h5py.File(output(arm, 2), "r") as native:
         hdr = native["header"].attrs
         if any(hdr[key].item() != value for key, value in (("nstep_coarse", 5), ("qumond_source_mode", 255),
-                                                           ("qumond_source_generation", 5))):
+                                                           ("qumond_source_generation", 5),
+                                                           ("qumond_particle_cloud_width", .03125),
+                                                           ("qumond_sink_cloud_width", .03125))):
             raise ValueError("The seeded restart must store a synchronized step-5 checkpoint")
         final_sinks = int(native["sinks"].attrs["nsink"].item())
         stars = int(native["particles"].attrs["nstar_tot"].item())
-        if final_sinks not in (1, 2) or not np.isin(parent_stars, native["particles/identity"][:]).all():
+        saved = native["particles/identity"][:][native["particles/ptypep"][:] == 1]
+        if (final_sinks not in (1, 2) or len(saved) != stars or len(set(saved)) != stars
+                or not np.isin(parent_stars, saved).all()):
             raise ValueError("The capture must preserve the existing stars and allow at most one new seed")
         event = read_arm(arm, True, final_sinks, survivor=None, checkpoint=native)
         if event["step"] != 4:
