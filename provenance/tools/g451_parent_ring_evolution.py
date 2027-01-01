@@ -95,7 +95,7 @@ def main():
                 raise ValueError("The two epochs use different parent grid sizes")
             gas_mass = float(mass.sum())
             layouts = stage_layouts(now_frames, old_mesh, level, refinement)
-            result = solve_parent(args.snapshot, mass, box_kpc, all_frames, layouts)
+            result = solve_parent(args.snapshot, mass, box_kpc, all_frames, layouts, include_uniform=True)
             del mass
             result["parent_gas_mass_msun"] = gas_mass
             if refinement:
@@ -110,7 +110,8 @@ def main():
                           reference_redshift=prior["redshift"], proper_radii_kpc=RADII.tolist(), meshes=meshes,
                           scope=("Fixed-source periodic forces before stellar birth. Both epochs use the same "
                                  "comoving footprint width. The full field is also measured at the previous "
-                                 "comoving centre and axis, at the same proper radii.")),
+                                 "comoving centre and axis, at the same proper radii. At z=39 the uniform "
+                                 "exterior response uses the same mesh and interior source as the other solves.")),
                      indent=2, allow_nan=False))
 
 

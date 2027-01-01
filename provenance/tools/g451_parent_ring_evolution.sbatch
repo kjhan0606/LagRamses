@@ -50,7 +50,7 @@ cd "$out"
 trap 'echo "$LINENO" >FAILED' ERR
 cp "$0" job.sbatch
 echo "$rev" >revision.txt
-printf '%s\n' 'Read-only comparison of the two verified native QUMOND epochs. Zero new simulation snapshots or backups.' >policy.txt
+printf '%s\n' 'Read-only comparison of two verified QUMOND epochs and the z=39 uniform exterior response on the same parent mesh. Zero new simulation snapshots or backups.' >policy.txt
 cp "$latest/result.json" diagnosis.json
 cp "$old/parent_rings.json" z49_parent_rings.json
 cp "$frames/measurements.json" z49_frames.json

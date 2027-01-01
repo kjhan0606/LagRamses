@@ -20,13 +20,21 @@ RADII = np.array([1., 2., 4., 8., 12., 16.])
 A0_SI = A0_CGS * .01
 
 
-def project(field, points_box, radial):
-    """Interpolate a cell-centred periodic field and subtract the central value."""
+def field_vectors(field, points_box):
+    """Sample a cell-centred periodic field at the centre and on the rings."""
     where = (points_box * field.shape[1] - .5).T
-    vectors = np.column_stack([map_coordinates(axis, where, order=1, mode="grid-wrap")
-                               for axis in field])
+    return np.column_stack([map_coordinates(axis, where, order=1, mode="grid-wrap")
+                            for axis in field])
+
+
+def inward_relative(vectors, radial):
     offset = (vectors[1:] - vectors[0]).reshape(radial.shape)
     return -np.sum(offset * radial, axis=-1)
+
+
+def project(field, points_box, radial):
+    """Interpolate a cell-centred periodic field and subtract the central value."""
+    return inward_relative(field_vectors(field, points_box), radial)
 
 
 def parent_poisson_scale(snapshot):
@@ -39,14 +47,17 @@ def parent_poisson_scale(snapshot):
     return 1.5 * om * a * acceleration_unit / units.mass_msun
 
 
-def solve_samples(contrast, poisson_scale, geometry):
+def solve_samples(contrast, poisson_scale, geometry, *, external=None):
     """Use the face-based QUMOND source and sample both fields in SI units."""
     # The unit-box density contrast is mass contrast divided by cell volume.
     rhs = contrast * (poisson_scale * len(contrast)**3)
     rhs -= rhs.mean()
-    newton, qumond, err_n, err_q = forces(rhs, A0_SI)
-    result = {site: dict(newtonian=project(newton, *points), qumond=project(qumond, *points))
-              for site, points in geometry.items()}
+    newton, qumond, err_n, err_q = forces(rhs, A0_SI, external=external)
+    result = {}
+    for site, (points, radial) in geometry.items():
+        vectors = field_vectors(newton, points)
+        result[site] = dict(newtonian=inward_relative(vectors, radial), newtonian_vectors=vectors,
+                            qumond=project(qumond, points, radial))
     return result, dict(newtonian=float(err_n), qumond=float(err_q))
 
 
@@ -72,13 +83,22 @@ def site_geometry(snapshot, box_kpc, frames, reference=None):
     return geometry, natives
 
 
-def ring_table(full, inside, outside, native, spacing, previous):
+def ring_table(full, inside, outside, native, spacing, previous, *, uniform=None):
     np.testing.assert_allclose(full["newtonian"], inside["newtonian"]+outside["newtonian"],
                                rtol=0., atol=1.e-22)
     fields = dict(full_newtonian=full["newtonian"], full_qumond=full["qumond"],
                   interior_newtonian=inside["newtonian"], interior_qumond=inside["qumond"],
                   exterior_newtonian=outside["newtonian"], exterior_qumond=outside["qumond"],
                   qumond_nonadditive=full["qumond"]-inside["qumond"]-outside["qumond"])
+    if uniform is not None:
+        np.testing.assert_array_equal(uniform["newtonian"], inside["newtonian"])
+        uniform_response = uniform["qumond"] - inside["qumond"]
+        remainder = fields["qumond_nonadditive"] - uniform_response
+        vectors = outside["newtonian_vectors"]
+        variation = np.linalg.norm(vectors[1:] - vectors[0], axis=1).reshape(uniform_response.shape)
+        fields.update(interior_qumond_with_uniform_exterior=uniform["qumond"],
+                      qumond_uniform_response=uniform_response,
+                      qumond_nonadditive_minus_uniform_response=remainder)
     table = []
     for i, row in enumerate(native):
         radius = row["radius_physical_kpc"]
@@ -96,11 +116,20 @@ def ring_table(full, inside, outside, native, spacing, previous):
             full_qumond_outward_azimuth_fraction=float(np.mean(full["qumond"][i] < 0)),
             nonadditive_rms_m_s2=float(np.sqrt(np.mean(fields["qumond_nonadditive"][i]**2))),
         ))
+        if uniform is not None:
+            remainder_rms = float(np.sqrt(np.mean(remainder[i]**2)))
+            nonlinear_rms = table[-1]["nonadditive_rms_m_s2"]
+            table[-1].update(
+                exterior_newtonian_max_variation_m_s2=float(variation[i].max()),
+                uniform_response_rms_m_s2=float(np.sqrt(np.mean(uniform_response[i]**2))),
+                nonadditive_minus_uniform_rms_m_s2=remainder_rms,
+                nonadditive_minus_uniform_relative_rms=(remainder_rms / nonlinear_rms if nonlinear_rms else None),
+            )
     closure = float(np.max(np.abs(full["newtonian"]-inside["newtonian"]-outside["newtonian"])))
     return table, closure
 
 
-def solve_parent(snapshot, mass, box_kpc, frames, layouts, *, reference=None):
+def solve_parent(snapshot, mass, box_kpc, frames, layouts, *, reference=None, include_uniform=False):
     """Use one periodic mesh for the complete density and each complementary split."""
     samples, natives = site_geometry(snapshot, box_kpc, frames, reference)
     spacing = box_kpc/len(mass)
@@ -121,13 +150,21 @@ def solve_parent(snapshot, mass, box_kpc, frames, layouts, *, reference=None):
         interior -= contrast
         del contrast
         inside, inside_residual = solve_samples(interior, poisson_scale, geometry)
+        uniform = None
+        if include_uniform:
+            exterior_centre = outside[name]["newtonian_vectors"][0]
+            uniform, uniform_residual = solve_samples(interior, poisson_scale, geometry, external=exterior_centre)
         del interior
         earlier = {r["radius_proper_kpc"]: r for r in layout.get("rings", ())}
-        rows, closure = ring_table(full[name], inside[name], outside[name], natives[name], spacing, earlier)
+        rows, closure = ring_table(full[name], inside[name], outside[name], natives[name], spacing, earlier,
+                                   uniform=uniform[name] if uniform is not None else None)
         sites[name] = dict(centre_box=frames[name]["xyz_box"], cutout_width_proper_kpc=width*spacing,
                            cutout_gas_mass_msun=inside_mass, exterior_residual=outside_residual,
                            interior_residual=inside_residual, newtonian_linearity_max_m_s2=closure,
                            rings=rows)
+        if uniform is not None:
+            sites[name].update(exterior_newtonian_centre_m_s2=exterior_centre.tolist(),
+                               interior_uniform_exterior_residual=uniform_residual)
     result = dict(cells=len(mass), cell_proper_kpc=spacing, poisson_scale=poisson_scale,
                   full_residual=residual, sites=sites)
     if frames.keys() != layouts.keys():
@@ -141,7 +178,7 @@ def solve_parent(snapshot, mass, box_kpc, frames, layouts, *, reference=None):
     return result
 
 
-def compare(snapshot, state, old, frames, refinement):
+def compare(snapshot, state, old, frames, refinement, *, include_uniform=False):
     mass, level, box_kpc = load_parent(snapshot, state, refinement=refinement)
     if level != old["parent_level"]+refinement:
         raise ValueError("The parent mesh level disagrees with the earlier cutout calculation")
@@ -152,7 +189,8 @@ def compare(snapshot, state, old, frames, refinement):
         layout = old["sites"][name]["layouts"]["base"]
         layouts[name] = dict(layout, parent_start=np.asarray(layout["parent_start"])*2**refinement,
                              parent_width=layout["parent_width"]*2**refinement)
-    return solve_parent(snapshot, mass, box_kpc, frames, layouts, reference=old["sites"])
+    return solve_parent(snapshot, mass, box_kpc, frames, layouts, reference=old["sites"],
+                        include_uniform=include_uniform)
 
 
 def main():
@@ -161,6 +199,8 @@ def main():
     parser.add_argument("report", type=Path)
     parser.add_argument("measurements", type=Path)
     parser.add_argument("cutout", type=Path)
+    parser.add_argument("--uniform-exterior", action="store_true",
+                        help="Repeat the interior solve with the exterior Newtonian acceleration at the centre")
     args = parser.parse_args()
     report = json.loads(args.report.read_text())
     measurements = json.loads(args.measurements.read_text())
@@ -176,7 +216,8 @@ def main():
         for refinement in (0, 1):
             count = 2**(cutout["parent_level"]+refinement)
             print(f"Depositing the gas on a {count}^3 mesh", file=sys.stderr, flush=True)
-            meshes[str(count)] = compare(args.snapshot, state, cutout, frames, refinement)
+            meshes[str(count)] = compare(args.snapshot, state, cutout, frames, refinement,
+                                         include_uniform=args.uniform_exterior)
     result = dict(
         snapshot=str(args.snapshot.resolve()), redshift=cutout["redshift"], step=state["step"],
         active_stars=cutout["active_stars"], azimuths=AZIMUTHS,
@@ -186,6 +227,12 @@ def main():
                "before taking the median."),
         meshes=meshes,
     )
+    if args.uniform_exterior:
+        result["uniform_exterior_scope"] = (
+            "The interior source is unchanged. The exterior Newtonian vector at the centre enters "
+            "the uniform solve. The azimuthal residual is the full nonadditive term minus the "
+            "uniform response."
+        )
     print(json.dumps(result, indent=2, allow_nan=False))
 
 

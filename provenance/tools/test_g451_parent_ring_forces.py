@@ -37,14 +37,25 @@ class ParentRingTests(unittest.TestCase):
         full, _ = solve_samples(total, 4.e-22, geometry)
         inside, _ = solve_samples(total-exterior, 4.e-22, geometry)
         outside, _ = solve_samples(exterior, 4.e-22, geometry)
+        uniform, _ = solve_samples(total-exterior, 4.e-22, geometry,
+                                   external=outside["test"]["newtonian_vectors"][0])
         native = [dict(radius_physical_kpc=8., inward_force_median_m_s2=0.,
                        cell_width_physical_min_median_max_kpc=[1., 2., 3.],
                        azimuths_in_center_leaf=0, distinct_leaf_cells=2)]
-        rows, error = ring_table(full["test"], inside["test"], outside["test"], native, 4., {})
+        rows, error = ring_table(full["test"], inside["test"], outside["test"], native, 4., {},
+                                 uniform=uniform["test"])
         self.assertLess(error, 1.e-23)
         report = json.loads(json.dumps(rows, allow_nan=False))[0]
         self.assertTrue(report["parent_resolved"])
         self.assertGreater(report["nonadditive_rms_m_s2"], 1.e-14)
+        delta = uniform["test"]["qumond"] - inside["test"]["qumond"]
+        self.assertGreater(report["uniform_response_rms_m_s2"], 1.e-15)
+        np.testing.assert_allclose(report["uniform_response_rms_m_s2"], np.sqrt(np.mean(delta**2)))
+        remainder = full["test"]["qumond"] - uniform["test"]["qumond"] - outside["test"]["qumond"]
+        np.testing.assert_allclose(report["nonadditive_minus_uniform_rms_m_s2"],
+                                   np.sqrt(np.mean(remainder**2)), rtol=1.e-12, atol=1.e-25)
+        zero, _ = solve_samples(total-exterior, 4.e-22, geometry, external=np.zeros(3))
+        np.testing.assert_array_equal(zero["test"]["qumond"], inside["test"]["qumond"])
 
 
     def test_matched_cutout_replays_on_two_parent_meshes(self):
@@ -69,12 +80,15 @@ class ParentRingTests(unittest.TestCase):
                              sites={key: cutout_comparison(path, mass, level, box, frame)
                                     for key, frame in frames.items()})
             for refinement in (0, 1):
-                report = json.loads(json.dumps(compare(path, state, prior, frames, refinement), allow_nan=False))
+                result = compare(path, state, prior, frames, refinement, include_uniform=True)
+                report = json.loads(json.dumps(result, allow_nan=False))
                 self.assertEqual(report["cells"], 2**(level+refinement))
                 for data in report["sites"].values():
                     self.assertIsNotNone(data["rings"][3]["cutout_uniform_external_qumond_m_s2"])
                     self.assertIsNone(data["rings"][-1]["cutout_uniform_external_qumond_m_s2"])
                     self.assertLess(data["newtonian_linearity_max_m_s2"], 1.e-23)
+                    self.assertEqual(len(data["exterior_newtonian_centre_m_s2"]), 3)
+                    self.assertIn("nonadditive_minus_uniform_relative_rms", data["rings"][3])
 
 
 if __name__ == "__main__":
