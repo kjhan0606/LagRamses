@@ -73,6 +73,12 @@ fi
 "$py" -sB -m unittest -v test_g451_gas_wells test_g451_well_resolution >tests.log 2>&1
 sha256sum job.sbatch revision.txt *.py selection.md policy.txt tests.log parent_cells.csv.gz parents.sha256 >inputs.sha256
 srun --ntasks=1 --cpus-per-task=2 "$py" -sB g451_well_resolution.py "$base" "$source" "$phase" "${prior[@]}"
+products=()
+if [[ $phase == z71 ]]; then
+    show tools/g451_well_evolution.py >g451_well_evolution.py
+    "$py" -sB g451_well_evolution.py "${prior[0]}/wells.json" wells.json >energy.json
+    products+=(g451_well_evolution.py energy.json)
+fi
 sha256sum --strict --status -c inputs.sha256 parents.sha256
-sha256sum inputs.sha256 revision.txt policy.txt tests.log wells.json >artifacts.sha256
+sha256sum inputs.sha256 revision.txt policy.txt tests.log wells.json "${products[@]}" >artifacts.sha256
 echo "G451_WELLS_VERIFIED $phase" >COMPLETE
