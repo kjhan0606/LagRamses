@@ -10,7 +10,7 @@ import subprocess
 import sys
 
 from g451_l13_history import EPOCHS
-from ramses_snapshot_units import M_PER_KPC, expansion_rate_kms_per_kpc
+from ramses_snapshot_units import M_PER_KPC, expansion_kinematics
 
 
 TERMINAL = {
@@ -51,8 +51,8 @@ def read_jobs(accounting, expected):
     return result
 
 
-def checkpoint_hubble(snapshot, region, parent_records):
-    """Read the verified checkpoint header without opening the native HDF5 data."""
+def checkpoint_expansion(snapshot, region, parent_records):
+    """Use the sealed output header to evaluate the background expansion."""
     from zoom_paired_ages import read_info
 
     run = snapshot.parents[1]
@@ -68,14 +68,15 @@ def checkpoint_hubble(snapshot, region, parent_records):
     if (background["nstep_coarse"] != region["step"]
             or not math.isclose(background["aexp"], region["aexp"], rel_tol=1e-12)):
         raise ValueError(f"The G451 checkpoint header used a different epoch for {run.name}")
-    return expansion_rate_kms_per_kpc(*(background[key] for key in (
+    return expansion_kinematics(*(background[key] for key in (
         "aexp", "H0", "omega_m", "omega_l", "omega_k")))
 
 
-def gas_at_tagged_peak(streaming, hubble_kms_per_kpc):
+def gas_at_tagged_peak(streaming, hubble_kms_per_kpc, background_inward_m_s2_per_kpc):
     from g451_rotation_extent import streaming_intervals
 
-    frame = dict(radial_velocity_frame="proper", hubble_kms_per_kpc=hubble_kms_per_kpc)
+    frame = dict(radial_velocity_frame="proper", hubble_kms_per_kpc=hubble_kms_per_kpc,
+                 background_inward_m_s2_per_kpc=background_inward_m_s2_per_kpc)
     state = streaming["status"]
     if state != "measured":
         return dict(status=state, reason=streaming["reason"], **frame)
@@ -85,16 +86,23 @@ def gas_at_tagged_peak(streaming, hubble_kms_per_kpc):
     samples = []
     for sample, ring in zip(measured["samples"], native, strict=True):
         radius = sample["radius_proper_kpc"]
-        inward = ring["inward_m_s2"]
-        vc = math.sqrt(radius * M_PER_KPC * inward) / 1000. if inward > 0 else None
+        peculiar_inward = ring["inward_m_s2"]
+        vc = math.sqrt(radius * M_PER_KPC * peculiar_inward) / 1000. if peculiar_inward > 0 else None
+        background_inward = radius * background_inward_m_s2_per_kpc
+        relative_inward = peculiar_inward + background_inward
+        hubble_acceleration = (1000. * hubble_kms_per_kpc)**2 * radius / M_PER_KPC
         samples.append(dict(sample, distinct_amr_cells=ring["distinct_cells"],
-                            inward_m_s2=inward, force_equivalent_speed_kms=vc))
+                            inward_m_s2=peculiar_inward, force_equivalent_speed_kms=vc,
+                            background_inward_m_s2=background_inward,
+                            relative_gravity_inward_m_s2=relative_inward,
+                            relative_gravity_inward_over_H2R=relative_inward / hubble_acceleration,
+                            vr_mean_proper_over_hubble=sample["vr_mean_proper_kms"] / sample["hubble_speed_kms"]))
     return dict(status=state, samples=samples, resolved_intervals=measured["intervals"],
                 outermost_interval_sample_proper_kpc=measured["outermost_interval_sample_proper_kpc"],
                 **frame)
 
 
-def measure_status(row, hubble_kms_per_kpc):
+def measure_status(row, hubble_kms_per_kpc, background_inward_m_s2_per_kpc):
     region, aperture = row["region"], row["stellar_aperture"]
     times = row["forecast"]
     if set(times) != {"z49_reference", "z39"}:
@@ -112,7 +120,8 @@ def measure_status(row, hubble_kms_per_kpc):
     return dict(active_stars_box=region["active_stars"], stellar_births_box=region["births"],
                 sinks_box=row["sinks"], local_stellar_aperture_kpc=aperture["radius_proper_kpc"],
                 local_positive_mass_stars=aperture["positive_mass_stars"],
-                gas_streaming=gas_at_tagged_peak(row["gas_streaming"], hubble_kms_per_kpc), forecast=forecasts)
+                gas_streaming=gas_at_tagged_peak(row["gas_streaming"], hubble_kms_per_kpc,
+                                                background_inward_m_s2_per_kpc), forecast=forecasts)
 
 
 def sealed_snapshot(base, model, job):
@@ -142,7 +151,7 @@ def sealed_snapshot(base, model, job):
             or size <= 0 or size != summary["checkpoint_bytes"]):
         raise ValueError("The checkpoint is inconsistent with the first common stage")
     parents = {f'{hashlib.sha256((run / "checkpoint.sha256").read_bytes()).hexdigest()}  {run / "checkpoint.sha256"}'}
-    checkpoint_hubble(snapshot, summary, parents)
+    checkpoint_expansion(snapshot, summary, parents)
     return dict(status="sealed_writer_output", aexp=summary["aexp"], step=summary["step"],
                 active_stars=summary["active_stars"], sinks=summary["sinks"], checkpoint_bytes=size,
                 recorded_snapshot_sha256=entries["output_00001/data_00001.h5"])
@@ -206,14 +215,19 @@ def status(base, left, right, analysis, accounting, *, retry_used=False):
         row = report["models"][model]
         if row["checkpoint"] != path or str(row["measured_clock"]["job"]) != jobs[model]["job_id"]:
             raise ValueError(f"Report {model} used a different snapshot")
-        hubble = checkpoint_hubble(Path(path), row["region"], parents)
-        models[model] = measure_status(row, hubble)
+        expansion = checkpoint_expansion(Path(path), row["region"], parents)
+        models[model] = measure_status(row, *expansion)
     gas = [model["gas_streaming"] for model in models.values()]
-    common = None
+    common_resolved, common_streaming = None, None
     if all(row["status"] == "measured" for row in gas):
-        common = sorted(set.intersection(*(interval_pairs(row["resolved_intervals"]) for row in gas)))
+        amr_rejections = {"centre_cell", "radial_resolution"}
+        resolved = [{sample["radius_proper_kpc"] for sample in row["samples"]
+                     if amr_rejections.isdisjoint(sample["flags"])} for row in gas]
+        common_resolved = sorted(set.intersection(*resolved))
+        common_streaming = sorted(set.intersection(*(interval_pairs(row["resolved_intervals"]) for row in gas)))
     record.update(status="verified", verified=True, aexp=a, redshift=1/a - 1, models=models,
-                  common_tagged_streaming_samples_proper_kpc=common)
+                  common_resolved_gas_radii_proper_kpc=common_resolved,
+                  common_tagged_streaming_samples_proper_kpc=common_streaming)
     return record
 
 

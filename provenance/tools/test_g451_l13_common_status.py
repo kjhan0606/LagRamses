@@ -8,6 +8,7 @@ import unittest
 
 from g451_l13_common_status import status
 from g451_l13_history import EPOCHS
+from ramses_snapshot_units import M_PER_KPC
 
 
 class CommonSnapshotStatusTests(unittest.TestCase):
@@ -111,9 +112,11 @@ class CommonSnapshotStatusTests(unittest.TestCase):
                 manifests.append(f"{hashlib.sha256(manifest.read_bytes()).hexdigest()}  {manifest}\n")
                 snapshot = out / "data_00001.h5"
                 snapshots.append(str(snapshot))
-                rings = [dict(r_kpc=r, max_cell_kpc=.1, vr_kms=0., vr_rms_kms=0., vphi_kms=3.,
-                              sigma_phi_kms=0., centre_hits=0, inward_m_s2=1.e-10,
-                              distinct_cells=64) for r in (1., 2.)]
+                radial = -1. if m == "l" else .5
+                peculiar_force = 1.e-10 if m == "l" else -1.e-13
+                rings = [dict(r_kpc=r, max_cell_kpc=.1, vr_kms=radial, vr_rms_kms=abs(radial),
+                              vphi_kms=3., sigma_phi_kms=0., centre_hits=int(m == "q" and r == 4.),
+                              inward_m_s2=peculiar_force, distinct_cells=64) for r in (1., 2., 4.)]
                 window = dict(step_s=10., steps=100, hours=1000/3600)
                 models[m] = dict(checkpoint=str(snapshot), measured_clock=dict(job=job),
                                  region=dict(active_stars=0, births=0, step=160, aexp=aexp),
@@ -138,14 +141,28 @@ class CommonSnapshotStatusTests(unittest.TestCase):
             result = status(base, "101", "102", "103", accounting)
             self.assertTrue(result["verified"])
             self.assertEqual(result["common_tagged_streaming_samples_proper_kpc"], [])
-            for m, omega in (("l", .315), ("q", .0493)):
+            self.assertEqual(result["common_resolved_gas_radii_proper_kpc"], [1., 2.])
+            for m, omega, radial, peculiar in (("l", .315, -1., 1.e-10), ("q", .0493, .5, -1.e-13)):
                 streaming = result["models"][m]["gas_streaming"]
-                expected = .06736 * (omega / aexp**3 + 1. - omega)**.5
+                h = .06736 * (omega / aexp**3 + 1. - omega)**.5
+                radius = 2.
+                background = radius * 67.36**2 * (omega / (2*aexp**3) - (1. - omega)) / M_PER_KPC
+                hubble_acceleration = (1000. * h)**2 * radius / M_PER_KPC
+                sample = streaming["samples"][1]
                 self.assertEqual(streaming["radial_velocity_frame"], "proper")
-                self.assertAlmostEqual(streaming["hubble_kms_per_kpc"], expected)
-                self.assertAlmostEqual(streaming["samples"][1]["vr_rms_kms"], 2. * expected)
-                self.assertEqual(streaming["samples"][1]["vr_rms_peculiar_kms"], 0.)
-                self.assertEqual(streaming["samples"][1]["vphi_kms"], 3.)
+                self.assertAlmostEqual(streaming["hubble_kms_per_kpc"], h)
+                self.assertAlmostEqual(sample["vr_rms_kms"], radius * h + radial)
+                self.assertEqual(sample["vr_rms_peculiar_kms"], abs(radial))
+                self.assertAlmostEqual(sample["vr_mean_proper_over_hubble"], 1. + radial / (radius * h))
+                self.assertEqual(sample["vphi_kms"], 3.)
+                self.assertEqual(sample["inward_m_s2"], peculiar)
+                self.assertAlmostEqual(sample["background_inward_m_s2"] / background, 1.)
+                self.assertAlmostEqual(sample["relative_gravity_inward_m_s2"] / (peculiar + background), 1.)
+                self.assertAlmostEqual(sample["relative_gravity_inward_over_H2R"],
+                                       (peculiar + background) / hubble_acceleration)
+            q_sample = result["models"]["q"]["gas_streaming"]["samples"][1]
+            self.assertIsNone(q_sample["force_equivalent_speed_kms"])
+            self.assertGreater(q_sample["relative_gravity_inward_m_s2"], 0.)
             info.write_text(info.read_text().replace("67.36", "77.36"))
             with self.assertRaisesRegex(ValueError, "checkpoint header failed checksum"):
                 status(base, "101", "102", "103", accounting)
