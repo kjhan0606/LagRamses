@@ -1,0 +1,25 @@
+test_missing_or_corrupt_counts (test_g451_sf_sampling.SamplingTests.test_missing_or_corrupt_counts) ... ok
+test_no_eligible_gas (test_g451_sf_sampling.SamplingTests.test_no_eligible_gas) ... ok
+test_same_gas_two_event_masses (test_g451_sf_sampling.SamplingTests.test_same_gas_two_event_masses) ... ok
+test_cooling_and_tagged_gas_refinement (test_g451_l13_pair.BirthMaskCoverage.test_cooling_and_tagged_gas_refinement) ... ok
+test_uses_l13_event_mass_and_partitions_dense_cool_gas (test_g451_l13_pair.BirthMaskCoverage.test_uses_l13_event_mass_and_partitions_dense_cool_gas) ... ok
+test_whole_box_and_fixed_region_count_every_level20_cell (test_g451_l13_pair.BirthMaskCoverage.test_whole_box_and_fixed_region_count_every_level20_cell) ... ok
+test_rotation_needs_adjacent_rings_and_a_resolved_stellar_centre (test_g451_l13_pair.ComparisonReadiness.test_rotation_needs_adjacent_rings_and_a_resolved_stellar_centre) ... ok
+test_level_13_mass_classes_and_identity_order (test_g451_l13_pair.InitialLedger.test_level_13_mass_classes_and_identity_order) ... ok
+test_resolution_uses_the_same_stellar_centre_as_rar (test_g451_l13_pair.InitialLedger.test_resolution_uses_the_same_stellar_centre_as_rar) ... ok
+test_independent_measurement_disagreement (test_g451_pair_coverage.RegionCensus.test_independent_measurement_disagreement) ... ok
+test_no_second_cell_pass (test_g451_pair_coverage.RegionCensus.test_no_second_cell_pass) ... ok
+test_wrong_region_or_eligible_count (test_g451_pair_coverage.RegionCensus.test_wrong_region_or_eligible_count) ... ok
+test_empty_and_output_boundary (test_g451_birth_mass.DonorTest.test_empty_and_output_boundary) ... ok
+test_inconsistent_mass (test_g451_birth_mass.DonorTest.test_inconsistent_mass) ... ok
+test_mass_weighted_and_integer_limits (test_g451_birth_mass.DonorTest.test_mass_weighted_and_integer_limits) ... ok
+test_history_across_two_restarts (test_g451_birth_frame.Frame.test_history_across_two_restarts) ... ok
+test_oriented_spin (test_g451_birth_frame.Frame.test_oriented_spin) ... ok
+test_reject_incomplete_or_reused_id (test_g451_birth_frame.Frame.test_reject_incomplete_or_reused_id) ... ok
+test_resample_native_gas (test_g451_birth_frame.Frame.test_resample_native_gas) ... ok
+test_wrap_and_distinct_weights (test_g451_birth_frame.Frame.test_wrap_and_distinct_weights) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.598s
+
+OK

@@ -1,0 +1,10 @@
+test_empty_interval (test_g451_capacity_continuation.AccretionWindowTests.test_empty_interval) ... ok
+test_missing_event (test_g451_capacity_continuation.AccretionWindowTests.test_missing_event) ... ok
+test_qumond_ends_before_dump (test_g451_capacity_continuation.AccretionWindowTests.test_qumond_ends_before_dump) ... ok
+test_tail (test_g451_capacity_continuation.AccretionWindowTests.test_tail) ... ok
+test_unmatched_id (test_g451_capacity_continuation.AccretionWindowTests.test_unmatched_id) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK

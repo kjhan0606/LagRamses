@@ -1,0 +1,190 @@
+{
+  "l": {
+    "parent": {
+      "exact": true,
+      "step": 5,
+      "aexp": 0.027000000000001027,
+      "stars": 111,
+      "sinks": 1,
+      "datasets": 217,
+      "groups": 21,
+      "snapshot_file_bytes": [
+        44342080,
+        44342080
+      ],
+      "layout": [
+        {
+          "stars": 111,
+          "sinks": 1,
+          "step": 5,
+          "peak_particles": 605
+        },
+        {
+          "stars": 111,
+          "sinks": 1,
+          "step": 5,
+          "peak_particles": 605
+        }
+      ]
+    },
+    "child": {
+      "exact": true,
+      "step": 6,
+      "aexp": 0.028000000000001034,
+      "stars": 121,
+      "sinks": 1,
+      "datasets": 217,
+      "groups": 21,
+      "snapshot_file_bytes": [
+        44343200,
+        44343200
+      ],
+      "layout": [
+        {
+          "stars": 121,
+          "sinks": 1,
+          "step": 6,
+          "peak_particles": 616
+        },
+        {
+          "stars": 121,
+          "sinks": 1,
+          "step": 6,
+          "peak_particles": 616
+        }
+      ]
+    },
+    "accretion": {
+      "saved": {
+        "control": 2109,
+        "expanded": 2109,
+        "exact": true,
+        "aligned": true,
+        "differing_rows": 0,
+        "changed_columns": [],
+        "max_symmetric_relative_difference": 0.0
+      },
+      "after_output": {
+        "control": 2109,
+        "expanded": 2109,
+        "exact": true,
+        "aligned": true,
+        "differing_rows": 0,
+        "changed_columns": [],
+        "max_symmetric_relative_difference": 0.0
+      }
+    },
+    "other_events": {
+      "RAR_STELLAR_BIRTH_V1": {
+        "exact": true,
+        "control": 10,
+        "expanded": 10
+      },
+      "RAR_STELLAR_COMMIT_V1": {
+        "exact": true,
+        "control": 111,
+        "expanded": 111
+      },
+      "RAR_AGN_LOCATION_V1": {
+        "exact": true,
+        "control": 2,
+        "expanded": 2
+      }
+    },
+    "full_equality": true
+  },
+  "q": {
+    "parent": {
+      "exact": true,
+      "step": 8,
+      "aexp": 0.020240000000000025,
+      "stars": 65,
+      "sinks": 2,
+      "datasets": 250,
+      "groups": 24,
+      "snapshot_file_bytes": [
+        44616872,
+        44616872
+      ],
+      "layout": [
+        {
+          "stars": 65,
+          "sinks": 2,
+          "step": 8,
+          "peak_particles": 1532
+        },
+        {
+          "stars": 65,
+          "sinks": 2,
+          "step": 8,
+          "peak_particles": 1532
+        }
+      ]
+    },
+    "child": {
+      "exact": true,
+      "step": 12,
+      "aexp": 0.020360000000000024,
+      "stars": 98,
+      "sinks": 2,
+      "datasets": 250,
+      "groups": 24,
+      "snapshot_file_bytes": [
+        44620568,
+        44620568
+      ],
+      "layout": [
+        {
+          "stars": 98,
+          "sinks": 2,
+          "step": 12,
+          "peak_particles": 1565
+        },
+        {
+          "stars": 98,
+          "sinks": 2,
+          "step": 12,
+          "peak_particles": 1565
+        }
+      ]
+    },
+    "accretion": {
+      "saved": {
+        "control": 16872,
+        "expanded": 16872,
+        "exact": true,
+        "aligned": true,
+        "differing_rows": 0,
+        "changed_columns": [],
+        "max_symmetric_relative_difference": 0.0
+      },
+      "after_output": {
+        "control": 0,
+        "expanded": 0,
+        "exact": true,
+        "aligned": true,
+        "differing_rows": 0,
+        "changed_columns": [],
+        "max_symmetric_relative_difference": 0.0
+      }
+    },
+    "other_events": {
+      "RAR_STELLAR_BIRTH_V1": {
+        "exact": true,
+        "control": 33,
+        "expanded": 33
+      },
+      "RAR_STELLAR_COMMIT_V1": {
+        "exact": true,
+        "control": 310,
+        "expanded": 310
+      },
+      "RAR_AGN_LOCATION_V1": {
+        "exact": true,
+        "control": 152,
+        "expanded": 152
+      }
+    },
+    "full_equality": true
+  }
+}
