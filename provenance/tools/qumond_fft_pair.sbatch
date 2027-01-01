@@ -114,5 +114,12 @@ for layout, ranks in (("serial", 1), ("distributed", 4), ("sparse", 4)):
 print(json.dumps(result, indent=2, allow_nan=False))
 PY
 sha256sum --strict --status -c inputs.sha256 parents.sha256
-sha256sum inputs.sha256 compiler.txt geometry.txt freeze result.json */rank_*.log */*.metrics >artifacts.sha256
+# These frozen maps and field dumps are generated anew in this job directory.
+# Keep their identities and compact measurements after the comparison passes.
+files=(gas64.*.bin */gas64.*.out)
+test "${#files[@]}" -eq 41
+sha256sum "${files[@]}" >temporary_fields.sha256
+rm -- "${files[@]}"
+sha256sum inputs.sha256 compiler.txt geometry.txt freeze result.json temporary_fields.sha256 \
+    */rank_*.log */*.metrics >artifacts.sha256
 echo QUMOND_FFT_PAIR_VERIFIED >COMPLETE
