@@ -354,11 +354,12 @@ def resolution_contrast(coarse, fine):
 
 
 def compare(native, projected):
+    """Accept None for intrinsic profiles when projection is unavailable."""
     stage = native["stage"]
-    if projected["stage"] != stage:
+    if projected is not None and projected["stage"] != stage:
         raise ValueError("Projection and native accelerations must use the same epoch")
     usable = streaming_radii_by_model(native)
-    low = dict(reference_gbar_m_s2=G_DAGGER, intervals=[], common_projected_inclinations_deg=[])
+    low = dict(reference_gbar_m_s2=G_DAGGER, native_intervals=[], intervals=[], common_projected_inclinations_deg=[])
     result = dict(stage=stage, status="no_common_stellar_streaming", comparisons=[],
                   common_projected_inclinations_deg=[], outward_low_acceleration=low)
     if not all(usable.values()):
@@ -368,12 +369,15 @@ def compare(native, projected):
     if (radii.ndim != 1 or len(radii) < 2 or not np.isfinite(radii).all() or radii[0] <= 0
             or not np.all(np.diff(radii) > 0) or any(not allowed <= set(radii) for allowed in usable.values())):
         raise ValueError("Invalid native annular support")
-    if (projected["status"] != "evaluated" or not np.array_equal(projected["radii_kpc"], radii)
-            or set(native["models"]) != set(MODELS) or set(projected["models"]) != set(MODELS)):
+    if set(native["models"]) != set(MODELS) or (projected is not None and (
+            projected["status"] != "evaluated" or not np.array_equal(projected["radii_kpc"], radii)
+            or set(projected["models"]) != set(MODELS))):
         raise ValueError("Projection and native accelerations must use the same two radial profiles")
-    branches = {m: list(segments(native["models"][m]["rings"], radii, usable[m], projected["models"][m]["views"],
-                                 check_fit_radius="radial_method" in projected))
-                for m in MODELS}
+    branches = {}
+    for m in MODELS:
+        views = [] if projected is None else projected["models"][m]["views"]
+        branches[m] = list(segments(native["models"][m]["rings"], radii, usable[m], views,
+                                    check_fit_radius=projected is not None and "radial_method" in projected))
     result["eligible_segments"] = {m: len(rows) for m, rows in branches.items()}
     result["fine_overlapping_segment_pairs"] = 0
     for left, right in product(branches["l"], branches["q"]):
@@ -388,10 +392,12 @@ def compare(native, projected):
         samples = {lower, (lower + upper) / 2, upper}
         low_upper = min(upper, np.log10(G_DAGGER))
         inclinations = sorted(left.projected.keys() & right.projected.keys())
-        if lower < low_upper and inclinations and all(np.all(np.diff(row.log_gbar) < 0) for row in (left, right)):
-            low["intervals"].append(dict(segments_proper_kpc=locations,
-                                         gbar_bounds_m_s2=[float(10. ** lower), min(float(10. ** low_upper), G_DAGGER)],
-                                         inclinations_deg=inclinations))
+        if lower < low_upper and all(np.all(np.diff(row.log_gbar) < 0) for row in (left, right)):
+            interval = dict(segments_proper_kpc=locations,
+                            gbar_bounds_m_s2=[float(10. ** lower), min(float(10. ** low_upper), G_DAGGER)])
+            low["native_intervals"].append(interval)
+            if inclinations:
+                low["intervals"].append(dict(interval, inclinations_deg=inclinations))
             samples.update(((lower + low_upper) / 2, low_upper))
         result["comparisons"].append(dict(
             segments_proper_kpc=locations, gbar_bounds_m_s2=[float(10. ** lower), float(10. ** upper)],

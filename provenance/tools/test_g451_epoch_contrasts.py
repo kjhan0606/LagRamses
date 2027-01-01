@@ -1,8 +1,9 @@
 """The two G451 comparisons must be independent, including before the first stars."""
 import json
+import math
 import unittest
 
-from g451_epoch_contrasts import contrasts
+from g451_epoch_contrasts import acceleration_coverage, contrasts
 from g451_sky_rotation import paired_views
 from test_g451_equal_acceleration import reports
 
@@ -55,6 +56,55 @@ class EpochContrasts(unittest.TestCase):
         result = contrasts(native, dict(status="failed", diagnostic="projected_rotation.err"))
         self.assertEqual(result["rotation_shape"]["status"], "native_only")
         self.assertEqual(result["equal_acceleration"]["status"], "projection_failed")
+
+    def test_missing_common_inclination_keeps_intrinsic_interval(self):
+        native, sky = pair([1., 2.], [4., 8.])
+        reference = contrasts(native, sky)["outward_low_acceleration_coverage"]
+        view, = reference["projected"]
+        self.assertEqual(view["inclination_deg"], 60)
+        self.assertEqual(view["bounds_m_s2"], reference["native"]["bounds_m_s2"])
+        for view in sky["models"]["q"]["views"]:
+            view["inclination_deg"] = 45
+        result = contrasts(native, sky)
+        coverage = result["outward_low_acceleration_coverage"]
+        self.assertEqual(coverage["projected"], [])
+        self.assertEqual(coverage["native"], reference["native"])
+        self.assertAlmostEqual(coverage["native"]["width_dex"], math.log10(1.2) - .01)
+        low = result["equal_acceleration"]["outward_low_acceleration"]
+        self.assertFalse(low["intervals"])
+        interval, = low["native_intervals"]
+        self.assertEqual(interval["segments_proper_kpc"], dict(l=[1., 2.], q=[4., 8.]))
+
+    def test_failed_projection_still_measures_intrinsic_contrast(self):
+        native, sky = pair([1., 2.], [4., 8.])
+        expected = contrasts(native, sky)
+        result = contrasts(native, dict(status="failed", diagnostic="projected_rotation.err"))
+        coverage = result["outward_low_acceleration_coverage"]
+        self.assertIsNone(coverage["projected"])
+        self.assertEqual(coverage["native"], expected["outward_low_acceleration_coverage"]["native"])
+        rar = result["equal_acceleration"]
+        self.assertEqual(rar["status"], "projection_failed")
+        trial, = rar["intrinsic_only"]["comparisons"]
+        control, = expected["equal_acceleration"]["comparisons"]
+        for a, b in zip(trial["samples"], control["samples"], strict=True):
+            self.assertEqual(a["q_minus_l_intrinsic_dex"], b["q_minus_l_intrinsic_dex"])
+            self.assertEqual(a["gbar_m_s2"], b["gbar_m_s2"])
+            self.assertFalse(a["q_minus_l_projected_dex"])
+        json.dumps(result, allow_nan=False)
+
+    def test_width_is_a_union_without_filling_gaps(self):
+        spans = [[4.e-12, 1.e-11], [8.e-13, 1.e-12], [2.e-12, 5.e-12],
+                 [3.e-12, 4.e-12], [2.e-12, 5.e-12]]
+        coverage = acceleration_coverage(dict(gbar_bounds_m_s2=s) for s in spans)
+        self.assertEqual(coverage["bounds_m_s2"], [[8.e-13, 1.e-12], [2.e-12, 1.e-11]])
+        self.assertAlmostEqual(coverage["width_dex"], math.log10(6.25))
+
+    def test_native_coverage_requires_decline_and_one_source_window(self):
+        native, sky = pair([1., 2.], [4., 8.], g_q=(-7., -8., -10., -9.))
+        self.assertEqual(contrasts(native, sky)["outward_low_acceleration_coverage"]["native"]["width_dex"], 0)
+        native, sky = pair([1., 2.], [4., 8.])
+        native["models"]["l"]["rings"][0]["source_window"] = "inner"
+        self.assertFalse(contrasts(native, sky)["outward_low_acceleration_coverage"]["native"]["bounds_m_s2"])
 
     def test_mismatched_stage_or_frame_or_support(self):
         native, sky = pair([1., 2.], [4., 8.])

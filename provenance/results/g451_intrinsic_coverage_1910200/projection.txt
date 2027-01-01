@@ -1,0 +1,8 @@
+test_finite_beam_is_reported_separately (test_g451_projection_chain.ProjectionChain.test_finite_beam_is_reported_separately) ... ok
+test_missing_inner_support_does_not_trigger_early_stop (test_g451_projection_chain.ProjectionChain.test_missing_inner_support_does_not_trigger_early_stop) ... ok
+test_null_and_injected_signal (test_g451_projection_chain.ProjectionChain.test_null_and_injected_signal) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.469s
+
+OK
