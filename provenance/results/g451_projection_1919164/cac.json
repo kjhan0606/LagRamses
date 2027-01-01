@@ -1,0 +1,68 @@
+[
+  {
+    "old": "1919098",
+    "name": "rar-g451-l13-z71-plan",
+    "ok": true,
+    "sha": "b083564f531b1070",
+    "verdict": "accepted",
+    "info": [
+      "single_core_job"
+    ],
+    "as_of": "2027-01-01T17:10:36+09:00"
+  },
+  {
+    "old": "1919100",
+    "name": "rar-g451-ic-resolution-z71-register",
+    "ok": true,
+    "sha": "e3502a6dcb40aa7c",
+    "verdict": "accepted",
+    "info": [
+      "single_core_job"
+    ],
+    "as_of": "2027-01-01T17:10:39+09:00"
+  },
+  {
+    "old": "1919102",
+    "name": "rar-g451-ic-resolution-z49-register",
+    "ok": true,
+    "sha": "e3502a6dcb40aa7c",
+    "verdict": "accepted",
+    "info": [
+      "single_core_job"
+    ],
+    "as_of": "2027-01-01T17:10:39+09:00"
+  },
+  {
+    "old": "1919104",
+    "name": "rar-g451-ic-resolution-z39-register",
+    "ok": true,
+    "sha": "e3502a6dcb40aa7c",
+    "verdict": "accepted",
+    "info": [
+      "single_core_job"
+    ],
+    "as_of": "2027-01-01T17:10:39+09:00"
+  },
+  {
+    "old": "1919106",
+    "name": "rar-g451-ic-resolution-z29-register",
+    "ok": true,
+    "sha": "e3502a6dcb40aa7c",
+    "verdict": "accepted",
+    "info": [
+      "single_core_job"
+    ],
+    "as_of": "2027-01-01T17:10:39+09:00"
+  },
+  {
+    "old": "1919108",
+    "name": "rar-g451-ic-resolution-first-rar",
+    "ok": true,
+    "sha": "e3502a6dcb40aa7c",
+    "verdict": "accepted",
+    "info": [
+      "single_core_job"
+    ],
+    "as_of": "2027-01-01T17:10:39+09:00"
+  }
+]

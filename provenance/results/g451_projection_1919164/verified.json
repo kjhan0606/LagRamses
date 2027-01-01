@@ -1,0 +1,31 @@
+{
+  "verified_at": "2027-01-01T17:18:00.078900+09:00",
+  "retired_before_running": 6,
+  "replaced_controllers": 6,
+  "unchanged_jobs": [
+    "1914121",
+    "1914122",
+    "1915476",
+    "1915477",
+    "1915730",
+    "1919092",
+    "1919094",
+    "1919096"
+  ],
+  "arguments_and_dependencies_checked": true,
+  "l13_writers": {
+    "1915476": [
+      "PENDING",
+      "Priority",
+      "(null)",
+      "N/A"
+    ],
+    "1915477": [
+      "PENDING",
+      "Priority",
+      "(null)",
+      "N/A"
+    ]
+  },
+  "revision": "9e28bb3343e72468689a06d2b72d87ec1c22bb43"
+}

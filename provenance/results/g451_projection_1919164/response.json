@@ -1,0 +1,156 @@
+{
+  "controls": [
+    {
+      "speed_ratio": 1.0,
+      "injected_dex": 0.0,
+      "annular": {
+        "decision": "outward_low_acceleration",
+        "samples": 18,
+        "inclinations": [
+          45,
+          60,
+          75
+        ],
+        "ranges_dex": [
+          0.3521825181113609,
+          0.3521825181113645
+        ]
+      },
+      "at_radius": {
+        "decision": "outward_low_acceleration",
+        "samples": 18,
+        "inclinations": [
+          45,
+          60,
+          75
+        ],
+        "ranges_dex": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "speed_ratio": 1.12,
+      "injected_dex": 0.0984360453403633,
+      "annular": {
+        "decision": "outward_low_acceleration",
+        "samples": 18,
+        "inclinations": [
+          45,
+          60,
+          75
+        ],
+        "ranges_dex": [
+          0.4506185634517248,
+          0.4506185634517266
+        ]
+      },
+      "at_radius": {
+        "decision": "outward_low_acceleration",
+        "samples": 18,
+        "inclinations": [
+          45,
+          60,
+          75
+        ],
+        "ranges_dex": [
+          0.09843604534036388,
+          0.09843604534036388
+        ]
+      }
+    }
+  ],
+  "gap": {
+    "decision": "no_matched_projection",
+    "samples": 0,
+    "inclinations": [],
+    "ranges_dex": null
+  },
+  "beam_null": [
+    {
+      "fwhm_kpc": 0.0,
+      "decision": "outward_low_acceleration",
+      "samples": 6,
+      "inclinations": [
+        60
+      ],
+      "ranges_dex": [
+        0.0004537128605299756,
+        0.005239110754319043
+      ],
+      "pixelization_dex": [
+        0.0004537128605299756,
+        0.005239110754319043
+      ],
+      "gaussian_smoothing_dex": [
+        0.0,
+        0.0
+      ],
+      "sightline_selection_dex": [
+        0.0,
+        0.0
+      ],
+      "total_change_dex": [
+        0.0004537128605299756,
+        0.005239110754319043
+      ]
+    },
+    {
+      "fwhm_kpc": 0.5,
+      "decision": "outward_low_acceleration",
+      "samples": 6,
+      "inclinations": [
+        60
+      ],
+      "ranges_dex": [
+        -0.011255236738298535,
+        0.10338786886853768
+      ],
+      "pixelization_dex": [
+        0.0004537128605299756,
+        0.005239110754319043
+      ],
+      "gaussian_smoothing_dex": [
+        -0.013085635400759799,
+        0.09814875811421864
+      ],
+      "sightline_selection_dex": [
+        0.0,
+        0.0
+      ],
+      "total_change_dex": [
+        -0.011255236738298535,
+        0.10338786886853768
+      ]
+    },
+    {
+      "fwhm_kpc": 1.0,
+      "decision": "outward_low_acceleration",
+      "samples": 6,
+      "inclinations": [
+        60
+      ],
+      "ranges_dex": [
+        0.025736215417172303,
+        0.12979812490383047
+      ],
+      "pixelization_dex": [
+        0.0004537128605299756,
+        0.005239110754319043
+      ],
+      "gaussian_smoothing_dex": [
+        0.02390581675471104,
+        0.12455901414951143
+      ],
+      "sightline_selection_dex": [
+        0.0,
+        0.0
+      ],
+      "total_change_dex": [
+        0.025736215417172303,
+        0.12979812490383047
+      ]
+    }
+  ]
+}
