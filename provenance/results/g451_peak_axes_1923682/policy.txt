@@ -1,0 +1,1 @@
+Read two G451 snapshots. Record only small force tables and logs. No new snapshots or backups.
