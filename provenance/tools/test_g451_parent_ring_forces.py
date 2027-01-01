@@ -34,9 +34,9 @@ class ParentRingTests(unittest.TestCase):
         positions = np.array([[.91, .43, .42], [.79, .43, .42], [.03, .43, .42]])
         radial = np.array([[[-1., 0., 0.], [1., 0., 0.]]])
         geometry = {"test": (positions, radial)}
-        full, _ = solve_samples(total, 64., geometry)
-        inside, _ = solve_samples(total-exterior, 64., geometry)
-        outside, _ = solve_samples(exterior, 64., geometry)
+        full, _ = solve_samples(total, 4.e-22, geometry)
+        inside, _ = solve_samples(total-exterior, 4.e-22, geometry)
+        outside, _ = solve_samples(exterior, 4.e-22, geometry)
         native = [dict(radius_physical_kpc=8., inward_force_median_m_s2=0.,
                        cell_width_physical_min_median_max_kpc=[1., 2., 3.],
                        azimuths_in_center_leaf=0, distinct_leaf_cells=2)]

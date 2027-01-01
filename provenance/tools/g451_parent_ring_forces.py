@@ -5,14 +5,15 @@ import os
 from pathlib import Path
 import sys
 
+import h5py
 import numpy as np
 from scipy.fft import set_workers
 from scipy.ndimage import map_coordinates
 
-from analyze_qumond_spherical_reference import A0_CGS, G_CGS
+from analyze_qumond_spherical_reference import A0_CGS
 from g451_ring_environment import AZIMUTHS, SITES, exterior_contrast, load_parent
 from peak_uniform_force import forces
-from ramses_snapshot_units import MSUN_G, M_PER_KPC
+from ramses_snapshot_units import M_PER_KPC, physical_units
 from rar_zoom_ring_forces import measure, ring_directions
 
 RADII = np.array([1., 2., 4., 8., 12., 16.])
@@ -28,13 +29,20 @@ def project(field, points_box, radial):
     return -np.sum(offset * radial, axis=-1)
 
 
-def solve_samples(contrast, box_kpc, geometry):
+def parent_poisson_scale(snapshot):
+    """Convert mass per unit-box volume to the executable's Poisson source in SI."""
+    with h5py.File(snapshot, "r") as handle:
+        header = handle["header"].attrs
+        a, box, h0, om = (float(header[key].item()) for key in ("aexp", "boxlen_ini", "h0", "omega_m"))
+    units = physical_units(snapshot, a, box, h0, om)
+    acceleration_unit = units.box_kpc*M_PER_KPC / units.time_seconds**2
+    return 1.5 * om * a * acceleration_unit / units.mass_msun
+
+
+def solve_samples(contrast, poisson_scale, geometry):
     """Use the face-based QUMOND source and sample both fields in SI units."""
-    n = len(contrast)
-    # The potential is divided by the box length before differencing in a unit box.
-    # The source and the returned acceleration therefore both have units of m/s^2.
-    factor = 4*np.pi * G_CGS * MSUN_G * 1.e-6 * n**3 / (box_kpc*M_PER_KPC)**2
-    rhs = contrast * factor
+    # The unit-box density contrast is mass contrast divided by cell volume.
+    rhs = contrast * (poisson_scale * len(contrast)**3)
     rhs -= rhs.mean()
     newton, qumond, err_n, err_q = forces(rhs, A0_SI)
     result = {site: dict(newtonian=project(newton, *points), qumond=project(qumond, *points))
@@ -99,9 +107,10 @@ def compare(snapshot, state, old, frames, refinement):
     np.testing.assert_allclose(mass.sum(), old["parent_gas_mass_msun"], rtol=1.e-10, atol=0)
     samples, natives = site_geometry(snapshot, box_kpc, frames, old["sites"])
     spacing = box_kpc/len(mass)
+    poisson_scale = parent_poisson_scale(snapshot)
     mean = mass.mean()
     print(f"Solving the full {len(mass)}^3 parent", file=sys.stderr, flush=True)
-    full, residual = solve_samples(mass-mean, box_kpc, samples)
+    full, residual = solve_samples(mass-mean, poisson_scale, samples)
     sites = {}
     for name in SITES:
         ref = old["sites"][name]["layouts"]["base"]
@@ -111,11 +120,11 @@ def compare(snapshot, state, old, frames, refinement):
         np.testing.assert_allclose(inside_mass, ref["cutout_gas_mass_msun"], rtol=1.e-10, atol=0)
         geometry = {name: samples[name]}
         print(f"Splitting the {len(mass)}^3 parent at {name}", file=sys.stderr, flush=True)
-        outside, outside_residual = solve_samples(contrast, box_kpc, geometry)
+        outside, outside_residual = solve_samples(contrast, poisson_scale, geometry)
         interior = mass-mean
         interior -= contrast
         del contrast
-        inside, inside_residual = solve_samples(interior, box_kpc, geometry)
+        inside, inside_residual = solve_samples(interior, poisson_scale, geometry)
         del interior
         earlier = {r["radius_proper_kpc"]: r for r in ref["rings"]}
         rows, closure = ring_table(full[name], inside[name], outside[name], natives[name], spacing, earlier)
@@ -123,7 +132,8 @@ def compare(snapshot, state, old, frames, refinement):
                            cutout_gas_mass_msun=inside_mass, exterior_residual=outside_residual,
                            interior_residual=inside_residual, newtonian_linearity_max_m_s2=closure,
                            rings=rows)
-    return dict(cells=len(mass), cell_proper_kpc=spacing, full_residual=residual, sites=sites)
+    return dict(cells=len(mass), cell_proper_kpc=spacing, poisson_scale=poisson_scale,
+                full_residual=residual, sites=sites)
 
 
 def main():
