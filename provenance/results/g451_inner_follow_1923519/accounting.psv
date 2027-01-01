@@ -1,0 +1,4 @@
+JobID|JobName|State|ReqCPUS|ReqMem|Timelimit|SubmitLine
+1923299|rar-g451-z39-pair-pipeline|PENDING|2|10G|00:30:00|sbatch --parsable --hold --kill-on-invalid-dep=yes --job-name=rar-g451-z39-pair-pipeline --dependency=afterok:1913267 --partition=normal,normal1,normal2 g451_pair_pipeline.sbatch e7331a8325078fe6eef3141507d146ec789888ad z39 1913267 1910324 1890162 fde0fee293469be4982a24d99b1214a50b88779d 1913546
+1923425|rar-g451-translate39|PENDING|2|3G|00:05:00|sbatch --parsable --job-name=rar-g451-translate39 --dependency=afterok:1923299 --kill-on-invalid-dep=yes g451_translated_mass.sbatch d46e4348a25e2a87518ed7e7507a6da70b470ad6 z39
+1923519|rar-g451-inner39|PENDING|2|2G|00:05:00|sbatch --parsable --dependency=afterok:1923425 --kill-on-invalid-dep=yes g451_inner_follow.sbatch 1b7c49b7b8ca2c60fc3666e864aa2a04734749c8

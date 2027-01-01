@@ -1,0 +1,12 @@
+test_bad_cell (__main__.Checks.test_bad_cell) ... ok
+test_denominator (__main__.Checks.test_denominator) ... ok
+test_epoch (__main__.Checks.test_epoch) ... ok
+test_excluded_control (__main__.Checks.test_excluded_control) ... ok
+test_membership (__main__.Checks.test_membership) ... ok
+test_pair_history (__main__.Checks.test_pair_history) ... ok
+test_repeated_control (__main__.Checks.test_repeated_control) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.006s
+
+OK
