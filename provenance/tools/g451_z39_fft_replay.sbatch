@@ -28,18 +28,48 @@ test ! -e "$build/FAILED"
 test ! -e "$prior/FAILED"
 python=/home/kjhan/miniconda3/bin/python
 checkpoint=output_00005/data_00005.h5
-arms=(reference_first shared_first shared_second reference_second)
+case "$mode" in
+    stage|run)
+        variant=shared label=fft description="shared FFT"
+        reference=$prior/ramses_final3d
+        ;;
+    stage-remap|run-remap)
+        variant=remap label=remap description="remapped initial guesses"
+        objects=$base/analysis/g451_birth_sync_1916390
+        release=$base/builds/g451_l13_q_birth_sync_1916390
+        reference=$release/ramses_final3d
+        grep -Fxq G451_L13_Q_BIRTH_SYNC_BINARY_VERIFIED "$release/COMPLETE"
+        grep -Fxq G451_QUMOND_BIRTH_SYNC_VERIFIED "$objects/COMPLETE"
+        grep -Fxq 'G451_Z39_VERIFIED q' "$prior/COMPLETE"
+        grep -Fxq G451_Q39_FIXED_RESTART_VERIFIED "$reader/COMPLETE"
+        (cd "$release"; sha256sum --strict --status -c <(show g451_l13_q_birth_sync.sha256))
+        cmp "$reference" "$objects/source/bin/ramses_final3d"
+        ;;
+    *) exit 2 ;;
+esac
+arms=(reference_first "${variant}_first" "${variant}_second" reference_second)
 
-if [[ $mode == stage ]]; then
+if [[ $mode == stage* ]]; then
     [[ $# == 2 ]]
     free=$(df -B1 --output=avail "$base" | tail -1)
     (( free > 4*1024**3 ))
-    out=$(mktemp -d "$base/analysis/g451_z39_fft_replay_XXXXXXXX")
+    out=$(mktemp -d "$base/analysis/g451_z39_${label}_replay_XXXXXXXX")
     cd "$out"
     trap 'echo "$LINENO" >STAGE_FAILED' ERR
     cp "$0" job.sbatch
     echo "$rev" >revision.txt
-    for name in g451_z39_fft_replay.py g451_regrid.py g451_fft_pair_native.patch; do
+    if [[ $variant == remap ]]; then
+        # Apply only the previously tested guess change to the released source.
+        runtime=patch/lagRamses/qumond_composite_runtime.f90
+        git -C "$repo" diff --full-index 057190887c8c7136747de8c7921b309fee187268 \
+            e4532378abb3bf406c91f917555967034d1e86bf -- "$runtime" >remap.patch
+        patch --batch --fuzz=0 -o candidate.f90 "$objects/source/$runtime" <remap.patch
+        cmp candidate.f90 <(git -C "$repo" show "9fb9539eafc49250d8e8631792329065df0e87a6:$runtime")
+        echo "44ddbb926e5c6c2e2c770c4f84339779604cf3d501d76fc0835f467639434300  candidate.f90" | sha256sum --strict --status -c -
+    else
+        show g451_fft_pair_native.patch >g451_fft_pair_native.patch
+    fi
+    for name in g451_z39_fft_replay.py g451_regrid.py; do
         show "$name" >"$name"
     done
     cp "$reader/zoom_hydro_runtime.sh" .
@@ -58,6 +88,18 @@ b88952ec6c89263dd3ee22a1ccdd1c5172dc2f28dcd7a03b87e70f15bdd7c9c3  $prior/artifac
 e6f09d99c805e903500d65cdf4cadf00401321b6b7e5531704f45fd254e19f8d  $build/artifacts.sha256
 c17cac5ea29321c51799d132f23348ae055f09437dea171d479e34670dba9d8d  $compiler_source/artifacts.sha256
 EOF_PARENTS
+    if [[ $variant == remap ]]; then
+        cat >>parents.sha256 <<EOF_RELEASE
+20b7828f3bcee5c8607713f48d3965179d733835d833efc4ec6f2aca9dce9fb5  $objects/candidate.sha256
+71218bc98d2fa10d43699d5270702e182d93447f52f2bf5729e94f2354dc97bc  $objects/unchanged_objects.sha256
+03c328060a8fd1c8767f59e372a0c91a165e10a954a84580c9a0a2c95e8dde04  $objects/qumond_composite_runtime.compile
+68cb32dbbec0f8b112d17df1811b3c743c9add30d9ac3432cedf1b8f05a33791  $objects/link.txt
+06fd86358aee0cedf65bf5f5f63918ef707a02c924bfe7b1024637b3a940bcc2  $objects/source/patch/lagRamses/amr_index.h
+d2b6c33240f76ea7a076a7017afca6887be216ed17fe9c665398657aef66f9b7  $objects/compiler.txt
+965bf0685e7b4963a37e951639bc95ddaa8c40ac9777a64c7db9d6160fc5ffe3  $reference
+EOF_RELEASE
+        (cd "$objects"; sha256sum --strict --status -c candidate.sha256)
+    fi
     sha256sum --strict --status -c parents.sha256
     test "$(stat -Lc %s "$prior/$checkpoint")" = 10883748248
     sed 's/^ nstepmax=781$/ nstepmax=782/' "$reader/effective.nml" >effective.nml
@@ -65,23 +107,27 @@ EOF_PARENTS
     for setting in nrestart=5 nstepmax=782 noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 \
         fbackup=1000000000 cosmo=.true. hydro=.true. poisson=.true. pic=.true. use_mond=.true. use_fftw=.true. \
         abort_on_mg_nonconvergence=.true. sink_AGN=.true. smbh=.true. agn=.true. cooling=.true. metal=.true. \
+        levelmin=8 levelmax=20 nremap=0 nsubcycle=13*1 ngridtot=40000000 nparttot=4194304 \
+        omega_m=0.0493017 omega_b=0.0493017 omega_l=0.9506983 h0=67.36 maxiter_fine=100 \
+        'informat="hdf5"' gamma=1.6666666666666667 eps_star=0.01 haardt_madau=.true. \
         "riemann='llf'" slope_type=9 rt=.false. "radiation_transport='none'" dust_mass_enabled=.false.; do
         grep -Fxq "$setting" <(sed 's/^ *//' effective.nml)
     done
     printf '%s\n' \
         "Replays of three steps starting at G451 QUMOND step 779, redshift 39 on 64 MPI ranks." \
-        "Four arms in reference, shared FFT, shared FFT, reference order on the same allocation." \
+        "Four arms in reference, $description, $description, reference order on the same allocation." \
         "Effective input: $out/effective.nml. Existing input checkpoint: $prior/$checkpoint." \
         "noutput=1 at unreachable aout=1.1, tout=1e100, foutput=fbackup=1e9." \
         "New snapshots and backups: 0. Reserved working space: 4 GiB. Free bytes: $free." >policy.txt
     sha256sum job.sbatch revision.txt parents.sha256 policy.txt effective.nml *.py *.patch \
         parent_cells.csv.gz zoom_hydro_runtime.sh >inputs.sha256
+    if [[ $variant == remap ]]; then sha256sum candidate.f90 >>inputs.sha256; fi
     cat policy.txt
     printf '%s\n' "$out"
     exit 0
 fi
 
-[[ $mode == run && $# == 3 && $3 =~ ^/gpfs/kjhan/RAR_QUMOND/analysis/g451_z39_fft_replay_[A-Za-z0-9]{8}$ ]]
+[[ $mode == run* && $# == 3 && $3 =~ ^/gpfs/kjhan/RAR_QUMOND/analysis/g451_z39_${label}_replay_[A-Za-z0-9]{8}$ ]]
 [[ $SLURM_NTASKS == 64 && $SLURM_CPUS_PER_TASK == 1 && $SLURM_MEM_PER_CPU == 6144 ]]
 root=$3
 cd "$root"
@@ -94,34 +140,57 @@ sha256sum --strict --status -c inputs.sha256 parents.sha256
 (cd "$prior"; sha256sum --strict --status -c checkpoint.sha256)
 (cd "$reader"; grep -E '  ssp/' inputs.sha256 | sha256sum --strict --status -c -)
 stat -Lc '%d %i %s %y %z' "$prior/$checkpoint" >checkpoint_identity.before
-(cd "$build"; sha256sum --strict --status -c artifacts.sha256 unchanged.sha256 binary.sha256)
-cmp "$prior/ramses_final3d" "$build/source/bin/ramses_final3d"
 mkdir -p source/bin source/patch/lagRamses
-cp "$build/source/bin/"*.{o,mod} source/bin/
 src=source/patch/lagRamses
-cp "$compiler_source/$src/"{amr_index.h,qumond_composite.f90,qumond_composite_runtime.f90} "$src/"
-cp "$build/link.txt" .
-grep -Ev 'source/bin/(qumond_composite|qumond_composite_runtime)\.(o|mod)$' "$build/unchanged.sha256" >unchanged.sha256
-grep 'source/bin/restore_hdf5\.o$' "$build/binary.sha256" >>unchanged.sha256
-sha256sum --strict --status -c unchanged.sha256
-for name in qumond_composite qumond_composite_runtime; do
-    grep "^mpiifx .* -c ../patch/lagRamses/$name.f90 -o $name.o$" "$compiler_source/make.log" >>compile.txt
-done
-test "$(wc -l <compile.txt)" = 2
-sha256sum "$src/"* compile.txt link.txt unchanged.sha256 >build_inputs.sha256
-patch --batch --fuzz=0 -d source -p1 <g451_fft_pair_native.patch >patch.log
 model=q out=$root
 source zoom_hydro_runtime.sh
 mpiifx --version >compiler.txt
-cmp "$build/compiler.txt" compiler.txt
-read -ra link <link.txt
-(cd source/bin
- while read -ra compile; do "${compile[@]}"; done <../../compile.txt
- "${link[@]}") >build.log 2>&1
-sha256sum --strict --status -c unchanged.sha256
-grep -aq RAR_QUMOND_FFT_SETUP_V1 source/bin/ramses_final3d
-sha256sum "$prior/ramses_final3d" source/bin/ramses_final3d source/bin/{qumond_composite,qumond_composite_runtime}.{o,mod} \
-    "$src/"*.f90 >binaries.sha256
+if [[ $variant == remap ]]; then
+    (cd "$objects"; sha256sum --strict --status -c candidate.sha256)
+    cmp "$objects/compiler.txt" compiler.txt
+    cp "$objects/source/bin/"*.{o,mod} source/bin/
+    cp "$objects/$src/amr_index.h" "$src/"
+    cp candidate.f90 "$src/qumond_composite_runtime.f90"
+    cp "$objects/link.txt" .
+    cp "$objects/qumond_composite_runtime.compile" compile.txt
+    cp "$objects/unchanged_objects.sha256" unchanged.sha256
+    (cd source/bin; sha256sum --strict --status -c ../../unchanged.sha256)
+    sha256sum "$src/"* compile.txt link.txt unchanged.sha256 >build_inputs.sha256
+    read -ra compile <compile.txt
+    read -ra link <link.txt
+    (cd source/bin; "${compile[@]}"; "${link[@]}") >build.log 2>&1
+    (cd source/bin; sha256sum --strict --status -c ../../unchanged.sha256)
+    for marker in RAR_QUMOND_REGRID_GAS_HISTORY_V1 RAR_QUMOND_REGRID_SECANT_V1 RAR_QUMOND_REGRID_GUESS_V1; do
+        grep -aq "$marker" source/bin/ramses_final3d
+        if grep -aq "$marker" "$reference"; then exit 1; fi
+    done
+    sha256sum "$reference" source/bin/ramses_final3d source/bin/qumond_composite_runtime.{o,mod} \
+        "$src/"*.f90 >binaries.sha256
+else
+    (cd "$build"; sha256sum --strict --status -c artifacts.sha256 unchanged.sha256 binary.sha256)
+    cmp "$prior/ramses_final3d" "$build/source/bin/ramses_final3d"
+    cp "$build/source/bin/"*.{o,mod} source/bin/
+    cp "$compiler_source/$src/"{amr_index.h,qumond_composite.f90,qumond_composite_runtime.f90} "$src/"
+    cp "$build/link.txt" .
+    grep -Ev 'source/bin/(qumond_composite|qumond_composite_runtime)\.(o|mod)$' "$build/unchanged.sha256" >unchanged.sha256
+    grep 'source/bin/restore_hdf5\.o$' "$build/binary.sha256" >>unchanged.sha256
+    sha256sum --strict --status -c unchanged.sha256
+    for name in qumond_composite qumond_composite_runtime; do
+        grep "^mpiifx .* -c ../patch/lagRamses/$name.f90 -o $name.o$" "$compiler_source/make.log" >>compile.txt
+    done
+    test "$(wc -l <compile.txt)" = 2
+    sha256sum "$src/"* compile.txt link.txt unchanged.sha256 >build_inputs.sha256
+    patch --batch --fuzz=0 -d source -p1 <g451_fft_pair_native.patch >patch.log
+    cmp "$build/compiler.txt" compiler.txt
+    read -ra link <link.txt
+    (cd source/bin
+     while read -ra compile; do "${compile[@]}"; done <../../compile.txt
+     "${link[@]}") >build.log 2>&1
+    sha256sum --strict --status -c unchanged.sha256
+    grep -aq RAR_QUMOND_FFT_SETUP_V1 source/bin/ramses_final3d
+    sha256sum "$prior/ramses_final3d" source/bin/ramses_final3d source/bin/{qumond_composite,qumond_composite_runtime}.{o,mod} \
+        "$src/"*.f90 >binaries.sha256
+fi
 
 scontrol show hostnames "$SLURM_JOB_NODELIST" >hosts.txt
 for arm in "${arms[@]}"; do
@@ -138,15 +207,22 @@ for arm in "${arms[@]}"; do
     source ../zoom_hydro_runtime.sh
     export RAR_HDF5_PRESERVE_HILBERT=1 RAR_STELLAR_BIRTH_LEDGER=1
     export RAR_QUMOND_GUESS_SAMPLE=1 RAR_QUMOND_GMRES_PROFILE=1
-    exe=$prior/ramses_final3d
-    if [[ $arm == shared_* ]]; then exe=$root/source/bin/ramses_final3d; fi
+    exe=$reference
+    if [[ $arm == "${variant}_"* ]]; then
+        exe=$root/source/bin/ramses_final3d
+        if [[ $variant == remap ]]; then
+            export RAR_QUMOND_REGRID_GUESS=1 RAR_QUMOND_REGRID_SECANT=1 RAR_QUMOND_REGRID_GAS_HISTORY=1
+        fi
+    fi
+    env | grep '^RAR_' | sort >runtime.txt
+    export placement_label=${label^^}
     ldd "$exe" >libraries.txt
     if grep -Fq 'not found' libraries.txt; then exit 1; fi
     TIMEFORMAT='%3R'
     { time srun --mpi=pmi2 --cpu-bind=cores --distribution=block:block --kill-on-bad-exit=1 \
         --output=rank_%t.log --error=rank_%t.log bash -c '
             mask=$(sed -n "s/^Cpus_allowed_list:[[:space:]]*//p" /proc/self/status)
-            printf "G451_FFT_CPU_PLACEMENT_V1 %s %s %s\n" "$(hostname -s)" "$SLURM_PROCID" "$mask"
+            printf "G451_${placement_label}_CPU_PLACEMENT_V1 %s %s %s\n" "$(hostname -s)" "$SLURM_PROCID" "$mask"
             exec "$@"
         ' replay "$exe" effective.nml </dev/null; } >launcher.log 2>timing.txt
     shopt -s nullglob
@@ -156,14 +232,14 @@ for arm in "${arms[@]}"; do
     if grep -Eiq 'ERROR:|FATAL:|did not converge|failed to converge|NaN/Inf detected|MPI_ABORT|godunov[+]sync lev=|Too many iterations in solve_cooling|ERROR in solve_cooling|NaN_CHK.*= *[1-9]|neg_cells= *[1-9]' "${logs[@]}"; then
         exit 1
     fi
-    sha256sum "${logs[@]}" launcher.log timing.txt >logs.sha256
+    sha256sum "${logs[@]}" launcher.log timing.txt runtime.txt >logs.sha256
 )
 done
-env -u LD_LIBRARY_PATH OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 "$python" -sB \
-    g451_z39_fft_replay.py . >comparison.json
+env -u LD_LIBRARY_PATH -u PYTHONPATH OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 "$python" -sB \
+    g451_z39_fft_replay.py . "$variant" >comparison.json
 sha256sum --strict --status -c inputs.sha256 parents.sha256 binaries.sha256
 stat -Lc '%d %i %s %y %z' "$prior/$checkpoint" >checkpoint_identity.after
 cmp checkpoint_identity.before checkpoint_identity.after
 sha256sum inputs.sha256 parents.sha256 build_inputs.sha256 compiler.txt compile.txt link.txt \
     binaries.sha256 hosts.txt checkpoint_identity.{before,after} claimed/jobid */logs.sha256 comparison.json >artifacts.sha256
-echo G451_Z39_FFT_REPLAY_VERIFIED >COMPLETE
+echo "G451_Z39_${label^^}_REPLAY_VERIFIED" >COMPLETE
