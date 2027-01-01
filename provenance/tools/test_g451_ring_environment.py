@@ -1,13 +1,41 @@
 """Check the periodic cutout mask and the controlled QUMOND field change."""
+from pathlib import Path
+import tempfile
 import unittest
 
+import h5py
 import numpy as np
 
-from g451_ring_environment import exterior_contrast, exterior_vectors
+from g451_ring_environment import exterior_contrast, exterior_vectors, load_parent
 from rar_zoom_source import point_forces
 
 
 class RingEnvironmentTests(unittest.TestCase):
+    def test_baryon_cosmology_with_rounded_initial_matter_density(self):
+        state = dict(step=621, active_stars=0, aexp=.02)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "snapshot.h5"
+            with h5py.File(path, "w") as handle:
+                handle.create_group("header").attrs.update(
+                    omega_m=float(np.float32(.0493017)), omega_b=.0493017, aexp=state["aexp"],
+                    boxlen_ini=25., h0=67.5, boxlen=1., nboundary=0, levelmin=1, nlevelmax=1,
+                    qumond_force_enabled=1, nstep_coarse=621, qumond_source_generation=621,
+                )
+                handle["particles/mass"] = np.empty(0)
+                handle.create_group("sinks").attrs["nsink"] = 0
+                handle["hydro/level_1/uold_1"] = np.ones(8)
+                amr = handle.create_group("amr/level_1")
+                amr["son_flag"] = np.zeros(8, dtype=int)
+                for i in range(1, 4):
+                    amr[f"xg_{i}"] = [.5]
+            mass, level, _ = load_parent(path, state)
+            self.assertEqual(level, 1)
+            self.assertTrue(np.all(mass > 0))
+            with h5py.File(path, "r+") as handle:
+                handle["header"].attrs["omega_m"] = .3
+            with self.assertRaisesRegex(ValueError, "gas only"):
+                load_parent(path, state)
+
     def test_complement_wraps_and_uses_parent_mean(self):
         n = 16
         mass = np.full((n, n, n), 7.)

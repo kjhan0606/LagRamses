@@ -51,7 +51,7 @@ def load_parent(snapshot, state):
                 or h["nboundary"].item() != 0 or h["nstep_coarse"].item() != state["step"]
                 or h["qumond_source_generation"].item() != state["step"]
                 or handle["particles"]["mass"].size or handle["sinks"].attrs["nsink"].item()
-                or state["active_stars"] or not np.isclose(om, ob, rtol=1.e-8, atol=0)):
+                or state["active_stars"] or not np.isclose(om, ob, rtol=1.e-6, atol=0)):
             raise ValueError("Expected the verified periodic QUMOND checkpoint with gas only")
         np.testing.assert_allclose(a, state["aexp"], rtol=1.e-12, atol=0)
         units = physical_units(snapshot, a, box, h0, om)
