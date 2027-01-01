@@ -1,0 +1,3 @@
+{"fixture_job": 601, "input_planner": 92, "dependency": "afterok:601:93", "command_args": ["register-z71", "88", "91", "93"], "marker": "G451_IC_RESOLUTION_Z71_FOLLOWS_RESTART"}
+{"fixture_job": 602, "input_planner": 93, "dependency": "afterok:602", "command_args": ["register-z71", "88", "91", "94"], "marker": "G451_IC_RESOLUTION_Z71_FOLLOWS_RESTART"}
+{"fixture_job": 603, "input_planner": 94, "dependency": "afterok:603:501:502", "command_args": ["compare-z71", "88", "201", "202", "501", "502"], "marker": "G451_IC_RESOLUTION_Z71_SUBMITTED"}
