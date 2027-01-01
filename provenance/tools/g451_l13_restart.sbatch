@@ -212,21 +212,34 @@ PY
         sha256sum job.sbatch revision.txt parents.sha256 prerequisites.psv z71-jobs.txt planner.txt >artifacts.sha256
         echo G451_L12_Z49_PLANNER_SUBMITTED >COMPLETE
         ;;
-    plan-l12-z49|plan-l12-z49-continue)
+    plan-l12-z49|plan-l12-z49-continue|plan-l12-z39|plan-l12-z39-continue)
         [[ $# == 6 && $3 =~ ^[1-9][0-9]*$ && $4 =~ ^[1-9][0-9]*$ && $5 =~ ^[1-9][0-9]*$ && $4 != "$5" && $6 =~ ^[1-9][0-9]*$ ]]
         stage=$3 left=$4 right=$5 origin=$6
-        previous=z71
-        if [[ $mode == plan-l12-z49-continue ]]; then previous=z49-part; fi
+        goal=${mode#plan-l12-}
+        goal=${goal%-continue}
+        case $goal in
+            z49) origin_epoch=z71 ;;
+            z39) origin_epoch=z49 ;;
+        esac
+        previous=$origin_epoch
+        if [[ $mode == *-continue ]]; then previous=$goal-part; fi
         staged=$base/initial_conditions/g451_reader_inputs_$stage
-        low=$base/analysis/g451_l12_z71_plan_$origin
-        out=$base/analysis/g451_l12_z49_plan_$SLURM_JOB_ID
+        low=$base/analysis/g451_l12_${origin_epoch}_plan_$origin
+        out=$base/analysis/g451_l12_${goal}_plan_$SLURM_JOB_ID
         init
         verify "$staged" G451_PAIRED_READER_INPUTS_VERIFIED
-        verify "$low" G451_L12_Z71_RUNS_SUBMITTED
+        verify "$low" "G451_L12_${origin_epoch^^}_RUNS_SUBMITTED"
         grep -Fxq "$(sha256sum "$staged/artifacts.sha256")" "$low/parents.sha256"
         sha256sum "$staged/artifacts.sha256" "$low/artifacts.sha256" >parents.sha256
         verify_reference z59
         verify_reference z49
+        accounts=$left,$right,1804770,1804769,1804836,1804835
+        if [[ $goal == z39 ]]; then
+            llf=$base/runs/g451_z39_q_1910324
+            verify "$llf" 'G451_Z39_VERIFIED q'
+            sha256sum "$llf"/{artifacts.sha256,summary.json,policy.json} >>parents.sha256
+            accounts+=,1910324
+        fi
         modules
         for spec in "l:$left:1802556" "q:$right:1802555"; do
             IFS=: read -r model id reference <<<"$spec"
@@ -235,7 +248,7 @@ PY
             sha256sum "$old/artifacts.sha256" >>parents.sha256
             ancestry=$(py g451_l13_history.py "$base/runs" "$previous" "$model" "$id" 12)
             descendant=
-            saw_z71=no
+            saw_origin=no
             {
                 read -r number
                 [[ $number =~ ^[1-9][0-9]*$ && $number -ge 2 ]]
@@ -244,26 +257,26 @@ PY
                     if [[ -n $descendant ]]; then
                         grep -Fxq "$(sha256sum "$run/checkpoint.sha256")" "$descendant/inputs.sha256"
                     fi
-                    if [[ $phase == z71 ]]; then
+                    if [[ $phase == "$origin_epoch" ]]; then
                         grep -Fxq "$model ${run##*_}" "$low/children.txt"
                         grep -Fxq "$(sha256sum "$low/artifacts.sha256")" "$run/inputs.sha256"
-                        saw_z71=yes
+                        saw_origin=yes
                     fi
                     sha256sum "$run/"{artifacts.sha256,checkpoint.sha256} >>parents.sha256
                     descendant=$run
                 done
             } <<<"$ancestry"
-            [[ $saw_z71 == yes ]]
+            [[ $saw_origin == yes ]]
         done
-        sacct -P --units=K -j "$left,$right,1804770,1804769,1804836,1804835" \
+        sacct -P --units=K -j "$accounts" \
             -o JobID,AllocCPUS,NTasks,MaxRSS,State,ExitCode,ElapsedRaw >accounting.psv
         py g451_l13_restart.py "$mode" "$base" "$stage" "$left" "$right" >plan.json
         cat plan.json
         products=(plan.json l.nml q.nml)
-        marker=G451_L12_Z49_RESOURCE_REVIEW
+        marker=G451_L12_${goal^^}_RESOURCE_REVIEW
         if py -c 'import json; raise SystemExit(not json.load(open("plan.json"))["ready"])'; then
             label=$(py -c 'import json; print(json.load(open("plan.json"))["output_label"])')
-            [[ $label == z49 || $label == z49-part ]]
+            [[ $label == "$goal" || $label == "$goal-part" ]]
             for model in l q; do
                 read -r ranks mem hours < <(py -c '
 import json, sys
@@ -276,12 +289,12 @@ print(plan["ranks"], plan["rank_gib"], plan["requested_hours"])' "$model")
             done
             products+=(children.txt)
             marker=G451_L12_${label^^}_RUNS_SUBMITTED
-            if [[ $label == z49-part ]]; then
+            if [[ $label == "$goal-part" ]]; then
                 read -r _ l < <(sed -n '1p' children.txt)
                 read -r _ q < <(sed -n '2p' children.txt)
-                submit rar-g451-l12-z49-plan "$SLURM_JOB_ID:$l:$q" --nice=100 --chdir="$out" \
-                    "$out/job.sbatch" "$rev" plan-l12-z49-continue "$stage" "$l" "$q" "$origin" >z49-planner.txt
-                products+=(z49-planner.txt)
+                submit "rar-g451-l12-$goal-plan" "$SLURM_JOB_ID:$l:$q" --nice=100 --chdir="$out" \
+                    "$out/job.sbatch" "$rev" "plan-l12-$goal-continue" "$stage" "$l" "$q" "$origin" >"$goal-planner.txt"
+                products+=("$goal-planner.txt")
             fi
         fi
         sha256sum --strict --status -c parents.sha256
@@ -519,7 +532,7 @@ raise SystemExit(not (p["free_bytes"] > p["required_free_bytes"] and
         sha256sum job.sbatch revision.txt *.py accounting.psv parents.sha256 "${products[@]}" >artifacts.sha256
         echo "$marker" >COMPLETE
         ;;
-    run|run-z[0-9]*|run-l12-z71|run-l12-z49|run-l12-z49-part)
+    run|run-z[0-9]*|run-l12-z[0-9]*)
         [[ $# == 4 && $3 =~ ^[1-9][0-9]*$ && ( $4 == l || $4 == q ) ]]
         label=${mode#run-}
         level=13

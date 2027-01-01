@@ -580,6 +580,37 @@ class L13Restart(unittest.TestCase):
                     self.assertEqual(arm["parent_marker"], f"G451_L12_Z49-PART_VERIFIED {model}")
                     self.assertEqual(arm["hydro_transport"], ["'hllc'", "1"])
 
+                for model, job in (("l", "5011"), ("q", "5012")):
+                    arm = final["models"][model]
+                    run = runs / f"g451_l12_z49_{model}_{job}"
+                    summary = dict(model=model, aexp=A49, step=arm["start_step"] + arm["estimated_steps"],
+                                   checkpoint_bytes=670)
+                    checkpoint(run, summary, (base / f"{model}.nml").read_text(), 4)
+                    (run / "policy.json").write_text(json.dumps(arm))
+                    account(job, arm["ranks"], 2000)
+
+                q39 = runs / "g451_z39_q_1910324"
+                q39.mkdir()
+                (q39 / "summary.json").write_text(json.dumps(dict(model="q", aexp=EPOCHS["z39"], step=779)))
+                (q39 / "policy.json").write_text(json.dumps(dict(hydro_transport="llf_sonic_minmod", start_step=621)))
+                account("1910324", 64, 22816)
+                late = fixed_epoch(base, "2000", "5011", "5012", table, base,
+                                   initial_level=12, destination="z39")
+                self.assertTrue(late["ready"])
+                self.assertEqual(late["output_label"], "z39")
+                self.assertEqual(late["parent_hydro_transport"], ["'hllc'", "1"])
+                self.assertEqual(late["hydro_transport"], ["'llf'", "9"])
+                for model, arm in late["models"].items():
+                    self.assertEqual(arm["scheduled_aout"], EPOCHS["z39"])
+                    self.assertEqual((arm["input_number"], arm["output_number"]), (4, 5))
+                    self.assertEqual(arm["parent_marker"], f"G451_L12_Z49_VERIFIED {model}")
+                    self.assertEqual((arm["dumps"], arm["backups"]), (1, 0))
+                    deck = (base / f"{model}.nml").read_text()
+                    self.assertIn("riemann='llf'", deck)
+                    self.assertIn("slope_type=9", deck)
+                q_reference = late["models"]["q"]["archived_l12_rate"]["llf_reference"]
+                self.assertEqual(q_reference["ideal_rank_scaled_elapsed_s"], 22816 * 4)
+
     def test_writer_checks_the_l13_refinement_mass(self):
         ranks = 32
         prefix = np.array([1., 2., 3.], dtype="<f8")

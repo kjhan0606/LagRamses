@@ -1,4 +1,4 @@
-"""Prepare same-layout continuations of the G451 L13 pair."""
+"""Prepare same-layout continuations of the matched G451 pairs."""
 import json
 import math
 from pathlib import Path
@@ -29,6 +29,7 @@ L12_REFERENCES = {
     "z49": ("step621", {"l": ("1804836", 772), "q": ("1804835", 621)}),
 }
 L12_Z49 = {model: job for model, (job, _) in L12_REFERENCES["z49"][1].items()}
+Q39_REFERENCE_JOB, Q39_REFERENCE_RANKS = "1910324", 64
 PARENT_EPOCH = {label: parents[0] for label, parents in PARENTS.items() if label in EPOCHS and label != "z71"}
 PARENT_EPOCH["z49-tail"] = "z59"
 PARENT_EPOCH.update({f"{target}-tail": midpoint for target, midpoint in MIDPOINTS.items()})
@@ -391,10 +392,33 @@ def l12_z49_reference_rate(runs, model, ranks, background, table):
     return dict(jobs=jobs, seconds_per_clock=seconds / span, steps_per_clock=(finish_step - start["step"]) / span)
 
 
+def l12_reference_rate(runs, model, ranks, background, table, target):
+    """Use a completed LLF interval as an additional timing floor in QUMOND."""
+    rate = l12_z49_reference_rate(runs, model, ranks, background, table)
+    if target != "z39" or model != "q":
+        return rate
+
+    earlier = read(runs / f"g451_step621_q_{L12_Z49['q']}" / "summary.json")
+    reference = runs / f"g451_z39_q_{Q39_REFERENCE_JOB}"
+    final, policy = (read(reference / name) for name in ("summary.json", "policy.json"))
+    if (final["model"] != model or not at_epoch("z39", final["aexp"])
+            or policy["hydro_transport"] != "llf_sonic_minmod"
+            or earlier["step"] != policy["start_step"] or not earlier["step"] < final["step"]):
+        raise ValueError("Invalid archived QUMOND LLF interval")
+    span = interval(model, earlier["aexp"], final["aexp"], background)
+    measured = mpi_accounting(table, Q39_REFERENCE_JOB, Q39_REFERENCE_RANKS)
+    rank_scaled = measured["elapsed_s"] * Q39_REFERENCE_RANKS / ranks
+    return dict(jobs=[*rate["jobs"], Q39_REFERENCE_JOB],
+                seconds_per_clock=max(rate["seconds_per_clock"], rank_scaled / span),
+                steps_per_clock=max(rate["steps_per_clock"], (final["step"] - earlier["step"]) / span),
+                llf_reference=dict(job=Q39_REFERENCE_JOB, ranks=Q39_REFERENCE_RANKS, **measured,
+                                   ideal_rank_scaled_elapsed_s=rank_scaled))
+
+
 def fixed_epoch(base, stage, left, right, table, output, *, destination="z49", initial_level=13):
     """Continue the pair from verified checkpoints at a shared scale factor."""
-    if initial_level == 12 and destination not in ("z49", "z49-continue"):
-        raise ValueError("The matched L12 continuation is registered through redshift 49")
+    if initial_level == 12 and destination not in ("z49", "z49-continue", "z39", "z39-continue"):
+        raise ValueError("Unexpected matched L12 continuation epoch")
     prepared = base / "initial_conditions" / f"g451_reader_inputs_{stage}"
     capacity = read(prepared / "capacity.json")
     if capacity["target"] != "g451" or capacity["initial_ic_levels"] != [8, 13]:
@@ -452,7 +476,9 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49", i
         sink_capacity, sink_extra_gib = sink_workspace(text, initial_level=initial_level)
         particle_total, particle_extra_gib = particle_workspace(
             text, model, initial_level, ranks, record.get("max_particles_per_rank"))
-        archived_rate = l12_z49_reference_rate(runs, model, ranks, background, table) if initial_level == 12 else None
+        archived_rate = None
+        if initial_level == 12:
+            archived_rate = l12_reference_rate(runs, model, ranks, background, table, goal)
         measurements[model] = dict(start=start, saved=saved, recent=measured, background=background,
                                    rank_gib=rank_gib - sink_extra_gib - particle_extra_gib, timing=timing,
                                    archived_rate=archived_rate, initial_level=initial_level)

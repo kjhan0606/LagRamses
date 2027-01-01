@@ -13,8 +13,8 @@ umask 077
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1 mode=$2 id=${SLURM_JOB_ID:?}
-[[ $rev =~ ^[0-9a-f]{40}$ && $mode =~ ^(register|compare|replay)(-z(71|49))?$ ]]
-if [[ $mode != register-z49 ]]; then
+[[ $rev =~ ^[0-9a-f]{40}$ && $mode =~ ^((register|compare|replay)(-z(71|49))?|(register|compare)-z39|register-l12-z39)$ ]]
+if [[ $mode != register-z49 && $mode != register-z39 && $mode != register-l12-z39 ]]; then
     for job in "${@:3}"; do [[ $job =~ ^[1-9][0-9]*$ ]]; done
 fi
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
@@ -112,10 +112,26 @@ PY
     exit 0
 fi
 
-if [[ $mode == register-z49 ]]; then
-    [[ $# == 7 && $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 1 ]]
+if [[ $mode == register-z49 || $mode == register-z39 || $mode == register-l12-z39 ]]; then
+    [[ $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 1 ]]
+    case $mode in
+        register-z49|register-z39)
+            [[ $# == 7 ]]
+            target=${mode#register-}
+            refs=4
+            name=rar-g451-ic-resolution-$target-register
+            follow_marker=G451_IC_RESOLUTION_${target^^}_FOLLOWS_RESTART
+            ;;
+        register-l12-z39)
+            [[ $# == 5 ]]
+            target=z49
+            refs=2
+            name=rar-g451-l12-z39-register
+            follow_marker=G451_L12_Z39_FOLLOWS_Z49_PLANNER
+            ;;
+    esac
     show tools/g451_z49_registration.py >g451_z49_registration.py
-    py g451_z49_registration.py "$base" "$id" "${@:3}" >prerequisites.txt
+    py g451_z49_registration.py "$base" "$target" "$id" "${@:3}" >prerequisites.txt
     sha256sum --strict --status -c parents.sha256
     registrar_products=(g451_z49_registration.py z49-registration.json)
     read -r -a action <prerequisites.txt
@@ -123,31 +139,47 @@ if [[ $mode == register-z49 ]]; then
         resource-review)
             sha256sum job.sbatch revision.txt parents.sha256 prerequisites.txt \
                 "${registrar_products[@]}" >artifacts.sha256
-            echo G451_IC_RESOLUTION_AWAITS_Z49_OUTPUTS >COMPLETE
+            echo "G451_IC_RESOLUTION_AWAITS_${target^^}_OUTPUTS" >COMPLETE
             ;;
         follow)
-            resume=("${action[@]:1:4}")
-            dependencies=$(analysis_dependencies "${action[@]:5}")
+            resume=("${action[@]:1:refs}")
+            dependencies=$(analysis_dependencies "${action[@]:1+refs}")
             printf '%s\n' "$dependencies" >dependency.txt
             registrar_products+=(dependency.txt)
-            claim=$base/analysis/g451_ic_resolution_z49_wait_${3}_${resume[1]}_${resume[3]}
-            submit_comparison "$claim" G451_IC_RESOLUTION_Z49_FOLLOWS_RESTART \
+            claim=$base/analysis/g451_${mode#register-}_wait_${3}_${resume[1]}
+            if [[ $refs == 4 ]]; then claim+=_${resume[3]}; fi
+            submit_comparison "$claim" "$follow_marker" \
                 --kill-on-invalid-dep=yes --dependency="afterok:$dependencies" \
-                --job-name=rar-g451-ic-resolution-z49-register --partition=normal,normal1,normal2 --ntasks=1 \
+                --job-name="$name" --partition=normal,normal1,normal2 --ntasks=1 \
                 --cpus-per-task=1 --mem=2G --time=00:10:00 --nice=100 \
-                "$out/job.sbatch" "$rev" register-z49 "$3" "${resume[@]}"
+                "$out/job.sbatch" "$rev" "$mode" "$3" "${resume[@]}"
+            ;;
+        advance)
+            [[ $mode == register-l12-z39 && ${#action[@]} == 4 ]]
+            read -r _ origin low_l low_q <prerequisites.txt
+            dependencies=$(analysis_dependencies "$low_l" "$low_q")
+            printf '%s\n' "$dependencies" >dependency.txt
+            show tools/g451_l13_restart.sbatch >restart.sbatch
+            registrar_products+=(dependency.txt restart.sbatch)
+            claim=$base/analysis/g451_l12_z39_from_${3}_$origin
+            submit_comparison "$claim" G451_L12_Z39_PLANNER_SUBMITTED \
+                --kill-on-invalid-dep=yes --dependency="afterok:$dependencies" \
+                --job-name=rar-g451-l12-z39-plan --partition=normal,normal1,normal2 --ntasks=1 \
+                --cpus-per-task=1 --mem=4G --time=00:20:00 --nice=100 --chdir="$out" \
+                "$out/restart.sbatch" "$rev" plan-l12-z39 "$3" "$low_l" "$low_q" "$origin"
             ;;
         compare)
+            [[ $mode == "register-$target" ]]
             children=("${action[@]:1}")
             dependencies=$(analysis_dependencies "${children[@]}")
             printf '%s\n' "$dependencies" >dependency.txt
             registrar_products+=(dependency.txt)
-            claim=$base/analysis/g451_ic_resolution_z49_from_${children[0]}_${children[1]}_${children[2]}_${children[3]}
-            submit_comparison "$claim" G451_IC_RESOLUTION_Z49_SUBMITTED \
+            claim=$base/analysis/g451_ic_resolution_${target}_from_${children[0]}_${children[1]}_${children[2]}_${children[3]}
+            submit_comparison "$claim" "G451_IC_RESOLUTION_${target^^}_SUBMITTED" \
                 --kill-on-invalid-dep=yes --dependency="afterok:$dependencies" \
-                --job-name=rar-g451-ic-resolution-z49-compare --partition=normal,normal1,normal2 --ntasks=1 \
+                --job-name="rar-g451-ic-resolution-$target-compare" --partition=normal,normal1,normal2 --ntasks=1 \
                 --cpus-per-task=2 --mem=12G --time=01:00:00 --nice=100 \
-                "$out/job.sbatch" "$rev" compare-z49 "$3" "${children[@]}"
+                "$out/job.sbatch" "$rev" "compare-$target" "$3" "${children[@]}"
             ;;
         *) exit 2 ;;
     esac

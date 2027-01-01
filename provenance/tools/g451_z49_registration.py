@@ -1,4 +1,4 @@
-"""Find the writers of the four G451 redshift-49 checkpoints."""
+"""Find the G451 writers at shared redshift-49 and redshift-39 checkpoints."""
 
 from dataclasses import asdict, dataclass
 import hashlib
@@ -12,9 +12,13 @@ import sys
 PLANNERS = {
     "l12-registration": "g451_l12_z49_registration",
     "l12-z49": "g451_l12_z49_plan",
+    "l12-z39-registration": "g451_ic_resolution_register-l12-z39",
+    "l12-z39": "g451_l12_z39_plan",
     "l13-z71": "g451_l13_z71_plan",
     "l13-z59": "g451_l13_z59_plan",
     "l13-z49": "g451_l13_z49_plan",
+    "l13-z39": "g451_l13_z39_plan",
+    "l13-z39-mid": "g451_l13_z39-mid_plan",
 }
 SUCCESSORS = {
     ("l12-registration", "G451_L12_Z49_PLANNER_SUBMITTED"): ("l12-z49", "planner.txt"),
@@ -24,6 +28,13 @@ SUCCESSORS = {
     ("l13-z49", "G451_L13_Z49-PART_RUNS_SUBMITTED"): ("l13-z49", "z49-planner.txt"),
     ("l13-z49", "G451_L13_Z49_INTERMEDIATE_PLANNER_SUBMITTED"): ("l13-z59", "z59-planner.txt"),
     ("l13-z59", "G451_L13_Z59_RUNS_SUBMITTED"): ("l13-z49", "z49-planner.txt"),
+    ("l12-z39-registration", "G451_L12_Z39_FOLLOWS_Z49_PLANNER"): ("l12-z39-registration", "analysis_job.txt"),
+    ("l12-z39-registration", "G451_L12_Z39_PLANNER_SUBMITTED"): ("l12-z39", "analysis_job.txt"),
+    ("l12-z39", "G451_L12_Z39-PART_RUNS_SUBMITTED"): ("l12-z39", "z39-planner.txt"),
+    ("l13-z49", "G451_L13_Z49_RUNS_SUBMITTED"): ("l13-z39", "z39-planner.txt"),
+    ("l13-z39", "G451_L13_Z39-PART_RUNS_SUBMITTED"): ("l13-z39", "z39-planner.txt"),
+    ("l13-z39", "G451_L13_Z39_INTERMEDIATE_PLANNER_SUBMITTED"): ("l13-z39-mid", "z39-mid-planner.txt"),
+    ("l13-z39-mid", "G451_L13_Z39-MID_RUNS_SUBMITTED"): ("l13-z39", "z39-planner.txt"),
 }
 JOB = re.compile(r"[1-9][0-9]*")
 
@@ -45,7 +56,7 @@ def verify(directory):
                    cwd=directory, check=True)
 
 
-def resolve(analysis, kind, job, stage_record, visited, receipts):
+def resolve(analysis, kind, job, stage_record, visited, receipts, target):
     """Read completed planners until a writer pair or an outstanding successor."""
     while True:
         if kind not in PLANNERS or not JOB.fullmatch(job) or job in visited:
@@ -65,14 +76,15 @@ def resolve(analysis, kind, job, stage_record, visited, receipts):
         receipts.extend((manifest, complete))
 
         marker = complete.read_text().strip()
-        if kind == "l12-registration":
-            prefix, resource = "G451_L12_Z49", "G451_L12_Z49_AWAITS_Z71_OUTPUTS"
-        else:
-            prefix = f"G451_{kind.upper().replace('-', '_')}"
-            resource = f"{prefix}_RESOURCE_REVIEW"
-        if marker == resource and "plan.json" in products:
+        level, phase = kind.upper().split("-", 1)
+        prefix = f"G451_{level}_{phase}"
+        resource, evidence = {
+            "l12-registration": ("G451_L12_Z49_AWAITS_Z71_OUTPUTS", "plan.json"),
+            "l12-z39-registration": ("G451_IC_RESOLUTION_AWAITS_Z49_OUTPUTS", "z49-registration.json"),
+        }.get(kind, (f"{prefix}_RESOURCE_REVIEW", "plan.json"))
+        if marker == resource and evidence in products:
             return Branch(kind, job, "resource_review")
-        if kind in ("l12-z49", "l13-z49") and marker == f"{prefix}_RUNS_SUBMITTED" and "children.txt" in products:
+        if kind in (f"l12-{target}", f"l13-{target}") and marker == f"{prefix}_RUNS_SUBMITTED" and "children.txt" in products:
             rows = (planner / "children.txt").read_text().splitlines()
             if len(rows) == 2 and all(re.fullmatch(fr"{model} {JOB.pattern}", row)
                                       for model, row in zip("lq", rows, strict=True)):
@@ -81,7 +93,7 @@ def resolve(analysis, kind, job, stage_record, visited, receipts):
 
         successor = SUCCESSORS.get((kind, marker))
         if successor is None or successor[1] not in products:
-            raise ValueError(f"Missing verified z49 continuation for {kind} in {planner}: {marker}")
+            raise ValueError(f"Missing verified {target} continuation for {kind} in {planner}: {marker}")
         kind, pointer = successor
         job = (planner / pointer).read_text().strip()
         if not JOB.fullmatch(job) or job in visited:
@@ -94,11 +106,22 @@ def resolve(analysis, kind, job, stage_record, visited, receipts):
             return Branch(kind, job, "waiting")
 
 
-def registration(base, own_job, stage, low_kind, low_job, high_kind, high_job):
-    if (not all(JOB.fullmatch(i) for i in (own_job, stage, low_job, high_job))
-            or low_kind not in ("l12-registration", "l12-z49")
-            or high_kind not in ("l13-z71", "l13-z59", "l13-z49")):
-        raise ValueError("Unexpected G451 redshift-49 job or phase")
+def registration(base, own_job, stage, low_kind, low_job, high_kind=None, high_job=None, *, target="z49"):
+    if target not in ("z49", "z39"):
+        raise ValueError("Unexpected G451 resolution comparison epoch")
+    low_phases = ("l12-registration", "l12-z49") if target == "z49" else ("l12-z39-registration", "l12-z39")
+    high_phases = ("l13-z71", "l13-z59", "l13-z49")
+    if target == "z39":
+        high_phases += ("l13-z39", "l13-z39-mid")
+    selected = [(low_kind, low_job)]
+    if high_kind is not None:
+        if high_kind not in high_phases or not high_job:
+            raise ValueError(f"Unexpected G451 L13 {target} job or phase")
+        selected.append((high_kind, high_job))
+    if (not all(JOB.fullmatch(i) for i in (own_job, stage, *(job for _, job in selected)))
+            or low_kind not in low_phases
+            or (high_kind is None and (high_job is not None or target == "z39"))):
+        raise ValueError(f"Unexpected G451 {target} job or phase")
 
     staged = base / "initial_conditions" / f"g451_reader_inputs_{stage}"
     complete = staged / "COMPLETE"
@@ -109,10 +132,9 @@ def registration(base, own_job, stage, low_kind, low_job, high_kind, high_job):
     stage_record = f"{digest(manifest)}  {manifest}"
     receipts = [manifest, complete]
     visited = {own_job, stage}
-    low, high = (resolve(base / "analysis", kind, job, stage_record, visited, receipts)
-                 for kind, job in ((low_kind, low_job), (high_kind, high_job)))
+    branches = tuple(resolve(base / "analysis", kind, job, stage_record, visited, receipts, target)
+                     for kind, job in selected)
 
-    branches = (low, high)
     writers = [writer for branch in branches for writer in branch.writers]
     if len(set(writers)) != len(writers) or visited.intersection(writers):
         raise ValueError("The G451 planners refer to repeated writer jobs")
@@ -121,17 +143,20 @@ def registration(base, own_job, stage, low_kind, low_job, high_kind, high_job):
     else:
         waiting = [branch.job for branch in branches if branch.state == "waiting"]
         if waiting:
-            action = ["follow", low.kind, low.job, high.kind, high.job, *waiting]
+            resume = [field for branch in branches for field in (branch.kind, branch.job)]
+            action = ["follow", *resume, *waiting]
+        elif len(branches) == 1:
+            action = ["advance", branches[0].job, *writers]
         else:
             action = ["compare", *writers]
     return action, branches, receipts
 
 
-def main(base, *args):
-    action, (low, high), receipts = registration(Path(base), *args)
+def main(base, target, *args):
+    action, branches, receipts = registration(Path(base), *args, target=target)
     Path("parents.sha256").write_text("".join(f"{digest(p)}  {p}\n" for p in receipts))
-    Path("z49-registration.json").write_text(json.dumps(dict(action=action[0], l12=asdict(low), l13=asdict(high)),
-                                                       indent=2) + "\n")
+    report = {label: asdict(branch) for label, branch in zip(("l12", "l13"), branches)}
+    Path("z49-registration.json").write_text(json.dumps(dict(action=action[0], **report), indent=2) + "\n")
     print(*action)
 
 

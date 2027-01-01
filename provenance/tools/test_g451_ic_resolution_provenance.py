@@ -158,10 +158,11 @@ class ExecutableProvenance(unittest.TestCase):
             if runs:
                 parent = runs[-1]
                 name, start = labels[i-2]
+                transport = ["'llf'", "9"] if stage.startswith("z39") else ["'hllc'", "1"]
                 policy = dict(parent=str(parent), parent_job=parent.name.rsplit("_", 1)[1],
                               parent_marker=f"G451_L{level}_{name.upper()}_VERIFIED l",
                               input_number=i-1, output_number=i, scheduled_aout=aexp,
-                              start_step=100*(i-1), start_aexp=start, hydro_transport=["'hllc'", "1"])
+                              start_step=100*(i-1), start_aexp=start, hydro_transport=transport)
                 (run / "policy.json").write_text(json.dumps(policy))
                 record = parent / "checkpoint.sha256"
             else:
@@ -194,6 +195,31 @@ class ExecutableProvenance(unittest.TestCase):
             (low[2] / "ramses_final3d").write_bytes(b"wrong L12 binary on the intermediate leg")
             with self.assertRaisesRegex(ValueError, "differs from the build record"):
                 comparison_inputs("l", low[-1], high[-1], staged, "z49")
+
+    def test_z39_requires_the_transport_switch_on_both_resolution_paths(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            staged = root / "initial" / "l"
+            staged.mkdir(parents=True)
+            for level in range(8, 14):
+                (staged / f"ic{level}").mkdir()
+            (staged / "ic12/ic_refmap").write_text("full hierarchy")
+            (staged / "ic12/ic_velcx").write_text("identical velocities")
+            (staged.parent / "artifacts.sha256").write_text("verified stage")
+            epoch, z71, z49, z39mid, z39 = ((name, EPOCHS[name]) for name in
+                                           ("epoch", "z71", "z49", "z39-mid", "z39"))
+            low = self.write_resolution_history(root, staged, 12, (epoch, z71, z49, ("z39-part", .023), z39))
+            high = self.write_resolution_history(root, staged, 13,
+                                                 (epoch, ("z71-part", .013), z71, z49, z39mid, z39))
+            checkpoints, _, _ = comparison_inputs("l", low[-1], high[-1], staged, "z39")
+            self.assertEqual([p.name for p, _ in checkpoints], ["data_00005.h5", "data_00006.h5"])
+
+            policy_path = high[-2] / "policy.json"
+            wrong_policy = json.loads(policy_path.read_text())
+            wrong_policy["hydro_transport"] = ["'hllc'", "1"]
+            policy_path.write_text(json.dumps(wrong_policy))
+            with self.assertRaisesRegex(ValueError, "Unexpected z39 hydro transport"):
+                comparison_inputs("l", low[-1], high[-1], staged, "z39")
 
     def test_z71_cooling_relink_must_match_the_verified_pair_of_binaries(self):
         self.check_qumond_relink("cooling", 1915893, "pin")

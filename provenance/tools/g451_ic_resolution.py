@@ -189,8 +189,11 @@ def restart_parent(run, model, level, *, target="z71", lineage=None):
             raise ValueError(f"Unexpected {target} restart provenance in {child}")
         if transport is None:
             transport = policy["hydro_transport"]
-        elif transport != policy["hydro_transport"]:
-            raise ValueError(f"The {target} restart changed hydro transport between checkpoints")
+        expected = transport
+        if target == "z39":
+            expected = ["'llf'", "9"] if phase.split("-", 1)[0] == "z39" else ["'hllc'", "1"]
+        if expected != policy["hydro_transport"]:
+            raise ValueError(f"Unexpected {target} hydro transport at {child}")
         if (parent / "FAILED").exists() or (parent / "COMPLETE").read_text().strip() != marker:
             raise ValueError(f"Unverified checkpoint in {parent}")
         subprocess.run(["sha256sum", "--strict", "--status", "-c", "artifacts.sha256"], cwd=parent, check=True)
@@ -400,9 +403,10 @@ def compare_model(model, coarse, fine, staged, phase="epoch"):
 def main(mode, stage, *runs):
     action, _, target = mode.partition("-")
     phase = target or "epoch"
-    if len(runs) != 4 or action not in ("compare", "replay") or phase not in REPLAY_OUTPUTS:
-        raise ValueError("Expected two checkpoint paths per model at a supported epoch")
     replay = action == "replay"
+    epochs = REPLAY_OUTPUTS if replay else (*REPLAY_OUTPUTS, "z39")
+    if len(runs) != 4 or action not in ("compare", "replay") or phase not in epochs:
+        raise ValueError("Expected two checkpoint paths per model at a supported epoch")
     epoch = EPOCHS[phase]
     same_paths = [a == b for a, b in zip(runs[::2], runs[1::2], strict=True)]
     if same_paths != [replay] * 2:

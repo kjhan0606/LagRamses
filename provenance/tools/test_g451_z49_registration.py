@@ -69,6 +69,35 @@ class RegisterZ49(unittest.TestCase):
         self.assertEqual(len(receipts), 20)
         self.assertIn(high / "artifacts.sha256", receipts)
 
+    def test_l12_only_advances_from_the_verified_redshift_49_writers(self):
+        self.root_receipts()
+        action, branches, _ = registration(self.base, "99", "10", "l12-registration", "11")
+        self.assertEqual(action, ["follow", "l12-z49", "21", "21"])
+        self.assertEqual(len(branches), 1)
+        self.final(12, "21", "101", "102")
+        action, branches, _ = registration(self.base, "99", "10", "l12-z49", "21")
+        self.assertEqual(action, ["advance", "21", "101", "102"])
+        self.assertEqual(branches[0].writers, ("101", "102"))
+
+    def test_late_comparison_follows_the_l12_registration_and_l13_midpoint(self):
+        self.planner("l12-z39-registration", "31", "G451_L12_Z39_FOLLOWS_Z49_PLANNER",
+                     **{"analysis_job.txt": "32\n"})
+        self.planner("l12-z39-registration", "32", "G451_L12_Z39_PLANNER_SUBMITTED",
+                     **{"analysis_job.txt": "41\n"})
+        self.planner("l13-z49", "51", "G451_L13_Z49_RUNS_SUBMITTED", **{"z39-planner.txt": "52\n"})
+        action, _, _ = registration(self.base, "99", "10", "l12-z39-registration", "31",
+                                    "l13-z49", "51", target="z39")
+        self.assertEqual(action, ["follow", "l12-z39", "41", "l13-z39", "52", "41", "52"])
+
+        self.planner("l12-z39", "41", "G451_L12_Z39-PART_RUNS_SUBMITTED", **{"z39-planner.txt": "42\n"})
+        self.planner("l12-z39", "42", "G451_L12_Z39_RUNS_SUBMITTED", **{"children.txt": "l 101\nq 102\n"})
+        self.planner("l13-z39", "52", "G451_L13_Z39_INTERMEDIATE_PLANNER_SUBMITTED",
+                     **{"z39-mid-planner.txt": "53\n"})
+        self.planner("l13-z39-mid", "53", "G451_L13_Z39-MID_RUNS_SUBMITTED", **{"z39-planner.txt": "54\n"})
+        self.planner("l13-z39", "54", "G451_L13_Z39_RUNS_SUBMITTED", **{"children.txt": "l 103\nq 104\n"})
+        action, _, _ = registration(self.base, "99", "10", "l12-z39", "41", "l13-z39", "52", target="z39")
+        self.assertEqual(action, ["compare", "101", "102", "103", "104"])
+
     def test_resource_review_records_both_branches_without_a_submission(self):
         self.root_receipts()
         self.planner("l12-z49", "21", "G451_L12_Z49_RESOURCE_REVIEW", **{"plan.json": "{}\n"})
