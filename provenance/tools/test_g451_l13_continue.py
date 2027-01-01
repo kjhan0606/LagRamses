@@ -35,7 +35,7 @@ class L13Continue(unittest.TestCase):
             launch.mkdir(parents=True)
             (launch / "COMPLETE").write_text("G451_L13_LCDM_EPOCH_SUBMITTED\n")
             revision = "a" * 40
-            plan = dict(model="l", aout=.0117, requested_ranks=32, requested_node_gib=400, requested_hours=28)
+            plan = dict(model="l", aout=.0117, requested_ranks=32, requested_rank_gib=25, requested_hours=28)
             (launch / "plan.json").write_text(json.dumps(dict(models={"l": plan})))
             command = ["sbatch", "--parsable", str(launch / "g451_first_step.sbatch"),
                        revision, "l", "g451", "100", "l13_epoch", "300", "0"]
@@ -51,7 +51,7 @@ class L13Continue(unittest.TestCase):
 
             script = base / "g451_first_step.sbatch"
             script.write_text("#!/bin/bash\n")
-            q = dict(model="q", aout=.0117, requested_ranks=64, requested_node_gib=384, requested_hours=24)
+            q = dict(model="q", aout=.0117, requested_ranks=64, requested_rank_gib=24, requested_hours=24)
             with (patch("g451_l13_continue.BASE", base),
                   patch("g451_l13_continue.subprocess.check_output",
                         side_effect=("501\n", "502\n", script.read_bytes())) as slurm,
@@ -61,6 +61,7 @@ class L13Continue(unittest.TestCase):
             self.assertEqual(jobs, {"l": "501", "q": "502"})
             preflight.assert_called_once()
             self.assertIn("--job-name=rar-g451-l13-epoch-q", slurm.call_args_list[1].args[0])
+            self.assertIn("--mem-per-cpu=24G", slurm.call_args_list[1].args[0])
             children = [json.loads(line) for line in Path("children.jsonl").read_text().splitlines()]
             self.assertEqual(children[0], row)
             self.assertEqual(children[1]["job"], "502")

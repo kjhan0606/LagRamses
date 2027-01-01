@@ -2,7 +2,6 @@
 #SBATCH --job-name=rar-g451-first
 #SBATCH --partition=normal
 #SBATCH --cpus-per-task=1
-#SBATCH --ntasks-per-node=16
 #SBATCH --time=02:00:00
 #SBATCH --no-requeue
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/g451_first_%j.out
@@ -69,12 +68,16 @@ if [[ $finest == 13 ]]; then
         mem=24576
     fi
     if (( rank_gib > 0 )); then mem=$((1024 * rank_gib)); fi
+else
+    [[ $phase != l13_epoch ]]
+fi
+if [[ $finest == 13 && -z ${SLURM_MEM_PER_CPU:-} ]]; then
+    # Also accept the previously verified per-node L13 layout.
     ranks_per_node=16
     test "$SLURM_NTASKS_PER_NODE" = "$ranks_per_node"
     test "$SLURM_MEM_PER_NODE" = "$((ranks_per_node * mem))"
     ((SLURM_JOB_NUM_NODES * ranks_per_node >= ranks))
 else
-    [[ $phase != l13_epoch ]]
     test "$SLURM_MEM_PER_CPU" = "$mem"
 fi
 test "$SLURM_NTASKS" = "$ranks"

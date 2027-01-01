@@ -110,7 +110,6 @@ def sizing(model, job, table):
     return dict(**projected, first_step=recent, model=model, aout=target["aexp"],
                 estimated_dump_bytes=size, dumps=1, backups=0,
                 requested_ranks=ranks, requested_rank_gib=rank_gib,
-                requested_node_gib=16 * rank_gib,
                 passes_memory=1.25 * recent["peak_rank_gib"] <= rank_gib,
                 passes_time=projected["requested_hours"] <= MAX_HOURS
                 and 1.25 * projected["estimated_steps"] <= 1024)
@@ -158,7 +157,7 @@ def submit(revision, owner, stage, first_jobs, plans, *, reused=None):
             "--partition=normal,normal1,normal2", "--no-requeue",
             "--kill-on-invalid-dep=yes", f"--dependency=afterok:{owner}",
             f"--job-name={job_names[model]}", f'--ntasks={plan["requested_ranks"]}',
-            f'--mem={plan["requested_node_gib"]}G', f'--time={plan["requested_hours"]:02d}:00:00',
+            f'--mem-per-cpu={plan["requested_rank_gib"]}G', f'--time={plan["requested_hours"]:02d}:00:00',
             str(script), revision, model, "g451", stage, "l13_epoch", first_jobs["l"], first_jobs["q"],
         ]
     for model, options in commands.items():
