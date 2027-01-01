@@ -33,7 +33,7 @@ cp "$0" job.sbatch
 echo "$rev" >revision.txt
 echo "$prerequisite" >prerequisite.txt
 printf '%s\n' "${registrations[@]}" >registrations.txt
-echo 'Read verified first-RAR products. No simulations, snapshots or backups.' >policy.txt
+echo 'Read verified first-RAR products and register a restart plan for a measured lack of common support.' >policy.txt
 for name in g451_first_rar_observer g451_z49_registration g451_l13_history; do
     show "$name.py" >"$name.py"
 done
@@ -103,7 +103,9 @@ else
     for name in g451_joint_rar g451_radial_purity g451_equal_acceleration g451_sky_rotation g451_galaxy_figure \
         lcdm_g205_spatial_refinement_z49 rar_zoom_gas_rotation rar_zoom_matched_rar rar_zoom_force_convergence \
         ngc2403_radial_contrast ramses_snapshot_units test_g451_equal_acceleration test_g451_joint_rar \
-        test_g451_radial_purity g451_sparc test_g451_sparc; do show "$name.py" >"$name.py"; done
+        test_g451_radial_purity g451_sparc test_g451_sparc g451_joint_resume g451_l13_resume_guard; do
+        show "$name.py" >"$name.py"
+    done
     "$py" -sB -m unittest -v test_g451_radial_purity test_g451_joint_rar test_g451_sparc >tests.log 2>&1 || { cat tests.log >&2; exit 1; }
     "$py" -sB g451_joint_rar.py "$base" observed.json
     observe >verified.json
@@ -128,6 +130,16 @@ else
         echo no_clean_common_interval >sparc-status.txt
     fi
     products+=(sparc-status.txt)
+    show g451_l13_restart.sbatch >restart.sbatch
+    # A resumed planner depends on this job and rechecks its completed
+    # measurement before it can submit either hydro writer.
+    if "$py" -sB g451_joint_resume.py "$base" "$rev" "$id" >resume-registration.json 2>resume-registration.err; then
+        echo evaluated >resume-status.txt
+    else
+        echo registration_failed >resume-status.txt
+        cat resume-registration.err >&2
+    fi
+    products+=(restart.sbatch resume-registration.json resume-registration.err resume-status.txt)
 fi
 sha256sum job.sbatch revision.txt prerequisite.txt policy.txt *.py observed.json "${products[@]}" >artifacts.sha256
 sha256sum --strict --status -c artifacts.sha256

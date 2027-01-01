@@ -1,0 +1,104 @@
+"""Exercise the G451 restart registration using synthetic receipts and Slurm responses."""
+
+import json
+import subprocess
+import unittest
+from unittest.mock import patch
+
+from g451_joint_resume import continuation_request, register_resume
+from g451_l13_history import EPOCHS
+import test_g451_first_rar_observer as fixtures
+
+
+PLANNER = "303|rar-g451-l13-z29-plan"
+
+
+class ResumeRegistration(unittest.TestCase):
+    def setUp(self):
+        self.fixture = fixtures.ObserverTest()
+        self.fixture.setUp()
+        self.addCleanup(self.fixture.doCleanups)
+        self.fixture.joint_measurement()
+        self.directory = self.fixture.analysis / "g451_joint_measure_501"
+        (self.directory / "restart.sbatch").write_text("synthetic source")
+        self.claim = self.fixture.analysis / "g451_joint_resume_registration_303"
+        self.revision = "e" * 40
+        self.commands = []
+        self.live = PLANNER + "|PENDING\n"
+        self.accounting = PLANNER + "|PENDING|0:0\n"
+        self.reject_submission = False
+
+        def run(args, **kwargs):
+            self.commands.append(args)
+            if args[0] == "squeue":
+                return subprocess.CompletedProcess(args, 0, self.live, "")
+            if args[:2] == ["sbatch", "--test-only"]:
+                return subprocess.CompletedProcess(args, 0, "", "preflight")
+            self.assertEqual(args[:2], ["sbatch", "--parsable"])
+            if self.reject_submission:
+                return subprocess.CompletedProcess(args, 1, "", "uncertain reply")
+            return subprocess.CompletedProcess(args, 0, "701;grammar\n", "")
+
+        def account(args, **kwargs):
+            self.commands.append(args)
+            return self.accounting
+
+        for name, replacement in (("run", run), ("check_output", account)):
+            handle = patch(f"g451_joint_resume.subprocess.{name}", side_effect=replacement)
+            handle.start()
+            self.addCleanup(handle.stop)
+
+    def register(self):
+        return register_resume(self.fixture.base, self.directory, self.revision, "501")
+
+    def submissions(self):
+        return [args for args in self.commands if args[:2] == ["sbatch", "--parsable"]]
+
+    def test_one_guarded_plan_after_the_measurement_and_live_original(self):
+        result = self.register()
+        self.assertEqual((result["status"], result["job"], result["dependency"]), ("registered", "701", "501:303"))
+        self.assertEqual((self.claim / "planner.txt").read_text(), "701\n")
+        cmd, = self.submissions()
+        self.assertIn("--dependency=afterok:501:303", cmd)
+        self.assertIn("--kill-on-invalid-dep=yes", cmd)
+        self.assertEqual(cmd[-7:], [self.revision, "plan-z29", "1914681", "103", "104", "301", "501"])
+        self.assertEqual(self.register()["status"], "already_claimed")
+        self.assertEqual(len(self.submissions()), 1)
+
+    def test_completed_original_needs_no_scheduler_dependency(self):
+        self.accounting = PLANNER + "|COMPLETED|0:0\n"
+        self.live = ""
+        self.assertEqual(self.register()["dependency"], "501")
+
+    def test_original_already_advanced_or_failed(self):
+        self.accounting = PLANNER + "|COMPLETED|0:0\n"
+        marker = self.fixture.analysis / "g451_l13_z29_plan_303/COMPLETE"
+        marker.write_text("G451_L13_Z29_RUNS_SUBMITTED\n")
+        self.assertEqual(self.register()["status"], "original_planner_did_not_pause")
+        self.accounting = PLANNER + "|FAILED|1:0\n"
+        with self.assertRaisesRegex(ValueError, "no live or successful Slurm record"):
+            self.register()
+        self.assertEqual(self.submissions(), [])
+
+    def test_common_support_and_ends_of_the_measured_sequence(self):
+        self.fixture.joint_measurement("matched_support")
+        self.assertEqual(self.register()["status"], "common_interval")
+        self.assertEqual(self.commands, [])
+        observed = json.loads((self.directory / "observed.json").read_text())
+        for epoch, action in (("z49", "existing_z39_plan"), ("z0", "last_epoch")):
+            selected = continuation_request(self.fixture.base, dict(observed, epoch=epoch),
+                                            dict(epoch=epoch, aexp=EPOCHS[epoch],
+                                                 status="no_four_way_low_acceleration_interval"), "501")
+            self.assertEqual(selected["status"], action)
+
+    def test_uncertain_submission_is_recorded_without_repeating_it(self):
+        self.reject_submission = True
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.register()
+        self.assertEqual((self.claim / "submission.txt").read_text(), "uncertain reply")
+        self.assertEqual(self.register()["status"], "already_claimed")
+        self.assertEqual(len(self.submissions()), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
