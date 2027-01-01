@@ -1,0 +1,30 @@
+{
+  "prior": "1922169",
+  "replacement": "1922388",
+  "revision": "b6e350fcab35c5492c8a1d9497390bc6d8af1878",
+  "prior_revision": "a1c7ec4ce54d179fc5bfee5c65a33e27902bbba3",
+  "script_sha256": "ad74afc35ae96b8633a4dc559f282c73ddce031708a2fa565aa40192487b0294",
+  "resources": {
+    "JobName": "rar-g451-joint-wait",
+    "UserId": "kjhan(10396)",
+    "Account": "kias",
+    "QOS": "normal",
+    "Partition": "normal,normal1,normal2",
+    "ReqTRES": "cpu=1,mem=2G,node=1,billing=1",
+    "NumTasks": "1",
+    "CPUs/Task": "1",
+    "MinMemoryNode": "2G",
+    "TimeLimit": "00:10:00",
+    "Nice": "100",
+    "Requeue": "0"
+  },
+  "dependency": "afterok:1921447",
+  "arguments": [
+    "wait",
+    "1921447",
+    "1921447",
+    "1921441",
+    "1921443",
+    "1921445"
+  ]
+}

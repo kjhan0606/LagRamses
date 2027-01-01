@@ -1,0 +1,44 @@
+[
+  {
+    "mass_ratio": 1.0,
+    "kappa_co": 1.0,
+    "spin_axis": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "omissions": {
+      "defined_axes": 0,
+      "undefined_axes": 2,
+      "maximum_axis_change_deg": null
+    },
+    "support": "matched_support",
+    "clean_count": 1,
+    "dependent_frames": null,
+    "decision": {
+      "status": "common_interval",
+      "epoch": "z3"
+    }
+  },
+  {
+    "mass_ratio": 1e-06,
+    "kappa_co": 1.0,
+    "spin_axis": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "omissions": {
+      "defined_axes": 1,
+      "undefined_axes": 1,
+      "maximum_axis_change_deg": 180.0
+    },
+    "support": "matched_support",
+    "clean_count": 1,
+    "dependent_frames": null,
+    "decision": {
+      "status": "common_interval",
+      "epoch": "z3"
+    }
+  }
+]

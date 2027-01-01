@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "sbatch",
+    "--test-only",
+    "--chdir=/gpfs/kjhan/RAR_QUMOND/analysis/g451_axis_1Dz6DTE6",
+    "--dependency=afterok:1921447",
+    "--no-requeue",
+    "--kill-on-invalid-dep=yes",
+    "--partition=normal,normal1,normal2",
+    "--ntasks=1",
+    "--cpus-per-task=1",
+    "--mem=2G",
+    "--time=00:10:00",
+    "--job-name=rar-g451-joint-wait",
+    "--nice=100",
+    "--qos=normal",
+    "--account=kias",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_axis_1Dz6DTE6/g451_joint_rar.sbatch",
+    "b6e350fcab35c5492c8a1d9497390bc6d8af1878",
+    "wait",
+    "1921447",
+    "1921447",
+    "1921441",
+    "1921443",
+    "1921445"
+  ],
+  "script_sha256": "ad74afc35ae96b8633a4dc559f282c73ddce031708a2fa565aa40192487b0294",
+  "returncode": 0,
+  "stdout": "",
+  "stderr": "sbatch: [grammar] 1\ucf54\uc5b4 \uc791\uc5c5\uc740 \uc6b0\uc120\uc21c\uc704\uac00 \ucd5c\ud558\ub85c \uc870\uc815\ub429\ub2c8\ub2e4 (2026-09-15 \uc6b4\uc601\uc704 \uae30\uc900). 1\ucf54\uc5b4 \uc791\uc5c5\uc740 RNA/DNA \ud074\ub7ec\uc2a4\ud130 \uc774\uc6a9\uc744 \uad8c\uc7a5\ud569\ub2c8\ub2e4.\nsbatch: Job 1922387 to start at 2027-01-06T08:21:29 using 1 processors on nodes grammar061 in partition normal\n"
+}
