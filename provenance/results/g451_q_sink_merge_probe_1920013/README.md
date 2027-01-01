@@ -78,7 +78,20 @@ runtime. It accepted a conserved capture and an unchanged roster and
 rejected changes to mass, momentum, or a pending AGN channel. The
 [native MPI comparison](../../tools/g451_q_capture.sbatch) also checks
 the survivor, source publication and restart of a small two-body
-fixture. Actual native behavior awaits the compiled MPI calculation.
+fixture.
+
+Grammar job 1921057 applies the patch to the verified G451 QUMOND
+build in an isolated directory. It tests a separated pair on four
+ranks and the same close pair on one and four ranks. The four-rank
+case also compares the uninterrupted and restarted endpoints.
+The allocation requests four CPUs, 16 GiB in total and 12 minutes.
+It schedules three small HDF5 dumps, near redshift 1.5, with a
+combined budget of 240 MiB and zero backups. The effective decks are
+under `/gpfs/kjhan/RAR_QUMOND/runs/g451_q_capture_OxMdMw96`.
+The [Slurm script](../../tools/g451_q_capture.sbatch) matches the
+spooled copy in
+`/gpfs/kjhan/RAR_QUMOND/analysis/g451_q_capture_submission_rd9HgLvH`.
+The job awaited priority at registration.
 
 ## Radial captures with zero orbital angular momentum
 
