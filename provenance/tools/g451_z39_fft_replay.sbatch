@@ -104,7 +104,7 @@ for name in qumond_composite qumond_composite_runtime; do
 done
 test "$(wc -l <compile.txt)" = 2
 sha256sum "$src/"* compile.txt link.txt unchanged.sha256 >build_inputs.sha256
-patch --fuzz=0 -p1 <g451_fft_pair_native.patch >patch.log
+patch --batch --fuzz=0 -d source -p1 <g451_fft_pair_native.patch >patch.log
 model=q out=$root
 source zoom_hydro_runtime.sh
 mpiifx --version >compiler.txt
