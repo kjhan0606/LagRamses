@@ -221,6 +221,21 @@ def midplane_rar(ring):
     return result
 
 
+def ring_directions(normal, azimuths):
+    """Return the unit normal and the ordered radial vectors on the ring."""
+    normal = np.asarray(normal)
+    normal_length = np.linalg.norm(normal)
+    if normal.shape != (3,) or azimuths < 4 or not 0 < normal_length < np.inf:
+        raise ValueError("Use a nonzero disc normal and at least four azimuths")
+    normal = normal / normal_length
+    e1 = np.cross(np.eye(3)[np.argmin(np.abs(normal))], normal)
+    e1 /= np.linalg.norm(e1)
+    e2 = np.cross(normal, e1)
+    phi = np.arange(azimuths) * (2 * np.pi / azimuths)
+    radial = np.cos(phi)[:, None] * e1 + np.sin(phi)[:, None] * e2
+    return normal, radial
+
+
 def measure(snapshot, radii, heights, center, normal, azimuths, *, ideal_gas_systemic_kms=None,
             baryon_grid=None, baryon_anchor_level=None, fixed_source_qumond=False, tracer_density_index=None):
     if fixed_source_qumond and baryon_grid is None:
@@ -233,15 +248,7 @@ def measure(snapshot, radii, heights, center, normal, azimuths, *, ideal_gas_sys
             and np.all(np.isfinite(radii) & (radii > 0)) and np.isfinite(heights).all()
             and np.all((0 <= center) & (center < 1)) and np.isfinite(normal).all()):
         raise ValueError("Expected finite ring coordinates, positive radii and a centre in [0, 1)")
-    normal_length = np.linalg.norm(normal)
-    if azimuths < 4 or not 0 < normal_length < np.inf:
-        raise ValueError("Use a nonzero disc normal and at least four azimuths")
-    normal = normal / normal_length
-    e1 = np.cross(np.eye(3)[np.argmin(np.abs(normal))], normal)
-    e1 /= np.linalg.norm(e1)
-    e2 = np.cross(normal, e1)
-    phi = np.arange(azimuths) * (2 * np.pi / azimuths)
-    radial = np.cos(phi)[:, None] * e1 + np.sin(phi)[:, None] * e2
+    normal, radial = ring_directions(normal, azimuths)
     tangent = np.cross(normal, radial)
 
     with h5py.File(snapshot, "r") as handle:

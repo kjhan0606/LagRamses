@@ -252,8 +252,9 @@ def extract(snapshot, center, level, n, *, anchor_level=None, fdm=False, ic_read
     return (*pair,meta,coarse*units.mass_msun)
 
 
-def point_forces(baryons, dark, meta, at, radial, *, centres=None, vertical=None, coarse=None, split=None, baryons_only=False):
-    """Project centre-subtracted fields at arbitrary grid points, leaving exterior samples missing."""
+def point_forces(baryons, dark, meta, at, radial, *, centres=None, vertical=None, coarse=None, split=None,
+                 baryons_only=False, external_newtonian_m_s2=None):
+    """Project centre-subtracted fields with an optional uniform field in the QUMOND source."""
     dx = meta["cell_kpc"]
     points = np.vstack([meta["center_grid"],at])
     def sample(field, name=None):
@@ -268,10 +269,15 @@ def point_forces(baryons, dark, meta, at, radial, *, centres=None, vertical=None
     # Physical length in kpc, velocity in km/s, mass in solar masses.
     factor = G_CGS*MSUN_G*1.e-12/M_PER_KPC/dx**3
     if baryons_only:
+        if external_newtonian_m_s2 is not None:
+            raise ValueError("An external field requires the QUMOND solve")
         newton = fourth_order_force(periodic_poisson(baryons*factor,dx),dx)
         return {"baryon": sample(newton,"baryon")}
     a0 = A0_CGS*M_PER_KPC*1.e-8
-    newton,qumond = discrete_reference(baryons*factor,dx,a0)
+    external = None
+    if external_newtonian_m_s2 is not None:
+        external = np.asarray(external_newtonian_m_s2) * (M_PER_KPC / 1.e6)
+    newton,qumond = discrete_reference(baryons*factor,dx,a0,external_newtonian=external)
     result = dict(baryon=sample(newton,"baryon"),qumond=sample(qumond,"qumond"))
     del qumond
     if split is not None:
