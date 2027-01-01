@@ -27,7 +27,10 @@ class FirstProjectedRAR(unittest.TestCase):
         self.fixture.manifest(directory, ("parents.sha256", *files))
 
     def scan(self):
-        return first_rar(self.base, "99", "10", "11", "90")[0]
+        return self.registration()[0]
+
+    def registration(self):
+        return first_rar(self.base, "99", "10", "11", "90")
 
     def high(self, phase, *, projected=False, pending=False, inclinations=()):
         index = SCIENCE_EPOCHS.index(phase)
@@ -65,16 +68,23 @@ class FirstProjectedRAR(unittest.TestCase):
 
     def test_follows_the_projected_result_and_skips_a_pair_without_a_common_view(self):
         self.high("z49", projected=True, pending=True)
-        self.assertEqual(self.scan(), ["follow", "22"])
+        action, _, candidate = self.registration()
+        self.assertEqual(action, ["follow", "22"])
+        self.assertIsNone(candidate)
         self.high("z49", projected=True)
         self.high("z39", projected=True, inclinations=(60,))
-        self.assertEqual(self.scan(), ["already-registered", "z39", "25"])
+        action, receipts, candidate = self.registration()
+        self.assertEqual(action, ["already-registered", "z39", "25"])
+        self.assertEqual(candidate, dict(epoch="z39", pair_job="24", lcdm_writer="302", projected_job="25"))
+        self.assertIn(self.analysis / "g451_l13_z39_projected_25" / "artifacts.sha256", receipts)
 
     def test_first_late_comparison_consumes_the_verified_z29_restart(self):
         for phase in ("z49", "z39", "z29", "z24"):
             self.high(phase)
         self.high("z19", projected=True, inclinations=(60, 75))
-        self.assertEqual(self.scan(), ["follow", "90"])
+        action, _, candidate = self.registration()
+        self.assertEqual(action, ["follow", "90"])
+        self.assertEqual(candidate, dict(epoch="z19", pair_job="33", lcdm_writer="308", projected_job="34"))
         self.node(self.analysis / "g451_ic_resolution_register-z29_90",
                   "G451_IC_RESOLUTION_Z29_FOLLOWS_RESTART", self.fixture.stage_record,
                   **{"analysis_job.txt": "91\n"})

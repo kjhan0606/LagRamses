@@ -89,9 +89,9 @@ def first_rar(base, own_job, stage, high_root, low_registration):
     for epoch, successor in zip(SCIENCE_EPOCHS, (*SCIENCE_EPOCHS[1:], None), strict=True):
         high = resolve(analysis, kind, job, stage_record, visited, receipts, epoch)
         if high.state == "waiting":
-            return ["follow", high.job], receipts
+            return ["follow", high.job], receipts, None
         if high.state == "resource_review":
-            return ["resource-review", high.job], receipts
+            return ["resource-review", high.job], receipts, None
         if high.state != "ready":
             raise ValueError(f"Unexpected high-resolution decision for {epoch}. {high.state}")
         plan = analysis / f"{PLANNERS[high.kind]}_{high.job}"
@@ -103,7 +103,7 @@ def first_rar(base, own_job, stage, high_root, low_registration):
         pair_products = checked_products(pair, f"G451_L13_{epoch.upper()}_PAIR_VERIFIED",
                                          receipts, parent_record=plan_record)
         if pair_products is None:
-            return ["follow", pair_job], receipts
+            return ["follow", pair_job], receipts, None
         if stage_record not in (pair / "parents.sha256").read_text().splitlines():
             raise ValueError("The stellar pair used a different G451 input stage")
         if "rotation_review.json" not in pair_products:
@@ -119,7 +119,7 @@ def first_rar(base, own_job, stage, high_root, low_registration):
             products = checked_products(projected, f"G451_L13_{epoch.upper()}_PROJECTED_VERIFIED",
                                         receipts, parent_record=pair_record)
             if products is None:
-                return ["follow", projected_job], receipts
+                return ["follow", projected_job], receipts, None
             if "equal_acceleration.json" not in products:
                 raise ValueError("Missing verified projected acceleration comparison")
             result = json.loads((projected / "equal_acceleration.json").read_text())
@@ -130,12 +130,14 @@ def first_rar(base, own_job, stage, high_root, low_registration):
             if not isinstance(inclinations, list) or (inclinations and result["status"] != "evaluated"):
                 raise ValueError("Invalid projected rotation coverage")
             if inclinations:
+                stellar_clock = dict(epoch=epoch, pair_job=pair_job, projected_job=projected_job,
+                                     lcdm_writer=high.writers[0])
                 if epoch in ("z49", "z39", "z29"):
-                    return ["already-registered", epoch, projected_job], receipts
+                    return ["already-registered", epoch, projected_job], receipts, stellar_clock
                 lower = lower_z29(analysis, low_registration, stage_record, visited, receipts)
                 if lower[0] != "ready":
-                    return lower, receipts
-                return ["register", epoch, lower[1], high.job, projected_job], receipts
+                    return lower, receipts, stellar_clock
+                return ["register", epoch, lower[1], high.job, projected_job], receipts, stellar_clock
         elif review["decision"] not in ("continue_hydro", "present_epoch_without_comparable_rotation"):
             raise ValueError("Unexpected decision in the high-resolution stellar review")
         if successor is None:
@@ -147,14 +149,14 @@ def first_rar(base, own_job, stage, high_root, low_registration):
         if (destination / "FAILED").exists():
             raise ValueError(f"G451 planner failed in {destination}")
         if not (destination / "COMPLETE").is_file():
-            return ["follow", job], receipts
-    return ["no-comparable-epoch"], receipts
+            return ["follow", job], receipts, None
+    return ["no-comparable-epoch"], receipts, None
 
 
 if __name__ == "__main__":
     base, *args = sys.argv[1:]
-    action, records = first_rar(Path(base), *args)
+    action, records, stellar_clock = first_rar(Path(base), *args)
     Path("parents.sha256").write_text("".join(
         f"{digest(path)}  {path}\n" for path in dict.fromkeys(records)))
-    Path("first-rar.json").write_text(json.dumps(dict(action=action), indent=2) + "\n")
+    Path("first-rar.json").write_text(json.dumps(dict(action=action, stellar_clock=stellar_clock), indent=2) + "\n")
     print(*action)

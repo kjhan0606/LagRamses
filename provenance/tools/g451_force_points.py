@@ -1,4 +1,4 @@
-"""Map archived gas frames to exact leaf addresses for a native force replay."""
+"""Map rotation frames to exact AMR leaf addresses for a native force replay."""
 import json
 from pathlib import Path
 import sys
@@ -8,19 +8,22 @@ import numpy as np
 
 from lcdm_g205_spatial_refinement_z49 import cell_keys, grid_parent_coordinates
 from ramses_snapshot_units import M_PER_KPC, physical_units
-from rar_zoom_ring_forces import leaf_forces, take_cells
+from rar_zoom_ring_forces import leaf_forces, ring_directions, take_cells
 
 
 def directions(axis, count):
     # The archived profile first normalizes j, then normalizes the supplied normal in measure().
     normal = np.array(axis, dtype=float)
     normal /= np.linalg.norm(normal)
-    normal /= np.linalg.norm(normal)
-    e = np.cross(np.eye(3)[np.argmin(np.abs(normal))], normal)
-    e /= np.linalg.norm(e)
-    phi = np.arange(count) * (2 * np.pi / count)
-    radial = np.cos(phi)[:,None]*e + np.sin(phi)[:,None]*np.cross(normal,e)
+    normal, radial = ring_directions(normal, count)
     return radial, np.cross(normal,radial)
+
+
+def frame_directions(frame, count):
+    if "spin_axis" not in frame:
+        return directions(frame["j_kpc_kms"], count)
+    normal, radial = ring_directions(np.array(frame["spin_axis"], dtype=float), count)
+    return radial, np.cross(normal, radial)
 
 
 def at_level(f, level, rows):
@@ -71,10 +74,13 @@ def plan(snapshot, frames, model='l', *, native=None, ranks=None):
         points, selection, random = [], {}, {}
         for key,frame in frames.items():
             centre = np.array(frame['xyz_box'])
-            radial, _ = directions(frame['j_kpc_kms'],64)
+            radial, _ = frame_directions(frame, meta["azimuths"])
             r = np.array([row['r_kpc'] for row in frame['rings']])
-            assert r.tolist()==[.25,.5,1.,2.,4.,8.]
+            if not (r.size and np.isfinite(r).all() and 0 < r[0] and r[-1] < units.box_kpc / 2
+                    and (np.diff(r) > 0).all()):
+                raise ValueError("Expected increasing proper radii within the periodic box")
             rays = (centre+(r[:,None,None]*radial).reshape(-1,3)/units.box_kpc)%1
+            rays = np.minimum(rays, np.nextafter(1., 0.))
             selection[key] = slice(len(points),len(points)+1+len(rays))
             points.extend(np.vstack((centre,rays)))
         points = np.array(points)
@@ -112,7 +118,7 @@ def plan(snapshot, frames, model='l', *, native=None, ranks=None):
     # Only the cell addresses and scalar measurements are needed for the archive.
     np.save('checkpoint_sample.npy',values,allow_pickle=False)
     Path('geometry.json').write_text(json.dumps(meta,indent=2,allow_nan=False)+'\n')
-    print('Unique leaves',len(addr),'sampled levels',list(random),'frames',list(frames))
+    print('Unique leaves',len(addr),'sampled levels',list(random),'frames',list(frames),file=sys.stderr)
 
 
 if __name__=='__main__':

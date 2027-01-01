@@ -61,13 +61,13 @@ registrar_products=()
 submit_checked(){
     local claim=$1 receipt=$2 check=$3 error=$4 child
     shift 4
-    sbatch --test-only "$@" >"$check" 2>&1
-    mkdir "$claim"
-    echo "$id" >"$claim/registrar"
-    child=$(sbatch --parsable "$@" 2>"$error")
+    sbatch --test-only "$@" >"$check" 2>&1 || return 1
+    mkdir "$claim" || return 1
+    echo "$id" >"$claim/registrar" || return 1
+    child=$(sbatch --parsable "$@" 2>"$error") || return 1
     child=${child%%;*}
-    [[ $child =~ ^[1-9][0-9]*$ ]]
-    printf '%s\n' "$child" >"$claim/analysis_job"
+    [[ $child =~ ^[1-9][0-9]*$ ]] || return 1
+    printf '%s\n' "$child" >"$claim/analysis_job" || return 1
     printf '%s\n' "$child" >"$receipt"
 }
 
@@ -97,6 +97,38 @@ if [[ $mode == register-first-rar ]]; then
         if [[ $dependencies == "$id" ]]; then select_first_rar; fi
     fi
     registrar_products=(g451_first_rar.py g451_z49_registration.py g451_l13_history.py first-rar.json)
+    # Schedule the ΛCDM check once for the first successful projected comparison.
+    py -c '
+import json
+candidate = json.load(open("first-rar.json"))["stellar_clock"]
+if candidate:
+    print(candidate["pair_job"], candidate["lcdm_writer"], candidate["projected_job"])
+' >stellar-clock-candidate.txt
+    if [[ -s stellar-clock-candidate.txt ]]; then
+        register_stellar_clock(){
+            local pair writer projected dependencies claim
+            read -r pair writer projected <stellar-clock-candidate.txt || return 1
+            [[ $pair:$writer:$projected =~ ^[1-9][0-9]*:[1-9][0-9]*:[1-9][0-9]*$ ]] || return 1
+            claim=$base/analysis/g451_stellar_clock_$projected
+            if [[ -f $claim/analysis_job ]]; then
+                cp "$claim/analysis_job" stellar-clock-job.txt
+                return
+            fi
+            dependencies=$(analysis_dependencies "$pair" "$writer" "$projected") || return 1
+            show tools/g451_l13_clock_first.sbatch >stellar-clock.sbatch || return 1
+            submit_checked "$claim" stellar-clock-job.txt stellar-clock-preflight.log stellar-clock-submission.err \
+                --no-requeue --kill-on-invalid-dep=yes --dependency="afterok:$dependencies" \
+                --job-name=rar-g451-l13-stellar-clock-stage --partition=normal,normal1,normal2 \
+                --ntasks=1 --cpus-per-task=2 --mem=12G --time=00:40:00 --nice=100 \
+                "$out/stellar-clock.sbatch" "$rev" stage-stellar "$pair" "$writer" 1915621
+        }
+        if ! register_stellar_clock >stellar-clock-registration.log 2>&1; then
+            echo "Could not register the supplemental stellar force timing check." | tee -a stellar-clock-registration.log >&2
+        fi
+        for product in stellar-clock.sbatch stellar-clock-{candidate.txt,registration.log,preflight.log,submission.err,job.txt}; do
+            if [[ -f $product ]]; then registrar_products+=("$product"); fi
+        done
+    fi
     case ${action[0]} in
         follow)
             waiting=${action[1]}

@@ -21,20 +21,49 @@ grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
 unset PYTHONOPTIMIZE PYTHONPATH PYTHONHOME LD_LIBRARY_PATH
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 py=/home/kjhan/miniconda3/bin/python
-data=output_00001/data_00001.h5
-if [[ $mode == stage ]]; then
+if [[ $mode == stage || $mode == stage-stellar ]]; then
     [[ $# == 5 && "$3:$4:$5" =~ ^[1-9][0-9]*:[1-9][0-9]*:[1-9][0-9]*$ ]]
     [[ $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 2 ]]
     [[ $3 != "$4" && $3 != "$5" && $4 != "$5" ]]
-    pair=$base/analysis/g451_l13_report_first_$3
-    run=$base/runs/g451_l13_epoch_l_$4
     build=$base/builds/g451_l13_clock_$5
     donor=$base/builds/g451_capped_reader_l_1911552
-    (cd "$pair"; test ! -e FAILED; grep -Fxq 'G451_L13_REPORT_VERIFIED first' COMPLETE
+    if [[ $mode == stage ]]; then
+        pair=$base/analysis/g451_l13_report_first_$3
+        run=$base/runs/g451_l13_epoch_l_$4
+        data=output_00001/data_00001.h5
+        pair_marker='G451_L13_REPORT_VERIFIED first'
+        writer_marker='G451_L13_EPOCH_VERIFIED l'
+        report=report.json
+        prep_mode=prepare
+        runtime=$run/runtime.sh
+        frame='First G451 L13 gas peak'
+    else
+        # The joint analysis binds the Lambda CDM writer and output number.
+        shopt -s nullglob
+        pairs=("$base"/analysis/g451_l13_z*_pair_"$3")
+        [[ ${#pairs[@]} == 1 ]]
+        pair=${pairs[0]}
+        name=${pair##*/}
+        [[ $name =~ ^g451_l13_(z(0|[1-9][0-9]?))_pair_[1-9][0-9]*$ ]]
+        epoch=${BASH_REMATCH[1]}
+        pair_marker="G451_L13_${epoch^^}_PAIR_VERIFIED"
+        writer_marker="G451_L13_${epoch^^}_VERIFIED l"
+        report=stellar_rar.json
+        prep_mode=prepare-stellar
+        frame="G451 L13 stellar frame at $epoch"
+        run=$base/runs/g451_l13_${epoch}_l_$4
+        runtime=$run/zoom_hydro_runtime.sh
+        read -r label snapshot qumond extra <"$pair/snapshots.txt"
+        [[ $label == l13-"$epoch" && $snapshot == "$run/"* && -n $qumond && -z $extra ]]
+        data=${snapshot#"$run/"}
+        [[ $data =~ ^output_([0-9]{5})/data_([0-9]{5})[.]h5$ ]]
+        [[ ${BASH_REMATCH[1]} == "${BASH_REMATCH[2]}" ]]
+    fi
+    (cd "$pair"; test ! -e FAILED; grep -Fxq "$pair_marker" COMPLETE
      sha256sum --strict --status -c artifacts.sha256)
     (cd "$run"; test ! -e FAILED && test -f "$data" && test ! -L "$data"
-     grep -Fxq 'G451_L13_EPOCH_VERIFIED l' COMPLETE
-     sha256sum --strict --status -c artifacts.sha256 checkpoint.sha256)
+     grep -Fxq "$writer_marker" COMPLETE
+     sha256sum --strict --status -c artifacts.sha256 inputs.sha256 checkpoint.sha256)
     (cd "$build"; grep -Fxq G451_L13_FORCE_CLOCK_BUILT COMPLETE
      sha256sum --strict --status -c artifacts.sha256 binary.sha256 parents.sha256)
     grep -Fxq "$(sha256sum "$run/checkpoint.sha256")" "$pair/parents.sha256"
@@ -47,25 +76,50 @@ if [[ $mode == stage ]]; then
     trap 'echo "$LINENO" >FAILED' ERR
     cp "$0" job.sbatch
     echo "$rev" >revision.txt
+    output=${data%%/*}
     printf '%s\n' "$run" >source.txt
-    printf '%s\n' "First G451 L13 ΛCDM output. One diagnostic integration step. noutput=1 at unreachable aout=1.1." \
+    printf '%s\n' "$output" >output.txt
+    if [[ $mode == stage-stellar ]]; then
+        memory=$("$py" -sB -c 'import json,sys; print(json.load(open(sys.argv[1]))["rank_gib"])' "$run/policy.json")
+        [[ $memory =~ ^[1-9][0-9]?$ && $memory -le 31 ]]
+        resources=(--mem-per-cpu="${memory}G")
+        replay_name=rar-g451-l13-stellar-clock-replay
+    else
+        memory=0
+        resources=(--mem=400G --ntasks-per-node=16)
+        replay_name=rar-g451-l13-clock-replay
+    fi
+    printf '%s\n' "$memory" >memory.txt
+    printf '%s\n' "$frame. One diagnostic integration step. noutput=1 at unreachable aout=1.1." \
         "Effective input: $out/effective.nml. New snapshots and backups: 0. Free bytes: $free." >policy.txt
-    sha256sum "$pair"/{COMPLETE,artifacts.sha256,report.json} "$run"/{artifacts.sha256,checkpoint.sha256} \
+    sha256sum "$pair"/{COMPLETE,artifacts.sha256,"$report"} "$run"/{artifacts.sha256,inputs.sha256,checkpoint.sha256} \
         "$build"/{artifacts.sha256,binary.sha256} >parents.sha256
     for f in g451_l13_clock g451_force_clock_check g451_force_points rar_zoom_ring_forces rar_zoom_gas_rotation \
         ramses_snapshot_units ngc2403_radial_contrast lcdm_g205_spatial_refinement_z49; do
         show "$f.py" >"$f.py"
     done
-    "$py" -sB g451_l13_clock.py prepare "$run/$data" "$pair/report.json" 32 >measurement.json
-    if ! "$py" -sB -c 'import json; raise SystemExit(json.load(open("measurement.json"))["status"] != "prepared")'; then
-        sha256sum job.sbatch revision.txt source.txt policy.txt parents.sha256 *.py measurement.json >artifacts.sha256
+    "$py" -sB g451_l13_clock.py "$prep_mode" "$run/$data" "$pair/$report" 32 >measurement.json
+    status=$("$py" -sB -c 'import json; print(json.load(open("measurement.json"))["status"])')
+    if [[ $status != prepared ]]; then
+        sha256sum job.sbatch revision.txt source.txt output.txt memory.txt policy.txt parents.sha256 \
+            *.py measurement.json >artifacts.sha256
         echo G451_L13_FORCE_CLOCK_FRAME_UNRESOLVED >COMPLETE
         exit 0
     fi
-    ln -s "$run/output_00001" .
+    mkdir "$output"
+    number=${output#output_}
+    for field in COMPLETE "info_$number.txt" "header_$number.txt" "data_$number.h5"; do
+        test -f "$run/$output/$field"
+        ln -s "$run/$output/$field" "$output/"
+    done
+    if [[ -f $run/$output/POISSON_PHI_VALID ]]; then
+        grep -Fxq LAGRAMSES_POISSON_PHI_VALID_V1 "$run/$output/POISSON_PHI_VALID"
+        ln -s "$run/$output/POISSON_PHI_VALID" "$output/"
+    fi
     for name in ic{8..13} ssp; do ln -s "$run/$name" .; done
-    cp "$build/source/bin/ramses_final3d" "$run/runtime.sh" .
-    "$py" -sB - "$run/effective.nml" <<'PYCODE' >effective.nml
+    cp "$build/source/bin/ramses_final3d" .
+    cp "$runtime" runtime.sh
+    "$py" -sB - "$run/effective.nml" "$output" <<'PYCODE' >effective.nml
 import json
 from pathlib import Path
 import re
@@ -81,10 +135,14 @@ def set_once(key, expected, value):
     if replacements != 1:
         raise ValueError(f"Unexpected checkpoint setting for {key}")
 
-set_once("nrestart", "0", "1")
+set_once("nrestart", r"\d+", str(int(sys.argv[2].removeprefix("output_"))))
 set_once("nstepmax", r"\d+", str(step + 1))
 set_once("aout", r"[0-9.Ee+-]+", "1.1")
-set_once("outformat", "'hdf5'", "'hdf5'\n informat=\"hdf5\"")
+formats = [row.strip() for row in text.splitlines() if row.strip().startswith("informat=")]
+if not formats:
+    set_once("outformat", "'hdf5'", "'hdf5'\n informat=\"hdf5\"")
+elif formats != ['informat="hdf5"']:
+    raise ValueError("Force replay requires a native HDF5 restart")
 for line in ("noutput=1", "tout=1.0d100", "foutput=1000000000", "fbackup=1000000000",
              "match_aout=.true.", "levelmin=8", "levelmax=20", "nsubcycle=13*1",
              "use_mond=.false.", "poisson=.true.", "use_fftw=.true.", "hydro=.true.",
@@ -94,13 +152,12 @@ for line in ("noutput=1", "tout=1.0d100", "foutput=1000000000", "fbackup=1000000
 print(text, end="")
 PYCODE
     sha256sum --strict --status -c parents.sha256
-    sha256sum job.sbatch revision.txt source.txt policy.txt parents.sha256 *.py measurement.json \
+    sha256sum job.sbatch revision.txt source.txt output.txt memory.txt policy.txt parents.sha256 *.py measurement.json \
         geometry.json clock_cells.txt checkpoint_sample.npy effective.nml runtime.sh ramses_final3d >inputs.sha256
-    name=rar-g451-l13-clock-replay
-    test -z "$(squeue -h -u "$USER" -n "$name" -o '%i')"
-    opts=(--no-requeue --kill-on-invalid-dep=yes --job-name="$name" --dependency="afterok:$SLURM_JOB_ID"
-          --partition=normal,normal1,normal2 --ntasks=32 --ntasks-per-node=16 --cpus-per-task=1
-          --mem=400G --time=01:00:00 "$out/job.sbatch" "$rev" replay "$SLURM_JOB_ID")
+    test -z "$(squeue -h -u "$USER" -n "$replay_name" -o '%i')"
+    opts=(--no-requeue --kill-on-invalid-dep=yes --job-name="$replay_name" --dependency="afterok:$SLURM_JOB_ID"
+          --partition=normal,normal1,normal2 --ntasks=32 --cpus-per-task=1 "${resources[@]}"
+          --time=01:00:00 "$out/job.sbatch" "$rev" replay "$SLURM_JOB_ID")
     sbatch --test-only "${opts[@]}" >replay-preflight.txt 2>&1
     submitted=$(sbatch --parsable "${opts[@]}")
     replay=${submitted%%;*}
@@ -114,7 +171,7 @@ PYCODE
 fi
 
 [[ $mode == replay && $# == 3 && $3 =~ ^[1-9][0-9]*$ ]]
-[[ $SLURM_NTASKS == 32 && $SLURM_NTASKS_PER_NODE == 16 && $SLURM_MEM_PER_NODE == 409600 ]]
+[[ $SLURM_NTASKS == 32 ]]
 stage=$base/analysis/g451_l13_clock_first_stage_$3
 cd "$stage"
 grep -Fxq G451_L13_FORCE_CLOCK_STAGED COMPLETE
@@ -124,7 +181,15 @@ mkdir claimed
 trap 'echo "$LINENO" >REPLAY_FAILED' ERR
 sha256sum --strict --status -c artifacts.sha256 inputs.sha256 parents.sha256
 read -r run <source.txt
-test output_00001 -ef "$run/output_00001"
+read -r output <output.txt
+read -r memory <memory.txt
+if [[ $memory == 0 ]]; then
+    [[ $SLURM_NTASKS_PER_NODE == 16 && $SLURM_MEM_PER_NODE == 409600 ]]
+else
+    [[ $SLURM_MEM_PER_CPU == $((memory * 1024)) ]]
+fi
+number=${output#output_}
+test "$output/data_$number.h5" -ef "$run/$output/data_$number.h5"
 (cd "$run"; sha256sum --strict --status -c checkpoint.sha256)
 printf '%s\n' "$SLURM_JOB_ID" >claimed/jobid
 out=$stage
@@ -135,7 +200,7 @@ srun --mpi=pmi2 --cpu-bind=cores --distribution=block:block --kill-on-bad-exit=1
     --output=rank_%t.log --error=rank_%t.log ./ramses_final3d effective.nml </dev/null >launcher.log 2>&1
 shopt -s nullglob
 dumps=(output_*); backups=(backup_*); logs=(rank_*.log); samples=(clock_[0-9]*.txt)
-[[ ${dumps[*]} == output_00001 && ${#backups[@]} == 0 && ${#logs[@]} == 32 && ${#samples[@]} == 32 ]]
+[[ "${dumps[*]}" == "$output" && ${#backups[@]} == 0 && ${#logs[@]} == 32 && ${#samples[@]} == 32 ]]
 for marker in 'Run completed' 'FFTW3 CPU direct Poisson solver enabled' 'FFT direct solve DONE'; do
     grep -Fq "$marker" rank_0.log
 done

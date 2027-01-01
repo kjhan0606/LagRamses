@@ -6,8 +6,8 @@ import sys
 
 import numpy as np
 
-from g451_force_points import directions
-from ramses_snapshot_units import M_PER_KPC
+from g451_force_points import frame_directions
+from ramses_snapshot_units import M_PER_KPC, proper_radial_moments
 
 
 def collect(root, meta, nranks):
@@ -40,7 +40,7 @@ def internal(x):
     return x[:,7]-.5*(x[:,4:7]**2).sum(axis=1)/x[:,3]
 
 
-def verify(reference, before, after, dt):
+def verify(reference, before, after, dt, *, measure_pre_refresh_changes=False):
     assert before.shape==after.shape==reference.shape==(len(dt),8)
     assert np.isfinite(reference).all() and (reference[:,3]>1.e-10).all()
     # The checkpoint precedes AGN and sink processing. Measure the change
@@ -48,14 +48,22 @@ def verify(reference, before, after, dt):
     changes = {}
     for i,name in enumerate(('fx','fy','fz','rho','px','py','pz','energy')):
         x,y = reference[:,i],before[:,i]
-        np.testing.assert_array_equal(np.sign(x),np.sign(y))
+        same_sign = np.sign(x) == np.sign(y)
+        if not measure_pre_refresh_changes:
+            np.testing.assert_array_equal(np.sign(x),np.sign(y))
         steps = np.abs(np.abs(x).view(np.int64)-np.abs(y).view(np.int64))
-        changes[name] = dict(different=int((x!=y).sum()),max_ulp=int(steps.max()),
+        changes[name] = dict(different=int((x!=y).sum()),
+                             max_ulp=int(steps[same_sign].max()) if same_sign.any() else None,
                              max_abs=float(np.abs(x-y).max()))
+        if measure_pre_refresh_changes:
+            changes[name]["sign_changes"] = int((~same_sign).sum())
     print('Checkpoint differences:',changes,file=sys.stderr,flush=True)
-    np.testing.assert_array_equal(reference[:,:4],before[:,:4])
-    np.testing.assert_array_max_ulp(reference[:,4:],before[:,4:],maxulp=2)
+    np.testing.assert_array_equal(reference[:,:3],before[:,:3])
+    if not measure_pre_refresh_changes:
+        np.testing.assert_array_equal(reference[:,3],before[:,3])
+        np.testing.assert_array_max_ulp(reference[:,4:],before[:,4:],maxulp=2)
     np.testing.assert_array_equal(before[:,3],after[:,3])
+    assert (before[:,3] > 0.).all()
     # Subtract and add the two gravity half kicks. The energy update
     # preserves internal energy, even if the bulk kinetic energy is large.
     delta_p = (.5*dt*before[:,3])[:,None]*(after[:,:3]-before[:,:3])
@@ -73,7 +81,7 @@ def verify(reference, before, after, dt):
 
 def measure(data, frame, meta):
     count = meta['azimuths']
-    radial,tangent = directions(frame['j_kpc_kms'],count)
+    radial,tangent = frame_directions(frame,count)
     v = data[frame['index']]
     cell = v[1:].reshape(-1,count,8)
     local = (cell[:,:,:3]-v[0,:3])*meta['force_si']
@@ -90,28 +98,40 @@ def measure(data, frame, meta):
                 nonpositive_inward_samples=(g<=0).sum(axis=1))
 
 
-def rings(meta, before, after):
+def rings(meta, before, after, *, checkpoint=None):
     for name,frame in meta['frames'].items():
         old,new = [measure(x,frame,meta) for x in (before,after)]
-        for key,values in old.items():
+        saved = old if checkpoint is None else measure(checkpoint, frame, meta)
+        for key,values in saved.items():
             np.testing.assert_allclose(values,[r[key] for r in frame['rings']],rtol=1.e-10,
                                        atol=1.e-12 if key.endswith('_kms') else 1.e-26)
         for i,record in enumerate(frame['rings']):
             r = record['r_kpc']
-            a,b = old['inward_m_s2'][i],new['inward_m_s2'][i]
+            a,b = saved['inward_m_s2'][i],new['inward_m_s2'][i]
             row = dict(frame=name,proper_kpc=r,distinct_cells=record['distinct_cells'],
                        central_hits=record['centre_hits'],cell_kpc=record['max_cell_kpc'])
-            for key in old:
-                row['saved_'+key] = old[key][i]
+            for key in saved:
+                row['saved_'+key] = saved[key][i]
                 row['refreshed_'+key] = new[key][i]
+                if checkpoint is not None:
+                    row['before_refresh_'+key] = old[key][i]
             def speed(x):
                 return np.sqrt(r*M_PER_KPC*x)*1.e-3 if x>0 else None
             row.update(delta_g_m_s2=b-a,delta_g_dex=np.log10(b/a) if a>0 and b>0 else None,
                        saved_vc_kms=speed(a),refreshed_vc_kms=speed(b),
-                       delta_vphi_kms=new['vphi_kms'][i]-old['vphi_kms'][i])
-            for label,fields in [('saved',old),('refreshed',new)]:
+                       delta_vphi_kms=new['vphi_kms'][i]-saved['vphi_kms'][i])
+            states = [('saved',saved),('refreshed',new)]
+            if checkpoint is not None:
+                states.append(('before_refresh',old))
+                row['delta_vphi_from_refresh_kms'] = new['vphi_kms'][i] - old['vphi_kms'][i]
+            for label,fields in states:
+                radial = fields['vr_rms_kms'][i]
+                if 'hubble_kms_per_kpc' in frame:
+                    mean, radial = proper_radial_moments(fields['vr_kms'][i], radial, frame['hubble_kms_per_kpc'] * r)
+                    row[label+'_vr_mean_proper_kms'] = mean
+                    row[label+'_vr_rms_proper_kms'] = radial
                 row[label+'_streaming_dominates'] = bool(abs(fields['vphi_kms'][i]) >
-                       max(fields['vr_rms_kms'][i],fields['sigma_phi_kms'][i]))
+                       max(radial,fields['sigma_phi_kms'][i]))
             yield row
 
 
