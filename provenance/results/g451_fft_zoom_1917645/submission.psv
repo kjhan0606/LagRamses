@@ -1,0 +1,4 @@
+job_id|job_name|state|time_in_kst|slurm_estimate_kst|reason
+1917645|rar-g451-fft-zoom|PENDING|2027-01-01T12:19:42+09:00|N/A|Priority
+1915476|rar-g451-l13-epoch-l|PENDING|2027-01-01T12:19:42+09:00|2027-01-02T23:54:40+09:00|Priority
+1915477|rar-g451-l13-epoch-q|PENDING|2027-01-01T12:19:42+09:00|2027-01-03T00:45:41+09:00|Priority
