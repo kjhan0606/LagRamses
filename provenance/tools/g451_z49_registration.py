@@ -1,4 +1,4 @@
-"""Find the G451 writers at shared redshift-49, 39 and 29 checkpoints."""
+"""Find the G451 writers at a shared checkpoint."""
 
 from dataclasses import asdict, dataclass
 import hashlib
@@ -7,6 +7,8 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+
+from g451_l13_history import L12_AFTER_Z29, LATE_PREDECESSORS
 
 
 PLANNERS = {
@@ -46,6 +48,19 @@ SUCCESSORS = {
     ("l13-z29", "G451_L13_Z29_INTERMEDIATE_PLANNER_SUBMITTED"): ("l13-z29-mid", "z29-mid-planner.txt"),
     ("l13-z29-mid", "G451_L13_Z29-MID_RUNS_SUBMITTED"): ("l13-z29", "z29-planner.txt"),
 }
+for epoch in L12_AFTER_Z29:
+    phase = epoch.upper()
+    PLANNERS.update({f"l12-{epoch}": f"g451_l12_{epoch}_plan",
+                     f"l13-{epoch}": f"g451_l13_{epoch}_plan",
+                     f"l13-{epoch}-mid": f"g451_l13_{epoch}-mid_plan"})
+    SUCCESSORS.update({
+        (f"l12-{epoch}", f"G451_L12_{phase}-PART_RUNS_SUBMITTED"): (f"l12-{epoch}", f"{epoch}-planner.txt"),
+        (f"l13-{epoch}", f"G451_L13_{phase}-PART_RUNS_SUBMITTED"): (f"l13-{epoch}", f"{epoch}-planner.txt"),
+        (f"l13-{epoch}", f"G451_L13_{phase}_INTERMEDIATE_PLANNER_SUBMITTED"):
+            (f"l13-{epoch}-mid", f"{epoch}-mid-planner.txt"),
+        (f"l13-{epoch}-mid", f"G451_L13_{phase}-MID_RUNS_SUBMITTED"):
+            (f"l13-{epoch}", f"{epoch}-planner.txt"),
+    })
 JOB = re.compile(r"[1-9][0-9]*")
 
 
@@ -94,7 +109,8 @@ def resolve(analysis, kind, job, stage_record, visited, receipts, target):
         }.get(kind, (f"{prefix}_RESOURCE_REVIEW", "plan.json"))
         if marker == resource and evidence in products:
             return Branch(kind, job, "resource_review")
-        if kind == "l13-z29" and marker == "G451_L13_STELLAR_RAR_READY z39":
+        previous = LATE_PREDECESSORS.get(kind.removeprefix("l13-")) if level == "L13" else None
+        if previous and marker == f"G451_L13_STELLAR_RAR_READY {previous}":
             if "acceleration_coverage.txt" not in products:
                 raise ValueError(f"Missing G451 acceleration decision in {planner}")
             if (planner / "acceleration_coverage.txt").read_text().strip() != "outward_low_acceleration":
@@ -128,6 +144,7 @@ def registration(base, own_job, stage, low_kind, low_job, high_kind=None, high_j
         "z39": ("l12-z39-registration", "l12-z39"),
         "z29": ("l12-z39-registration", "l12-z39", "l12-z29"),
     }
+    low_phases.update({epoch: ("l12-z29", f"l12-{epoch}") for epoch in L12_AFTER_Z29})
     if target not in low_phases:
         raise ValueError("Unexpected G451 resolution comparison epoch")
     high_phases = ("l13-z71", "l13-z59", "l13-z49")
@@ -135,7 +152,13 @@ def registration(base, own_job, stage, low_kind, low_job, high_kind=None, high_j
         high_phases += ("l13-z39", "l13-z39-mid")
     if target == "z29":
         high_phases += ("l13-z39-pair", "l13-z29", "l13-z29-mid")
-    low_target = "z39" if target == "z29" and low_kind != "l12-z29" else target
+    if target in L12_AFTER_Z29:
+        high_phases = (f"l13-{target}", f"l13-{target}-mid")
+    low_target = target
+    if target == "z29" and low_kind != "l12-z29":
+        low_target = "z39"
+    elif target in L12_AFTER_Z29 and low_kind == "l12-z29":
+        low_target = "z29"
     selected = [(low_kind, low_job, low_target)]
     if high_kind is not None:
         if high_kind not in high_phases or not high_job:
@@ -172,7 +195,7 @@ def registration(base, own_job, stage, low_kind, low_job, high_kind=None, high_j
             action = ["follow", *resume, *waiting]
         elif len(branches) == 1:
             action = ["advance", branches[0].job, *writers]
-        elif target == "z29" and low_target == "z39":
+        elif low_target != target:
             low, high = branches
             action = ["advance-resolution", low.job, *low.writers, high.job]
         else:

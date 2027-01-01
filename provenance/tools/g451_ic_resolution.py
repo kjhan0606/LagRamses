@@ -12,11 +12,14 @@ import sys
 import h5py
 import numpy as np
 
-from g451_l13_history import EPOCHS, at_epoch, history
+from g451_l13_history import EPOCHS, LATE_PREDECESSORS, at_epoch, history
 from g451_radial_flow import RADII, quadrature
 from g451_region_history import measure, separation_kpc
 from ramses_snapshot_units import M_PER_KPC, physical_units
 from rar_zoom_ring_forces import leaf_forces
+
+
+LLF_EPOCHS = ("z39", *LATE_PREDECESSORS)
 
 
 def registration(path):
@@ -185,13 +188,13 @@ def restart_parent(run, model, level, *, target="z71", lineage=None):
         output = number - offset
         if (Path(policy["parent"]) != parent or policy["parent_marker"] != marker
                 or (policy["input_number"], policy["output_number"]) != (output - 1, output)
-                or not at_epoch(phase, policy["scheduled_aout"])):
+                or not at_epoch(phase, policy["scheduled_aout"], initial_level=level)):
             raise ValueError(f"Unexpected {target} restart provenance in {child}")
         if transport is None:
             transport = policy["hydro_transport"]
         expected = transport
-        if target in ("z39", "z29"):
-            late = phase.split("-", 1)[0] in ("z39", "z29")
+        if target in LLF_EPOCHS:
+            late = phase.split("-", 1)[0] in LLF_EPOCHS
             expected = ["'llf'", "9"] if late else ["'hllc'", "1"]
         if expected != policy["hydro_transport"]:
             raise ValueError(f"Unexpected {target} hydro transport at {child}")
@@ -203,7 +206,7 @@ def restart_parent(run, model, level, *, target="z71", lineage=None):
         check_recorded_file(parent_manifest, record[str(parent_manifest)])
         summary = json.loads((parent / "summary.json").read_text())
         if (summary["model"] != model or summary["step"] != policy["start_step"]
-                or not at_epoch(prior_phase, summary["aexp"])
+                or not at_epoch(prior_phase, summary["aexp"], initial_level=level)
                 or not math.isclose(summary["aexp"], policy["start_aexp"], rel_tol=1e-11)
                 or summary["aexp"] >= policy["scheduled_aout"]):
             raise ValueError("The restart clock differs from its recorded initial checkpoint")
@@ -426,6 +429,7 @@ def streaming_contrast_change(coarse, fine):
 
 def stellar_resolution(models, phase):
     """Measure the native four-run rotation comparison in independently selected stellar frames."""
+    from g451_equal_acceleration import resolution_contrast
     from g451_rar_epoch import L13_RADII_KPC, paired_epoch
 
     profiles = {}
@@ -436,6 +440,7 @@ def stellar_resolution(models, phase):
     rows = streaming_contrast_change(profiles["l12"], profiles["l13"])
     return dict(status="measured" if rows else "no_common_resolved_stellar_radii",
                 shared_resolved_radii=rows, profiles=profiles,
+                equal_acceleration=resolution_contrast(profiles["l12"], profiles["l13"]),
                 scope=("At each shared proper radius this is the change with initial resolution in the "
                        "QUMOND minus Lambda CDM RAR difference in each run's stellar frame. "
                        "Ranges span the finite source reconstructions and are not statistical errors."))
@@ -445,7 +450,7 @@ def main(mode, stage, *runs):
     action, _, target = mode.partition("-")
     phase = target or "epoch"
     replay = action == "replay"
-    epochs = REPLAY_OUTPUTS if replay else (*REPLAY_OUTPUTS, "z39", "z29")
+    epochs = REPLAY_OUTPUTS if replay else (*REPLAY_OUTPUTS, *LLF_EPOCHS)
     if len(runs) != 4 or action not in ("compare", "replay") or phase not in epochs:
         raise ValueError("Expected two checkpoint paths per model at a supported epoch")
     epoch = EPOCHS[phase]
@@ -470,7 +475,7 @@ def main(mode, stage, *runs):
                 differences[level] = qumond[name][key] - lcdm[name][key]
             contrasts[name] = dict(q_minus_l=differences, l13_minus_l12=differences["l13"] - differences["l12"])
         result["tracer_gas_mass_fraction_contrast"] = contrasts
-        if phase == "z29":
+        if phase in LLF_EPOCHS:
             result["stellar_rar_resolution"] = stellar_resolution(models, phase)
     with open("comparison.json", "x") as handle:
         json.dump(result, handle, indent=2, allow_nan=False)

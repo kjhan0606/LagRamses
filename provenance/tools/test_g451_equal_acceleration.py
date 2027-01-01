@@ -4,7 +4,7 @@ import unittest
 
 import numpy as np
 
-from g451_equal_acceleration import compare, compare_beams
+from g451_equal_acceleration import compare, compare_beams, resolution_contrast
 from rar_zoom_matched_rar import G_DAGGER, empirical_log_g
 from ramses_snapshot_units import M_PER_KPC
 
@@ -39,6 +39,55 @@ def fixed_sources(native):
             row["fixed_source_qumond_acceleration_m_s2"] = {
                 mesh: gbar * 10.**delta for mesh, gbar in row["g_bar"].items()
             }
+
+
+class ResolutionAtEqualAcceleration(unittest.TestCase):
+    def setUp(self):
+        radii = (0.25, .5, 1., 2., 4., 8., 12., 16.)
+        log_gbar = np.linspace(-8., -11.5, len(radii))
+        self.profiles = [reports(log_gbar, l_gbar=log_gbar, radii=radii)[0] for _ in range(2)]
+        intervals = ([0, 1], [2, 3], [4, 5], [6, 7])
+        for index, profile in enumerate(self.profiles):
+            profile["aexp"] = .2
+            profile["common_streaming_rings"] = []
+            profile["native_streaming_radii_kpc"] = {}
+            for offset, model in enumerate("lq"):
+                indices = intervals[2*index + offset]
+                profile["native_streaming_radii_kpc"][model] = [radii[i] for i in indices]
+                delta = .2 if model == "l" else (.4 + .15*index)
+                for i, log_a in zip(indices, [-9.4 - .05*(2*index + offset), -10.8], strict=True):
+                    row = profile["models"][model]["rings"][i]
+                    row.update(g_grav=10.**(log_a + delta), g_rot=10.**(log_a + delta - .1),
+                               g_bar=dict(base=10.**(log_a-.01), fine=10.**log_a, wide=10.**(log_a+.01)))
+
+    def test_four_profiles_at_the_same_acceleration_can_use_four_different_radii(self):
+        result = resolution_contrast(*self.profiles)
+        self.assertEqual(result["status"], "evaluated")
+        interval, = result["comparisons"]
+        self.assertEqual(interval["below_empirical_scale_on_all_outward_branches_m_s2"][1], G_DAGGER)
+        for sample in interval["samples"]:
+            positions = [r for level in sample["radii_proper_kpc"].values() for r in level.values()]
+            self.assertEqual(len(set(positions)), 4)
+            for key in ("gravity", "rotation"):
+                self.assertAlmostEqual(sample["q_minus_l_intrinsic_dex"]["l12"][key]["fine"], .2)
+                self.assertAlmostEqual(sample["q_minus_l_intrinsic_dex"]["l13"][key]["fine"], .35)
+                change = sample["l13_minus_l12_dex"][key]
+                self.assertAlmostEqual(change["fine"], .15)
+                np.testing.assert_allclose(change["source_mesh_range"], [.11, .19], atol=1e-12)
+
+    def test_overlap_must_include_all_reconstructions_at_both_resolutions(self):
+        for row in self.profiles[1]["models"]["q"]["rings"]:
+            row["g_bar"]["wide"] *= 1.e-3
+        result = resolution_contrast(*self.profiles)
+        self.assertEqual(result["status"], "no_common_acceleration_interval")
+        self.assertFalse(result["comparisons"])
+
+    def test_control_without_resolved_streaming_or_a_matching_epoch(self):
+        self.profiles[0]["native_streaming_radii_kpc"]["q"] = []
+        self.assertEqual(resolution_contrast(*self.profiles)["status"], "no_common_stellar_streaming")
+        self.profiles[0]["aexp"] = .25
+        with self.assertRaisesRegex(ValueError, "same expansion factor"):
+            resolution_contrast(*self.profiles)
 
 
 class SameAcceleration(unittest.TestCase):

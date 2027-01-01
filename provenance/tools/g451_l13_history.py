@@ -21,6 +21,7 @@ PARENTS = {
     "z39": ("z49",),
 }
 LATE_EPOCHS = (39, 29, 24, 19, 14, 9, 7, 4, 3, 2, 1, 0)
+L12_AFTER_Z29 = tuple(f"z{z}" for z in LATE_EPOCHS[2:])
 LATE_SUCCESSORS = {f"z{source}": f"z{target}" for source, target in zip(LATE_EPOCHS, LATE_EPOCHS[1:])}
 LATE_PREDECESSORS = {target: source for source, target in LATE_SUCCESSORS.items()}
 EPOCHS.update({f"z{z}": 1 / (1 + z) for z in LATE_EPOCHS})
@@ -41,10 +42,18 @@ for partial, target in PARTIAL_OUTPUTS.items():
 MAX_OUTPUT_NUMBER = 99999  # RAMSES output names have five digits.
 
 
-def at_epoch(label, scale_factor):
+def checkpoint_parents(label, initial_level):
+    target = PARTIAL_OUTPUTS.get(label, label)
+    if initial_level == 12 and target in L12_AFTER_Z29:
+        return "z29", f"{target}-part"
+    return PARENTS[label]
+
+
+def at_epoch(label, scale_factor, *, initial_level=13):
     if label in PARTIAL_OUTPUTS:
         target = PARTIAL_OUTPUTS[label]
-        return EPOCHS[PARENTS[target][0]] < scale_factor < EPOCHS[target]
+        origin = checkpoint_parents(target, initial_level)[0]
+        return EPOCHS[origin] < scale_factor < EPOCHS[target]
     return math.isclose(scale_factor, EPOCHS[label], rel_tol=1.e-11)
 
 
@@ -76,11 +85,12 @@ def history(runs, label, model, job, *, initial_level=13):
         expected = number - 1
         job = plan["parent_job"]
         parent = Path(plan["parent"])
-        for candidate in PARENTS[label]:
+        for candidate in checkpoint_parents(label, initial_level):
             if parent == runs / f"g451_l{initial_level}_{candidate}_{model}_{job}":
                 if label in PARTIAL_OUTPUTS or candidate in PARTIAL_OUTPUTS:
                     start, end = plan["start_aexp"], plan["scheduled_aout"]
-                    if not at_epoch(candidate, start) or not at_epoch(label, end) or start >= end:
+                    if (not at_epoch(candidate, start, initial_level=initial_level)
+                            or not at_epoch(label, end, initial_level=initial_level) or start >= end):
                         raise ValueError("The G451 continuation record has an invalid expansion interval")
                 label = candidate
                 break

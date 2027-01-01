@@ -13,7 +13,7 @@ import numpy as np
 import g451_writer
 from g451_budget import interval
 from g451_l13_continue import L13
-from g451_l13_history import EPOCHS
+from g451_l13_history import EPOCHS, at_epoch
 from g451_l13_restart import (
     L12, L12_NEXT, L12_REFERENCES, L12_Z49, L13_SINK_CAPACITY, Q_PARTICLE_SLOTS_PER_RANK, cost, fixed_epoch, forecast_restart,
     projection_decision,
@@ -667,6 +667,41 @@ class L13Restart(unittest.TestCase):
                         self.assertEqual(arm["scheduled_aout"], EPOCHS["z29"])
                         self.assertEqual((arm["input_number"], arm["output_number"]), (6, 7))
                         self.assertEqual(arm["parent_marker"], f"G451_L12_Z29-PART_VERIFIED {model}")
+
+                    for model, job in (("l", "8011"), ("q", "8012")):
+                        arm = tail["models"][model]
+                        run = runs / f"g451_l12_z29_{model}_{job}"
+                        summary = dict(model=model, aexp=EPOCHS["z29"],
+                                       step=arm["start_step"] + arm["estimated_steps"], checkpoint_bytes=690)
+                        checkpoint(run, summary, (base / f"{model}.nml").read_text(), 7)
+                        (run / "policy.json").write_text(json.dumps(arm))
+                        account(job, arm["ranks"], 30000)
+                    selected = fixed_epoch(base, "2000", "8011", "8012", table, base,
+                                           initial_level=12, destination="z7")
+                    self.assertTrue(selected["ready"])
+                    self.assertEqual(selected["output_label"], "z7-part")
+                    split_a = selected["models"]["q"]["scheduled_aout"]
+                    self.assertLess(split_a, EPOCHS["z9"])
+                    self.assertTrue(at_epoch("z7-part", split_a, initial_level=12))
+                    self.assertFalse(at_epoch("z7-part", split_a, initial_level=13))
+                    for model, job in (("l", "9011"), ("q", "9012")):
+                        arm = selected["models"][model]
+                        run = runs / f"g451_l12_z7-part_{model}_{job}"
+                        self.assertEqual(arm["scheduled_aout"], split_a)
+                        self.assertEqual(arm["parent_marker"], f"G451_L12_Z29_VERIFIED {model}")
+                        self.assertEqual((arm["dumps"], arm["backups"]), (1, 0))
+                        self.assertEqual((arm["input_number"], arm["output_number"]), (7, 8))
+                        summary = dict(model=model, aexp=split_a,
+                                       step=arm["start_step"] + arm["estimated_steps"], checkpoint_bytes=690)
+                        checkpoint(run, summary, (base / f"{model}.nml").read_text(), 8)
+                        (run / "policy.json").write_text(json.dumps(arm))
+                        account(job, arm["ranks"], 30000)
+                    resumed = fixed_epoch(base, "2000", "9011", "9012", table, base,
+                                          initial_level=12, destination="z7-continue")
+                    self.assertTrue(resumed["ready"])
+                    self.assertGreater(resumed["models"]["q"]["scheduled_aout"], split_a)
+                    self.assertEqual(resumed["models"]["q"]["parent_marker"], "G451_L12_Z7-PART_VERIFIED q")
+                    self.assertEqual(resumed["models"]["q"]["input_number"], 8)
 
 
     def test_writer_checks_the_l13_refinement_mass(self):

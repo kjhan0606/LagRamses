@@ -11,7 +11,8 @@ import h5py
 from g451_budget import interval, measured_series, project
 from g451_l13_continue import GIB, L12, MAX_HOURS, l13_layout, mpi_accounting
 from g451_l13_history import (
-    EPOCHS, LATE_PREDECESSORS, MAX_OUTPUT_NUMBER, MIDPOINTS, PARENTS, PARTIAL_OUTPUTS, at_epoch, history,
+    EPOCHS, L12_AFTER_Z29, LATE_PREDECESSORS, MAX_OUTPUT_NUMBER, MIDPOINTS, PARENTS, PARTIAL_OUTPUTS,
+    at_epoch, history,
 )
 from g451_population import stellar_budget, transition
 from g451_rank_epoch import edit_hydro_transport, replace
@@ -417,7 +418,7 @@ def l12_reference_rate(runs, model, ranks, background, table, target):
 
 def fixed_epoch(base, stage, left, right, table, output, *, destination="z49", initial_level=13):
     """Continue the pair from verified checkpoints at a shared scale factor."""
-    if initial_level == 12 and destination.removesuffix("-continue") not in ("z49", "z39", "z29"):
+    if initial_level == 12 and destination.removesuffix("-continue") not in ("z49", "z39", "z29", *L12_AFTER_Z29):
         raise ValueError("Unexpected matched L12 continuation epoch")
     prepared = base / "initial_conditions" / f"g451_reader_inputs_{stage}"
     capacity = read(prepared / "capacity.json")
@@ -425,7 +426,7 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49", i
         raise ValueError("Expected verified G451 L13 inputs")
 
     runs = base / "runs"
-    parent_stage = PARENT_EPOCH[destination]
+    parent_stage = "z29" if initial_level == 12 and destination in L12_AFTER_Z29 else PARENT_EPOCH[destination]
     label = destination.removesuffix("-tail").removesuffix("-continue")
     goal = label.removesuffix("-mid")
     target = reference_a(runs, label) if label in L12_REFERENCES else EPOCHS[label]
@@ -453,8 +454,8 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49", i
                 raise ValueError("L12 continuation changed its verified layout")
         saved, start = read(parent / "summary.json"), read(start_path / "summary.json")
         if (any(row["model"] != model for row in (saved, start))
-                or not at_epoch(parent_stage, saved["aexp"])
-                or not at_epoch(start_stage, start["aexp"])
+                or not at_epoch(parent_stage, saved["aexp"], initial_level=initial_level)
+                or not at_epoch(start_stage, start["aexp"], initial_level=initial_level)
                 or not matches(saved["aexp"], parent_policy["scheduled_aout"])
                 or saved["step"] > parent_policy["nstepmax"]
                 or start["step"] != parent_policy["start_step"]

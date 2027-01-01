@@ -13,8 +13,10 @@ umask 077
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1 mode=$2 id=${SLURM_JOB_ID:?}
-[[ $rev =~ ^[0-9a-f]{40}$ && $mode =~ ^((register|compare|replay)(-z(71|49))?|(register|compare)-z(39|29)|register-l12-z39)$ ]]
-if [[ $mode != register-z49 && $mode != register-z39 && $mode != register-z29 && $mode != register-l12-z39 ]]; then
+late_epoch='z(39|29|24|19|14|9|7|4|3|2|1|0)'
+fixed_epoch_register="^register-(z49|$late_epoch)$"
+[[ $rev =~ ^[0-9a-f]{40}$ && $mode =~ ^((register|compare|replay)(-z(71|49))?|(register|compare)-$late_epoch|register-l12-z39)$ ]]
+if [[ ! $mode =~ $fixed_epoch_register && $mode != register-l12-z39 ]]; then
     for job in "${@:3}"; do [[ $job =~ ^[1-9][0-9]*$ ]]; done
 fi
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
@@ -117,10 +119,10 @@ PY
     exit 0
 fi
 
-if [[ $mode == register-z49 || $mode == register-z39 || $mode == register-z29 || $mode == register-l12-z39 ]]; then
+if [[ $mode =~ $fixed_epoch_register || $mode == register-l12-z39 ]]; then
     [[ $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 1 ]]
     case $mode in
-        register-z49|register-z39|register-z29)
+        register-z[0-9]*)
             [[ $# == 7 ]]
             target=${mode#register-}
             refs=4
@@ -136,16 +138,17 @@ if [[ $mode == register-z49 || $mode == register-z39 || $mode == register-z29 ||
             ;;
     esac
     show tools/g451_z49_registration.py >g451_z49_registration.py
+    show tools/g451_l13_history.py >g451_l13_history.py
     py g451_z49_registration.py "$base" "$target" "$id" "${@:3}" >prerequisites.txt
     sha256sum --strict --status -c parents.sha256
-    registrar_products=(g451_z49_registration.py z49-registration.json)
+    registrar_products=(g451_z49_registration.py g451_l13_history.py z49-registration.json)
     read -r -a action <prerequisites.txt
     case ${action[0]} in
         earlier-science-epoch)
-            [[ $mode == register-z29 ]]
+            [[ $target =~ ^$late_epoch$ && $target != z39 ]]
             sha256sum job.sbatch revision.txt parents.sha256 prerequisites.txt \
                 "${registrar_products[@]}" >artifacts.sha256
-            echo G451_IC_RESOLUTION_Z29_EARLIER_SCIENCE_EPOCH >COMPLETE
+            echo "G451_IC_RESOLUTION_${target^^}_EARLIER_SCIENCE_EPOCH" >COMPLETE
             ;;
         resource-review)
             sha256sum job.sbatch revision.txt parents.sha256 prerequisites.txt \
@@ -180,25 +183,25 @@ if [[ $mode == register-z49 || $mode == register-z39 || $mode == register-z29 ||
                 "$out/restart.sbatch" "$rev" plan-l12-z39 "$3" "$low_l" "$low_q" "$origin"
             ;;
         advance-resolution)
-            [[ $mode == register-z29 && ${#action[@]} == 5 ]]
+            [[ $target =~ ^$late_epoch$ && $target != z39 && ${#action[@]} == 5 ]]
             read -r _ origin low_l low_q high_plan <prerequisites.txt
             dependencies=$(analysis_dependencies "$low_l" "$low_q")
             printf '%s\n' "$dependencies" >dependency.txt
             show tools/g451_l13_restart.sbatch >restart.sbatch
-            claim=$base/analysis/g451_l12_z29_from_${3}_$origin
+            claim=$base/analysis/g451_l12_${target}_from_${3}_$origin
             submit_checked "$claim" l12-planner.txt l12-scheduler.txt l12-submission.err \
                 --kill-on-invalid-dep=yes --dependency="afterok:$dependencies" \
-                --job-name=rar-g451-l12-z29-plan --partition=normal,normal1,normal2 --ntasks=1 \
+                --job-name="rar-g451-l12-$target-plan" --partition=normal,normal1,normal2 --ntasks=1 \
                 --cpus-per-task=1 --mem=4G --time=00:20:00 --nice=100 --chdir="$out" \
-                "$out/restart.sbatch" "$rev" plan-l12-z29 "$3" "$low_l" "$low_q" "$origin"
+                "$out/restart.sbatch" "$rev" "plan-l12-$target" "$3" "$low_l" "$low_q" "$origin"
             read -r low_plan <l12-planner.txt
             registrar_products+=(dependency.txt restart.sbatch l12-planner.txt l12-scheduler.txt)
-            submit_comparison "$base/analysis/g451_z29_wait_${3}_${low_plan}_${high_plan}" \
-                G451_IC_RESOLUTION_Z29_L12_SUBMITTED \
+            submit_comparison "$base/analysis/g451_${target}_wait_${3}_${low_plan}_${high_plan}" \
+                "G451_IC_RESOLUTION_${target^^}_L12_SUBMITTED" \
                 --kill-on-invalid-dep=yes --dependency="afterok:$id:$low_plan" \
                 --job-name="$name" --partition=normal,normal1,normal2 --ntasks=1 \
                 --cpus-per-task=1 --mem=2G --time=00:10:00 --nice=100 \
-                "$out/job.sbatch" "$rev" "$mode" "$3" l12-z29 "$low_plan" l13-z29 "$high_plan"
+                "$out/job.sbatch" "$rev" "$mode" "$3" "l12-$target" "$low_plan" "l13-$target" "$high_plan"
             ;;
         compare)
             [[ $mode == "register-$target" ]]
@@ -208,7 +211,7 @@ if [[ $mode == register-z49 || $mode == register-z39 || $mode == register-z29 ||
             registrar_products+=(dependency.txt)
             claim=$base/analysis/g451_ic_resolution_${target}_from_${children[0]}_${children[1]}_${children[2]}_${children[3]}
             memory=12G wall=01:00:00
-            if [[ $target == z29 ]]; then memory=16G wall=02:00:00; fi
+            if [[ $target =~ ^$late_epoch$ ]]; then memory=16G wall=02:00:00; fi
             submit_comparison "$claim" "G451_IC_RESOLUTION_${target^^}_SUBMITTED" \
                 --kill-on-invalid-dep=yes --dependency="afterok:$dependencies" \
                 --job-name="rar-g451-ic-resolution-$target-compare" --partition=normal,normal1,normal2 --ntasks=1 \
@@ -318,8 +321,8 @@ for name in g451_ic_resolution g451_l13_history g451_region_history g451_radial_
     rar_zoom_ring_forces rar_zoom_gas_rotation ngc2403_radial_contrast; do
     show "tools/$name.py" >"$name.py"
 done
-if [[ $mode == compare-z29 ]]; then
-    for name in g451_rar_epoch g451_rar zoom_stellar_groups rar_zoom_matched_rar rar_zoom_source \
+if [[ $mode =~ ^compare-$late_epoch$ ]]; then
+    for name in g451_equal_acceleration g451_rar_epoch g451_rar zoom_stellar_groups rar_zoom_matched_rar rar_zoom_source \
         rar_zoom_force_convergence rar_zoom_equal_gbar rar_zoom_field_split rar_zoom_spherical \
         rar_zoom_birth_annuli analyze_qumond_spherical_reference ngc2403_cpu512_radial_holdout \
         lcdm_zoom_halo_particles; do

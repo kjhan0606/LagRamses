@@ -212,7 +212,7 @@ PY
         sha256sum job.sbatch revision.txt parents.sha256 prerequisites.psv z71-jobs.txt planner.txt >artifacts.sha256
         echo G451_L12_Z49_PLANNER_SUBMITTED >COMPLETE
         ;;
-    plan-l12-z49|plan-l12-z49-continue|plan-l12-z39|plan-l12-z39-continue|plan-l12-z29|plan-l12-z29-continue)
+    plan-l12-z[0-9]*)
         [[ $# == 6 && $3 =~ ^[1-9][0-9]*$ && $4 =~ ^[1-9][0-9]*$ && $5 =~ ^[1-9][0-9]*$ && $4 != "$5" && $6 =~ ^[1-9][0-9]*$ ]]
         stage=$3 left=$4 right=$5 origin=$6
         goal=${mode#plan-l12-}
@@ -221,6 +221,8 @@ PY
             z49) origin_epoch=z71 ;;
             z39) origin_epoch=z49 ;;
             z29) origin_epoch=z39 ;;
+            z24|z19|z14|z9|z7|z4|z3|z2|z1|z0) origin_epoch=z29 ;;
+            *) exit 2 ;;
         esac
         previous=$origin_epoch
         if [[ $mode == *-continue ]]; then previous=$goal-part; fi

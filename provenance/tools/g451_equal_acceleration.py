@@ -4,6 +4,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from itertools import pairwise, product
 import json
+import math
 from pathlib import Path
 
 import numpy as np
@@ -205,6 +206,78 @@ def contrast(left, right, log_gbar):
                 intrinsic_residual_from_empirical_dex=model_residuals,
                 q_minus_l_intrinsic_dex=intrinsic, q_minus_l_decomposition_dex=decomposition,
                 q_minus_l_projected_dex=projected)
+
+
+def resolution_contrast(coarse, fine):
+    """Compare the model contrast inside all four native acceleration ranges."""
+    if not math.isclose(coarse["aexp"], fine["aexp"], rel_tol=1e-11):
+        raise ValueError("The paired profiles must use the same expansion factor")
+    levels = ("l12", "l13")
+    branches = {}
+    report = dict(status="no_common_stellar_streaming", comparisons=[])
+    for level, pair in zip(levels, (coarse, fine), strict=True):
+        usable = streaming_radii_by_model(pair)
+        if not all(usable.values()):
+            return report
+        radii = np.asarray(pair["proper_radii_kpc"], dtype=float)
+        if (radii.ndim != 1 or len(radii) < 2 or not np.isfinite(radii).all() or radii[0] <= 0
+                or not np.all(np.diff(radii) > 0) or any(not allowed <= set(radii) for allowed in usable.values())):
+            raise ValueError("Invalid native annular support for the resolution comparison")
+        for model in MODELS:
+            branches[level, model] = list(segments(pair["models"][model]["rings"], radii, usable[model], []))
+
+    report["eligible_segments"] = {
+        level: {model: len(branches[level, model]) for model in MODELS} for level in levels
+    }
+    low_limit = float(np.log10(G_DAGGER))
+    for rows in product(*branches.values()):
+        brackets = [row.bracket() for row in rows]
+        lower = max(interval[0] for interval in brackets)
+        upper = min(interval[1] for interval in brackets)
+        if lower >= upper:
+            continue
+        outward = all(np.all(np.diff(row.log_gbar) < 0) for row in rows)
+        low_upper = min(upper, low_limit)
+        samples = {lower, (lower + upper) / 2, upper}
+        if outward and lower < low_upper:
+            samples.update(((lower + low_upper) / 2, low_upper))
+        measurements = []
+        for log_gbar in sorted(samples):
+            low = contrast(*rows[:2], log_gbar)
+            high = contrast(*rows[2:], log_gbar)
+            pair_contrasts = [value["q_minus_l_intrinsic_dex"] for value in (low, high)]
+            change = {}
+            for channel, high_value in pair_contrasts[1].items():
+                low_value = pair_contrasts[0][channel]
+                change[channel] = dict(
+                    fine=high_value["fine"] - low_value["fine"],
+                    source_mesh_range=difference_range(np.asarray(low_value["source_mesh_range"]),
+                                                        np.asarray(high_value["source_mesh_range"])),
+                )
+            measurements.append(dict(
+                gbar_m_s2=low["gbar_m_s2"],
+                radii_proper_kpc={level: value["radii_proper_kpc"]
+                                  for level, value in zip(levels, (low, high), strict=True)},
+                q_minus_l_intrinsic_dex=dict(zip(levels, pair_contrasts, strict=True)),
+                l13_minus_l12_dex=change,
+            ))
+        report["comparisons"].append(dict(
+            gbar_bounds_m_s2=[float(10.**lower), float(10.**upper)],
+            below_empirical_scale_on_all_outward_branches_m_s2=(
+                [float(10.**lower), min(float(10.**low_upper), G_DAGGER)]
+                if outward and lower < low_upper else None),
+            radial_segments_proper_kpc={
+                level: {model: row.radii.tolist() for model, row in zip(MODELS, arm, strict=True)}
+                for level, arm in zip(levels, (rows[:2], rows[2:]), strict=True)},
+            samples=measurements,
+        ))
+    report.update(
+        status="evaluated" if report["comparisons"] else "no_common_acceleration_interval",
+        scope=("Each interpolation lies within the native range of all three baryonic meshes "
+               "in both models and at both initial resolutions. Radii may differ among the four profiles."),
+        ranges="Source mesh ranges give extrema over independent source reconstructions.",
+    )
+    return report
 
 
 def compare(native, projected):

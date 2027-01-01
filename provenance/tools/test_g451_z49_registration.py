@@ -138,6 +138,24 @@ class RegisterZ49(unittest.TestCase):
                                     "l13-z29", "51", target="z29")
         self.assertEqual(action, ["earlier-science-epoch"])
 
+    def test_selected_late_epoch_uses_z29_and_compares_only_the_selected_writers(self):
+        self.planner("l12-z29", "41", "G451_L12_Z29_RUNS_SUBMITTED",
+                     **{"children.txt": "l 101\nq 102\n"})
+        self.planner("l13-z7", "51", "G451_L13_Z7_RUNS_SUBMITTED",
+                     **{"children.txt": "l 103\nq 104\n"})
+        action, _, _ = registration(self.base, "99", "10", "l12-z29", "41",
+                                    "l13-z7", "51", target="z7")
+        self.assertEqual(action, ["advance-resolution", "41", "101", "102", "51"])
+
+        self.planner("l12-z7", "61", "G451_L12_Z7-PART_RUNS_SUBMITTED", **{"z7-planner.txt": "62\n"})
+        action, _, _ = registration(self.base, "99", "10", "l12-z7", "61",
+                                    "l13-z7", "51", target="z7")
+        self.assertEqual(action, ["follow", "l12-z7", "62", "l13-z7", "51", "62"])
+        self.planner("l12-z7", "62", "G451_L12_Z7_RUNS_SUBMITTED", **{"children.txt": "l 105\nq 106\n"})
+        action, _, _ = registration(self.base, "99", "10", "l12-z7", "61",
+                                    "l13-z7", "51", target="z7")
+        self.assertEqual(action, ["compare", "105", "106", "103", "104"])
+
     def test_resource_review_records_both_branches_without_a_submission(self):
         self.root_receipts()
         self.planner("l12-z49", "21", "G451_L12_Z49_RESOURCE_REVIEW", **{"plan.json": "{}\n"})
