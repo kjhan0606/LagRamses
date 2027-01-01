@@ -8,18 +8,18 @@ from g451_live_mesh import mesh_history, summarize
 from g451_l13_live_status import native_sample
 
 
-def sample(model, label, level, stars, *, duplicate=0, mismatch=0):
+def sample(model, label, level, stars, *, duplicate=0, mismatch=0, expansion=None, elapsed=None):
     # One refined oct on each level above the uniform level 8 mesh.
     cells = 8**8 + 7*(level-8)
     counts = [cells + mismatch, 10 if model == "l" else 0, 0, stars, 0, 0, 0, 0, duplicate, 0, 0, 1]
     nvar = 18 if model == "l" else 19
-    a = .02 + label*.0001
+    a = .02 + label*.0001 if expansion is None else expansion
     inventory = (f"RAR_GLOBAL_INVENTORY_V1{'before_agn' if model == 'l' else 'after_native_birth'} "
                  f"{label if model == 'l' else label-1} {a}\n{nvar} " + "0 "*nvar +
                  "\n" + " ".join(map(str, counts)) + "\n")
     mesh = " Mesh structure\n" + "".join(
         f" Level {i:2d} has {8**(i-1) if i <= 8 else 1} grids (1,)\n" for i in range(1, level+1))
-    clock = f"Total running time: {100*label}.0 s\n"
+    clock = f"Total running time: {100*label if elapsed is None else elapsed}.0 s\n"
     head = (f"RAR_GLOBAL_INVENTORY_V1after_cooling {label-1} {a}\n" + clock +
             f"RAR_MERGED_AGN_INVENTORY_V1 before_agn {label}\n" + inventory
             if model == "l" else inventory + clock)

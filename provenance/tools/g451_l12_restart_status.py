@@ -63,8 +63,8 @@ def progress(model, rows, remaining_s, now, elapsed=0.):
     return projection(model,rows,remaining_s,now,start,initial,1/(1+z),elapsed)
 
 
-def status(base, model, accounting, now):
-    job, name, z, ranks, start, initial, digest = JOBS[model]
+def status(base, model, accounting, now, *, jobs=JOBS):
+    job, name, z, ranks, start, initial, digest = jobs[model]
     main = accounting[job]
     if main["JobName"] != name or main["JobIDRaw"] != job:
         raise ValueError("Unexpected Slurm job")
@@ -92,7 +92,7 @@ def status(base, model, accounting, now):
     result["deck_sha256"] = digest
     result["remaining_allocation_s"] = remaining
     log, rows = native_sample(run/"rank_0.log", model)
-    result.update(progress(model, rows, remaining, now, result["elapsed_s"]))
+    result.update(projection(model, rows, remaining, now, start, initial, 1/(1+z), result["elapsed_s"]))
     result["mesh_census"] = summarize(log, model, rows)
     return result
 

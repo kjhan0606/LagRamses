@@ -1,0 +1,24 @@
+test_lambda_uses_new_start_and_target (test_g451_z29_status.PairedWriters.test_lambda_uses_new_start_and_target) ... ok
+test_later_solver_and_missing_margin (test_g451_z29_status.PairedWriters.test_later_solver_and_missing_margin) ... ok
+test_pending_lambda_and_completed_without_receipt (test_g451_z29_status.PairedWriters.test_pending_lambda_and_completed_without_receipt) ... ok
+test_receipt_and_unequal_dump_size (test_g451_z29_status.PairedWriters.test_receipt_and_unequal_dump_size) ... ok
+test_tampered_summary_or_header (test_g451_z29_status.PairedWriters.test_tampered_summary_or_header) ... ok
+test_clipped_and_unpaired_log_records (test_g451_l12_restart_status.LiveRestart.test_clipped_and_unpaired_log_records) ... ok
+test_independent_windows_and_endpoint (test_g451_l12_restart_status.LiveRestart.test_independent_windows_and_endpoint) ... ok
+test_pending_or_failed (test_g451_l12_restart_status.LiveRestart.test_pending_or_failed) ... ok
+test_q_clock_and_step_limit (test_g451_l12_restart_status.LiveRestart.test_q_clock_and_step_limit) ... ok
+test_unlogged_time (test_g451_l12_restart_status.LiveRestart.test_unlogged_time) ... ok
+test_wrong_job_or_inputs (test_g451_l12_restart_status.LiveRestart.test_wrong_job_or_inputs) ... ok
+test_growth_and_populations_in_both_models (test_g451_live_mesh.LiveMesh.test_growth_and_populations_in_both_models) ... ok
+test_lcdm_needs_merged_list_and_matching_epoch (test_g451_live_mesh.LiveMesh.test_lcdm_needs_merged_list_and_matching_epoch) ... ok
+test_partial_tail_and_bounded_read (test_g451_live_mesh.LiveMesh.test_partial_tail_and_bounded_read) ... ok
+test_reject_inconsistent_grid_or_population (test_g451_live_mesh.LiveMesh.test_reject_inconsistent_grid_or_population) ... ok
+test_late_lcdm (test_g451_pair_progress.PairClock.test_late_lcdm) ... ok
+test_late_qumond (test_g451_pair_progress.PairClock.test_late_qumond) ... ok
+test_rates (test_g451_pair_progress.PairClock.test_rates) ... ok
+test_unsafe (test_g451_pair_progress.PairClock.test_unsafe) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.016s
+
+OK

@@ -1,0 +1,22 @@
+{
+  "l": {
+    "writer_sha256": "7a397ba4ee46be55b9bb028e2754a50afaec81cac765f7c3fef8a1efe9c67d29",
+    "aexp": 0.02500000000000001,
+    "step": 1020,
+    "cumulative_births": 0,
+    "active_stars": 0,
+    "sinks": 0,
+    "peak_tagged_hydrogen_cm3": 0.03867183612851427,
+    "checkpoint_bytes": 16985244536
+  },
+  "q": {
+    "writer_sha256": "711dc99483d925109ef62424546aa2f243580e53e651f1a379d64188a7022539",
+    "aexp": 0.02500000000000004,
+    "step": 779,
+    "cumulative_births": 0,
+    "active_stars": 0,
+    "sinks": 0,
+    "peak_tagged_hydrogen_cm3": 0.012240657895428352,
+    "checkpoint_bytes": 10883748248
+  }
+}
