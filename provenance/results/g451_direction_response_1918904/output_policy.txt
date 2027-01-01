@@ -1,0 +1,1 @@
+Read-only response of the verified positive first-axis and zero-field gas runs. Outputs are compact statistics and provenance.
