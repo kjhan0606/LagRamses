@@ -5,6 +5,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -107,6 +108,55 @@ def measure_status(row, hubble_kms_per_kpc):
                 gas_streaming=gas_at_tagged_peak(row["gas_streaming"], hubble_kms_per_kpc), forecast=forecasts)
 
 
+def sealed_snapshot(base, model, job):
+    """Verify the writer's sealed metadata without rehashing the large HDF5 file."""
+    run = base / "runs" / f"g451_l13_epoch_{model}_{job}"
+    snapshot = run / "output_00001/data_00001.h5"
+    if ((run / "FAILED").exists()
+            or (run / "COMPLETE").read_text().strip() != f"G451_L13_EPOCH_VERIFIED {model}"
+            or snapshot.resolve(strict=True) != snapshot or not snapshot.is_file()):
+        raise ValueError("Missing verified native writer output")
+    artifacts = (run / "artifacts.sha256").read_text().splitlines()
+    for name in ("checkpoint.sha256", "summary.json"):
+        digest = hashlib.sha256((run / name).read_bytes()).hexdigest()
+        if f"{digest}  {name}" not in artifacts:
+            raise ValueError("The writer metadata checksum does not match")
+    checkpoint = (run / "checkpoint.sha256").read_text().splitlines()
+    entries = dict((name, digest) for digest, name in (line.split(maxsplit=1) for line in checkpoint))
+    if (len(checkpoint) != 3 or set(entries) != {"output_00001/" + s for s in
+             ("COMPLETE", "data_00001.h5", "info_00001.txt")}
+            or any(not re.fullmatch(r"[0-9a-f]{64}", digest) for digest in entries.values())):
+        raise ValueError("The native output manifest has unexpected entries")
+    if hashlib.sha256((snapshot.parent / "COMPLETE").read_bytes()).hexdigest() != entries["output_00001/COMPLETE"]:
+        raise ValueError("The output completion marker is inconsistent")
+    summary = json.loads((run / "summary.json").read_text())
+    size = snapshot.stat().st_size
+    if (summary["model"] != model or not math.isclose(summary["aexp"], EPOCHS["epoch"], rel_tol=1e-11)
+            or size <= 0 or size != summary["checkpoint_bytes"]):
+        raise ValueError("The checkpoint is inconsistent with the first common stage")
+    parents = {f'{hashlib.sha256((run / "checkpoint.sha256").read_bytes()).hexdigest()}  {run / "checkpoint.sha256"}'}
+    checkpoint_hubble(snapshot, summary, parents)
+    return dict(status="sealed_writer_output", aexp=summary["aexp"], step=summary["step"],
+                active_stars=summary["active_stars"], sinks=summary["sinks"], checkpoint_bytes=size,
+                recorded_snapshot_sha256=entries["output_00001/data_00001.h5"])
+
+
+def recovery_status(base, jobs):
+    snapshots = {}
+    for model in ("l", "q"):
+        job = jobs[model]
+        if job["state"] != "COMPLETED" or job["exit_code"] != "0:0":
+            snapshots[model] = dict(status="writer_requires_review", state=job["state"])
+            continue
+        try:
+            snapshots[model] = sealed_snapshot(base, model, job["job_id"])
+        except (OSError, ValueError, KeyError, TypeError):
+            snapshots[model] = dict(status="writer_metadata_unverified")
+    pair_sealed = all(row["status"] == "sealed_writer_output" for row in snapshots.values())
+    infrastructure_failure = jobs["analysis"]["state"] in {"NODE_FAIL", "BOOT_FAIL", "PREEMPTED"}
+    return dict(snapshots=snapshots, retry_read_only_report=pair_sealed and infrastructure_failure)
+
+
 def status(base, left, right, analysis, accounting):
     expected = {
         "l": (left, "rar-g451-l13-epoch-l"),
@@ -117,6 +167,7 @@ def status(base, left, right, analysis, accounting):
     record = dict(group=451, initial_level=13, stage="first_common_snapshot",
                   status="terminal_without_verified_report", verified=False, jobs=jobs)
     if any(row["state"] != "COMPLETED" or row["exit_code"] != "0:0" for row in jobs.values()):
+        record["recovery"] = recovery_status(base, jobs)
         return record
 
     source = base / "analysis" / f"g451_l13_report_first_{analysis}"

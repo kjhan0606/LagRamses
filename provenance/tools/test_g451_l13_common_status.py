@@ -11,6 +11,64 @@ from g451_l13_history import EPOCHS
 
 
 class CommonSnapshotStatusTests(unittest.TestCase):
+    def sealed_writer(self, base, model, job):
+        run = base / f"runs/g451_l13_epoch_{model}_{job}"
+        output = run / "output_00001"
+        output.mkdir(parents=True)
+        epoch = EPOCHS["epoch"]
+        (output / "COMPLETE").write_text("DONE\n")
+        snapshot = output / "data_00001.h5"
+        snapshot.write_bytes(b"fixture")
+        (output / "info_00001.txt").write_text(
+            f"aexp={epoch}\nH0=67.36\nomega_m=.315\nomega_l=.685\nomega_k=0\nnstep_coarse=160\n")
+        (run / "COMPLETE").write_text(f"G451_L13_EPOCH_VERIFIED {model}\n")
+        (run / "summary.json").write_text(json.dumps(
+            dict(model=model, aexp=epoch, step=160, active_stars=0, sinks=0, checkpoint_bytes=snapshot.stat().st_size)))
+        for manifest, entries in (("checkpoint.sha256", ["output_00001/" + name for name in
+                                   ("COMPLETE", "data_00001.h5", "info_00001.txt")]),
+                                  ("artifacts.sha256", ["summary.json", "checkpoint.sha256"])):
+            (run / manifest).write_text("".join(
+                f"{hashlib.sha256((run / name).read_bytes()).hexdigest()}  {name}\n" for name in entries))
+        return run
+
+    def recovery_accounting(self, base, states):
+        accounting = base / "accounting.psv"
+        accounting.write_text("JobIDRaw|JobName|State|Start|End|ExitCode|ElapsedRaw\n" + "".join(
+            f"{job}|rar-g451-l13-{role}|{state}|2027-01-01T01:00:00|2027-01-01T01:30:00|0:0|1800\n"
+            for job, role, state in zip((101, 102, 103), ("epoch-l", "epoch-q", "first-report"), states, strict=True)))
+        return accounting
+
+    def test_only_sealed_writers_can_be_reused_after_report_node_failure(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            left = self.sealed_writer(base, "l", 101)
+            self.sealed_writer(base, "q", 102)
+            accounting = self.recovery_accounting(base, ["COMPLETED", "COMPLETED", "NODE_FAIL"])
+            record = status(base, "101", "102", "103", accounting)
+            self.assertFalse(record["verified"])
+            self.assertTrue(record["recovery"]["retry_read_only_report"])
+            self.assertEqual(record["recovery"]["snapshots"]["l"]["step"], 160)
+            self.assertNotIn(str(base), json.dumps(record))
+            (left / "output_00001/data_00001.h5").write_bytes(b"changed size")
+            record = status(base, "101", "102", "103", accounting)
+            self.assertFalse(record["recovery"]["retry_read_only_report"])
+            self.assertEqual(record["recovery"]["snapshots"]["l"]["status"], "writer_metadata_unverified")
+            self.assertEqual(record["recovery"]["snapshots"]["q"]["status"], "sealed_writer_output")
+
+    def test_one_writer_failure_or_report_cancellation_does_not_retry_the_report(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            self.sealed_writer(base, "l", 101)
+            accounting = self.recovery_accounting(base, ["COMPLETED", "NODE_FAIL", "CANCELLED"])
+            record = status(base, "101", "102", "103", accounting)
+            self.assertEqual(record["recovery"]["snapshots"]["l"]["status"], "sealed_writer_output")
+            self.assertEqual(record["recovery"]["snapshots"]["q"]["state"], "NODE_FAIL")
+            self.assertFalse(record["recovery"]["retry_read_only_report"])
+            self.sealed_writer(base, "q", 102)
+            self.recovery_accounting(base, ["COMPLETED", "COMPLETED", "CANCELLED"])
+            record = status(base, "101", "102", "103", accounting)
+            self.assertFalse(record["recovery"]["retry_read_only_report"])
+
     def test_read_only_replay_replaces_peculiar_radial_selection(self):
         aexp = EPOCHS["epoch"]
         with tempfile.TemporaryDirectory() as temp:

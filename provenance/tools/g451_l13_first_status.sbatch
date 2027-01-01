@@ -23,7 +23,8 @@ grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
 common=false
 live=false
 if [[ $2 == common ]]; then
-    [[ $# == 5 && "$3:$4:$5" =~ ^[1-9][0-9]*:[1-9][0-9]*:[1-9][0-9]*$ ]]
+    [[ "$3:$4:$5" =~ ^[1-9][0-9]*:[1-9][0-9]*:[1-9][0-9]*$ ]]
+    [[ $# == 5 || ( $# == 6 && $6 == retry ) ]]
     left=$3 right=$4 report=$5
     [[ $left != "$right" && $left != "$report" && $right != "$report" ]]
     common=true
@@ -66,6 +67,23 @@ if [[ $common == true ]]; then
     env -u PYTHONPATH -u PYTHONHOME -u PYTHONOPTIMIZE -u LD_LIBRARY_PATH \
         /home/kjhan/miniconda3/bin/python -sB g451_l13_common_status.py \
         "$base" "$left" "$right" "$report" accounting.psv >"$product"
+    if [[ $# == 5 ]] &&
+       /usr/bin/python3 -sB -c 'import json,sys; raise SystemExit(not json.load(open(sys.argv[1])).get("recovery", {}).get("retry_read_only_report"))' "$product"; then
+        show g451_l13_report_retry.sh >g451_l13_report_retry.sh
+        source g451_l13_report_retry.sh
+        retry_first_common_report
+        /usr/bin/python3 -sB - "$product" <<'PYCODE' >with-retry.json
+import json
+from pathlib import Path
+import sys
+
+status = json.loads(Path(sys.argv[1]).read_text())
+status["recovery"]["report_retry"] = json.loads(Path("retry-jobs.json").read_text())
+print(json.dumps(status, indent=2, allow_nan=False))
+PYCODE
+        mv with-retry.json "$product"
+        input_code+=(g451_l13_report_retry.sh retry-jobs.json)
+    fi
 elif [[ $live == true ]]; then
     sacct -X --parsable2 --jobs="$left,$right" \
         --format=JobIDRaw,JobName%80,State%35,Start,End,ExitCode,ElapsedRaw,TimelimitRaw >accounting.psv
