@@ -1,4 +1,5 @@
 """Compare two controller decisions using the same synthetic, checksummed reports."""
+from contextlib import chdir
 from pathlib import Path
 import json
 from tempfile import TemporaryDirectory
@@ -29,7 +30,7 @@ def compare(revision,z,pair,rar,resolution):
 
 with patch.object(current, 'review_rotation', compare):
     for z in current.ROTATION_REVIEW_EPOCHS:
-        with TemporaryDirectory() as tmp:
+        with TemporaryDirectory() as tmp, chdir(tmp):
             fixture.check_rotation_review(Path(tmp), z)
         assert [c["dependent_models"] for c in records[str(z)]] == [[], ["q"], ["l"]]
         assert [c["after"] for c in records[str(z)]] == [
