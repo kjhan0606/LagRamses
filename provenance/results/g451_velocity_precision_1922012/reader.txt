@@ -1,0 +1,23 @@
+test_both_channels (test_g451_rar.PairTests.test_both_channels) ... ok
+test_epoch_and_force (test_g451_rar.PairTests.test_epoch_and_force) ... ok
+test_incomplete_fixed_source_leaves_native_rar_available (test_g451_rar.PairTests.test_incomplete_fixed_source_leaves_native_rar_available) ... ok
+test_midplane_momentum_terms (test_g451_rar.PairTests.test_midplane_momentum_terms) ... ok
+test_outward_relative_acceleration_has_no_equivalent_circular_speed (test_g451_rar.PairTests.test_outward_relative_acceleration_has_no_equivalent_circular_speed) ... ok
+test_physical_sink_enters_fixed_qumond_source (test_g451_rar.PairTests.test_physical_sink_enters_fixed_qumond_source) ... ok
+test_proper_expansion_can_dominate_weak_stellar_frame_rotation (test_g451_rar.PairTests.test_proper_expansion_can_dominate_weak_stellar_frame_rotation) ... ok
+test_radial_motion (test_g451_rar.PairTests.test_radial_motion) ... ok
+test_relative_gravity_includes_the_model_background (test_g451_rar.PairTests.test_relative_gravity_includes_the_model_background) ... ok
+test_resolved_vertical_momentum_flux (test_g451_rar.PairTests.test_resolved_vertical_momentum_flux) ... ok
+test_selection (test_g451_rar.PairTests.test_selection) ... ok
+test_switch_models (test_g451_rar.PairTests.test_switch_models) ... ok
+test_central_cell_does_not_decide_g451_membership (test_g451_rar_epoch.EpochTest.test_central_cell_does_not_decide_g451_membership) ... ok
+test_gas_tracer_controls_association_selection (test_g451_rar_epoch.EpochTest.test_gas_tracer_controls_association_selection) ... ok
+test_inner_grid_recovers_source_resolution_but_respects_native_cells (test_g451_rar_epoch.EpochTest.test_inner_grid_recovers_source_resolution_but_respects_native_cells) ... ok
+test_periodic_particle_aperture (test_g451_rar_epoch.EpochTest.test_periodic_particle_aperture) ... ok
+test_tracer_aperture_clips_cells_through_the_periodic_face (test_g451_rar_epoch.EpochTest.test_tracer_aperture_clips_cells_through_the_periodic_face) ... ok
+test_tracer_moments_partition_the_same_azimuthal_samples (test_g451_rar_epoch.EpochTest.test_tracer_moments_partition_the_same_azimuthal_samples) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 5.149s
+
+OK
