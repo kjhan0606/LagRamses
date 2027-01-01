@@ -1,0 +1,168 @@
+{
+  "centres": 16777216,
+  "initial_band": "1 <= |j| < 4",
+  "radii_cells": [
+    2,
+    4
+  ],
+  "q": {
+    "meta": {
+      "a": 0.10003091600665112,
+      "hubble_kms_mpc": 478.17045538813915,
+      "proper_cell_mpc": 0.05790184020365852
+    },
+    "initial_rms": 0.0008167919058054788,
+    "initial_p90": 0.0010654101157411193,
+    "initial_upper_decile_count": 1677722,
+    "r2": {
+      "min_D": -12.184306451589633,
+      "median_D": 1.034648391924439,
+      "slower_than_H": 7436277,
+      "near_zero_rechecked": 0,
+      "contracting": 321345,
+      "contracting_and_dense": 318275
+    },
+    "r4": {
+      "min_D": -5.72048171632454,
+      "median_D": 1.0331990608203838,
+      "slower_than_H": 7481258,
+      "near_zero_rechecked": 0,
+      "contracting": 323599,
+      "contracting_and_dense": 323502
+    },
+    "both": 262710,
+    "fraction_both": 0.01565873622894287,
+    "dense_core_both": 143406,
+    "central_mass_fraction": 0.06812560763540432,
+    "long_wave_association": {
+      "overlap": 144299,
+      "fraction_in_upper_decile": 0.5492710593430018,
+      "expected_under_translation": 26271.00626349449,
+      "shifted_95_counts": [
+        342,
+        67688
+      ],
+      "nonzero_shifts_at_least_observed": 94,
+      "nonzero_shifts": 16777215
+    },
+    "core_association": {
+      "overlap": 71391,
+      "fraction_in_upper_decile": 0.4978243588134388,
+      "expected_under_translation": 14340.603419065475,
+      "shifted_95_counts": [
+        189,
+        35841
+      ],
+      "nonzero_shifts_at_least_observed": 41,
+      "nonzero_shifts": 16777215
+    },
+    "q_catalogue": {
+      "centres": 56,
+      "both": 44,
+      "dense_core": 44
+    },
+    "l_catalogue": {
+      "centres": 7649,
+      "both": 134,
+      "dense_core": 78
+    }
+  },
+  "l": {
+    "meta": {
+      "a": 0.10003091600664517,
+      "hubble_kms_mpc": 1198.4721635660053,
+      "proper_cell_mpc": 0.05790184020365509
+    },
+    "initial_rms": 0.007564301295968358,
+    "initial_p90": 0.009481538604632678,
+    "initial_upper_decile_count": 1677722,
+    "r2": {
+      "min_D": -1.0475871461335742,
+      "median_D": 1.0164342992844018,
+      "slower_than_H": 7378771,
+      "near_zero_rechecked": 0,
+      "contracting": 555,
+      "contracting_and_dense": 555
+    },
+    "r4": {
+      "min_D": 0.03855256603364243,
+      "median_D": 1.010572954246864,
+      "slower_than_H": 7599121,
+      "near_zero_rechecked": 0,
+      "contracting": 0,
+      "contracting_and_dense": 0
+    },
+    "both": 0,
+    "fraction_both": 0.0,
+    "dense_core_both": 0,
+    "central_mass_fraction": 0.0,
+    "long_wave_association": null,
+    "core_association": null,
+    "q_catalogue": {
+      "centres": 56,
+      "both": 0,
+      "dense_core": 0
+    },
+    "l_catalogue": {
+      "centres": 7649,
+      "both": 0,
+      "dense_core": 0
+    }
+  },
+  "q_vs_l": {
+    "shared": 0,
+    "q_only": 262710,
+    "other_only": 0,
+    "neither": 16514506,
+    "shared_high": 717775
+  },
+  "n": {
+    "meta": {
+      "a": 0.10003091600665112,
+      "hubble_kms_mpc": 478.17045538813915,
+      "proper_cell_mpc": 0.05790184020365852
+    },
+    "initial_rms": 0.0008167919058054788,
+    "initial_p90": 0.0010654101157411193,
+    "initial_upper_decile_count": 1677722,
+    "r2": {
+      "min_D": 0.9909922917593577,
+      "median_D": 1.0000356339575116,
+      "slower_than_H": 8298850,
+      "near_zero_rechecked": 0,
+      "contracting": 0,
+      "contracting_and_dense": 0
+    },
+    "r4": {
+      "min_D": 0.9910177813536315,
+      "median_D": 1.00003534791848,
+      "slower_than_H": 8299489,
+      "near_zero_rechecked": 0,
+      "contracting": 0,
+      "contracting_and_dense": 0
+    },
+    "both": 0,
+    "fraction_both": 0.0,
+    "dense_core_both": 0,
+    "central_mass_fraction": 0.0,
+    "long_wave_association": null,
+    "core_association": null,
+    "q_catalogue": {
+      "centres": 56,
+      "both": 0,
+      "dense_core": 0
+    },
+    "l_catalogue": {
+      "centres": 7649,
+      "both": 0,
+      "dense_core": 0
+    }
+  },
+  "q_vs_n": {
+    "shared": 0,
+    "q_only": 262710,
+    "other_only": 0,
+    "neither": 16514506,
+    "shared_high": 1677722
+  }
+}
