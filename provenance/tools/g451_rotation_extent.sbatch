@@ -34,10 +34,14 @@ cd "$out"
 trap 'echo "$LINENO" >FAILED' ERR
 cp "$0" job.sbatch
 echo "$rev" >revision.txt
-for name in g451_rotation_extent test_g451_rotation_extent ramses_snapshot_units; do show "$name.py" >"$name.py"; done
+for name in g451_rotation_extent test_g451_rotation_extent ramses_snapshot_units zoom_paired_ages; do
+    show "$name.py" >"$name.py"
+done
 sha256sum "$src"/{artifacts.sha256,COMPLETE,revision.txt,report.json,measurements.json} >parents.sha256
 module purge
+module load intel/compiler/2025.3.0
 unset PYTHONPATH PYTHONHOME PYTHONOPTIMIZE LD_LIBRARY_PATH
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 py=/home/kjhan/miniconda3/bin/python
 "$py" -sB -m unittest -v test_g451_rotation_extent >tests.txt 2>&1
 "$py" -sB g451_rotation_extent.py "$src" "$stage" >rotation.json

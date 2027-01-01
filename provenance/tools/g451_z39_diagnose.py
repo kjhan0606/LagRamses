@@ -13,7 +13,7 @@ import numpy as np
 from g451_birth_conditions import measure as conditions
 from g451_centre_rings import centred_profiles
 from g451_region_history import measure, stats
-from g451_rotation_extent import streaming_intervals
+from g451_rotation_extent import snapshot_rate, streaming_intervals
 
 
 def qumond(run, old):
@@ -40,11 +40,18 @@ def qumond(run, old):
         state["regions"][name]["tagged_mass_fraction"] = float(tag[selection].sum()/mass[selection].sum())
     state["conditions"] = conditions(path, "q", state)
     frames = centred_profiles(path, "q", {"q": state}, own_only=True)
-    covers = {label: streaming_intervals(row["rings"]) for label, row in frames["profiles"].items()}
+    rate = snapshot_rate(path, state)
+    covers = {label: streaming_intervals(row["rings"], hubble_kms_per_kpc=rate)
+              for label, row in frames["profiles"].items()}
     old_frames = old["centre_rings"]["q"]
     old_tag = old_frames["profiles"][old_frames["selections"]["tag"]]
+    prior = old["spheres"]["q"]
+    if not np.isclose(prior["epoch"], old["conditions"]["q"]["aexp"], rtol=1e-12, atol=0):
+        raise ValueError("Previous gas rings and expansion data refer to different epochs")
+    previous_rate = prior["H_kms_per_kpc"]
     return dict(snapshot=str(path), state=state, frames=frames, rotation=covers,
-                previous_tagged_peak_rotation=streaming_intervals(old_tag["rings"]))
+                radial_velocity_frame="proper", hubble_kms_per_kpc=rate, previous_hubble_kms_per_kpc=previous_rate,
+                previous_tagged_peak_rotation=streaming_intervals(old_tag["rings"], hubble_kms_per_kpc=previous_rate))
 
 
 def hllc_diagnostic(run):

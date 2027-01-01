@@ -1,11 +1,23 @@
 """Summarize resolved, same-sense gas streaming from a verified G451 pair."""
 import argparse
+import hashlib
 from itertools import groupby, pairwise
 import json
 import math
 from pathlib import Path
 
-from ramses_snapshot_units import proper_radial_moments
+from ramses_snapshot_units import expansion_rate_kms_per_kpc, proper_radial_moments
+
+
+def snapshot_rate(path, state):
+    """Read the expansion rate at this model's actual output step."""
+    from zoom_paired_ages import read_info
+
+    header = read_info(path.with_name(f"info_{path.stem[-5:]}.txt"))
+    if (header["nstep_coarse"] != state["step"]
+            or not math.isclose(header["aexp"], state["aexp"], rel_tol=1e-12)):
+        raise ValueError("Gas rotation header and measured epoch disagree")
+    return expansion_rate_kms_per_kpc(*(header[k] for k in ("aexp", "H0", "omega_m", "omega_l", "omega_k")))
 
 
 def streaming_intervals(rings, *, hubble_kms_per_kpc=None):
@@ -63,16 +75,16 @@ def measure_branch(path, model, states, *, hubble_kms_per_kpc=None):
     """Measure the gas-peak frames with the same resolved-streaming criterion."""
     from g451_centre_rings import UnresolvedSpin, centred_profiles
 
+    if hubble_kms_per_kpc is None:
+        hubble_kms_per_kpc = snapshot_rate(path, states[model])
+    frame = dict(radial_velocity_frame="proper", hubble_kms_per_kpc=hubble_kms_per_kpc)
     try:
         profiles = centred_profiles(path, model, states)
     except UnresolvedSpin as error:
-        return dict(status="unresolved_spin", reason=str(error), intervals={})
+        return dict(status="unresolved_spin", reason=str(error), intervals={}, **frame)
     intervals = {name: streaming_intervals(row["rings"], hubble_kms_per_kpc=hubble_kms_per_kpc)
                  for name, row in profiles["profiles"].items()}
-    result = dict(status="measured", intervals=intervals, **profiles)
-    if hubble_kms_per_kpc is not None:
-        result.update(radial_velocity_frame="proper", hubble_kms_per_kpc=hubble_kms_per_kpc)
-    return result
+    return dict(status="measured", intervals=intervals, **profiles, **frame)
 
 
 def interval_pairs(intervals):
@@ -148,17 +160,27 @@ def summarize(report, measurements, stage):
     model_names = {"l", "q"}
     if (report["stage"] != stage or report["scope"] != "pair"
             or set(report["models"]) != model_names
-            or set(measurements["centre_rings"]) != model_names):
+            or any(set(measurements.get(k, {})) != model_names for k in ("centre_rings", "conditions", "spheres"))):
         raise ValueError("Expected the matching two-model G451 report")
 
     models = {}
     common_radii = None
+    tagged = []
     for model in ("l", "q"):
         state = report["models"][model]
+        geometry = measurements["spheres"][model]
+        census = measurements["conditions"][model]
+        if (state["step"] != census["step"] or not all(
+                math.isclose(a, state["aexp"], rel_tol=1e-11)
+                for a in (geometry["epoch"], census["aexp"], 1./(1.+report["z"])))):
+            raise ValueError("Gas rings and expansion data refer to different epochs")
+        hubble = geometry["H_kms_per_kpc"]
+        if not math.isfinite(hubble) or hubble <= 0:
+            raise ValueError("Expected a positive expansion rate for the G451 zoom")
         gas = measurements["centre_rings"][model]
         profiles = {}
         for name, profile in gas["profiles"].items():
-            result = streaming_intervals(profile["rings"])
+            result = streaming_intervals(profile["rings"], hubble_kms_per_kpc=hubble)
             radii = [sample["radius_proper_kpc"] for sample in result["samples"]]
             if not radii or (common_radii is not None and common_radii != radii):
                 raise ValueError("The gas frames must use the same sampled radii")
@@ -168,12 +190,35 @@ def summarize(report, measurements, stage):
         if ("tag" not in gas["selections"]
                 or set(gas["selections"].values()) != set(profiles)):
             raise ValueError("Invalid gas-peak frame aliases")
+        peak = profiles[gas["selections"]["tag"]]
+        if peak["centre_box"] != state["peaks"]["tag"]["xyz_box"]:
+            raise ValueError("The tagged gas centre differs from the paired output")
+        tagged.append(interval_pairs(peak["intervals"]))
         models[model] = dict(active_star_records=state["active_stars"],
                              cumulative_stellar_births=state["births"], sinks=state["sinks"],
                              elapsed_myr=state["Myr_since_z99"], frames=gas["selections"],
+                             radial_velocity_frame="proper", hubble_kms_per_kpc=hubble,
                              profiles=profiles)
     return dict(stage=stage, z=report["z"], radii_proper_kpc=common_radii, models=models,
+                common_tagged_streaming_samples_proper_kpc=sorted(set.intersection(*tagged)),
                 scope="Instantaneous density-weighted gas velocities in each gas-peak angular-momentum frame.")
+
+
+def check_expansion(source, stage, report, measurements):
+    """Bind each compact velocity table to its own sealed cosmology header."""
+    epoch, left, right = (source / "snapshots.txt").read_text().split()
+    if epoch != stage:
+        raise ValueError("Wrong pair for the gas rotation analysis")
+    records = set((source / "sources.sha256").read_text().splitlines())
+    for model, path in zip("lq", (Path(left), Path(right)), strict=True):
+        header = path.with_name(f"info_{path.stem[-5:]}.txt")
+        digest = hashlib.sha256(header.read_bytes()).hexdigest()
+        if (not path.parents[1].name.startswith(f"g451_{stage}_{model}_")
+                or f"{digest}  {header}" not in records):
+            raise ValueError("Unexpected source of the expansion rate")
+        rate = snapshot_rate(path, report["models"][model])
+        if not math.isclose(rate, measurements["spheres"][model]["H_kms_per_kpc"], rel_tol=1e-12):
+            raise ValueError("Expansion rate differs from the model header")
 
 
 def main():
@@ -183,6 +228,7 @@ def main():
     args = parser.parse_args()
     report = json.loads((args.source / "report.json").read_text())
     measurements = json.loads((args.source / "measurements.json").read_text())
+    check_expansion(args.source, args.stage, report, measurements)
     print(json.dumps(summarize(report, measurements, args.stage), allow_nan=False, indent=2))
 
 

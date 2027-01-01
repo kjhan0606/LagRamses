@@ -1,7 +1,10 @@
 """Test radial limits before interpreting individual gas samples as rotation."""
+import hashlib
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-from g451_rotation_extent import streaming_intervals
+from g451_rotation_extent import check_expansion, snapshot_rate, streaming_intervals, summarize
 
 
 def ring(radius, vphi, *, cell=0.10, radial=1., dispersion=1., centre_hits=0):
@@ -10,6 +13,65 @@ def ring(radius, vphi, *, cell=0.10, radial=1., dispersion=1., centre_hits=0):
 
 
 class GasStreamingTests(unittest.TestCase):
+    def test_equal_epochs_do_not_allow_swapping_the_two_backgrounds(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            paths, records = [], []
+            report, data = {"models": {}}, {"spheres": {}}
+            for model, matter in (("l", .315), ("q", .049)):
+                folder = root / f"g451_z39_{model}_123" / "output_00005"
+                folder.mkdir(parents=True)
+                header = folder / "info_00005.txt"
+                header.write_text(f"aexp = .025\nnstep_coarse = 99\nH0 = 70\nomega_m = {matter}\n"
+                                  f"omega_l = {1.-matter}\nomega_k = 0\n")
+                paths.append(str(folder / "data_00005.h5"))
+                records.append(f"{hashlib.sha256(header.read_bytes()).hexdigest()}  {header}")
+                report["models"][model] = dict(aexp=.025, step=99)
+                data["spheres"][model] = dict(H_kms_per_kpc=.07 * (matter * 40**3 + 1. - matter)**.5)
+            (root / "sources.sha256").write_text("\n".join(records))
+            (root / "snapshots.txt").write_text("z39 " + " ".join(paths))
+            check_expansion(root, "z39", report, data)
+            data["spheres"]["q"] = data["spheres"]["l"]
+            with self.assertRaisesRegex(ValueError, "model header"):
+                check_expansion(root, "z39", report, data)
+            header.write_text("aexp = .025")
+            with self.assertRaisesRegex(ValueError, "source"):
+                check_expansion(root, "z39", report, data)
+
+    def test_snapshot_header_must_match_state(self):
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "data_00005.h5"
+            path.with_name("info_00005.txt").write_text(
+                "aexp = 0.25\nnstep_coarse = 77\nH0 = 70\nomega_m = 1\nomega_l = 0\nomega_k = 0\n")
+            self.assertAlmostEqual(snapshot_rate(path, dict(aexp=.25, step=77)), .56)
+            for bad in (dict(aexp=.25, step=78), dict(aexp=.2, step=77)):
+                with self.assertRaisesRegex(ValueError, "header"):
+                    snapshot_rate(path, bad)
+
+    def test_paired_summary_uses_each_expansion_rate_and_the_tagged_frame(self):
+        report = dict(stage="z39", scope="pair", z=39., models={})
+        data = dict(centre_rings={}, conditions={}, spheres={})
+        for model, step, rate, sign in (("l", 20, 3., 1.), ("q", 25, .5, -1.)):
+            centre = [.4, .5, .6]
+            report["models"][model] = dict(aexp=.025, step=step, active_stars=0, births=0, sinks=0,
+                Myr_since_z99=40., peaks={"tag": {"xyz_box": centre}})
+            data["conditions"][model] = dict(aexp=.025, step=step)
+            data["spheres"][model] = dict(epoch=.025, H_kms_per_kpc=rate)
+            rings = [dict(ring(r, sign*2., radial=0., dispersion=.1), vr_kms=0.) for r in (1., 2.)]
+            frame = dict(xyz_box=centre, j_kpc_kms=[0., 0., sign], rings=rings)
+            data["centre_rings"][model] = dict(selections={"tag":"full"}, profiles={"full":frame})
+        result = summarize(report, data, "z39")
+        self.assertEqual(result["common_tagged_streaming_samples_proper_kpc"], [])
+        for model, expected in (("l", None), ("q", 2.)):
+            branch = result["models"][model]
+            self.assertEqual(branch["radial_velocity_frame"], "proper")
+            self.assertEqual(branch["profiles"]["full"]["outermost_interval_sample_proper_kpc"], expected)
+        data["spheres"]["l"]["H_kms_per_kpc"] = .8
+        self.assertEqual(summarize(report, data, "z39")["common_tagged_streaming_samples_proper_kpc"], [(1., 2.)])
+        data["spheres"]["l"]["epoch"] = .02
+        with self.assertRaisesRegex(ValueError, "different epochs"):
+            summarize(report, data, "z39")
+
     def test_signed_intervals_end_at_gaps_and_reversals(self):
         result = streaming_intervals([
             ring(.25, 5., cell=.2), ring(.5, 5.), ring(1., 5.),
