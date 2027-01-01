@@ -1,0 +1,12 @@
+test_common_matches (__main__.Checks.test_common_matches) ... ok
+test_cost_at_fixed_count (__main__.Checks.test_cost_at_fixed_count) ... ok
+test_count_before_distance (__main__.Checks.test_count_before_distance) ... ok
+test_exclusion (__main__.Checks.test_exclusion) ... ok
+test_mass_ratio (__main__.Checks.test_mass_ratio) ... ok
+test_no_reuse (__main__.Checks.test_no_reuse) ... ok
+test_no_support (__main__.Checks.test_no_support) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.001s
+
+OK
