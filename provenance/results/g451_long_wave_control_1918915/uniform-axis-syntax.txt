@@ -1,0 +1,60 @@
+icpx: warning: -Xlinker --enable-new-dtags: 'linker' input unused [-Wunused-command-line-argument]
+icpx: warning: -Xlinker -rpath: 'linker' input unused [-Wunused-command-line-argument]
+icpx: warning: -Xlinker /opt/ohpc/pub/intel/oneapi-2025.03/mpi/2021.17/lib: 'linker' input unused [-Wunused-command-line-argument]
+icpx: warning: -Xlinker -rpath: 'linker' input unused [-Wunused-command-line-argument]
+icpx: warning: -Xlinker /opt/ohpc/pub/intel/oneapi-2025.03/mpi/2021.17/lib: 'linker' input unused [-Wunused-command-line-argument]
+icpx: warning: -lmpicxx: 'linker' input unused [-Wunused-command-line-argument]
+icpx: warning: -lmpifort: 'linker' input unused [-Wunused-command-line-argument]
+icpx: warning: -lmpi: 'linker' input unused [-Wunused-command-line-argument]
+icpx: warning: -ldl: 'linker' input unused [-Wunused-command-line-argument]
+icpx: warning: -lrt: 'linker' input unused [-Wunused-command-line-argument]
+icpx: warning: -lpthread: 'linker' input unused [-Wunused-command-line-argument]
+icpx: warning: argument unused during compilation: '-L/opt/ohpc/pub/intel/oneapi-2025.03/mpi/2021.17/lib' [-Wunused-command-line-argument]
+icpx: warning: argument unused during compilation: '-L/opt/ohpc/pub/intel/oneapi-2025.03/mpi/2021.17/lib' [-Wunused-command-line-argument]
+In file included from transfer_camb.cc:10:
+/gpfs/kjhan/RAR_QUMOND/initial_conditions/qumond_g434_zoom_ic_1762884/source/src/transfer_function.hh:244:11: warning: unused variable 'cdgamma' [-Wunused-variable]
+  244 |                 complex cdgamma, zm, zp;
+      |                         ^~~~~~~
+/gpfs/kjhan/RAR_QUMOND/initial_conditions/qumond_g434_zoom_ic_1762884/source/src/transfer_function.hh:327:10: warning: variable 'sum_in' set but not used [-Wunused-but-set-variable]
+  327 |                 double sum_in = 0.0;
+      |                        ^
+transfer_camb.cc:341:17: warning: 'compute' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+  341 |   inline double compute(double k, tf_type type) {
+      |                 ^
+/gpfs/kjhan/RAR_QUMOND/initial_conditions/qumond_g434_zoom_ic_1762884/source/src/transfer_function.hh:70:17: note: overridden virtual function is here
+   70 |         virtual double compute( double k, tf_type type) = 0;
+      |                        ^
+transfer_camb.cc:410:17: warning: 'get_kmin' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+  410 |   inline double get_kmin(void) { return pow(10.0, m_tab_k[1]); }
+      |                 ^
+/gpfs/kjhan/RAR_QUMOND/initial_conditions/qumond_g434_zoom_ic_1762884/source/src/transfer_function.hh:76:17: note: overridden virtual function is here
+   76 |         virtual double get_kmin( void ) = 0;
+      |                        ^
+transfer_camb.cc:412:17: warning: 'get_kmax' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+  412 |   inline double get_kmax(void) {
+      |                 ^
+/gpfs/kjhan/RAR_QUMOND/initial_conditions/qumond_g434_zoom_ic_1762884/source/src/transfer_function.hh:73:17: note: overridden virtual function is here
+   73 |         virtual double get_kmax( void ) = 0;
+      |                        ^
+5 warnings generated.
+icpx: warning: -Xlinker --enable-new-dtags: 'linker' input unused [-Wunused-command-line-argument]
+icpx: warning: -Xlinker -rpath: 'linker' input unused [-Wunused-command-line-argument]
+icpx: warning: -Xlinker /opt/ohpc/pub/intel/oneapi-2025.03/mpi/2021.17/lib: 'linker' input unused [-Wunused-command-line-argument]
+icpx: warning: -Xlinker -rpath: 'linker' input unused [-Wunused-command-line-argument]
+icpx: warning: -Xlinker /opt/ohpc/pub/intel/oneapi-2025.03/mpi/2021.17/lib: 'linker' input unused [-Wunused-command-line-argument]
+icpx: warning: -lmpicxx: 'linker' input unused [-Wunused-command-line-argument]
+icpx: warning: -lmpifort: 'linker' input unused [-Wunused-command-line-argument]
+icpx: warning: -lmpi: 'linker' input unused [-Wunused-command-line-argument]
+icpx: warning: -ldl: 'linker' input unused [-Wunused-command-line-argument]
+icpx: warning: -lrt: 'linker' input unused [-Wunused-command-line-argument]
+icpx: warning: -lpthread: 'linker' input unused [-Wunused-command-line-argument]
+icpx: warning: argument unused during compilation: '-L/opt/ohpc/pub/intel/oneapi-2025.03/mpi/2021.17/lib' [-Wunused-command-line-argument]
+icpx: warning: argument unused during compilation: '-L/opt/ohpc/pub/intel/oneapi-2025.03/mpi/2021.17/lib' [-Wunused-command-line-argument]
+In file included from output_grafic2.cc:14:
+In file included from /gpfs/kjhan/RAR_QUMOND/initial_conditions/qumond_g434_zoom_ic_1762884/source/src/output.hh:18:
+/gpfs/kjhan/RAR_QUMOND/initial_conditions/qumond_g434_zoom_ic_1762884/source/src/mesh.hh:2987:16: warning: unused variable 'nbnd' [-Wunused-variable]
+ 2987 |             const int nbnd    = (int)m_nbnd;
+      |                       ^~~~
+1 warning generated.
+transfer_camb.cc passed the native compiler syntax check.
+output_grafic2.cc passed the native compiler syntax check.

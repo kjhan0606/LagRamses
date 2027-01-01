@@ -1,0 +1,2 @@
+Filesystem              Avail Mounted on
+scratch        43132863381504 /gpfs

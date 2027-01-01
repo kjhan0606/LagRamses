@@ -1,0 +1,16 @@
+JobId=1918915
+JobName=rar-g451-q-long-ic
+Priority=1
+Nice=10000
+JobState=PENDING
+Reason=Dependency
+Dependency=afterok:1915476(unfulfilled),afterok:1915477(unfulfilled),afterok:1918895(unfulfilled)
+TimeLimit=02:00:00
+SubmitTime=2027-01-01T15:55:05
+StartTime=Unknown
+Partition=normal,normal1,normal2
+NumCPUs=8
+NumTasks=1
+CPUs/Task=8
+MinMemoryNode=256G
+KillOInInvalidDependent=Yes

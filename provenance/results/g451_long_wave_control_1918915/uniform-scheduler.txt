@@ -1,0 +1,15 @@
+JobId=1918895
+JobName=rar-g451-music-longwaves
+Priority=3680
+Nice=0
+JobState=PENDING
+Reason=Priority
+Dependency=(null)
+TimeLimit=00:15:00
+SubmitTime=2027-01-01T15:49:56
+StartTime=Unknown
+Partition=normal,normal1,normal2
+NumCPUs=4
+NumTasks=1
+CPUs/Task=4
+MinMemoryNode=8G
