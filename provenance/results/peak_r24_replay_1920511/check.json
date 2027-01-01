@@ -1,0 +1,29 @@
+{
+  "cluster": "grammar",
+  "as_of": "2027-01-01T22:28:52+09:00",
+  "cache_age_s": 1042,
+  "ok": true,
+  "script": {
+    "path_untrusted": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/peak_r24_diagnosis.sbatch",
+    "sha256": "9fd2287ee5b7dbc9",
+    "lines": 112
+  },
+  "submit_dir_untrusted": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107",
+  "request": {
+    "partition": "normal,normal1,normal2",
+    "time": "16:00:00",
+    "cpus": 16,
+    "tasks": 16,
+    "mem_gb": 128
+  },
+  "findings": [],
+  "scheduler": {
+    "verdict": "accepted",
+    "source": "sbatch --test-only (no job was created)",
+    "estimated_start": "2027-01-04T20:55:52",
+    "nodes": "grammar[004-005,038-040,055]",
+    "partition": "normal",
+    "note": "the start time is an estimate for the queue as it is now"
+  },
+  "next_step": "Submit from the submit directory: cd <submit_dir> && sbatch <script>. Then use wait_for_job instead of polling squeue."
+}

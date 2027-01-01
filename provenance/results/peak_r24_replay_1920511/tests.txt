@@ -1,0 +1,10 @@
+test_corrupt (__main__.Rejection.test_corrupt) ... ok
+test_endpoint (__main__.Rejection.test_endpoint) ... ok
+test_floor (__main__.Rejection.test_floor) ... ok
+test_inventory (__main__.Rejection.test_inventory) ... ok
+test_underflow (__main__.Rejection.test_underflow) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.015s
+
+OK

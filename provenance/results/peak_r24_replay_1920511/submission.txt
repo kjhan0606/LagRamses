@@ -1,0 +1,11 @@
+JobId=1920511
+JobName=rar-r24-diagnosis
+Nice=100
+JobState=PENDING
+Reason=Dependency
+Dependency=afternotok:1894369(unfulfilled),afterok:1915476(unfulfilled),afterok:1915477(unfulfilled)
+Requeue=0
+TimeLimit=16:00:00
+SubmitTime=2027-01-01T22:30:21
+ReqTRES=cpu=16,mem=128G,node=1,billing=16
+Command=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/peak_r24_diagnosis.sbatch

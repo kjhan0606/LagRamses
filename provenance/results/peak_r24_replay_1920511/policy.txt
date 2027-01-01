@@ -1,0 +1,40 @@
+/gpfs/kjhan/RAR_QUMOND/runs/peak_r24_diagnosis_aB25884B/pilot/effective.nml
+ hydro=.true.
+ poisson=.true.
+ pic=.true.
+ rt=.false.
+ nstepmax=2
+ use_mond=.true.
+ use_fftw=.true.
+ levelmin=8
+ levelmax=9
+ noutput=1
+ aout=1.1
+ tout=1.0d100
+ foutput=1000000000
+ fbackup=1000000000
+ agn=.false.
+ abort_on_mg_nonconvergence=.true.
+/gpfs/kjhan/RAR_QUMOND/runs/peak_r24_diagnosis_aB25884B/replay/effective.nml
+ hydro=.true.
+ poisson=.true.
+ pic=.true.
+ rt=.false.
+ nstepmax=1432
+ use_mond=.true.
+ use_fftw=.true.
+ levelmin=8
+ levelmax=9
+ noutput=1
+ aout=1.1
+ tout=1.0d100
+ foutput=1000000000
+ fbackup=1000000000
+ agn=.false.
+ abort_on_mg_nonconvergence=.true.
+Uniform QUMOND gas parent diagnostic z=99, two steps then through update 1431.
+Radius 24 cells, original tagged ICs, fixed dt 0.0425. Run 1894369. Guard build 1918940.
+Stellar sources, SSP, cooling, UV, metals on. No sink/AGN, dust, RT or CDM.
+No reachable output time. Zero dumps or backups. One full dump would be about 3.4 GiB.
+New logs about 125 MiB, budget 1 GiB, GPFS free 42058953785344 bytes.
+CPU 16 ranks, 8 GiB per rank, 16 h maximum. Revision ad64d2c415bef5fa93a13f46ba81ec2ebac2ec11.
