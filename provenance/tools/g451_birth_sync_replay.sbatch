@@ -22,6 +22,7 @@ grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
 
 baseline=$base/builds/g451_l13_q_cooling_1915893
 objects=$base/analysis/g451_cooling_reuse_1915874
+objects_manifest=unchanged.sha256
 prefix=g451_birth_sync
 marker=G451_L13_Q_COOLING_BINARY_VERIFIED
 pin=provenance/tools/g451_l13_q_cooling.sha256
@@ -30,6 +31,7 @@ input=$base/runs/astra_sequential_seed_run_1781748
 if [[ $variant == fft-pair ]]; then
     baseline=$base/builds/g451_l13_q_birth_sync_1916390
     objects=$base/analysis/g451_birth_sync_1916390
+    objects_manifest=unchanged_objects.sha256
     prefix=g451_fft_native
     marker=G451_L13_Q_BIRTH_SYNC_BINARY_VERIFIED
     pin=provenance/tools/g451_l13_q_birth_sync.sha256
@@ -38,7 +40,12 @@ fi
 (cd "$baseline"
  grep -Fxq "$marker" COMPLETE
  sha256sum --strict --status -c <(show "$pin") parents.sha256)
-(cd "$objects"; sha256sum --strict --status -c unchanged.sha256 candidate.sha256)
+(cd "$objects"; sha256sum --strict --status -c candidate.sha256)
+if [[ $variant == fft-pair ]]; then
+    (cd "$objects/source/bin"; sha256sum --strict --status -c "$objects/$objects_manifest")
+else
+    (cd "$objects"; sha256sum --strict --status -c "$objects_manifest")
+fi
 (cd "$native"; sha256sum --strict --status -c "$baseline/baseline.sha256")
 (cd "$input"; grep -Fxq SEQUENTIAL_SEED_RESTART_VERIFIED COMPLETE; sha256sum --strict --status -c inputs.sha256)
 cmp "$baseline/ramses_final3d" "$objects/source/bin/ramses_final3d"
@@ -50,7 +57,7 @@ trap 'echo "$LINENO" >FAILED' ERR
 cp "$0" job.sbatch
 echo "$rev" >revision.txt
 sha256sum "$baseline/"{artifacts.sha256,parents.sha256,ramses_final3d} \
-    "$objects/"{candidate.sha256,unchanged.sha256,qumond_composite_runtime.compile,link.txt} \
+    "$objects/"{candidate.sha256,qumond_composite_runtime.compile,link.txt} "$objects/$objects_manifest" \
     "$objects/source/patch/lagRamses/qumond_composite_runtime.f90" \
     "$input/"{inputs.sha256,continuous/effective.nml} "$native/runtime.sh" >parents.sha256
 
