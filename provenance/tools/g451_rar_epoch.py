@@ -8,45 +8,28 @@ import h5py
 import numpy as np
 
 from g451_rar import FIXED_SOURCE_SCOPE, common_rings, inventory, profile
-from rar_zoom_ring_forces import leaf_forces, take_cells
+from rar_zoom_ring_forces import tracer_apertures
 
 RADII_KPC = (.25, .5, 1., 2., 4., 8.)
 STELLAR_LINK_KPC = 1.
 TAG_SLOT = {"l": 18, "q": 19}
 
 
-def tagged_associations(path, groups, model):
-    """Sample the advected gas tracer at each defined stellar centre."""
+def tagged_associations(path, groups, model, box_kpc):
+    """Measure the advected G451 gas around each defined stellar centre."""
     framed = [g for g in groups if g["centre_box"] is not None and
               g["kinematics"] and g["kinematics"]["spin_axis"] is not None]
     if not framed:
         return []
-    points = np.array([g["centre_box"] for g in framed])
-    if not np.all(np.isfinite(points) & (0 <= points) & (points < 1)):
-        raise ValueError("Invalid stellar centre")
     with h5py.File(path, "r") as f:
-        h = f["header"].attrs
-        lower, upper = (h[k].item() for k in ("levelmin", "nlevelmax"))
-        levels, rows, _ = leaf_forces(f, points, lower, upper)
-        fraction = np.empty(len(rows))
-        for level in np.unique(levels):
-            uses = levels == level
-            gas = f[f"hydro/level_{level}"]
-            rho = take_cells(gas["uold_1"], rows[uses])
-            tag = take_cells(gas[f"uold_{TAG_SLOT[model]}"], rows[uses])
-            if np.any(~np.isfinite(rho) | ~np.isfinite(tag) | (rho <= 0)):
-                raise ValueError("Invalid tracer cell density")
-            fraction[uses] = tag / rho
-        if np.any((fraction < -1e-7) | (fraction > 1+1e-7)):
-            raise ValueError("Tracer fraction outside its physical range")
+        tracer = tracer_apertures(f, [g["centre_box"] for g in framed], box_kpc, TAG_SLOT[model])
     return [dict(first_star_id=g["first_star_id"], stars=g["stars"],
-                 stellar_mass_msun=g["stellar_mass_msun"], centre_box=g["centre_box"],
-                 central_g451_gas_fraction=float(frac), central_amr_level=int(level))
-            for g, frac, level in zip(framed, fraction, levels, strict=True)]
+                 stellar_mass_msun=g["stellar_mass_msun"], centre_box=g["centre_box"], **row)
+            for g, row in zip(framed, tracer, strict=True)]
 
 
 def choose(associations):
-    within = [g for g in associations if g["central_g451_gas_fraction"] > .5]
+    within = [g for g in associations if g["g451_gas_aperture"]["mass_fraction"] > .5]
     return min(within, key=lambda g: (-g["stellar_mass_msun"], g["first_star_id"])) if within else None
 
 
@@ -155,7 +138,7 @@ def paired_epoch(paths, measurements, *, radii=RADII_KPC, size=128):
 
     output = {}
     for m, cat in stages.items():
-        enrolled = tagged_associations(paths[m], cat["groups"], m)
+        enrolled = tagged_associations(paths[m], cat["groups"], m, cat["physical_box_kpc"])
         chosen = choose(enrolled)
         row = profile(paths[m], cat, None if chosen is None else chosen["first_star_id"],
                       radii, level, size, 64, tracer_density_index=TAG_SLOT[m])
@@ -182,7 +165,8 @@ def paired_epoch(paths, measurements, *, radii=RADII_KPC, size=128):
                 fixed_source_scope=FIXED_SOURCE_SCOPE,
                 gas_tracer_scope=("The two density weights sample the same cell velocities in the stellar "
                                   "midplane. The tagged weight follows gas advected from the initial G451 mask."),
-                scope="Independent stellar associations centred within the G451 gas tracer in each cosmology.")
+                scope=("Independent stellar associations with a majority of G451 tracer gas "
+                       "within a cube of side 2 proper kpc centred on each stellar centroid."))
 
 
 def main():

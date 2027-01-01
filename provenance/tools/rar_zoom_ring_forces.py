@@ -82,6 +82,90 @@ def leaf_forces(handle, points, levelmin, levelmax):
     return level_at_point, row_at_point, force_at_point
 
 
+def tracer_apertures(handle, centres, box_kpc, tracer_density_index, *, half_width_kpc=1.):
+    """Integrate gas and tracer density over cubic proper apertures on the native leaves.
+
+    Clip each leaf to the aperture in unwrapped coordinates so even a coarse
+    cell or an aperture crossing a periodic face contributes its exact volume.
+    """
+    centres = np.asarray(centres, dtype=float)
+    if (centres.ndim != 2 or centres.shape[1] != 3
+            or not np.all(np.isfinite(centres) & (centres >= 0) & (centres < 1))
+            or not 0 < half_width_kpc < box_kpc/2 < np.inf):
+        raise ValueError("Expected finite centres and proper apertures inside the periodic box")
+    if not len(centres):
+        return []
+    attrs = handle["header"].attrs
+    first, last = (int(np.asarray(attrs[key]).item()) for key in ("levelmin", "nlevelmax"))
+    if not (1 <= first <= last <= 22 and np.asarray(attrs["boxlen"]).item() == 1
+            and np.asarray(attrs["nboundary"]).item() == 0):
+        raise ValueError("Expected native AMR in a periodic unit box")
+
+    half = half_width_kpc / box_kpc
+    lower, upper = centres - half, centres + half
+    starts = np.floor(lower * 2**first).astype(np.int64)
+    ends = np.ceil(upper * 2**first).astype(np.int64)
+    initial_cells = [start + np.indices(tuple(stop-start), dtype=np.int64).reshape(3, -1).T
+                     for start, stop in zip(starts, ends, strict=True)]
+    cells = np.concatenate(initial_cells)
+    owners = np.repeat(np.arange(len(centres)), [len(part) for part in initial_cells])
+    children = (np.arange(8)[:, None] >> np.arange(3)) & 1
+    volume, gas_mass, tracer_mass = np.zeros((3, len(centres)))
+    leaf_count = np.zeros(len(centres), dtype=np.int64)
+    central_fraction = np.full(len(centres), np.nan)
+    central_level = np.zeros(len(centres), dtype=int)
+    for level in range(first, last+1):
+        if not len(cells):
+            break
+        nside = 2**level
+        overlap = np.minimum((cells + 1) / nside, upper[owners]) - np.maximum(cells / nside, lower[owners])
+        touch = (overlap > 0).all(axis=1)
+        cells, owners = cells[touch], owners[touch]
+        if not len(cells):
+            break
+        weights = np.prod(overlap[touch], axis=1)
+        wrapped = cells % nside
+        amr = handle[f"amr/level_{level}"]
+        rows = 8 * locate_grid_rows(amr, level, wrapped // 2) + (wrapped % 2) @ np.array([1, 2, 4])
+        flags = take_cells(amr["son_flag"], rows)
+        if not np.isin(flags, (0, 1)).all():
+            raise ValueError(f"Level {level} has an unexpected son flag")
+        leaf = flags == 0
+        if np.any(leaf):
+            gas = handle[f"hydro/level_{level}"]
+            density, tracer = gas["uold_1"], gas[f"uold_{tracer_density_index}"]
+            if any(field.shape != amr["son_flag"].shape for field in (density, tracer)):
+                raise ValueError("Gas tracer and AMR cell arrays differ")
+            density = take_cells(density, rows[leaf])
+            tracer = take_cells(tracer, rows[leaf])
+            if np.any(~np.isfinite(density) | ~np.isfinite(tracer) | (density <= 0)):
+                raise ValueError("Invalid gas or tracer density")
+            fractions = tracer / density
+            if np.any((fractions < -1e-7) | (fractions > 1+1e-7)):
+                raise ValueError("Tracer fraction outside its physical range")
+            tag = np.clip(fractions, 0., 1.)
+            targets, weights = owners[leaf], weights[leaf]
+            volume += np.bincount(targets, weights=weights, minlength=len(centres))
+            masses = density * weights
+            gas_mass += np.bincount(targets, weights=masses, minlength=len(centres))
+            tracer_mass += np.bincount(targets, weights=tag * masses, minlength=len(centres))
+            leaf_count += np.bincount(targets, minlength=len(centres))
+            at_centre = (cells[leaf] == np.floor(centres[targets] * nside)).all(axis=1)
+            central_fraction[targets[at_centre]] = tag[at_centre]
+            central_level[targets[at_centre]] = level
+        owners = np.repeat(owners[~leaf], 8)
+        cells = (2*cells[~leaf, None, :] + children[None, :, :]).reshape(-1, 3)
+
+    if (not np.allclose(volume, (2*half)**3, rtol=1e-9, atol=0)
+            or not np.isfinite(central_fraction).all() or np.any(gas_mass <= 0)):
+        raise ValueError("Incomplete or overlapping AMR coverage in tracer aperture")
+    return [dict(central_g451_gas_fraction=float(centre), central_amr_level=int(level),
+                 g451_gas_aperture=dict(half_width_proper_kpc=float(half_width_kpc),
+                                        mass_fraction=float(fraction), native_leaves=int(leaves)))
+            for centre, level, fraction, leaves in
+            zip(central_fraction, central_level, tracer_mass / gas_mass, leaf_count, strict=True)]
+
+
 def radial_support(addresses, radii, heights):
     """Count shared leaves within each bend, including hits at different angles."""
     order = np.argsort(radii)

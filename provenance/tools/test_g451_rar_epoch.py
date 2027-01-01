@@ -6,7 +6,8 @@ import unittest
 import h5py
 import numpy as np
 
-from g451_rar_epoch import paired_epoch, particle_counts
+from g451_rar_epoch import choose, paired_epoch, particle_counts
+from rar_zoom_ring_forces import leaf_forces, tracer_apertures
 from rar_zoom_gas_rotation import gas_rings
 from test_g451_rar import fixture
 
@@ -47,6 +48,48 @@ class EpochTest(unittest.TestCase):
                 self.assertAlmostEqual(tagged["mean_vphi_km_s"], ring["vphi_kms"])
             self.assertAlmostEqual(both["common_streaming_rings"][0]["q_minus_l_dex"]["rotation"]["fine"],
                                    np.log10(4.))
+
+    def test_central_cell_does_not_decide_g451_membership(self):
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "native.h5"
+            fixture(path, True, refined=True)
+            with h5py.File(path, "r+") as f:
+                centre = np.array([[f[f"particles/x_{axis}"][:].mean() for axis in (1, 2, 3)]])
+                _, rows, _ = leaf_forces(f, centre, 4, 5)
+                gas = f["hydro/level_5"]
+                density = gas["uold_1"][:]
+                tracer = .8*density
+                tracer[rows] = 0.
+                gas["uold_19"] = tracer
+                mixed, = tracer_apertures(f, centre, 32., 19)
+                self.assertEqual(mixed["central_g451_gas_fraction"], 0.)
+                self.assertAlmostEqual(mixed["g451_gas_aperture"]["mass_fraction"], .7)
+                self.assertGreater(mixed["g451_gas_aperture"]["native_leaves"], 1)
+                tracer = .3*density
+                tracer[rows] = density[rows]
+                gas["uold_19"][:] = tracer
+                central_only, = tracer_apertures(f, centre, 32., 19)
+                self.assertEqual(central_only["central_g451_gas_fraction"], 1.)
+                self.assertAlmostEqual(central_only["g451_gas_aperture"]["mass_fraction"], .3875)
+                self.assertEqual(choose([dict(mixed, first_star_id=1, stellar_mass_msun=1.),
+                                         dict(central_only, first_star_id=2, stellar_mass_msun=2.)])
+                                 ["first_star_id"], 1)
+
+    def test_tracer_aperture_clips_cells_through_the_periodic_face(self):
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "native.h5"
+            fixture(path, True)
+            with h5py.File(path, "r+") as f:
+                amr = f["amr/level_5"]
+                n = 32
+                x = (amr["xg_1"][:] * n - 1).astype(int)
+                cell_x = np.repeat(x, 8) + np.tile(np.arange(8) % 2, len(x))
+                gas = f["hydro/level_5"]
+                density = gas["uold_1"][:]
+                gas["uold_19"] = density * (cell_x == n-1)
+                aperture, = tracer_apertures(f, [[.25/n, .5, .5]], float(n), 19)
+                self.assertEqual(aperture["central_g451_gas_fraction"], 0.)
+                self.assertAlmostEqual(aperture["g451_gas_aperture"]["mass_fraction"], .375)
 
     def test_tracer_moments_partition_the_same_azimuthal_samples(self):
         rho = np.arange(1., 5.)

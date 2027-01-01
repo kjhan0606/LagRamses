@@ -16,7 +16,8 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1
-[[ $# == 1 && $rev =~ ^[a-f0-9]{40}$ ]]
+mode=${2:-rings}
+[[ ($# == 1 || $# == 2) && $rev =~ ^[a-f0-9]{40}$ && ($mode == rings || $mode == apertures) ]]
 [[ $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 2 ]]
 show(){ git -C "$repo" show "$rev:provenance/tools/$1"; }
 cmp "$0" <(show g451_ring_tracer_replay.sbatch)
@@ -26,7 +27,15 @@ src=$base/analysis/g451_pair_update_1890162
  test ! -e FAILED
  grep -Fxq 'G451_PAIR_VERIFIED step621' COMPLETE
  sha256sum --strict --status -c artifacts.sha256)
-out=$base/analysis/g451_ring_tracer_$SLURM_JOB_ID
+if [[ $mode == apertures ]]; then
+    out=$base/analysis/g451_tracer_aperture_$SLURM_JOB_ID
+    report_file=tracer_aperture.json
+    marker=G451_TRACER_APERTURE_REPLAY_VERIFIED
+else
+    out=$base/analysis/g451_ring_tracer_$SLURM_JOB_ID
+    report_file=ring_tracer.json
+    marker=G451_RING_TRACER_REPLAY_VERIFIED
+fi
 mkdir "$out"; cd "$out"
 trap 'echo "$LINENO" >FAILED' ERR
 cp "$0" job.sbatch
@@ -56,15 +65,35 @@ for model in l q; do
 done
 for name in rar_zoom_ring_forces rar_zoom_gas_rotation lcdm_g205_spatial_refinement_z49 \
     ramses_snapshot_units ngc2403_radial_contrast; do show "$name.py" >"$name.py"; done
-/home/kjhan/miniconda3/bin/python -sB - "$l" "$q" <<'PY' >ring_tracer.json
+/home/kjhan/miniconda3/bin/python -sB - "$l" "$q" "$mode" <<'PY' >"$report_file"
 from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 import sys
 
+import h5py
 import numpy as np
 
-from rar_zoom_ring_forces import measure
+from rar_zoom_ring_forces import measure, tracer_apertures
+from ramses_snapshot_units import physical_units
+
+
+def replay_apertures(path, state, history, index):
+    names = list(history["profiles"])
+    centres = [history["profiles"][name]["xyz_box"] for name in names]
+    with h5py.File(path, "r") as handle:
+        header = handle["header"].attrs
+        aexp, box, h0 = (np.asarray(header[key]).item() for key in ("aexp", "boxlen_ini", "h0"))
+        np.testing.assert_allclose(aexp, state["aexp"], rtol=1.e-11, atol=0)
+        width = physical_units(path, aexp, box, h0).box_kpc
+        small = tracer_apertures(handle, centres, width, index, half_width_kpc=.5)
+        main = tracer_apertures(handle, centres, width, index)
+    frames = {}
+    for name, centre, inner, outer in zip(names, centres, small, main, strict=True):
+        assert inner["central_amr_level"] == outer["central_amr_level"]
+        assert inner["central_g451_gas_fraction"] == outer["central_g451_gas_fraction"]
+        frames[name] = dict(centre_box=centre, inner_aperture=inner["g451_gas_aperture"], **outer)
+    return dict(active_stars=state["active_stars"], physical_box_kpc=width, frames=frames)
 
 
 def replay(path, state, history, index):
@@ -103,9 +132,10 @@ assert report["stage"] == "step621" and report["scope"] == "pair"
 states = report["models"]
 frames = json.loads(Path("measurements.json").read_text())["centre_rings"]
 np.testing.assert_allclose(states["l"]["aexp"], states["q"]["aexp"], rtol=1.e-11)
+analyse = replay_apertures if sys.argv[3] == "apertures" else replay
 with ThreadPoolExecutor(max_workers=2) as pool:
-    jobs = {key: pool.submit(replay, Path(path), states[key], frames[key], index)
-            for key, path, index in zip(("l", "q"), sys.argv[1:], (18, 19), strict=True)}
+    jobs = {key: pool.submit(analyse, Path(path), states[key], frames[key], index)
+            for key, path, index in zip(("l", "q"), sys.argv[1:3], (18, 19), strict=True)}
     models = {key: job.result() for key, job in jobs.items()}
 print(json.dumps(dict(z=1. / states["l"]["aexp"] - 1., models=models,
                       scope="Gas-peak frames in the verified paired checkpoint before stellar birth."),
@@ -113,5 +143,5 @@ print(json.dumps(dict(z=1. / states["l"]["aexp"] - 1., models=models,
 PY
 sha256sum --strict --status -c parents.sha256
 sha256sum job.sbatch revision.txt parents.sha256 snapshots.txt report.json measurements.json \
-    ./*.py ring_tracer.json >artifacts.sha256
-echo G451_RING_TRACER_REPLAY_VERIFIED >COMPLETE
+    ./*.py "$report_file" >artifacts.sha256
+echo "$marker" >COMPLETE
