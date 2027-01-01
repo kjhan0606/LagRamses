@@ -19,7 +19,7 @@ RADII = (1., 2., 4.)
 BULK = np.array([73., -18., 42.])
 
 
-def synthetic_pair(speed_ratio=1., *, gap=False, beams=False):
+def synthetic_pair(speed_ratio=1., *, gap=False, beams=False, matched_emission=False):
     """Two thin discs with prescribed kinematics and an independent common g_bar table."""
     native = dict(stage="l13-z3", models={}, proper_radii_kpc=RADII,
                   common_streaming_rings=[dict(radius_kpc=r) for r in RADII])
@@ -42,7 +42,7 @@ def synthetic_pair(speed_ratio=1., *, gap=False, beams=False):
         normal = np.array([0., 0., 1.])
         tangent = np.cross(normal, direction)
         for radius in RADII:
-            for scale, weight in zip((.75, 1.25), ((1., 9.) if q else (9., 1.)), strict=True):
+            for scale, weight in zip((.75, 1.25), ((1., 9.) if q and not matched_emission else (9., 1.)), strict=True):
                 if gap and q and radius == 2. and scale < 1.:
                     continue
                 r = scale * radius

@@ -58,17 +58,20 @@ for model in l q; do
 done
 for name in g451_sky_rotation test_g451_sky_rotation g451_galaxy_figure lcdm_g205_spatial_refinement_z49 \
     rar_zoom_gas_rotation rar_zoom_matched_rar rar_zoom_force_convergence ngc2403_radial_contrast \
-    ramses_snapshot_units g451_equal_acceleration test_g451_equal_acceleration; do show "$name.py" >"$name.py"; done
+    ramses_snapshot_units g451_equal_acceleration test_g451_equal_acceleration \
+    g451_l13_history test_g451_projection_chain g451_rotation_shape test_g451_rotation_shape; do show "$name.py" >"$name.py"; done
 sha256sum job.sbatch revision.txt output_policy.txt *.py snapshots.txt stellar_rar.json \
     rotation_review.json parents.sha256 >inputs.sha256
-"$py" -sB -m unittest -v test_g451_sky_rotation test_g451_equal_acceleration >tests.log 2>&1 || { cat tests.log >&2; exit 1; }
+"$py" -sB -m unittest -v test_g451_sky_rotation test_g451_equal_acceleration test_g451_rotation_shape >tests.log 2>&1 || { cat tests.log >&2; exit 1; }
 "$py" -sB g451_sky_rotation.py snapshots.txt stellar_rar.json surface_mass.npz beam_rotation.json >projected_rotation.json
 "$py" -sB g451_equal_acceleration.py stellar_rar.json projected_rotation.json >equal_acceleration.json
 "$py" -sB g451_equal_acceleration.py stellar_rar.json beam_rotation.json --beam-series \
     --unblurred projected_rotation.json >beam_equal_acceleration.json
+"$py" -sB g451_rotation_shape.py stellar_rar.json projected_rotation.json >rotation_shape.json
+"$py" -sB g451_rotation_shape.py stellar_rar.json projected_rotation.json beam_rotation.json >rotation_shape_beams.json
 "$py" -sB g451_galaxy_figure.py stellar_rar.json projected_rotation.json surface_mass.npz galaxy_pair.pdf
 sha256sum --strict --status -c inputs.sha256 parents.sha256
 sha256sum job.sbatch revision.txt inputs.sha256 parents.sha256 output_policy.txt tests.log \
     projected_rotation.json equal_acceleration.json surface_mass.npz galaxy_pair.pdf \
-    beam_rotation.json beam_equal_acceleration.json >artifacts.sha256
+    beam_rotation.json beam_equal_acceleration.json rotation_shape.json rotation_shape_beams.json >artifacts.sha256
 echo "G451_L13_${label^^}_PROJECTED_VERIFIED" >COMPLETE

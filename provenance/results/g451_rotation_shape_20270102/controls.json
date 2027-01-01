@@ -1,0 +1,112 @@
+{
+  "synthetic_disc_tests": [
+    {
+      "matched_emission": true,
+      "speed_ratio": 1.0,
+      "series": [
+        "direct",
+        "raster_fwhm_0_kpc",
+        "raster_fwhm_0.5_kpc",
+        "raster_fwhm_1_kpc"
+      ],
+      "intervals": [
+        {
+          "radii_kpc": [
+            1.0,
+            2.0
+          ],
+          "q_minus_l": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "radii_kpc": [
+            2.0,
+            4.0
+          ],
+          "q_minus_l": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "matched_emission": false,
+      "speed_ratio": 1.0,
+      "series": [
+        "direct",
+        "raster_fwhm_0_kpc",
+        "raster_fwhm_0.5_kpc",
+        "raster_fwhm_1_kpc"
+      ],
+      "intervals": [
+        {
+          "radii_kpc": [
+            1.0,
+            2.0
+          ],
+          "q_minus_l": [
+            4.440892098500626e-16,
+            -0.00571040647097687,
+            -0.19367206485028354,
+            -0.17550882745274654
+          ]
+        },
+        {
+          "radii_kpc": [
+            2.0,
+            4.0
+          ],
+          "q_minus_l": [
+            -5.551115123125783e-16,
+            -0.0023545663091327773,
+            0.030747570936135893,
+            0.00834056553756568
+          ]
+        }
+      ]
+    },
+    {
+      "matched_emission": false,
+      "speed_ratio": 1.12,
+      "series": [
+        "direct",
+        "raster_fwhm_0_kpc",
+        "raster_fwhm_0.5_kpc",
+        "raster_fwhm_1_kpc"
+      ],
+      "intervals": [
+        {
+          "radii_kpc": [
+            1.0,
+            2.0
+          ],
+          "q_minus_l": [
+            4.440892098500626e-16,
+            -0.005627500721682277,
+            -0.1936585002803226,
+            -0.17548726561089878
+          ]
+        },
+        {
+          "radii_kpc": [
+            2.0,
+            4.0
+          ],
+          "q_minus_l": [
+            4.440892098500626e-16,
+            -0.00233876773792685,
+            0.03076779970057497,
+            0.008353204738509756
+          ]
+        }
+      ]
+    }
+  ]
+}
