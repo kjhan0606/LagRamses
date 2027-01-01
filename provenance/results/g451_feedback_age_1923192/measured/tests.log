@@ -1,0 +1,13 @@
+test_feedback_age_storage (test_g451_birth_clock.ProperBirthClock.test_feedback_age_storage) ... ok
+test_feedback_cannot_lead_proper_age (test_g451_birth_clock.ProperBirthClock.test_feedback_cannot_lead_proper_age) ... ok
+test_feedback_follows_identity_across_permutation (test_g451_birth_clock.ProperBirthClock.test_feedback_follows_identity_across_permutation) ... ok
+test_no_loss_in_unprocessed_feedback_interval (test_g451_birth_clock.ProperBirthClock.test_no_loss_in_unprocessed_feedback_interval) ... ok
+test_nonfinite_or_absent_clock (test_g451_birth_clock.ProperBirthClock.test_nonfinite_or_absent_clock) ... ok
+test_old_star_must_keep_proper_birth (test_g451_birth_clock.ProperBirthClock.test_old_star_must_keep_proper_birth) ... ok
+test_times_assigned_to_wrong_new_ids (test_g451_birth_clock.ProperBirthClock.test_times_assigned_to_wrong_new_ids) ... ok
+test_two_clocks_permuted_ids_and_saved_digest (test_g451_birth_clock.ProperBirthClock.test_two_clocks_permuted_ids_and_saved_digest) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.301s
+
+OK

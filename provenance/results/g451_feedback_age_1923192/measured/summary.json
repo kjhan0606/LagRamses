@@ -1,0 +1,836 @@
+{
+  "l13": {
+    "mid": {
+      "step": 4,
+      "aexp": [
+        0.020120000000000027,
+        0.020120000000000027
+      ],
+      "counts": {
+        "total": 4251,
+        "dm": 0,
+        "stars": 33,
+        "sinks": 2,
+        "clouds": 4218
+      },
+      "density": {
+        "field": "uold_1",
+        "level": "level_5",
+        "scaled": 0.0,
+        "absolute": 0.0
+      },
+      "gas": {
+        "field": "uold_9",
+        "level": "level_5",
+        "scaled": 0.0,
+        "absolute": 0.0
+      },
+      "acceleration": {
+        "field": "f_3",
+        "level": "level_5",
+        "scaled": 0.0,
+        "absolute": 0.0
+      },
+      "potential": {
+        "field": "phi",
+        "level": "level_5",
+        "scaled": 0.0,
+        "absolute": 0.0
+      },
+      "stars": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_mass": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "stellar_writer": null,
+      "time": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      }
+    },
+    "end": {
+      "step": 8,
+      "aexp": [
+        0.020240000000000025,
+        0.020240000000000025
+      ],
+      "counts": {
+        "total": 4283,
+        "dm": 0,
+        "stars": 65,
+        "sinks": 2,
+        "clouds": 4218
+      },
+      "density": {
+        "field": "uold_1",
+        "level": "level_5",
+        "scaled": 4.2273740572558086e-13,
+        "absolute": 2.0895640773233026e-10
+      },
+      "gas": {
+        "field": "uold_2",
+        "level": "level_4",
+        "scaled": 1.900790171982685e-09,
+        "absolute": 2.0614815410269216e-11
+      },
+      "acceleration": {
+        "field": "f_1",
+        "level": "level_5",
+        "scaled": 3.0777795669537215e-13,
+        "absolute": 1.8431436932253575e-15
+      },
+      "potential": {
+        "field": "phi",
+        "level": "level_1",
+        "scaled": 2.424909196149044e-13,
+        "absolute": 2.8782179547701126e-18
+      },
+      "stars": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_mass": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "stellar_writer": null,
+      "time": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      }
+    },
+    "overlap": {
+      "model": "q",
+      "step": 4,
+      "saved_aexp": 0.020120000000000027,
+      "writer_ranks": 4,
+      "reader_ranks": 4,
+      "leaves": 1387,
+      "rms_force_before": 0.0003479582490959371,
+      "rms_force_restored": 0.000347958249218958
+    },
+    "full": {
+      "commits": 228,
+      "population_III_events": 0,
+      "popIII_energy_erg": 0.0,
+      "popIII_returned_msun": 0.0,
+      "total_returned_msun": 562489043.9290841,
+      "elements_code_mass": [
+        1.4930441689035845e-05,
+        7.248396772703937e-06,
+        4.9613387001783726e-09,
+        1.2591842561290789e-08,
+        1.1719131847854926e-08,
+        4.1571460689656614e-09,
+        1.8637986177464992e-09,
+        2.1309871049340374e-09,
+        9.88501620886267e-10,
+        1.9576898950018313e-10,
+        3.942356156371923e-09
+      ],
+      "agn_requested": 9.272947663688612e-11,
+      "agn_deposited": 9.272947663691464e-11,
+      "max_poisson_residual": 9.374611917313586e-10
+    },
+    "split": {
+      "commits": 228,
+      "population_III_events": 0,
+      "popIII_energy_erg": 0.0,
+      "popIII_returned_msun": 0.0,
+      "total_returned_msun": 562489043.9290841,
+      "elements_code_mass": [
+        1.4930441689035845e-05,
+        7.248396772703937e-06,
+        4.9613387001783726e-09,
+        1.2591842561290789e-08,
+        1.1719131847854926e-08,
+        4.1571460689656614e-09,
+        1.8637986177464992e-09,
+        2.1309871049340374e-09,
+        9.88501620886267e-10,
+        1.9576898950018313e-10,
+        3.942356156371923e-09
+      ],
+      "agn_requested": 9.272947663688613e-11,
+      "agn_deposited": 9.27294766369144e-11,
+      "max_poisson_residual": 9.374611917313586e-10
+    },
+    "difference": {
+      "commits": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "population_III_events": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "popIII_energy_erg": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "popIII_returned_msun": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "total_returned_msun": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "elements_code_mass": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "agn_requested": {
+        "absolute": 1.2924697071141057e-26,
+        "scaled": 1.3938067527062745e-16,
+        "exact": false
+      },
+      "agn_deposited": {
+        "absolute": 2.455692443516801e-25,
+        "scaled": 2.6482328301411066e-15,
+        "exact": false
+      },
+      "max_poisson_residual": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      }
+    },
+    "matches_original_metrics": true,
+    "continuous": {
+      "scope": "whole simulation volume",
+      "existing_stars": 33,
+      "new_stars": 32,
+      "initial_stellar_mass_msun": 78493184027.28494,
+      "birth_mass_msun": 73922894888.04355,
+      "stellar_mass_loss_msun": 498113926.8664954,
+      "final_stellar_mass_msun": 151917964988.462,
+      "final_black_hole_mass_msun": 206114.70879587115,
+      "code_mass_msun": 25311445777684.023,
+      "active_star_birth_span_myr": 1.930381332401092
+    },
+    "restart": {
+      "scope": "whole simulation volume",
+      "existing_stars": 33,
+      "new_stars": 32,
+      "initial_stellar_mass_msun": 78493184027.28494,
+      "birth_mass_msun": 73922894888.04355,
+      "stellar_mass_loss_msun": 498113926.8664954,
+      "final_stellar_mass_msun": 151917964988.462,
+      "final_black_hole_mass_msun": 206114.70879587115,
+      "code_mass_msun": 25311445777684.023,
+      "active_star_birth_span_myr": 1.930381332401092
+    },
+    "birth_metallicity": {
+      "saved_identical": 33,
+      "new": 32,
+      "changed": 28,
+      "maximum_absolute": 1.3010426069826053e-18,
+      "maximum_ulps": 3.0,
+      "changed_ids": [
+        35,
+        36,
+        38,
+        39,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ]
+    },
+    "exact_final_stellar_digest": false,
+    "advanced_old_stars": 33,
+    "advanced_new_stars": 24
+  },
+  "fallback": {
+    "mid": {
+      "step": 4,
+      "aexp": [
+        0.020120000000000027,
+        0.020120000000000027
+      ],
+      "counts": {
+        "total": 4251,
+        "dm": 0,
+        "stars": 33,
+        "sinks": 2,
+        "clouds": 4218
+      },
+      "density": {
+        "field": "uold_1",
+        "level": "level_5",
+        "scaled": 0.0,
+        "absolute": 0.0
+      },
+      "gas": {
+        "field": "uold_9",
+        "level": "level_5",
+        "scaled": 0.0,
+        "absolute": 0.0
+      },
+      "acceleration": {
+        "field": "f_3",
+        "level": "level_5",
+        "scaled": 0.0,
+        "absolute": 0.0
+      },
+      "potential": {
+        "field": "phi",
+        "level": "level_5",
+        "scaled": 0.0,
+        "absolute": 0.0
+      },
+      "stars": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_mass": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "stellar_writer": null,
+      "time": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      }
+    },
+    "end": {
+      "step": 8,
+      "aexp": [
+        0.020240000000000025,
+        0.020240000000000025
+      ],
+      "counts": {
+        "total": 4283,
+        "dm": 0,
+        "stars": 65,
+        "sinks": 2,
+        "clouds": 4218
+      },
+      "density": {
+        "field": "uold_1",
+        "level": "level_5",
+        "scaled": 4.2273740572558086e-13,
+        "absolute": 2.0895640773233026e-10
+      },
+      "gas": {
+        "field": "uold_2",
+        "level": "level_4",
+        "scaled": 1.900790171982685e-09,
+        "absolute": 2.0614815410269216e-11
+      },
+      "acceleration": {
+        "field": "f_1",
+        "level": "level_5",
+        "scaled": 3.0777795669537215e-13,
+        "absolute": 1.8431436932253575e-15
+      },
+      "potential": {
+        "field": "phi",
+        "level": "level_1",
+        "scaled": 2.424909196149044e-13,
+        "absolute": 2.8782179547701126e-18
+      },
+      "stars": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_mass": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "stellar_writer": null,
+      "time": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      }
+    },
+    "overlap": {
+      "model": "q",
+      "step": 4,
+      "saved_aexp": 0.020120000000000027,
+      "writer_ranks": 4,
+      "reader_ranks": 4,
+      "leaves": 1387,
+      "rms_force_before": 0.0003479582490959371,
+      "rms_force_restored": 0.000347958249218958
+    },
+    "full": {
+      "commits": 228,
+      "population_III_events": 0,
+      "popIII_energy_erg": 0.0,
+      "popIII_returned_msun": 0.0,
+      "total_returned_msun": 562489043.9290841,
+      "elements_code_mass": [
+        1.4930441689035845e-05,
+        7.248396772703937e-06,
+        4.9613387001783726e-09,
+        1.2591842561290789e-08,
+        1.1719131847854926e-08,
+        4.1571460689656614e-09,
+        1.8637986177464992e-09,
+        2.1309871049340374e-09,
+        9.88501620886267e-10,
+        1.9576898950018313e-10,
+        3.942356156371923e-09
+      ],
+      "agn_requested": 9.272947663688612e-11,
+      "agn_deposited": 9.272947663691464e-11,
+      "max_poisson_residual": 9.374611917313586e-10
+    },
+    "split": {
+      "commits": 228,
+      "population_III_events": 0,
+      "popIII_energy_erg": 0.0,
+      "popIII_returned_msun": 0.0,
+      "total_returned_msun": 562489043.9290841,
+      "elements_code_mass": [
+        1.4930441689035845e-05,
+        7.248396772703937e-06,
+        4.9613387001783726e-09,
+        1.2591842561290789e-08,
+        1.1719131847854926e-08,
+        4.1571460689656614e-09,
+        1.8637986177464992e-09,
+        2.1309871049340374e-09,
+        9.88501620886267e-10,
+        1.9576898950018313e-10,
+        3.942356156371923e-09
+      ],
+      "agn_requested": 9.272947663688613e-11,
+      "agn_deposited": 9.27294766369144e-11,
+      "max_poisson_residual": 9.374611917313586e-10
+    },
+    "difference": {
+      "commits": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "population_III_events": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "popIII_energy_erg": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "popIII_returned_msun": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "total_returned_msun": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "elements_code_mass": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "agn_requested": {
+        "absolute": 1.2924697071141057e-26,
+        "scaled": 1.3938067527062745e-16,
+        "exact": false
+      },
+      "agn_deposited": {
+        "absolute": 2.455692443516801e-25,
+        "scaled": 2.6482328301411066e-15,
+        "exact": false
+      },
+      "max_poisson_residual": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      }
+    },
+    "matches_original_metrics": true,
+    "continuous": {
+      "scope": "whole simulation volume",
+      "existing_stars": 33,
+      "new_stars": 32,
+      "initial_stellar_mass_msun": 78493184027.28494,
+      "birth_mass_msun": 73922894888.04355,
+      "stellar_mass_loss_msun": 498113926.8664954,
+      "final_stellar_mass_msun": 151917964988.462,
+      "final_black_hole_mass_msun": 206114.70879587115,
+      "code_mass_msun": 25311445777684.023,
+      "active_star_birth_span_myr": 1.930381332401092
+    },
+    "restart": {
+      "scope": "whole simulation volume",
+      "existing_stars": 33,
+      "new_stars": 32,
+      "initial_stellar_mass_msun": 78493184027.28494,
+      "birth_mass_msun": 73922894888.04355,
+      "stellar_mass_loss_msun": 498113926.8664954,
+      "final_stellar_mass_msun": 151917964988.462,
+      "final_black_hole_mass_msun": 206114.70879587115,
+      "code_mass_msun": 25311445777684.023,
+      "active_star_birth_span_myr": 1.930381332401092
+    },
+    "birth_metallicity": {
+      "saved_identical": 33,
+      "new": 32,
+      "changed": 28,
+      "maximum_absolute": 1.3010426069826053e-18,
+      "maximum_ulps": 3.0,
+      "changed_ids": [
+        35,
+        36,
+        38,
+        39,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ]
+    },
+    "exact_final_stellar_digest": false,
+    "advanced_old_stars": 33,
+    "advanced_new_stars": 24
+  },
+  "l12": {
+    "mid": {
+      "step": 4,
+      "aexp": [
+        0.020120000000000027,
+        0.020120000000000027
+      ],
+      "counts": {
+        "total": 4251,
+        "dm": 0,
+        "stars": 33,
+        "sinks": 2,
+        "clouds": 4218
+      },
+      "density": {
+        "field": "uold_1",
+        "level": "level_5",
+        "scaled": 0.0,
+        "absolute": 0.0
+      },
+      "gas": {
+        "field": "uold_9",
+        "level": "level_5",
+        "scaled": 0.0,
+        "absolute": 0.0
+      },
+      "acceleration": {
+        "field": "f_3",
+        "level": "level_5",
+        "scaled": 0.0,
+        "absolute": 0.0
+      },
+      "potential": {
+        "field": "phi",
+        "level": "level_5",
+        "scaled": 0.0,
+        "absolute": 0.0
+      },
+      "stars": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_mass": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "stellar_writer": null,
+      "time": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      }
+    },
+    "end": {
+      "step": 8,
+      "aexp": [
+        0.020240000000000025,
+        0.020240000000000025
+      ],
+      "counts": {
+        "total": 4283,
+        "dm": 0,
+        "stars": 65,
+        "sinks": 2,
+        "clouds": 4218
+      },
+      "density": {
+        "field": "uold_1",
+        "level": "level_5",
+        "scaled": 4.2273740572558086e-13,
+        "absolute": 2.0895640773233026e-10
+      },
+      "gas": {
+        "field": "uold_2",
+        "level": "level_4",
+        "scaled": 1.900790171982685e-09,
+        "absolute": 2.0614815410269216e-11
+      },
+      "acceleration": {
+        "field": "f_1",
+        "level": "level_5",
+        "scaled": 3.0777795669537215e-13,
+        "absolute": 1.8431436932253575e-15
+      },
+      "potential": {
+        "field": "phi",
+        "level": "level_1",
+        "scaled": 2.424909196149044e-13,
+        "absolute": 2.8782179547701126e-18
+      },
+      "stars": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_mass": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "stellar_writer": null,
+      "time": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      }
+    },
+    "overlap": {
+      "model": "q",
+      "step": 4,
+      "saved_aexp": 0.020120000000000027,
+      "writer_ranks": 4,
+      "reader_ranks": 4,
+      "leaves": 1387,
+      "rms_force_before": 0.0003479582490959371,
+      "rms_force_restored": 0.000347958249218958
+    },
+    "full": {
+      "commits": 228,
+      "population_III_events": 0,
+      "popIII_energy_erg": 0.0,
+      "popIII_returned_msun": 0.0,
+      "total_returned_msun": 562489043.9290841,
+      "elements_code_mass": [
+        1.4930441689035845e-05,
+        7.248396772703937e-06,
+        4.9613387001783726e-09,
+        1.2591842561290789e-08,
+        1.1719131847854926e-08,
+        4.1571460689656614e-09,
+        1.8637986177464992e-09,
+        2.1309871049340374e-09,
+        9.88501620886267e-10,
+        1.9576898950018313e-10,
+        3.942356156371923e-09
+      ],
+      "agn_requested": 9.272947663688612e-11,
+      "agn_deposited": 9.272947663691464e-11,
+      "max_poisson_residual": 9.374611917313586e-10
+    },
+    "split": {
+      "commits": 228,
+      "population_III_events": 0,
+      "popIII_energy_erg": 0.0,
+      "popIII_returned_msun": 0.0,
+      "total_returned_msun": 562489043.9290841,
+      "elements_code_mass": [
+        1.4930441689035845e-05,
+        7.248396772703937e-06,
+        4.9613387001783726e-09,
+        1.2591842561290789e-08,
+        1.1719131847854926e-08,
+        4.1571460689656614e-09,
+        1.8637986177464992e-09,
+        2.1309871049340374e-09,
+        9.88501620886267e-10,
+        1.9576898950018313e-10,
+        3.942356156371923e-09
+      ],
+      "agn_requested": 9.272947663688613e-11,
+      "agn_deposited": 9.27294766369144e-11,
+      "max_poisson_residual": 9.374611917313586e-10
+    },
+    "difference": {
+      "commits": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "population_III_events": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "popIII_energy_erg": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "popIII_returned_msun": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "total_returned_msun": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "elements_code_mass": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "agn_requested": {
+        "absolute": 1.2924697071141057e-26,
+        "scaled": 1.3938067527062745e-16,
+        "exact": false
+      },
+      "agn_deposited": {
+        "absolute": 2.455692443516801e-25,
+        "scaled": 2.6482328301411066e-15,
+        "exact": false
+      },
+      "max_poisson_residual": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      }
+    },
+    "matches_original_metrics": true,
+    "continuous": {
+      "scope": "whole simulation volume",
+      "existing_stars": 33,
+      "new_stars": 32,
+      "initial_stellar_mass_msun": 78493184027.28494,
+      "birth_mass_msun": 73922894888.04355,
+      "stellar_mass_loss_msun": 498113926.8664954,
+      "final_stellar_mass_msun": 151917964988.462,
+      "final_black_hole_mass_msun": 206114.70879587115,
+      "code_mass_msun": 25311445777684.023,
+      "active_star_birth_span_myr": 1.930381332401092
+    },
+    "restart": {
+      "scope": "whole simulation volume",
+      "existing_stars": 33,
+      "new_stars": 32,
+      "initial_stellar_mass_msun": 78493184027.28494,
+      "birth_mass_msun": 73922894888.04355,
+      "stellar_mass_loss_msun": 498113926.8664954,
+      "final_stellar_mass_msun": 151917964988.462,
+      "final_black_hole_mass_msun": 206114.70879587115,
+      "code_mass_msun": 25311445777684.023,
+      "active_star_birth_span_myr": 1.930381332401092
+    },
+    "birth_metallicity": {
+      "saved_identical": 33,
+      "new": 32,
+      "changed": 28,
+      "maximum_absolute": 1.3010426069826053e-18,
+      "maximum_ulps": 3.0,
+      "changed_ids": [
+        35,
+        36,
+        38,
+        39,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ]
+    },
+    "exact_final_stellar_digest": false,
+    "advanced_old_stars": 33,
+    "advanced_new_stars": 24
+  }
+}

@@ -1,0 +1,188 @@
+{
+  "l12": {
+    "continuous": {
+      "first": {
+        "stars": 33,
+        "proper_time_code": -1.485723145300558,
+        "myr_per_unit": 14489.20866728889,
+        "maximum_unprocessed_age_myr": 0.0,
+        "positive_feedback_ages": 24,
+        "youngest_myr": 0.0,
+        "oldest_myr": 0.8182372811046624,
+        "birth_mass_weighted_age_myr": 0.41921382203160473
+      },
+      "last": {
+        "stars": 65,
+        "proper_time_code": -1.485646388586176,
+        "myr_per_unit": 14489.208667288929,
+        "maximum_unprocessed_age_myr": 0.0,
+        "positive_feedback_ages": 57,
+        "youngest_myr": 0.0,
+        "oldest_myr": 1.9303813324010923,
+        "birth_mass_weighted_age_myr": 0.9900348881127781
+      },
+      "new_stars": 32,
+      "span_myr": 1.930381332401092,
+      "advanced_old": 33,
+      "advanced_new": 24,
+      "first_feedback_digest": "094050e3299467a986a1ffd215c6ebb29806f87bb3667bb1379f48adcd5149be",
+      "last_feedback_digest": "2be6664c57bd21572e1ed936a5091b2ccd5924f5872901ffa88d60d500b074c8",
+      "first_digest": "b66849e22a1318e92395571ae321a7382a2a934cfb507747e432218b1fc2b2c0",
+      "last_digest": "6d42ff1a72a9f1e43cc940d24549c22f07f1e2cbd5ffb49d0156e352a6fc9b33"
+    },
+    "restart": {
+      "first": {
+        "stars": 33,
+        "proper_time_code": -1.485723145300558,
+        "myr_per_unit": 14489.20866728889,
+        "maximum_unprocessed_age_myr": 0.0,
+        "positive_feedback_ages": 24,
+        "youngest_myr": 0.0,
+        "oldest_myr": 0.8182372811046624,
+        "birth_mass_weighted_age_myr": 0.41921382203160473
+      },
+      "last": {
+        "stars": 65,
+        "proper_time_code": -1.485646388586176,
+        "myr_per_unit": 14489.208667288929,
+        "maximum_unprocessed_age_myr": 0.0,
+        "positive_feedback_ages": 57,
+        "youngest_myr": 0.0,
+        "oldest_myr": 1.9303813324010923,
+        "birth_mass_weighted_age_myr": 0.9900348881127781
+      },
+      "new_stars": 32,
+      "span_myr": 1.930381332401092,
+      "advanced_old": 33,
+      "advanced_new": 24,
+      "first_feedback_digest": "094050e3299467a986a1ffd215c6ebb29806f87bb3667bb1379f48adcd5149be",
+      "last_feedback_digest": "2be6664c57bd21572e1ed936a5091b2ccd5924f5872901ffa88d60d500b074c8",
+      "first_digest": "b66849e22a1318e92395571ae321a7382a2a934cfb507747e432218b1fc2b2c0",
+      "last_digest": "6d42ff1a72a9f1e43cc940d24549c22f07f1e2cbd5ffb49d0156e352a6fc9b33"
+    }
+  },
+  "l13": {
+    "continuous": {
+      "first": {
+        "stars": 33,
+        "proper_time_code": -1.485723145300558,
+        "myr_per_unit": 14489.20866728889,
+        "maximum_unprocessed_age_myr": 0.0,
+        "positive_feedback_ages": 24,
+        "youngest_myr": 0.0,
+        "oldest_myr": 0.8182372811046624,
+        "birth_mass_weighted_age_myr": 0.41921382203160473
+      },
+      "last": {
+        "stars": 65,
+        "proper_time_code": -1.485646388586176,
+        "myr_per_unit": 14489.208667288929,
+        "maximum_unprocessed_age_myr": 0.0,
+        "positive_feedback_ages": 57,
+        "youngest_myr": 0.0,
+        "oldest_myr": 1.9303813324010923,
+        "birth_mass_weighted_age_myr": 0.9900348881127781
+      },
+      "new_stars": 32,
+      "span_myr": 1.930381332401092,
+      "advanced_old": 33,
+      "advanced_new": 24,
+      "first_feedback_digest": "094050e3299467a986a1ffd215c6ebb29806f87bb3667bb1379f48adcd5149be",
+      "last_feedback_digest": "2be6664c57bd21572e1ed936a5091b2ccd5924f5872901ffa88d60d500b074c8",
+      "first_digest": "b66849e22a1318e92395571ae321a7382a2a934cfb507747e432218b1fc2b2c0",
+      "last_digest": "6d42ff1a72a9f1e43cc940d24549c22f07f1e2cbd5ffb49d0156e352a6fc9b33"
+    },
+    "restart": {
+      "first": {
+        "stars": 33,
+        "proper_time_code": -1.485723145300558,
+        "myr_per_unit": 14489.20866728889,
+        "maximum_unprocessed_age_myr": 0.0,
+        "positive_feedback_ages": 24,
+        "youngest_myr": 0.0,
+        "oldest_myr": 0.8182372811046624,
+        "birth_mass_weighted_age_myr": 0.41921382203160473
+      },
+      "last": {
+        "stars": 65,
+        "proper_time_code": -1.485646388586176,
+        "myr_per_unit": 14489.208667288929,
+        "maximum_unprocessed_age_myr": 0.0,
+        "positive_feedback_ages": 57,
+        "youngest_myr": 0.0,
+        "oldest_myr": 1.9303813324010923,
+        "birth_mass_weighted_age_myr": 0.9900348881127781
+      },
+      "new_stars": 32,
+      "span_myr": 1.930381332401092,
+      "advanced_old": 33,
+      "advanced_new": 24,
+      "first_feedback_digest": "094050e3299467a986a1ffd215c6ebb29806f87bb3667bb1379f48adcd5149be",
+      "last_feedback_digest": "2be6664c57bd21572e1ed936a5091b2ccd5924f5872901ffa88d60d500b074c8",
+      "first_digest": "b66849e22a1318e92395571ae321a7382a2a934cfb507747e432218b1fc2b2c0",
+      "last_digest": "6d42ff1a72a9f1e43cc940d24549c22f07f1e2cbd5ffb49d0156e352a6fc9b33"
+    }
+  },
+  "fallback": {
+    "continuous": {
+      "first": {
+        "stars": 33,
+        "proper_time_code": -1.485723145300558,
+        "myr_per_unit": 14489.20866728889,
+        "maximum_unprocessed_age_myr": 0.0,
+        "positive_feedback_ages": 24,
+        "youngest_myr": 0.0,
+        "oldest_myr": 0.8182372811046624,
+        "birth_mass_weighted_age_myr": 0.41921382203160473
+      },
+      "last": {
+        "stars": 65,
+        "proper_time_code": -1.485646388586176,
+        "myr_per_unit": 14489.208667288929,
+        "maximum_unprocessed_age_myr": 0.0,
+        "positive_feedback_ages": 57,
+        "youngest_myr": 0.0,
+        "oldest_myr": 1.9303813324010923,
+        "birth_mass_weighted_age_myr": 0.9900348881127781
+      },
+      "new_stars": 32,
+      "span_myr": 1.930381332401092,
+      "advanced_old": 33,
+      "advanced_new": 24,
+      "first_feedback_digest": "094050e3299467a986a1ffd215c6ebb29806f87bb3667bb1379f48adcd5149be",
+      "last_feedback_digest": "2be6664c57bd21572e1ed936a5091b2ccd5924f5872901ffa88d60d500b074c8",
+      "first_digest": "b66849e22a1318e92395571ae321a7382a2a934cfb507747e432218b1fc2b2c0",
+      "last_digest": "6d42ff1a72a9f1e43cc940d24549c22f07f1e2cbd5ffb49d0156e352a6fc9b33"
+    },
+    "restart": {
+      "first": {
+        "stars": 33,
+        "proper_time_code": -1.485723145300558,
+        "myr_per_unit": 14489.20866728889,
+        "maximum_unprocessed_age_myr": 0.0,
+        "positive_feedback_ages": 24,
+        "youngest_myr": 0.0,
+        "oldest_myr": 0.8182372811046624,
+        "birth_mass_weighted_age_myr": 0.41921382203160473
+      },
+      "last": {
+        "stars": 65,
+        "proper_time_code": -1.485646388586176,
+        "myr_per_unit": 14489.208667288929,
+        "maximum_unprocessed_age_myr": 0.0,
+        "positive_feedback_ages": 57,
+        "youngest_myr": 0.0,
+        "oldest_myr": 1.9303813324010923,
+        "birth_mass_weighted_age_myr": 0.9900348881127781
+      },
+      "new_stars": 32,
+      "span_myr": 1.930381332401092,
+      "advanced_old": 33,
+      "advanced_new": 24,
+      "first_feedback_digest": "094050e3299467a986a1ffd215c6ebb29806f87bb3667bb1379f48adcd5149be",
+      "last_feedback_digest": "2be6664c57bd21572e1ed936a5091b2ccd5924f5872901ffa88d60d500b074c8",
+      "first_digest": "b66849e22a1318e92395571ae321a7382a2a934cfb507747e432218b1fc2b2c0",
+      "last_digest": "6d42ff1a72a9f1e43cc940d24549c22f07f1e2cbd5ffb49d0156e352a6fc9b33"
+    }
+  }
+}

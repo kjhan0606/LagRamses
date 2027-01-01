@@ -44,4 +44,23 @@ mass return, element transfers and black hole feedback. The
 [request](preflight.json) uses three CPUs and 6 GiB for five minutes.
 It writes no new simulation outputs and changes no production job.
 
-At 04:20 KST on 2 January 2027 the job was [waiting for priority](pending.json). The feedback age comparison on native files remains open.
+At 04:20 KST on 2 January 2027 the job was [waiting for priority](pending.json).
+
+## Measured restart differences
+
+[Job 1923192](measured/accounting.psv) completed in 11 seconds. We verified the [manifest](measured/artifacts.sha256)
+and compared the [three results](measured/summary.json). All three readers
+reproduced the original comparison metrics. The [stellar clocks](measured/clocks.json)
+agreed exactly between continuous and restarted trajectories. All 33
+existing stars advanced their feedback clocks. Of the 32 new stars, 24
+advanced and eight had age zero at the output. The maximum unprocessed
+age was zero at both outputs. The oldest star reached 1.93038 Myr.
+
+Stellar mass return and the element totals agreed exactly. The largest
+absolute change in the birth metallicity of 28 new stars was
+1.301 × 10⁻¹⁸, or three floating-point spacings at most. This accounts
+for the different final stellar hashes. The scaled differences were
+1.901 × 10⁻⁹ for gas, 3.078 × 10⁻¹³ for acceleration and 2.648 × 10⁻¹⁵
+for deposited AGN energy. This test covers four steps after the restart
+in a small volume. The [G451 check](../g451_feedback_replay_1923278/)
+uses the production outputs.

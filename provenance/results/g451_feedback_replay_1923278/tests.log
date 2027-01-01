@@ -1,0 +1,21 @@
+test_conflicting_birth_count (test_g451_feedback_replay.FeedbackReplay.test_conflicting_birth_count) ... ok
+test_empty_catalogue (test_g451_feedback_replay.FeedbackReplay.test_empty_catalogue) ... ok
+test_expansion_interval (test_g451_feedback_replay.FeedbackReplay.test_expansion_interval) ... ok
+test_invalid_proper_clock_without_stars (test_g451_feedback_replay.FeedbackReplay.test_invalid_proper_clock_without_stars) ... ok
+test_rehashed_regression_hidden_from_legacy_star_digest (test_g451_feedback_replay.FeedbackReplay.test_rehashed_regression_hidden_from_legacy_star_digest) ... ok
+test_upgrades_legacy_and_resolution_receipts (test_g451_feedback_replay.FeedbackReplay.test_upgrades_legacy_and_resolution_receipts) ... ok
+test_wrong_l12_source (test_g451_feedback_replay.FeedbackReplay.test_wrong_l12_source) ... ok
+test_wrong_parent_and_changed_log (test_g451_feedback_replay.FeedbackReplay.test_wrong_parent_and_changed_log) ... ok
+test_feedback_age_storage (test_g451_birth_clock.ProperBirthClock.test_feedback_age_storage) ... ok
+test_feedback_cannot_lead_proper_age (test_g451_birth_clock.ProperBirthClock.test_feedback_cannot_lead_proper_age) ... ok
+test_feedback_follows_identity_across_permutation (test_g451_birth_clock.ProperBirthClock.test_feedback_follows_identity_across_permutation) ... ok
+test_no_loss_in_unprocessed_feedback_interval (test_g451_birth_clock.ProperBirthClock.test_no_loss_in_unprocessed_feedback_interval) ... ok
+test_nonfinite_or_absent_clock (test_g451_birth_clock.ProperBirthClock.test_nonfinite_or_absent_clock) ... ok
+test_old_star_must_keep_proper_birth (test_g451_birth_clock.ProperBirthClock.test_old_star_must_keep_proper_birth) ... ok
+test_times_assigned_to_wrong_new_ids (test_g451_birth_clock.ProperBirthClock.test_times_assigned_to_wrong_new_ids) ... ok
+test_two_clocks_permuted_ids_and_saved_digest (test_g451_birth_clock.ProperBirthClock.test_two_clocks_permuted_ids_and_saved_digest) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.977s
+
+OK
