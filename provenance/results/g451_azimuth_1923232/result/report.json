@@ -1,0 +1,523 @@
+{
+  "redshift": 58.83220275717994,
+  "rays": 64,
+  "units": "m s^-2",
+  "rows": [
+    {
+      "difference_of_medians": 7.07756298626713e-13,
+      "rays": {
+        "minimum": 1.6883420606689085e-13,
+        "median": 7.059864177645323e-13,
+        "maximum": 2.3226992429208164e-12,
+        "positive": 64,
+        "negative": 0,
+        "zero": 0
+      },
+      "diameters": {
+        "minimum": 3.1924371401403086e-13,
+        "median": 8.012238141873017e-13,
+        "maximum": 1.731506505270396e-12,
+        "positive": 32,
+        "negative": 0,
+        "zero": 0
+      },
+      "proper_rays": {
+        "minimum": 1.2149058683526528e-12,
+        "median": 1.7520580800502943e-12,
+        "maximum": 3.3687709052065786e-12,
+        "positive": 64,
+        "negative": 0,
+        "zero": 0
+      },
+      "proper_diameters": {
+        "minimum": 1.3653153762997928e-12,
+        "median": 1.847295476473064e-12,
+        "maximum": 2.777578167556158e-12,
+        "positive": 32,
+        "negative": 0,
+        "zero": 0
+      },
+      "peak": "l",
+      "radius_kpc": 0.25,
+      "resolved": false,
+      "background_difference": 1.046071662285762e-12,
+      "distinct_leaf_pairs": 16,
+      "max_abs_rank_change": 2.3603360480098396e-21,
+      "rank_sign_changes": 0,
+      "refresh_sign_changes": 0
+    },
+    {
+      "difference_of_medians": 1.5461592261863227e-12,
+      "rays": {
+        "minimum": 4.62031479836388e-13,
+        "median": 1.5409074638489013e-12,
+        "maximum": 3.852123421862954e-12,
+        "positive": 64,
+        "negative": 0,
+        "zero": 0
+      },
+      "diameters": {
+        "minimum": 6.689464658933817e-13,
+        "median": 1.8892246868962e-12,
+        "maximum": 2.772775463450962e-12,
+        "positive": 32,
+        "negative": 0,
+        "zero": 0
+      },
+      "proper_rays": {
+        "minimum": 2.554174804407912e-12,
+        "median": 3.6330507884204252e-12,
+        "maximum": 5.9442667464344786e-12,
+        "positive": 64,
+        "negative": 0,
+        "zero": 0
+      },
+      "proper_diameters": {
+        "minimum": 2.761089790464906e-12,
+        "median": 3.9813680114677235e-12,
+        "maximum": 4.864918788022486e-12,
+        "positive": 32,
+        "negative": 0,
+        "zero": 0
+      },
+      "peak": "l",
+      "radius_kpc": 0.5,
+      "resolved": true,
+      "background_difference": 2.092143324571524e-12,
+      "distinct_leaf_pairs": 28,
+      "max_abs_rank_change": 5.408936044968165e-21,
+      "rank_sign_changes": 0,
+      "refresh_sign_changes": 0
+    },
+    {
+      "difference_of_medians": 2.662024063129683e-12,
+      "rays": {
+        "minimum": 8.072564827529427e-13,
+        "median": 2.664144699918642e-12,
+        "maximum": 6.607270170898314e-12,
+        "positive": 64,
+        "negative": 0,
+        "zero": 0
+      },
+      "diameters": {
+        "minimum": 1.9122729519256417e-12,
+        "median": 3.2211622976132068e-12,
+        "maximum": 4.661253435587167e-12,
+        "positive": 32,
+        "negative": 0,
+        "zero": 0
+      },
+      "proper_rays": {
+        "minimum": 4.991543131895991e-12,
+        "median": 6.84843134906169e-12,
+        "maximum": 1.0791556820041361e-11,
+        "positive": 64,
+        "negative": 0,
+        "zero": 0
+      },
+      "proper_diameters": {
+        "minimum": 6.09655960106869e-12,
+        "median": 7.405448946756255e-12,
+        "maximum": 8.845540084730215e-12,
+        "positive": 32,
+        "negative": 0,
+        "zero": 0
+      },
+      "peak": "l",
+      "radius_kpc": 1.0,
+      "resolved": true,
+      "background_difference": 4.184286649143048e-12,
+      "distinct_leaf_pairs": 48,
+      "max_abs_rank_change": 1.061794237432355e-20,
+      "rank_sign_changes": 0,
+      "refresh_sign_changes": 0
+    },
+    {
+      "difference_of_medians": 6.954731629570654e-12,
+      "rays": {
+        "minimum": 1.7801719118832284e-12,
+        "median": 6.9468827706306886e-12,
+        "maximum": 9.688684465928346e-12,
+        "positive": 64,
+        "negative": 0,
+        "zero": 0
+      },
+      "diameters": {
+        "minimum": 4.41490010108446e-12,
+        "median": 6.190505375893212e-12,
+        "maximum": 8.776309721840628e-12,
+        "positive": 32,
+        "negative": 0,
+        "zero": 0
+      },
+      "proper_rays": {
+        "minimum": 1.0148745210169324e-11,
+        "median": 1.5315456068916785e-11,
+        "maximum": 1.8057257764214442e-11,
+        "positive": 64,
+        "negative": 0,
+        "zero": 0
+      },
+      "proper_diameters": {
+        "minimum": 1.2783473399370556e-11,
+        "median": 1.455907867417931e-11,
+        "maximum": 1.7144883020126726e-11,
+        "positive": 32,
+        "negative": 0,
+        "zero": 0
+      },
+      "peak": "l",
+      "radius_kpc": 2.0,
+      "resolved": true,
+      "background_difference": 8.368573298286096e-12,
+      "distinct_leaf_pairs": 64,
+      "max_abs_rank_change": 2.1755568238625643e-20,
+      "rank_sign_changes": 0,
+      "refresh_sign_changes": 0
+    },
+    {
+      "difference_of_medians": 1.0268568697234888e-11,
+      "rays": {
+        "minimum": 5.09007279774104e-12,
+        "median": 1.021985255756991e-11,
+        "maximum": 1.3088740887821698e-11,
+        "positive": 64,
+        "negative": 0,
+        "zero": 0
+      },
+      "diameters": {
+        "minimum": 8.072899555001807e-12,
+        "median": 9.213330125364349e-12,
+        "maximum": 1.1719262934361852e-11,
+        "positive": 32,
+        "negative": 0,
+        "zero": 0
+      },
+      "proper_rays": {
+        "minimum": 2.182721939431323e-11,
+        "median": 2.69569991541421e-11,
+        "maximum": 2.982588748439389e-11,
+        "positive": 64,
+        "negative": 0,
+        "zero": 0
+      },
+      "proper_diameters": {
+        "minimum": 2.4810046151574e-11,
+        "median": 2.595047672193654e-11,
+        "maximum": 2.8456409530934044e-11,
+        "positive": 32,
+        "negative": 0,
+        "zero": 0
+      },
+      "peak": "l",
+      "radius_kpc": 4.0,
+      "resolved": true,
+      "background_difference": 1.6737146596572192e-11,
+      "distinct_leaf_pairs": 64,
+      "max_abs_rank_change": 4.811838385515533e-20,
+      "rank_sign_changes": 0,
+      "refresh_sign_changes": 0
+    },
+    {
+      "difference_of_medians": 9.96966074183292e-12,
+      "rays": {
+        "minimum": 1.6886619879767573e-12,
+        "median": 9.893179342553545e-12,
+        "maximum": 1.4815881935623908e-11,
+        "positive": 64,
+        "negative": 0,
+        "zero": 0
+      },
+      "diameters": {
+        "minimum": 5.926063282711181e-12,
+        "median": 8.97202253781751e-12,
+        "maximum": 1.3337892625565478e-11,
+        "positive": 32,
+        "negative": 0,
+        "zero": 0
+      },
+      "proper_rays": {
+        "minimum": 3.516295518112114e-11,
+        "median": 4.336747253569793e-11,
+        "maximum": 4.829017512876829e-11,
+        "positive": 64,
+        "negative": 0,
+        "zero": 0
+      },
+      "proper_diameters": {
+        "minimum": 3.9400356475855564e-11,
+        "median": 4.2446315730961896e-11,
+        "maximum": 4.681218581870986e-11,
+        "positive": 32,
+        "negative": 0,
+        "zero": 0
+      },
+      "peak": "l",
+      "radius_kpc": 8.0,
+      "resolved": true,
+      "background_difference": 3.3474293193144384e-11,
+      "distinct_leaf_pairs": 64,
+      "max_abs_rank_change": 1.1031573393395838e-19,
+      "rank_sign_changes": 0,
+      "refresh_sign_changes": 0
+    },
+    {
+      "difference_of_medians": -3.247686923828707e-14,
+      "rays": {
+        "minimum": -1.8390113104387792e-13,
+        "median": -3.310996572347053e-14,
+        "maximum": 3.0456744190668886e-13,
+        "positive": 26,
+        "negative": 38,
+        "zero": 0
+      },
+      "diameters": {
+        "minimum": -1.785379790323144e-13,
+        "median": -3.95274325650497e-14,
+        "maximum": 2.443248362448958e-13,
+        "positive": 13,
+        "negative": 19,
+        "zero": 0
+      },
+      "proper_rays": {
+        "minimum": 8.621705312418841e-13,
+        "median": 1.0129616965622914e-12,
+        "maximum": 1.350639104192451e-12,
+        "positive": 64,
+        "negative": 0,
+        "zero": 0
+      },
+      "proper_diameters": {
+        "minimum": 8.675336832534475e-13,
+        "median": 1.0065442297207124e-12,
+        "maximum": 1.2903964985306579e-12,
+        "positive": 32,
+        "negative": 0,
+        "zero": 0
+      },
+      "peak": "q",
+      "radius_kpc": 0.25,
+      "resolved": false,
+      "background_difference": 1.046071662285762e-12,
+      "distinct_leaf_pairs": 16,
+      "max_abs_rank_change": 8.980309001510692e-21,
+      "rank_sign_changes": 0,
+      "refresh_sign_changes": 1
+    },
+    {
+      "difference_of_medians": -8.162657677471884e-14,
+      "rays": {
+        "minimum": -6.019043075702095e-13,
+        "median": -7.863754382149428e-14,
+        "maximum": 5.466235025101779e-13,
+        "positive": 30,
+        "negative": 34,
+        "zero": 0
+      },
+      "diameters": {
+        "minimum": -5.462595310716168e-13,
+        "median": -3.013385518295917e-14,
+        "maximum": 4.943981313192692e-13,
+        "positive": 15,
+        "negative": 17,
+        "zero": 0
+      },
+      "proper_rays": {
+        "minimum": 1.4902390170013145e-12,
+        "median": 2.0135057807500297e-12,
+        "maximum": 2.6387668270817017e-12,
+        "positive": 64,
+        "negative": 0,
+        "zero": 0
+      },
+      "proper_diameters": {
+        "minimum": 1.5458837934999072e-12,
+        "median": 2.0620094693885648e-12,
+        "maximum": 2.586541455890793e-12,
+        "positive": 32,
+        "negative": 0,
+        "zero": 0
+      },
+      "peak": "q",
+      "radius_kpc": 0.5,
+      "resolved": true,
+      "background_difference": 2.092143324571524e-12,
+      "distinct_leaf_pairs": 30,
+      "max_abs_rank_change": 1.7987209330311357e-20,
+      "rank_sign_changes": 0,
+      "refresh_sign_changes": 0
+    },
+    {
+      "difference_of_medians": -1.8044916778219447e-13,
+      "rays": {
+        "minimum": -1.247557081425725e-12,
+        "median": -1.7251100286237653e-13,
+        "maximum": 1.1084223137415005e-12,
+        "positive": 28,
+        "negative": 36,
+        "zero": 0
+      },
+      "diameters": {
+        "minimum": -1.199369430231827e-12,
+        "median": -1.6239971566247418e-13,
+        "maximum": 6.180670788769246e-13,
+        "positive": 14,
+        "negative": 18,
+        "zero": 0
+      },
+      "proper_rays": {
+        "minimum": 2.9367295677173233e-12,
+        "median": 4.011775646280671e-12,
+        "maximum": 5.292708962884548e-12,
+        "positive": 64,
+        "negative": 0,
+        "zero": 0
+      },
+      "proper_diameters": {
+        "minimum": 2.984917218911221e-12,
+        "median": 4.021886933480574e-12,
+        "maximum": 4.802353728019972e-12,
+        "positive": 32,
+        "negative": 0,
+        "zero": 0
+      },
+      "peak": "q",
+      "radius_kpc": 1.0,
+      "resolved": true,
+      "background_difference": 4.184286649143048e-12,
+      "distinct_leaf_pairs": 54,
+      "max_abs_rank_change": 3.907086379092384e-20,
+      "rank_sign_changes": 0,
+      "refresh_sign_changes": 0
+    },
+    {
+      "difference_of_medians": 3.0759343685380243e-13,
+      "rays": {
+        "minimum": -2.451417720919274e-12,
+        "median": 3.28640984987656e-13,
+        "maximum": 2.049078684145198e-12,
+        "positive": 36,
+        "negative": 28,
+        "zero": 0
+      },
+      "diameters": {
+        "minimum": -1.5373276164044756e-12,
+        "median": 8.280223761359591e-14,
+        "maximum": 1.6091270392723128e-12,
+        "positive": 16,
+        "negative": 16,
+        "zero": 0
+      },
+      "proper_rays": {
+        "minimum": 5.9171555773668215e-12,
+        "median": 8.697214283273753e-12,
+        "maximum": 1.0417651982431294e-11,
+        "positive": 64,
+        "negative": 0,
+        "zero": 0
+      },
+      "proper_diameters": {
+        "minimum": 6.831245681881621e-12,
+        "median": 8.451375535899693e-12,
+        "maximum": 9.977700337558408e-12,
+        "positive": 32,
+        "negative": 0,
+        "zero": 0
+      },
+      "peak": "q",
+      "radius_kpc": 2.0,
+      "resolved": true,
+      "background_difference": 8.368573298286096e-12,
+      "distinct_leaf_pairs": 64,
+      "max_abs_rank_change": 1.008358381978333e-19,
+      "rank_sign_changes": 0,
+      "refresh_sign_changes": 0
+    },
+    {
+      "difference_of_medians": 1.105058855387339e-12,
+      "rays": {
+        "minimum": -2.694885858059183e-12,
+        "median": 1.1137359365874252e-12,
+        "maximum": 3.126685531885644e-12,
+        "positive": 43,
+        "negative": 21,
+        "zero": 0
+      },
+      "diameters": {
+        "minimum": -8.676212934561133e-13,
+        "median": 3.5003365281593027e-13,
+        "maximum": 2.7274226102710734e-12,
+        "positive": 18,
+        "negative": 14,
+        "zero": 0
+      },
+      "proper_rays": {
+        "minimum": 1.404226073851301e-11,
+        "median": 1.785088253315962e-11,
+        "maximum": 1.9863832128457836e-11,
+        "positive": 64,
+        "negative": 0,
+        "zero": 0
+      },
+      "proper_diameters": {
+        "minimum": 1.586952530311608e-11,
+        "median": 1.708718024938812e-11,
+        "maximum": 1.9464569206843266e-11,
+        "positive": 32,
+        "negative": 0,
+        "zero": 0
+      },
+      "peak": "q",
+      "radius_kpc": 4.0,
+      "resolved": true,
+      "background_difference": 1.6737146596572192e-11,
+      "distinct_leaf_pairs": 64,
+      "max_abs_rank_change": 2.7998644865714485e-19,
+      "rank_sign_changes": 0,
+      "refresh_sign_changes": 0
+    },
+    {
+      "difference_of_medians": 6.177486308523516e-15,
+      "rays": {
+        "minimum": -6.355161602954561e-12,
+        "median": -2.4572103470991874e-14,
+        "maximum": 6.784052076928976e-12,
+        "positive": 32,
+        "negative": 32,
+        "zero": 0
+      },
+      "diameters": {
+        "minimum": -3.2145152469498983e-12,
+        "median": 8.613629152383438e-16,
+        "maximum": 4.4607339314886006e-12,
+        "positive": 16,
+        "negative": 16,
+        "zero": 0
+      },
+      "proper_rays": {
+        "minimum": 2.711913159018982e-11,
+        "median": 3.3449721089673395e-11,
+        "maximum": 4.025834527007336e-11,
+        "positive": 64,
+        "negative": 0,
+        "zero": 0
+      },
+      "proper_diameters": {
+        "minimum": 3.025977794619449e-11,
+        "median": 3.347515455605962e-11,
+        "maximum": 3.793502712463298e-11,
+        "positive": 32,
+        "negative": 0,
+        "zero": 0
+      },
+      "peak": "q",
+      "radius_kpc": 8.0,
+      "resolved": true,
+      "background_difference": 3.3474293193144384e-11,
+      "distinct_leaf_pairs": 64,
+      "max_abs_rank_change": 2.091103495807716e-18,
+      "rank_sign_changes": 0,
+      "refresh_sign_changes": 0
+    }
+  ]
+}
