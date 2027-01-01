@@ -11,7 +11,7 @@ from g451_z49_registration import JOB
 
 
 STAGE = "1914681"
-EARLY = {"z49": "1919168", "z39": "1919170", "z29": "1919172"}
+EARLY_EPOCHS = ("z49", "z39", "z29")
 
 
 def job_id(value):
@@ -193,7 +193,7 @@ def observe(base, root, fixed):
                     return dict(status="review", reason=action[0], job=job_id(action[1]))
                 if action == ["no-comparable-epoch"]:
                     return dict(status="review", reason=action[0], job=job)
-                if len(action) != 3 or action[0] != "already-registered" or action[1] not in EARLY:
+                if len(action) != 3 or action[0] != "already-registered" or action[1] not in EARLY_EPOCHS:
                     raise ValueError("Invalid pre-registered RAR action")
                 job = job_id(fixed[action[1]])
             elif marker == "G451_FIRST_RAR_COMPARISON_REGISTERED":
@@ -248,13 +248,17 @@ def observe(base, root, fixed):
             raise ValueError("Repeated resolution child")
 
 
-def resolve_first(base: Path, root="1919174", fixed=None):
+def resolve_first(base: Path, root, fixed):
     """Return the next unresolved job, a verified result or a reason for review."""
     try:
-        return observe(base, root, EARLY if fixed is None else fixed)
+        if set(fixed) != set(EARLY_EPOCHS) or len({STAGE, job_id(root), *map(job_id, fixed.values())}) != 5:
+            raise ValueError("Invalid G451 first-RAR registrations")
+        return observe(base, root, fixed)
     except (OSError, ValueError, TypeError, KeyError, IndexError) as exc:
         return dict(status="review", reason=str(exc))
 
 
 if __name__ == "__main__":
-    print(json.dumps(resolve_first(Path(sys.argv[1])), allow_nan=False))
+    base, root, *early = sys.argv[1:]
+    print(json.dumps(resolve_first(Path(base), root, dict(zip(EARLY_EPOCHS, early, strict=True))),
+                     allow_nan=False))

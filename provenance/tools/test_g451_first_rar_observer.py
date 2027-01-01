@@ -5,7 +5,14 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from g451_first_rar_observer import EARLY, EPOCHS, resolve_first
+from g451_first_rar_observer import EPOCHS, resolve_first as resolve
+
+
+EARLY = {"z49": "1919168", "z39": "1919170", "z29": "1919172"}
+
+
+def resolve_first(base):
+    return resolve(base, "1919174", EARLY)
 
 
 def digest(path):
@@ -39,6 +46,17 @@ class ObserverTest(unittest.TestCase):
 
     def node(self, mode, job):
         return self.analysis / f"g451_ic_resolution_{mode}_{job}"
+
+    def test_reassigned_registrars_follow_only_the_new_chain(self):
+        self.chain("z39")
+        fixed = {"z49": "301", "z39": "302", "z29": "303"}
+        self.assertEqual(resolve(self.base, "304", fixed)["job"], "304")
+        self.node("register-first-rar", "1919174").rename(self.node("register-first-rar", "304"))
+        self.assertEqual(resolve(self.base, "304", fixed)["job"], "302")
+        self.node("register-z39", EARLY["z39"]).rename(self.node("register-z39", "302"))
+        self.assertEqual(resolve(self.base, "304", fixed)["status"], "ready")
+        for broken in (dict(fixed, z39="304"), dict(fixed, z49="303"), {"z39": "302"}):
+            self.assertEqual(resolve(self.base, "304", broken)["status"], "review")
 
     def first(self, marker, action, job="1919174", candidate=None, sources="", **extra):
         return receipt(self.node("register-first-rar", job), "G451_FIRST_RAR_" + marker, **{

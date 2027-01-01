@@ -17,7 +17,9 @@ base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 py=/home/kjhan/miniconda3/bin/python
 rev=$1 mode=$2 prerequisite=$3 id=${SLURM_JOB_ID:?}
-[[ $# == 3 && $rev =~ ^[a-f0-9]{40}$ && $mode =~ ^(wait|measure)$ ]]
+[[ $# == 7 && $rev =~ ^[a-f0-9]{40}$ && $mode =~ ^(wait|measure)$ ]]
+registrations=("${@:4}")  # first-RAR, z49, z39, z29
+for job in "${registrations[@]}"; do [[ $job =~ ^[1-9][0-9]*$ && $job != "$id" ]]; done
 [[ $prerequisite =~ ^[1-9][0-9]*$ && $id =~ ^[1-9][0-9]*$ && $id != "$prerequisite" ]]
 [[ $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 1 ]]
 show(){ git -C "$repo" show "$rev:provenance/tools/$1"; }
@@ -30,16 +32,18 @@ trap 'echo "$LINENO" >FAILED' ERR
 cp "$0" job.sbatch
 echo "$rev" >revision.txt
 echo "$prerequisite" >prerequisite.txt
+printf '%s\n' "${registrations[@]}" >registrations.txt
 echo 'Read verified first-RAR products. No simulations, snapshots or backups.' >policy.txt
 for name in g451_first_rar_observer g451_z49_registration g451_l13_history; do
     show "$name.py" >"$name.py"
 done
-"$py" -sB g451_first_rar_observer.py "$base" >observed.json
+observe(){ "$py" -sB g451_first_rar_observer.py "$base" "${registrations[@]}"; }
+observe >observed.json
 read -r status next < <("$py" -IsB -c '
 import json
 row=json.load(open("observed.json"))
 print(row["status"],row.get("job",row.get("comparison_job","-")))')
-products=()
+products=(registrations.txt)
 if [[ $mode == wait ]]; then
     [[ $SLURM_MEM_PER_NODE == 2048 ]]
     # A successor can depend only on a new receipt or a completed comparison.
@@ -59,7 +63,7 @@ if [[ $mode == wait ]]; then
                     dependencies=$id:$next
                 else
                     # The final output can arrive between the observation and squeue.
-                    "$py" -sB g451_first_rar_observer.py "$base" >after.json
+                    observe >after.json
                     "$py" -IsB -c '
 import json, sys
 r = json.load(open("after.json"))
@@ -75,9 +79,9 @@ assert r["status"] != "waiting" or r["job"] != sys.argv[1], "No live or successf
             args=(--no-requeue --kill-on-invalid-dep=yes --dependency="afterok:$dependencies"
                   --job-name="rar-g451-joint-$child" --partition=normal,normal1,normal2
                   --ntasks=1 --cpus-per-task=1 --nice=100 --mem="$mem" --time="$wall"
-                  --chdir="$out" "$out/job.sbatch" "$rev" "$child" "$next")
+                  --chdir="$out" "$out/job.sbatch" "$rev" "$child" "$next" "${registrations[@]}")
             sbatch --test-only "${args[@]}" >scheduler.txt 2>&1
-            claim=$base/analysis/g451_joint_1919174_${child}_$next
+            claim=$base/analysis/g451_joint_${registrations[0]}_${child}_$next
             mkdir "$claim"
             echo "$id" >"$claim/registrar"
             receipt=$(sbatch --parsable "${args[@]}" 2>submit.err)
@@ -102,7 +106,7 @@ else
         test_g451_radial_purity; do show "$name.py" >"$name.py"; done
     "$py" -sB -m unittest -v test_g451_radial_purity test_g451_joint_rar >tests.log 2>&1 || { cat tests.log >&2; exit 1; }
     "$py" -sB g451_joint_rar.py "$base" observed.json
-    "$py" -sB g451_first_rar_observer.py "$base" >verified.json
+    observe >verified.json
     cmp observed.json verified.json
     products+=(tests.log joint.json projected-l12.json verified.json)
 fi
