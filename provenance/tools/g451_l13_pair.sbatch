@@ -112,7 +112,7 @@ for name in g451_l13_pair test_g451_l13_pair g451_resolution g451_ic_resolution 
     rar_zoom_birth_annuli rar_zoom_equal_gbar rar_zoom_field_split rar_zoom_spherical; do
     show "tools/$name.py" >"$name.py"
 done
-show patch/cuRamses/hilbert.f90 >hilbert.f90
+git -C "$repo" show "$rev:patch/cuRamses/hilbert.f90" >hilbert.f90
 catalogue=results/g451_region_history_1860287
 show "$catalogue/parent_cells.csv.gz" >parent_cells.csv.gz
 show "$catalogue/artifacts.sha256" | awk '$2=="parent_cells.csv.gz"' | sha256sum --strict --status -c -
