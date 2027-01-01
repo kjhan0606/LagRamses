@@ -1,0 +1,28 @@
+test_ninth_sink_across_expansion (test_g451_sink_capacity.SinkCapacity.test_ninth_sink_across_expansion) ... ERROR
+
+======================================================================
+ERROR: test_ninth_sink_across_expansion (test_g451_sink_capacity.SinkCapacity.test_ninth_sink_across_expansion)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/test_g451_sink_capacity.py", line 64, in test_ninth_sink_across_expansion
+    record = self.examine((8, 8), 9)
+  File "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/test_g451_sink_capacity.py", line 61, in examine
+    return audit("q", self.parent, path, self.child, policy)["population"]
+           ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/rar-sink-audit-IBJLHAXh/original/g451_l13_restart.py", line 576, in audit
+    result = transition(initial, path, cdm, ranks, directory, before, after,
+                        pre_stellar_writer=ranks if pre_stellar else None)
+  File "/tmp/rar-sink-audit-IBJLHAXh/original/g451_population.py", line 146, in transition
+    after, last = snapshot(child, dm, ranks, new)
+                  ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/rar-sink-audit-IBJLHAXh/original/g451_population.py", line 59, in snapshot
+    require(0 <= n <= 8 and serial >= n, 'black hole counters')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/rar-sink-audit-IBJLHAXh/original/g451_population.py", line 22, in require
+    raise ValueError(message)
+ValueError: black hole counters
+
+----------------------------------------------------------------------
+Ran 1 test in 0.027s
+
+FAILED (errors=1)

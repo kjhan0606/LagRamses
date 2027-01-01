@@ -1,0 +1,8 @@
+old|new|name|state|purpose|arguments|dependencies|script_sha256
+1919835|1919917|rar-g451-l13-z71-plan|PENDING|plan|1914681 1915476 1915477|afterok:1915476(unfulfilled),afterok:1915477(unfulfilled)|f0c8e64a1fc23e87e2cbd3593366f829c2385079dcf609fff224dcf906ae1828
+1919837|1919919|rar-g451-ic-resolution-z71-register|PENDING|register-z71|1914681 1919454 1919917|afterok:1919454(unfulfilled),afterok:1919917(unfulfilled)|9abd21c05e610b8cedf56010de9cd9dedd2e51de69e9f45a64d2302e6aa84ece
+1919839|1919921|rar-g451-ic-resolution-z49-register|PENDING|register-z49|1914681 l12-registration 1919456 l13-z71 1919917|afterok:1919456(unfulfilled),afterok:1919917(unfulfilled)|9abd21c05e610b8cedf56010de9cd9dedd2e51de69e9f45a64d2302e6aa84ece
+1919841|1919923|rar-g451-ic-resolution-z39-register|PENDING|register-z39|1914681 l12-z39-registration 1919458 l13-z71 1919917|afterok:1919458(unfulfilled),afterok:1919917(unfulfilled)|9abd21c05e610b8cedf56010de9cd9dedd2e51de69e9f45a64d2302e6aa84ece
+1919843|1919925|rar-g451-ic-resolution-z29-register|PENDING|register-z29|1914681 l12-z39-registration 1919458 l13-z71 1919917|afterok:1919458(unfulfilled),afterok:1919917(unfulfilled)|9abd21c05e610b8cedf56010de9cd9dedd2e51de69e9f45a64d2302e6aa84ece
+1919846|1919927|rar-g451-ic-resolution-first-rar|PENDING|register-first-rar|1914681 1919917 1919925|afterok:1919917(unfulfilled),afterok:1919925(unfulfilled)|9abd21c05e610b8cedf56010de9cd9dedd2e51de69e9f45a64d2302e6aa84ece
+1919873|1919929|rar-g451-joint-wait|PENDING|wait|1919927 1919927 1919921 1919923 1919925|afterok:1919927(unfulfilled)|9fd7e8769c937da5e050d4fb8699920941e02babbc43e08900e4fa395779d5e8

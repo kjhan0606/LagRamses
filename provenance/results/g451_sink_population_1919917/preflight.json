@@ -1,0 +1,275 @@
+{
+  "1919835": {
+    "cluster": "grammar",
+    "as_of": "2027-01-01T21:16:02+09:00",
+    "cache_age_s": 461,
+    "ok": true,
+    "script": {
+      "path_untrusted": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_sink_population_Fpvz7GKw/g451_l13_restart.sbatch",
+      "sha256": "f0c8e64a1fc23e87",
+      "lines": 737
+    },
+    "submit_dir_untrusted": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_sink_population_Fpvz7GKw",
+    "request": {
+      "partition": "normal,normal1,normal2",
+      "time": "00:20:00",
+      "cpus": 1,
+      "mem_gb": 4,
+      "account": "kias",
+      "qos": "normal"
+    },
+    "findings": [
+      {
+        "severity": "warning",
+        "code": "single_core_job",
+        "message": "1-core jobs get the lowest priority on grammar (centre policy since 2026-09-15); the RNA/DNA clusters are meant for them."
+      }
+    ],
+    "scheduler": {
+      "verdict": "accepted",
+      "source": "sbatch --test-only (no job was created)",
+      "messages_untrusted": [
+        "[grammar] 1코어 작업은 우선순위가 최하로 조정됩니다 (2026-09-15 운영위 기준). 1코어 작업은 RNA/DNA 클러스터 이용을 권장합니다."
+      ],
+      "estimated_start": "2027-01-06T01:32:02",
+      "nodes": "grammar015",
+      "partition": "normal",
+      "note": "the start time is an estimate for the queue as it is now"
+    },
+    "next_step": "Submit from the submit directory: cd <submit_dir> && sbatch <script>. Then use wait_for_job instead of polling squeue."
+  },
+  "1919837": {
+    "cluster": "grammar",
+    "as_of": "2027-01-01T21:16:02+09:00",
+    "cache_age_s": 461,
+    "ok": true,
+    "script": {
+      "path_untrusted": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_sink_population_Fpvz7GKw/g451_ic_resolution.sbatch",
+      "sha256": "9abd21c05e610b8c",
+      "lines": 433
+    },
+    "submit_dir_untrusted": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_sink_population_Fpvz7GKw",
+    "request": {
+      "partition": "normal,normal1,normal2",
+      "time": "00:10:00",
+      "cpus": 1,
+      "mem_gb": 2,
+      "account": "kias",
+      "qos": "normal"
+    },
+    "findings": [
+      {
+        "severity": "warning",
+        "code": "single_core_job",
+        "message": "1-core jobs get the lowest priority on grammar (centre policy since 2026-09-15); the RNA/DNA clusters are meant for them."
+      }
+    ],
+    "scheduler": {
+      "verdict": "accepted",
+      "source": "sbatch --test-only (no job was created)",
+      "messages_untrusted": [
+        "[grammar] 1코어 작업은 우선순위가 최하로 조정됩니다 (2026-09-15 운영위 기준). 1코어 작업은 RNA/DNA 클러스터 이용을 권장합니다."
+      ],
+      "estimated_start": "2027-01-06T01:32:02",
+      "nodes": "grammar015",
+      "partition": "normal",
+      "note": "the start time is an estimate for the queue as it is now"
+    },
+    "next_step": "Submit from the submit directory: cd <submit_dir> && sbatch <script>. Then use wait_for_job instead of polling squeue."
+  },
+  "1919839": {
+    "cluster": "grammar",
+    "as_of": "2027-01-01T21:16:02+09:00",
+    "cache_age_s": 461,
+    "ok": true,
+    "script": {
+      "path_untrusted": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_sink_population_Fpvz7GKw/g451_ic_resolution.sbatch",
+      "sha256": "9abd21c05e610b8c",
+      "lines": 433
+    },
+    "submit_dir_untrusted": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_sink_population_Fpvz7GKw",
+    "request": {
+      "partition": "normal,normal1,normal2",
+      "time": "00:10:00",
+      "cpus": 1,
+      "mem_gb": 2,
+      "account": "kias",
+      "qos": "normal"
+    },
+    "findings": [
+      {
+        "severity": "warning",
+        "code": "single_core_job",
+        "message": "1-core jobs get the lowest priority on grammar (centre policy since 2026-09-15); the RNA/DNA clusters are meant for them."
+      }
+    ],
+    "scheduler": {
+      "verdict": "accepted",
+      "source": "sbatch --test-only (no job was created)",
+      "messages_untrusted": [
+        "[grammar] 1코어 작업은 우선순위가 최하로 조정됩니다 (2026-09-15 운영위 기준). 1코어 작업은 RNA/DNA 클러스터 이용을 권장합니다."
+      ],
+      "estimated_start": "2027-01-06T01:32:02",
+      "nodes": "grammar015",
+      "partition": "normal",
+      "note": "the start time is an estimate for the queue as it is now"
+    },
+    "next_step": "Submit from the submit directory: cd <submit_dir> && sbatch <script>. Then use wait_for_job instead of polling squeue."
+  },
+  "1919841": {
+    "cluster": "grammar",
+    "as_of": "2027-01-01T21:16:02+09:00",
+    "cache_age_s": 461,
+    "ok": true,
+    "script": {
+      "path_untrusted": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_sink_population_Fpvz7GKw/g451_ic_resolution.sbatch",
+      "sha256": "9abd21c05e610b8c",
+      "lines": 433
+    },
+    "submit_dir_untrusted": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_sink_population_Fpvz7GKw",
+    "request": {
+      "partition": "normal,normal1,normal2",
+      "time": "00:10:00",
+      "cpus": 1,
+      "mem_gb": 2,
+      "account": "kias",
+      "qos": "normal"
+    },
+    "findings": [
+      {
+        "severity": "warning",
+        "code": "single_core_job",
+        "message": "1-core jobs get the lowest priority on grammar (centre policy since 2026-09-15); the RNA/DNA clusters are meant for them."
+      }
+    ],
+    "scheduler": {
+      "verdict": "accepted",
+      "source": "sbatch --test-only (no job was created)",
+      "messages_untrusted": [
+        "[grammar] 1코어 작업은 우선순위가 최하로 조정됩니다 (2026-09-15 운영위 기준). 1코어 작업은 RNA/DNA 클러스터 이용을 권장합니다."
+      ],
+      "estimated_start": "2027-01-06T01:32:02",
+      "nodes": "grammar015",
+      "partition": "normal",
+      "note": "the start time is an estimate for the queue as it is now"
+    },
+    "next_step": "Submit from the submit directory: cd <submit_dir> && sbatch <script>. Then use wait_for_job instead of polling squeue."
+  },
+  "1919843": {
+    "cluster": "grammar",
+    "as_of": "2027-01-01T21:16:02+09:00",
+    "cache_age_s": 461,
+    "ok": true,
+    "script": {
+      "path_untrusted": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_sink_population_Fpvz7GKw/g451_ic_resolution.sbatch",
+      "sha256": "9abd21c05e610b8c",
+      "lines": 433
+    },
+    "submit_dir_untrusted": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_sink_population_Fpvz7GKw",
+    "request": {
+      "partition": "normal,normal1,normal2",
+      "time": "00:10:00",
+      "cpus": 1,
+      "mem_gb": 2,
+      "account": "kias",
+      "qos": "normal"
+    },
+    "findings": [
+      {
+        "severity": "warning",
+        "code": "single_core_job",
+        "message": "1-core jobs get the lowest priority on grammar (centre policy since 2026-09-15); the RNA/DNA clusters are meant for them."
+      }
+    ],
+    "scheduler": {
+      "verdict": "accepted",
+      "source": "sbatch --test-only (no job was created)",
+      "messages_untrusted": [
+        "[grammar] 1코어 작업은 우선순위가 최하로 조정됩니다 (2026-09-15 운영위 기준). 1코어 작업은 RNA/DNA 클러스터 이용을 권장합니다."
+      ],
+      "estimated_start": "2027-01-06T01:32:02",
+      "nodes": "grammar015",
+      "partition": "normal",
+      "note": "the start time is an estimate for the queue as it is now"
+    },
+    "next_step": "Submit from the submit directory: cd <submit_dir> && sbatch <script>. Then use wait_for_job instead of polling squeue."
+  },
+  "1919846": {
+    "cluster": "grammar",
+    "as_of": "2027-01-01T21:16:02+09:00",
+    "cache_age_s": 461,
+    "ok": true,
+    "script": {
+      "path_untrusted": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_sink_population_Fpvz7GKw/g451_ic_resolution.sbatch",
+      "sha256": "9abd21c05e610b8c",
+      "lines": 433
+    },
+    "submit_dir_untrusted": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_sink_population_Fpvz7GKw",
+    "request": {
+      "partition": "normal,normal1,normal2",
+      "time": "00:10:00",
+      "cpus": 1,
+      "mem_gb": 2,
+      "account": "kias",
+      "qos": "normal"
+    },
+    "findings": [
+      {
+        "severity": "warning",
+        "code": "single_core_job",
+        "message": "1-core jobs get the lowest priority on grammar (centre policy since 2026-09-15); the RNA/DNA clusters are meant for them."
+      }
+    ],
+    "scheduler": {
+      "verdict": "accepted",
+      "source": "sbatch --test-only (no job was created)",
+      "messages_untrusted": [
+        "[grammar] 1코어 작업은 우선순위가 최하로 조정됩니다 (2026-09-15 운영위 기준). 1코어 작업은 RNA/DNA 클러스터 이용을 권장합니다."
+      ],
+      "estimated_start": "2027-01-06T01:32:02",
+      "nodes": "grammar015",
+      "partition": "normal",
+      "note": "the start time is an estimate for the queue as it is now"
+    },
+    "next_step": "Submit from the submit directory: cd <submit_dir> && sbatch <script>. Then use wait_for_job instead of polling squeue."
+  },
+  "1919873": {
+    "cluster": "grammar",
+    "as_of": "2027-01-01T21:16:18+09:00",
+    "cache_age_s": 477,
+    "ok": true,
+    "script": {
+      "path_untrusted": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_sink_population_Fpvz7GKw/g451_joint_rar.sbatch",
+      "sha256": "9fd7e8769c937da5",
+      "lines": 157
+    },
+    "submit_dir_untrusted": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_sink_population_Fpvz7GKw",
+    "request": {
+      "partition": "normal,normal1,normal2",
+      "time": "00:10:00",
+      "cpus": 1,
+      "mem_gb": 2,
+      "account": "kias",
+      "qos": "normal"
+    },
+    "findings": [
+      {
+        "severity": "warning",
+        "code": "single_core_job",
+        "message": "1-core jobs get the lowest priority on grammar (centre policy since 2026-09-15); the RNA/DNA clusters are meant for them."
+      }
+    ],
+    "scheduler": {
+      "verdict": "accepted",
+      "source": "sbatch --test-only (no job was created)",
+      "messages_untrusted": [
+        "[grammar] 1코어 작업은 우선순위가 최하로 조정됩니다 (2026-09-15 운영위 기준). 1코어 작업은 RNA/DNA 클러스터 이용을 권장합니다."
+      ],
+      "estimated_start": "2027-01-06T01:34:18",
+      "nodes": "grammar015",
+      "partition": "normal",
+      "note": "the start time is an estimate for the queue as it is now"
+    },
+    "next_step": "Submit from the submit directory: cd <submit_dir> && sbatch <script>. Then use wait_for_job instead of polling squeue."
+  }
+}

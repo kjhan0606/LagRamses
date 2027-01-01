@@ -1,0 +1,12 @@
+test_child_overflow (test_g451_sink_capacity.SinkCapacity.test_child_overflow) ... ok
+test_empty_parent_to_full_workspace (test_g451_sink_capacity.SinkCapacity.test_empty_parent_to_full_workspace) ... ok
+test_expanded_parent (test_g451_sink_capacity.SinkCapacity.test_expanded_parent) ... ok
+test_legacy_default_and_invalid_cloud (test_g451_sink_capacity.SinkCapacity.test_legacy_default_and_invalid_cloud) ... ok
+test_ninth_sink_across_expansion (test_g451_sink_capacity.SinkCapacity.test_ninth_sink_across_expansion) ... ok
+test_parent_boundary_does_not_inherit_new_slots (test_g451_sink_capacity.SinkCapacity.test_parent_boundary_does_not_inherit_new_slots) ... ok
+test_policy_mismatch (test_g451_sink_capacity.SinkCapacity.test_policy_mismatch) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.129s
+
+OK
