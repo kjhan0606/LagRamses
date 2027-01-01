@@ -1,0 +1,13 @@
+timeout --test-only|rar-g451-l13-first-report|12G|01:00:00|afterok:900001
+--parsable|rar-g451-l13-first-report|12G|01:00:00|afterok:900001
+--test-only|rar-g451-l13-common-status|1G|00:05:00|afterany:900002
+--parsable|rar-g451-l13-common-status|1G|00:05:00|afterany:900002
+oom --test-only|rar-g451-l13-first-report|24G|00:30:00|afterok:900001
+--parsable|rar-g451-l13-first-report|24G|00:30:00|afterok:900001
+--test-only|rar-g451-l13-common-status|1G|00:05:00|afterany:900002
+--parsable|rar-g451-l13-common-status|1G|00:05:00|afterany:900002
+node --test-only|rar-g451-l13-first-report|12G|00:30:00|afterok:900001
+--parsable|rar-g451-l13-first-report|12G|00:30:00|afterok:900001
+--test-only|rar-g451-l13-common-status|1G|00:05:00|afterany:900002
+--parsable|rar-g451-l13-common-status|1G|00:05:00|afterany:900002
+Rejected preflight creates no job.
