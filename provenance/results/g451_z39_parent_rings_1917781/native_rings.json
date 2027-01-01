@@ -1,0 +1,99 @@
+{
+  "age_myr_since_z99": [
+    79.75243294203378,
+    128.6869573792926
+  ],
+  "redshifts": [
+    48.98211316298375,
+    38.999999999999936
+  ],
+  "H_km_s_per_proper_kpc": [
+    5.285529185349036,
+    3.7843249994394954
+  ],
+  "scope": "Native QUMOND signed radial median about each independently measured gas peak before stellar birth.",
+  "inputs": [
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_pair_update_1890162/report.json",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_pair_update_1890162/measurements.json",
+    "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/results/g451_z39_q_diagnosis_1913386/result.json",
+    "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/results/g451_z39_radial_flow_1913386/verified_info.txt"
+  ],
+  "sites": {
+    "tag": [
+      {
+        "radius_proper_kpc": 1.0,
+        "earlier_inward_m_s2": -2.5136126254274114e-14,
+        "later_inward_m_s2": -1.443856862404373e-14,
+        "magnitude_ratio": 0.5744150263244566,
+        "earlier_inward_over_H2R": -0.027763354843367758,
+        "later_inward_over_H2R": -0.031109843982151976
+      },
+      {
+        "radius_proper_kpc": 2.0,
+        "earlier_inward_m_s2": -5.0121052478429414e-14,
+        "later_inward_m_s2": -3.6348245769268274e-14,
+        "magnitude_ratio": 0.7252091480902453,
+        "earlier_inward_over_H2R": -0.027679853112710217,
+        "later_inward_over_H2R": -0.03915859959358486
+      },
+      {
+        "radius_proper_kpc": 4.0,
+        "earlier_inward_m_s2": -1.0050752849448895e-13,
+        "later_inward_m_s2": -6.748362140388465e-14,
+        "magnitude_ratio": 0.6714285229646745,
+        "earlier_inward_over_H2R": -0.027753144515932644,
+        "later_inward_over_H2R": -0.03635064160254506
+      },
+      {
+        "radius_proper_kpc": 8.0,
+        "earlier_inward_m_s2": -1.8884530783505922e-13,
+        "later_inward_m_s2": -1.4314063972286508e-13,
+        "magnitude_ratio": 0.7579782699599114,
+        "earlier_inward_over_H2R": -0.026072928058267615,
+        "later_inward_over_H2R": -0.038551977391549495
+      }
+    ],
+    "full": [
+      {
+        "radius_proper_kpc": 0.5,
+        "earlier_inward_m_s2": -1.3405982376056053e-14,
+        "later_inward_m_s2": -1.447798300957808e-14,
+        "magnitude_ratio": 1.0799643475167242,
+        "earlier_inward_over_H2R": -0.029614352025868828,
+        "later_inward_over_H2R": -0.062389535186220965
+      },
+      {
+        "radius_proper_kpc": 1.0,
+        "earlier_inward_m_s2": -2.4048248685901133e-14,
+        "later_inward_m_s2": -2.513174544877697e-14,
+        "magnitude_ratio": 1.0450551213532262,
+        "earlier_inward_over_H2R": -0.0265617722824215,
+        "later_inward_over_H2R": -0.054149736048533785
+      },
+      {
+        "radius_proper_kpc": 2.0,
+        "earlier_inward_m_s2": -5.019360774504049e-14,
+        "later_inward_m_s2": -5.3566526734929173e-14,
+        "magnitude_ratio": 1.0671981780433377,
+        "earlier_inward_over_H2R": -0.02771992248522015,
+        "later_inward_over_H2R": -0.05770815420769551
+      },
+      {
+        "radius_proper_kpc": 4.0,
+        "earlier_inward_m_s2": -1.029180695792882e-13,
+        "later_inward_m_s2": -1.0367694788404815e-13,
+        "magnitude_ratio": 1.007373615807818,
+        "earlier_inward_over_H2R": -0.028418767241813272,
+        "later_inward_over_H2R": -0.05584649277227189
+      },
+      {
+        "radius_proper_kpc": 8.0,
+        "earlier_inward_m_s2": -2.096137760383827e-13,
+        "later_inward_m_s2": -2.05592024440056e-13,
+        "magnitude_ratio": 0.9808135148636878,
+        "earlier_inward_over_H2R": -0.02894032669026658,
+        "later_inward_over_H2R": -0.05537196908887257
+      }
+    ]
+  }
+}
