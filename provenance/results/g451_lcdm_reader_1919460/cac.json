@@ -1,0 +1,156 @@
+[
+  {
+    "old": "1919092",
+    "name": "rar-g451-l12-z71-plan",
+    "script": "g451_l13_restart.sbatch",
+    "ok": true,
+    "request": {
+      "partition": "normal,normal1,normal2",
+      "time": "00:20:00",
+      "cpus": 1,
+      "mem_gb": 4
+    },
+    "sha": "f0c8e64a1fc23e87",
+    "verdict": "accepted"
+  },
+  {
+    "old": "1919094",
+    "name": "rar-g451-l12-z49-register",
+    "script": "g451_l13_restart.sbatch",
+    "ok": true,
+    "request": {
+      "partition": "normal,normal1,normal2",
+      "time": "00:20:00",
+      "cpus": 1,
+      "mem_gb": 4
+    },
+    "sha": "f0c8e64a1fc23e87",
+    "verdict": "accepted"
+  },
+  {
+    "old": "1919096",
+    "name": "rar-g451-l12-z39-register",
+    "script": "g451_ic_resolution.sbatch",
+    "ok": true,
+    "request": {
+      "partition": "normal,normal1,normal2",
+      "time": "00:10:00",
+      "cpus": 1,
+      "mem_gb": 2
+    },
+    "sha": "9abd21c05e610b8c",
+    "verdict": "accepted"
+  },
+  {
+    "old": "1919291",
+    "name": "rar-g451-l13-z71-plan",
+    "script": "g451_l13_restart.sbatch",
+    "ok": true,
+    "request": {
+      "partition": "normal,normal1,normal2",
+      "time": "00:20:00",
+      "cpus": 1,
+      "mem_gb": 4,
+      "account": "kias",
+      "qos": "normal"
+    },
+    "sha": "f0c8e64a1fc23e87",
+    "verdict": "accepted"
+  },
+  {
+    "old": "1919293",
+    "name": "rar-g451-ic-resolution-z71-register",
+    "script": "g451_ic_resolution.sbatch",
+    "ok": true,
+    "request": {
+      "partition": "normal,normal1,normal2",
+      "time": "00:10:00",
+      "cpus": 1,
+      "mem_gb": 2,
+      "account": "kias",
+      "qos": "normal"
+    },
+    "sha": "9abd21c05e610b8c",
+    "verdict": "accepted"
+  },
+  {
+    "old": "1919295",
+    "name": "rar-g451-ic-resolution-z49-register",
+    "script": "g451_ic_resolution.sbatch",
+    "ok": true,
+    "request": {
+      "partition": "normal,normal1,normal2",
+      "time": "00:10:00",
+      "cpus": 1,
+      "mem_gb": 2,
+      "account": "kias",
+      "qos": "normal"
+    },
+    "sha": "9abd21c05e610b8c",
+    "verdict": "accepted"
+  },
+  {
+    "old": "1919297",
+    "name": "rar-g451-ic-resolution-z39-register",
+    "script": "g451_ic_resolution.sbatch",
+    "ok": true,
+    "request": {
+      "partition": "normal,normal1,normal2",
+      "time": "00:10:00",
+      "cpus": 1,
+      "mem_gb": 2,
+      "account": "kias",
+      "qos": "normal"
+    },
+    "sha": "9abd21c05e610b8c",
+    "verdict": "accepted"
+  },
+  {
+    "old": "1919299",
+    "name": "rar-g451-ic-resolution-z29-register",
+    "script": "g451_ic_resolution.sbatch",
+    "ok": true,
+    "request": {
+      "partition": "normal,normal1,normal2",
+      "time": "00:10:00",
+      "cpus": 1,
+      "mem_gb": 2,
+      "account": "kias",
+      "qos": "normal"
+    },
+    "sha": "9abd21c05e610b8c",
+    "verdict": "accepted"
+  },
+  {
+    "old": "1919301",
+    "name": "rar-g451-ic-resolution-first-rar",
+    "script": "g451_ic_resolution.sbatch",
+    "ok": true,
+    "request": {
+      "partition": "normal,normal1,normal2",
+      "time": "00:10:00",
+      "cpus": 1,
+      "mem_gb": 2,
+      "account": "kias",
+      "qos": "normal"
+    },
+    "sha": "9abd21c05e610b8c",
+    "verdict": "accepted"
+  },
+  {
+    "old": "1919415",
+    "name": "rar-g451-joint-wait",
+    "script": "g451_joint_rar.sbatch",
+    "ok": true,
+    "request": {
+      "partition": "normal,normal1,normal2",
+      "time": "00:10:00",
+      "cpus": 1,
+      "mem_gb": 2,
+      "account": "kias",
+      "qos": "normal"
+    },
+    "sha": "97489000bd0bb185",
+    "verdict": "accepted"
+  }
+]
