@@ -1,0 +1,26 @@
+{
+  "removed_snapshots": 8,
+  "replacement_verified": 8,
+  "datasets_per_snapshot": [
+    63,
+    63,
+    63,
+    63,
+    63,
+    63,
+    63,
+    63
+  ],
+  "attributes_per_snapshot": [
+    56,
+    56,
+    56,
+    56,
+    56,
+    56,
+    56,
+    55
+  ],
+  "allocated_bytes": 8781824,
+  "audit": "/gpfs/kjhan/RAR_QUMOND/audits/rar_bimond_duplicate_raw_20270101_s0oj7hwg"
+}

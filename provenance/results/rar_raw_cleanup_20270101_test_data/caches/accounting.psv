@@ -1,0 +1,13 @@
+JobID|JobName|State|ExitCode
+1774170|rar-dwarf-z0-resume|COMPLETED|0:0
+1796456|rar-dwarf-cat|FAILED|1:0
+1796457|rar-dwarf-trace|CANCELLED|0:0
+1796458|rar-dwarf-links|CANCELLED|0:0
+1796459|rar-dwarf-pairs|CANCELLED|0:0
+1796460|rar-dwarf-size|CANCELLED|0:0
+1796461|rar-dwarf-ap|CANCELLED|0:0
+1796462|rar-dwarf-screen|CANCELLED|0:0
+1802464|rar-g451-ic-float|COMPLETED|0:0
+1802479|rar-trace-precision12|COMPLETED|0:0
+1915476|rar-g451-l13-epoch-l|PENDING|0:0
+1915477|rar-g451-l13-epoch-q|PENDING|0:0

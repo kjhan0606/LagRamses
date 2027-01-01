@@ -1,0 +1,12 @@
+{
+  "regular_files": 9,
+  "links": 5,
+  "allocated_bytes": 8750678016,
+  "logical_bytes": 8750539348,
+  "protected": 116,
+  "verified_absent": 14,
+  "protected_verified": 116,
+  "gpfs_available_before": 43408093609984,
+  "gpfs_available_after": 43416834539520,
+  "audit": "/gpfs/kjhan/RAR_QUMOND/audits/rar_test_cache_cleanup_20270101_m2unbin8"
+}
