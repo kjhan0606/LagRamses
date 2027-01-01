@@ -1,11 +1,11 @@
-"""Find the first verified projected G451 pair and select its resolution control."""
+"""Select the resolution control for the first declining low-acceleration G451 pair."""
 
 import json
 from pathlib import Path
 import re
 import sys
 
-from g451_l13_history import LATE_EPOCHS
+from g451_l13_history import LATE_EPOCHS, projection_decision
 from g451_z49_registration import JOB, PLANNERS, digest, initial_receipts, resolve, verify
 
 
@@ -123,13 +123,7 @@ def first_rar(base, own_job, stage, high_root, low_registration):
             if "equal_acceleration.json" not in products:
                 raise ValueError("Missing verified projected acceleration comparison")
             result = json.loads((projected / "equal_acceleration.json").read_text())
-            if result["stage"] != f"l13-{epoch}" or result["status"] not in (
-                    "evaluated", "no_common_stellar_streaming", "no_common_acceleration_interval"):
-                raise ValueError("Unexpected projected acceleration result")
-            inclinations = result["common_projected_inclinations_deg"]
-            if not isinstance(inclinations, list) or (inclinations and result["status"] != "evaluated"):
-                raise ValueError("Invalid projected rotation coverage")
-            if inclinations:
+            if projection_decision(result, epoch) == "outward_low_acceleration":
                 stellar_clock = dict(epoch=epoch, pair_job=pair_job, projected_job=projected_job,
                                      lcdm_writer=high.writers[0])
                 if epoch in ("z49", "z39", "z29"):

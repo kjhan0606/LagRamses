@@ -5,31 +5,115 @@ import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from g451_ic_resolution import (
     comparison_inputs, digest, initial_balance_marker, restart_parent, streaming_contrast_change,
+    stellar_centre_match, stellar_resolution,
     verify_executables, verify_restart_executables, verify_snapshot,
 )
 from g451_l13_history import EPOCHS
 
 
-class ExecutableProvenance(unittest.TestCase):
+class StellarResolution(unittest.TestCase):
+    @staticmethod
+    def catalogue(*positions, first_id=1, half_width=1.):
+        candidates = [dict(first_star_id=first_id + i, centre_box=[x, .1, .2],
+                           stellar_mass_msun=100. - i,
+                           g451_gas_aperture=dict(half_width_proper_kpc=half_width, mass_fraction=.8))
+                      for i, x in enumerate(positions)]
+        return dict(selected=candidates[0], stellar_centres=candidates)
+
+    @staticmethod
+    def compare(coarse, fine):
+        models = {model: dict(snapshots=["a", "b"], l12=dict(box_kpc=100.), l13=dict(box_kpc=100.))
+                  for model in "lq"}
+        values = dict(fine=.1, min=.08, max=.12)
+        ring = dict(radius_kpc=2., q_minus_l_dex=dict(gravity=values, rotation=values))
+        parameters = dict(aexp=EPOCHS["z29"], proper_radii_kpc=[1., 2.], common_streaming_rings=[ring])
+        profiles = [dict(parameters, models=frame) for frame in (coarse, fine)]
+        with (patch("g451_rar_epoch.paired_epoch", side_effect=profiles),
+              patch("g451_equal_acceleration.resolution_contrast", return_value={"status": "measured"})):
+            return stellar_resolution(models, "z29")
+
+    def test_periodic_neighbours_with_independent_stellar_ids_and_model_positions(self):
+        result = self.compare(dict(l=self.catalogue(.999, .35), q=self.catalogue(.53)),
+                              dict(l=self.catalogue(.001, .35, first_id=81), q=self.catalogue(.54)))
+        self.assertEqual(result["status"], "measured")
+        self.assertEqual(len(result["shared_resolved_radii"]), 1)
+        left = result["stellar_centre_matches"]["l"]
+        self.assertAlmostEqual(left["separation_proper_kpc"], .2)
+        self.assertEqual(left["status"], "matched")
+        self.assertEqual(result["equal_acceleration"]["status"], "measured")
+
+    def test_mass_ranking_change_cannot_be_reported_as_resolution_change(self):
+        # Both density peaks are inside the search radius, but the more
+        # massive association selected on L12 now ranks second on L13.
+        same = self.catalogue(.9)
+        result = self.compare(dict(l=same, q=self.catalogue(.40, .415)),
+                              dict(l=same, q=self.catalogue(.414, .401)))
+        self.assertEqual(result["status"], "unverified_stellar_match")
+        self.assertEqual(result["stellar_centre_matches"]["q"]["status"], "different_nearest_centre")
+        self.assertFalse(result["shared_resolved_radii"])
+        self.assertFalse(result["equal_acceleration"]["comparisons"])
+        self.assertTrue(result["profiles"]["l12"]["common_streaming_rings"])
+        json.dumps(result, allow_nan=False)
+
+    def test_nonmutual_neighbour_tie_and_aperture_bound(self):
+        single = self.catalogue(.41)
+        for alternatives, reason in ((self.catalogue(.40, .409), "different_nearest_centre"),
+                                     (self.catalogue(.40, .42), "ambiguous_nearest_centre"),
+                                     (self.catalogue(.395, half_width=.3), "disjoint_inscribed_spheres")):
+            for left, right in ((single, alternatives), (alternatives, single)):
+                with self.subTest(reason=reason, left=left):
+                    self.assertEqual(stellar_centre_match(left, right, 100.)["status"], reason)
+
+    def test_pre_stellar_profiles_keep_their_unresolved_status(self):
+        single = self.catalogue(.41)
+        empty = dict(status="no_stars", rings=[], stellar_centres=[])
+        result = self.compare(dict(l=single, q=empty), dict(l=single, q=single))
+        self.assertEqual(result["status"], "no_common_resolved_stellar_radii")
+        self.assertEqual(result["stellar_centre_matches"]["q"]["missing_levels"], ["l12"])
+        self.assertEqual(result["equal_acceleration"]["status"], "no_common_stellar_streaming")
+        self.assertFalse(result["shared_resolved_radii"])
+
     def test_stellar_rar_resolution_uses_only_shared_resolved_radii(self):
         def ring(radius, best, small, large):
-            return dict(radius_kpc=radius, q_minus_l_dex=dict(streaming=dict(fine=best, min=small, max=large)))
+            values = dict(fine=best, min=small, max=large)
+            return dict(radius_kpc=radius, q_minus_l_dex=dict(gravity=values, rotation=values))
 
         parameters = dict(aexp=EPOCHS["z29"], proper_radii_kpc=[2., 4., 8.])
         coarse = dict(parameters, common_streaming_rings=[ring(2., .31, .3, .32), ring(4., .27, .22, .3)])
         fine = dict(parameters, common_streaming_rings=[ring(4., .4, .34, .46), ring(8., .5, .48, .52)])
         rows = streaming_contrast_change(coarse, fine)
         self.assertEqual([row["radius_kpc"] for row in rows], [4.])
-        change = rows[0]["l13_minus_l12_dex"]["streaming"]
+        change = rows[0]["l13_minus_l12_dex"]["rotation"]
         self.assertAlmostEqual(change["fine"], .13)
         self.assertAlmostEqual(change["min"], .04)
         self.assertAlmostEqual(change["max"], .24)
         with self.assertRaisesRegex(ValueError, "same epoch"):
             streaming_contrast_change(coarse, dict(fine, aexp=EPOCHS["z39"]))
 
+    def test_relative_gravity_can_be_defined_at_only_one_resolution(self):
+        values = dict(fine=.1, min=.08, max=.12)
+        both = dict(gravity=values, rotation=values)
+        extended = dict(both, relative_gravity=values)
+        def profile(channels):
+            return dict(aexp=1., proper_radii_kpc=[8.],
+                        common_streaming_rings=[dict(radius_kpc=8., q_minus_l_dex=channels)])
+
+        for low, high in ((both, extended), (extended, both), (extended, extended)):
+            row, = streaming_contrast_change(profile(low), profile(high))
+            self.assertEqual(row["l13_minus_l12_dex"].keys(), low.keys() & high.keys())
+            self.assertEqual(row["q_minus_l_at_l12_dex"], low)
+            self.assertEqual(row["q_minus_l_at_l13_dex"], high)
+        for missing in ("gravity", "rotation"):
+            invalid = {key: value for key, value in extended.items() if key != missing}
+            with self.assertRaisesRegex(ValueError, "gravity and rotation"):
+                streaming_contrast_change(profile(invalid), profile(extended))
+
+
+class ExecutableProvenance(unittest.TestCase):
     def write_run(self, parent, label, contents):
         run = parent / label
         run.mkdir()

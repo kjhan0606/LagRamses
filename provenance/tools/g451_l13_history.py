@@ -42,6 +42,34 @@ for partial, target in PARTIAL_OUTPUTS.items():
 MAX_OUTPUT_NUMBER = 99999  # RAMSES output names have five digits.
 
 
+def projection_decision(report, phase):
+    """Preserve the first curves and look for declining-branch low accelerations."""
+    if report["stage"] != f"l13-{phase}" or report["status"] not in (
+            "evaluated", "no_common_acceleration_interval", "no_common_stellar_streaming"):
+        raise ValueError("Unexpected projected G451 acceleration report")
+    inclinations = report["common_projected_inclinations_deg"]
+    weak = report["outward_low_acceleration"]
+    supported = weak["common_projected_inclinations_deg"]
+    intervals = weak["intervals"]
+    reference = weak["reference_gbar_m_s2"]
+    if (not isinstance(inclinations, list) or not isinstance(supported, list)
+            or (inclinations and report["status"] != "evaluated")
+            or not math.isfinite(reference) or reference <= 0):
+        raise ValueError("Invalid G451 acceleration coverage")
+    recorded = set()
+    for interval in intervals:
+        lower, upper = interval["gbar_bounds_m_s2"]
+        views = interval["inclinations_deg"]
+        if not 0 < lower < upper <= reference or not views or not set(views).issubset(inclinations):
+            raise ValueError("Inconsistent low-acceleration sightline support")
+        recorded.update(views)
+    if recorded != set(supported):
+        raise ValueError("Missing low-acceleration interval evidence")
+    if supported:
+        return "outward_low_acceleration"
+    return "common_rotation_only" if inclinations else "no_matched_projection"
+
+
 def checkpoint_parents(label, initial_level):
     target = PARTIAL_OUTPUTS.get(label, label)
     if initial_level == 12 and target in L12_AFTER_Z29:

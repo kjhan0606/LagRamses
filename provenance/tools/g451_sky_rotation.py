@@ -18,6 +18,11 @@ AZIMUTHS = tuple(range(0, 360, 45))
 TEMPERATURE_MAX_K = 2e4
 BEAM_FWHM_KPC = (0., .5, 1.)
 FWHM_TO_SIGMA = 1. / (2 * np.sqrt(2. * np.log(2.)))
+RADIAL_TOL = 64 * np.finfo(float).eps
+RING_METHOD = ("Fit a constant and the cosine and sine coefficients as linear functions of "
+               "deprojected radius. Evaluate at the specified baryonic force radius. Require "
+               "emission on both sides or a thin ring at that radius. Keep the constant-in-radius "
+               "fit for comparison only.")
 # RAMSES constants.f90, applied to (P/rho) in (km/s)^2.
 KELVIN_PER_KM2_S2 = 1e10 * 1.6605390e-24 / 1.3806490e-16
 
@@ -105,7 +110,15 @@ def add_sky_moments(cube, pixels, x, y, mass, projected):
     np.add.at(cube, (slice(None), iy, ix), weights.T)
 
 
-def add_projected(gram, rhs, quality, frame, edges, position, velocity, mass, width, hubble, *, sky=None):
+def radial_design(r, x, y, reference, weight):
+    """First harmonics and their local slopes, centred on the native force sample."""
+    d = (r - reference) / reference
+    d[np.abs(d) <= RADIAL_TOL] = 0.
+    basis = np.column_stack((np.ones_like(r), x/r, y/r))
+    return np.column_stack((basis, basis*d[:, None])), (weight[d < 0].sum(), weight[d > 0].sum())
+
+
+def add_projected(gram, rhs, quality, frame, edges, position, velocity, mass, width, hubble, *, radii, sky=None):
     major, minor, normal, c, s = frame
     x, y, z = position @ major, position @ minor, position @ normal
     sky_y = y - z*s/c
@@ -127,13 +140,14 @@ def add_projected(gram, rhs, quality, frame, edges, position, velocity, mass, wi
             continue
         w = mass[pick]
         r = sky_r[pick]
-        design = np.column_stack((np.ones(len(w)), x[pick]/r, sky_y[pick]/r))
+        design, sides = radial_design(r, x[pick], sky_y[pick], radii[i], w)
         weighted = design.T*w
         gram[i] += weighted @ design
         rhs[i] += weighted @ projected[pick]
         total = w.sum()
         deprojected_velocity = projected[pick, 1] + projected[pick, 2]
-        quality[i] += (w@w, total if np.sqrt(3)*width/c > dr else 0., len(w), w @ deprojected_velocity**2)
+        quality[i] += (w@w, total if np.sqrt(3)*width/c > dr else 0., len(w), w @ deprojected_velocity**2,
+                       *sides)
 
 
 def moment_difference(total, explained):
@@ -150,7 +164,7 @@ def harmonic_fit(gram, rhs, velocity_second_moment, sin_inc):
         return None
     total = gram[0, 0]
     coefficients = np.linalg.solve(gram/total, rhs/total)
-    _, cosine, sine = coefficients
+    cosine, sine = coefficients[1:3]
     fitted_moment = (coefficients[:, 1] + coefficients[:, 2]) @ (rhs[:, 1] + rhs[:, 2])
     residual = moment_difference(velocity_second_moment, fitted_moment) / total
     return dict(azimuthal_only_kms=float(cosine[0]), peculiar_kms=float(cosine[1]),
@@ -159,7 +173,30 @@ def harmonic_fit(gram, rhs, velocity_second_moment, sin_inc):
                 los_fit_residual_rms_kms=float(sin_inc * np.sqrt(residual)))
 
 
-def summarize_ring(gram, rhs, quality, sin_inc):
+def fit_at_radius(gram, rhs, second, sin_inc, sides, reference):
+    """Separate the annular fit from the estimate at the requested radius."""
+    baseline = harmonic_fit(gram[:3, :3], rhs[:3], second, sin_inc)
+    mass = gram[0, 0]
+    record = dict(radius_kpc=float(reference), mean_emission_radius_kpc=float(reference*(1+gram[0, 3]/mass)),
+                  inside_mass_fraction=float(sides[0]/mass), outside_mass_fraction=float(sides[1]/mass))
+    if baseline is None:
+        return dict(record, status="insufficient_azimuthal_support")
+    record["annular_fit_kms"] = baseline["projected_kms"]
+    if max(sides) == 0:
+        return dict(record, status="ok", radial_fit="at_radius", **baseline)
+    if min(sides) <= 0:
+        return dict(record, status="unbracketed_radius")
+    # Rescale the slope basis by the rms radial offset. This leaves the
+    # intercepts unchanged and makes the condition test independent of units.
+    rms = np.sqrt(gram[3, 3]/mass)
+    scale = np.repeat([1., 1./rms], 3)
+    fit = harmonic_fit(gram * np.outer(scale, scale), rhs * scale[:, None], second, sin_inc)
+    if fit is None:
+        return dict(record, status="insufficient_radial_support")
+    return dict(record, status="ok", radial_fit="linear", **fit)
+
+
+def summarize_ring(gram, rhs, quality, sin_inc, reference):
     total = gram[0, 0]
     if total == 0:
         return dict(status="no_cool_hydrogen")
@@ -167,10 +204,10 @@ def summarize_ring(gram, rhs, quality, sin_inc):
     coarse = quality[1] / total
     entry = dict(cool_hydrogen_msun=float(total), effective_leaves=float(neff),
                  leaves=int(quality[2]), coarse_mass_fraction=float(coarse))
-    fit = harmonic_fit(gram, rhs, quality[3], sin_inc)
-    if fit is None:
-        return dict(entry, status="insufficient_azimuthal_support")
-    return dict(entry, status="ok" if neff >= 8 and coarse <= .1 else "underresolved", **fit)
+    fit = fit_at_radius(gram, rhs, quality[3], sin_inc, quality[4:], reference)
+    if fit["status"] == "ok" and (neff < 8 or coarse > .1):
+        fit["status"] = "underresolved"
+    return dict(entry, **fit)
 
 
 def convolve_moments(cube, pixel_width, fwhm):
@@ -184,7 +221,7 @@ def convolve_moments(cube, pixel_width, fwhm):
     return blurred
 
 
-def beam_rings(cube, pixels, edges, cos_inc, fwhm, native):
+def beam_rings(cube, pixels, edges, cos_inc, fwhm, native, *, radii):
     pixel_width = pixels[1] - pixels[0]
     flux, azimuthal, peculiar, hubble, second_moment = convolve_moments(cube, pixel_width, fwhm)
     sin_inc = np.sqrt(1. - cos_inc**2)
@@ -205,7 +242,7 @@ def beam_rings(cube, pixels, edges, cos_inc, fwhm, native):
             rows.append(dict(status="no_cool_hydrogen"))
             continue
         r = radius[mask]
-        design = np.column_stack((np.ones_like(r), x[mask]/r, y[mask]/r))
+        design, sides = radial_design(r, x[mask], y[mask], radii[i], weight)
         effective_area = pixel_width**2 * weight.sum()**2 / (weight @ weight)
         row = dict(cool_hydrogen_msun=float(weight.sum()),
                    projected_minor_axis_ring_width_kpc=float(cos_inc * (edges[i+1] - edges[i])),
@@ -216,13 +253,13 @@ def beam_rings(cube, pixels, edges, cos_inc, fwhm, native):
         mixture_second = second_moment[mask].sum()
         dispersion = np.sqrt(moment_difference(mixture_second, centroid_second) / weight.sum())
         row["los_bulk_dispersion_rms_kms"] = float(sin_inc * dispersion)
-        fit = harmonic_fit((design.T * weight) @ design, design.T @ momenta, centroid_second, sin_inc)
-        status = "insufficient_azimuthal_support" if fit is None else "ok"
-        rows.append(dict(row, status=status, **(fit or {})))
+        fit = fit_at_radius((design.T * weight) @ design, design.T @ momenta,
+                            centroid_second, sin_inc, sides, radii[i])
+        rows.append(dict(row, **fit))
     return rows
 
 
-def measure(snapshot, group, edges, aperture, *, map_edges=None, beam_widths=()):
+def measure(snapshot, group, edges, aperture, *, radii, map_edges=None, beam_widths=()):
     centre = np.array(group["centre_box"], dtype=float)
     normal = np.array(group["kinematics"]["spin_axis"], dtype=float)
     systemic = np.array(group["kinematics"]["bulk_velocity_kms"], dtype=float)
@@ -234,9 +271,13 @@ def measure(snapshot, group, edges, aperture, *, map_edges=None, beam_widths=())
     views = [(i, a) for i in INCLINATIONS for a in AZIMUTHS]
     frames = [projection(normal, np.deg2rad(a), np.deg2rad(i)) for i, a in views]
     nr = len(edges)-1
-    gram = np.zeros((len(views), nr, 3, 3))
-    rhs = np.zeros_like(gram)
-    quality = np.zeros((len(views), nr, 4))
+    radii, edges = np.asarray(radii, dtype=float), np.asarray(edges, dtype=float)
+    if (nr < 1 or radii.shape != (nr,) or edges.shape != (nr+1,) or not np.isfinite(edges).all()
+            or edges[0] <= 0 or not np.all((edges[:-1] < radii) & (radii < edges[1:]))):
+        raise ValueError("Every force radius must lie inside its projected annulus")
+    gram = np.zeros((len(views), nr, 6, 6))
+    rhs = np.zeros((len(views), nr, 6, 3))
+    quality = np.zeros((len(views), nr, 6))
     pixels = sky_grid(aperture, beam_widths) if beam_widths else None
     cubes = np.zeros((len(views), 5, len(pixels)-1, len(pixels)-1)) if beam_widths else None
     mass_maps = None
@@ -263,18 +304,20 @@ def measure(snapshot, group, edges, aperture, *, map_edges=None, beam_widths=())
             vel -= systemic
             for j, frame in enumerate(frames):
                 sky = (pixels, cubes[j]) if beam_widths else None
-                add_projected(gram[j], rhs[j], quality[j], frame, edges, pos, vel, mass, width, hubble, sky=sky)
+                add_projected(gram[j], rhs[j], quality[j], frame, edges, pos, vel, mass, width, hubble,
+                              radii=radii, sky=sky)
     rows = []
     for j, (inc, pa) in enumerate(views):
         sin_inc = frames[j][4]
-        rings = [summarize_ring(g, b, w, sin_inc) for g, b, w in zip(gram[j], rhs[j], quality[j], strict=True)]
+        rings = [summarize_ring(g, b, w, sin_inc, r)
+                 for g, b, w, r in zip(gram[j], rhs[j], quality[j], radii, strict=True)]
         rows.append(dict(inclination_deg=inc, azimuth_deg=pa, rings=rings))
     result = dict(aperture_proper_kpc=float(aperture), hubble_kms_kpc=float(hubble), views=rows,
                   los_fit_residual_scope="Mass-weighted line-of-sight residual around the first harmonic fit.")
     if beam_widths:
         result["sky_pixel_proper_kpc"] = float(pixels[1] - pixels[0])
         result["beam_views"] = {
-            width: [dict(row, rings=beam_rings(cube, pixels, edges, frame[3], width, row["rings"]))
+            width: [dict(row, rings=beam_rings(cube, pixels, edges, frame[3], width, row["rings"], radii=radii))
                     for row, cube, frame in zip(rows, cubes, frames, strict=True)]
             for width in beam_widths
         }
@@ -330,13 +373,13 @@ def paired_views(paths, report, *, maps=False, beam_widths=()):
     aperture = 2*radii[-1]
     map_edges = np.linspace(-radii[-1], radii[-1], 129) if maps else None
     options = {"beam_widths": beam_widths} if beam_widths else {}
-    measured = {m: measure(paths[m], row["group"], edges, aperture, map_edges=map_edges, **options)
+    measured = {m: measure(paths[m], row["group"], edges, aperture, radii=radii, map_edges=map_edges, **options)
                 for m, row in report["models"].items()}
     streaming_rings = summarize_streaming_rings(report, radii, measured)
     common = {row["radius_kpc"] for row in report["common_streaming_rings"]}
     matched = [row for row in streaming_rings if row["radius_kpc"] in common]
     result = dict(stage=report["stage"], radii_kpc=radii.tolist(), annulus_edges_kpc=edges.tolist(),
-                  status="evaluated", temperature_over_mu_max_k=TEMPERATURE_MAX_K,
+                  status="evaluated", temperature_over_mu_max_k=TEMPERATURE_MAX_K, radial_method=RING_METHOD,
                   models=measured, streaming_rings=streaming_rings, common_streaming_rings=matched,
                   weight="Hydrogen mass in cool gas with T/mu <= 20,000 K.",
                   scope="Zero-width beam at known stellar geometry, with cool hydrogen mass as the emission proxy.")
@@ -355,7 +398,7 @@ def paired_views(paths, report, *, maps=False, beam_widths=()):
                                beam_fwhm_proper_kpc=width, models=models, streaming_rings=rings,
                                common_streaming_rings=[row for row in rings if row["radius_kpc"] in common]))
         result["beam_rotation"] = dict(
-            stage=report["stage"], status="evaluated", sky_pixel_proper_kpc=pixel_width,
+            stage=report["stage"], status="evaluated", sky_pixel_proper_kpc=pixel_width, radial_method=RING_METHOD,
             scope=("Circular sky Gaussians applied to cool-hydrogen mass and velocity moments. "
                    "The zero-FWHM case uses the same pixel grid. Adjacent rings can share resolution elements."),
             los_diagnostics_scope=("Fit residuals measure departure of the velocity centroids from the fitted first "

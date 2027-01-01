@@ -12,7 +12,7 @@ from g451_budget import interval, measured_series, project
 from g451_l13_continue import GIB, L12, MAX_HOURS, l13_layout, mpi_accounting
 from g451_l13_history import (
     EPOCHS, L12_AFTER_Z29, LATE_PREDECESSORS, MAX_OUTPUT_NUMBER, MIDPOINTS, PARENTS, PARTIAL_OUTPUTS,
-    at_epoch, history,
+    at_epoch, history, projection_decision,
 )
 from g451_population import stellar_budget, transition
 from g451_rank_epoch import edit_hydro_transport, replace
@@ -547,34 +547,6 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49", i
     if full_target is not None:
         report["science_target_forecast"] = full_target
     return report
-
-
-def projection_decision(report, phase):
-    """Preserve the first curves and look for declining-branch low accelerations."""
-    if report["stage"] != f"l13-{phase}" or report["status"] not in (
-            "evaluated", "no_common_acceleration_interval", "no_common_stellar_streaming"):
-        raise ValueError("Unexpected projected G451 acceleration report")
-    inclinations = report["common_projected_inclinations_deg"]
-    weak = report["outward_low_acceleration"]
-    supported = weak["common_projected_inclinations_deg"]
-    intervals = weak["intervals"]
-    reference = weak["reference_gbar_m_s2"]
-    if (not isinstance(inclinations, list) or not isinstance(supported, list)
-            or (inclinations and report["status"] != "evaluated")
-            or not math.isfinite(reference) or reference <= 0):
-        raise ValueError("Invalid G451 acceleration coverage")
-    recorded = set()
-    for interval in intervals:
-        lower, upper = interval["gbar_bounds_m_s2"]
-        views = interval["inclinations_deg"]
-        if not 0 < lower < upper <= reference or not views or not set(views).issubset(inclinations):
-            raise ValueError("Inconsistent low-acceleration sightline support")
-        recorded.update(views)
-    if recorded != set(supported):
-        raise ValueError("Missing low-acceleration interval evidence")
-    if supported:
-        return "outward_low_acceleration"
-    return "common_rotation_only" if inclinations else "no_matched_projection"
 
 
 def audit(model, parent, path, directory, policy):

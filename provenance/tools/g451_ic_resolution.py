@@ -416,19 +416,65 @@ def streaming_contrast_change(coarse, fine):
         if radius not in low:
             continue
         lower, higher = low[radius], row["q_minus_l_dex"]
-        if lower.keys() != higher.keys():
-            raise ValueError("The two resolutions must report the same RAR quantities")
+        # Background acceleration can reverse the sign of the relative
+        # force at only one resolution. Its logarithm then has no value.
+        required = {"gravity", "rotation"}
+        if not required <= lower.keys() or not required <= higher.keys():
+            raise ValueError("Both resolutions require gravity and rotation residuals")
+        if (lower.keys() ^ higher.keys()) - {"relative_gravity"}:
+            raise ValueError("Unexpected difference between RAR channels")
         change = {name: dict(fine=value["fine"] - lower[name]["fine"],
                              min=value["min"] - lower[name]["max"],
                              max=value["max"] - lower[name]["min"])
-                  for name, value in higher.items()}
+                  for name, value in higher.items() if name in lower}
         result.append(dict(radius_kpc=radius, q_minus_l_at_l12_dex=lower,
                            q_minus_l_at_l13_dex=higher, l13_minus_l12_dex=change))
     return result
 
 
+def stellar_centre_match(coarse, fine, box_kpc):
+    """Check the selected pair within one cosmology using every framed association."""
+    levels = {"l12": coarse, "l13": fine}
+    missing = [level for level, row in levels.items()
+               if not row.get("selected") or row["selected"].get("centre_box") is None
+               or not row.get("stellar_centres")]
+    if missing:
+        return dict(status="missing_stellar_centre", missing_levels=missing)
+
+    left, right = coarse["selected"], fine["selected"]
+    separation = float(separation_kpc(left["centre_box"], right["centre_box"], box_kpc))
+    # Require the spheres inscribed in the two tracer cubes to overlap.
+    # This bound also applies when each catalogue has only one candidate.
+    widths = [row["g451_gas_aperture"]["half_width_proper_kpc"] for row in (left, right)]
+    if not all(0 < width < box_kpc / 2 for width in widths) or not math.isfinite(separation):
+        raise ValueError("Invalid G451 stellar aperture or separation")
+    limit = sum(widths)
+    result = dict(separation_proper_kpc=separation, overlap_limit_proper_kpc=limit)
+    nearest = {}
+    for level, other in (("l12", right), ("l13", left)):
+        row = levels[level]
+        candidates = row["stellar_centres"]
+        # Stellar IDs are local to each run and cannot link two resolutions.
+        selected = candidates.index(row["selected"])
+        distances = separation_kpc([c["centre_box"] for c in candidates], other["centre_box"], box_kpc)
+        if not np.isfinite(distances).all():
+            raise ValueError("Invalid G451 candidate separation")
+        closest = float(distances.min())
+        tied = np.isclose(distances, closest, rtol=1e-12, atol=64 * np.finfo(float).eps * box_kpc)
+        nearest[level] = dict(distance_proper_kpc=closest, candidates=int(tied.sum()),
+                              includes_selected=bool(tied[selected]))
+    result["nearest_in_catalogue"] = nearest
+    if separation >= limit:
+        return dict(result, status="disjoint_inscribed_spheres")
+    if any(side["candidates"] != 1 for side in nearest.values()):
+        return dict(result, status="ambiguous_nearest_centre")
+    if not all(side["includes_selected"] for side in nearest.values()):
+        return dict(result, status="different_nearest_centre")
+    return dict(result, status="matched")
+
+
 def stellar_resolution(models, phase):
-    """Measure the native four-run rotation comparison in independently selected stellar frames."""
+    """Compare the two resolutions only for spatially matched stellar associations."""
     from g451_equal_acceleration import resolution_contrast
     from g451_rar_epoch import L13_RADII_KPC, paired_epoch
 
@@ -437,13 +483,24 @@ def stellar_resolution(models, phase):
         snapshots = {model: Path(row["snapshots"][index]) for model, row in models.items()}
         measurements = dict(stage=f"{level}-{phase}", models={model: row[level] for model, row in models.items()})
         profiles[level] = paired_epoch(snapshots, measurements, radii=L13_RADII_KPC)
+    matches = {model: stellar_centre_match(profiles["l12"]["models"][model],
+                                          profiles["l13"]["models"][model], data["l13"]["box_kpc"])
+               for model, data in models.items()}
+    if any(match["status"] != "matched" for match in matches.values()):
+        missing = any(match["status"] == "missing_stellar_centre" for match in matches.values())
+        return dict(status="no_common_resolved_stellar_radii" if missing else "unverified_stellar_match",
+                    stellar_centre_matches=matches, shared_resolved_radii=[], profiles=profiles,
+                    equal_acceleration=dict(status="no_common_stellar_streaming" if missing
+                                            else "unverified_stellar_match", comparisons=[]),
+                    scope="The individual profiles describe independently selected associations only.")
     rows = streaming_contrast_change(profiles["l12"], profiles["l13"])
     return dict(status="measured" if rows else "no_common_resolved_stellar_radii",
-                shared_resolved_radii=rows, profiles=profiles,
+                stellar_centre_matches=matches, shared_resolved_radii=rows, profiles=profiles,
                 equal_acceleration=resolution_contrast(profiles["l12"], profiles["l13"]),
-                scope=("At each shared proper radius this is the change with initial resolution in the "
-                       "QUMOND minus Lambda CDM RAR difference in each run's stellar frame. "
-                       "Ranges span the finite source reconstructions and are not statistical errors."))
+                scope=("Within each cosmology the selected stellar centres are unique mutual nearest "
+                       "neighbours with overlapping spheres inscribed in their tracer apertures. "
+                       "Changes with resolution refer to the QUMOND minus Lambda CDM RAR difference "
+                       "in these stellar frames. Ranges span the finite source reconstructions."))
 
 
 def main(mode, stage, *runs):

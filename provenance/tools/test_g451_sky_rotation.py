@@ -13,7 +13,68 @@ from g451_sky_rotation import (
 )
 
 
+def synthetic_annulus(radius, offsets, weights, *, gradient=40., unequal_angles=False):
+    """Thin disc with known angular and radial streaming at the chosen radius."""
+    frame = projection(np.array([0., 0., 1.]), .35, np.deg2rad(60))
+    major, minor, normal = frame[:3]
+    phi = np.arange(64)*2*np.pi/64
+    direction = np.cos(phi)[:, None]*major + np.sin(phi)[:, None]*minor
+    tangent = np.cross(normal, direction)
+    gram = np.zeros((1, 6, 6))
+    rhs = np.zeros((1, 6, 3))
+    quality = np.zeros((1, 6))
+    for d, weight in zip(offsets, weights, strict=True):
+        r = radius*(1+d)
+        mass = np.full_like(phi, weight)
+        if unequal_angles:
+            mass *= 1 + .5*np.sin(phi + 4*d)
+        velocity = (40*radius+gradient*(r-radius))*tangent + (9-3*r)*direction + (5+r)*normal
+        add_projected(gram, rhs, quality, frame, [.7*radius, 1.41*radius], r*direction, velocity,
+                      mass, .01, .2, radii=[radius])
+    return summarize_ring(gram[0], rhs[0], quality[0], frame[4], radius)
+
+
 class SkyRotationTest(unittest.TestCase):
+    def test_matching_the_sample_radius_removes_a_false_rar_contrast(self):
+        # Same velocity field. Only the relative brightness changes.
+        estimates = [synthetic_annulus(1., [-.25, .25], w) for w in ([9., 1.], [1., 9.])]
+        for row, mean in zip(estimates, [.8, 1.2], strict=True):
+            self.assertEqual(row["status"], "ok")
+            self.assertAlmostEqual(row["mean_emission_radius_kpc"], mean)
+            self.assertAlmostEqual(row["annular_fit_kms"], 40.*mean)
+            self.assertAlmostEqual(row["projected_kms"], 40.)
+            self.assertAlmostEqual(row["sine_first_harmonic_kms"], 6.2)
+        def contrast(key):
+            return 2*np.log10(estimates[1][key]/estimates[0][key])
+        self.assertAlmostEqual(contrast("annular_fit_kms"), .3521825181113625)
+        self.assertAlmostEqual(contrast("projected_kms"), 0.)
+
+    def test_radius_fit_handles_flat_and_declining_velocities(self):
+        for gradient in (0., -10.):
+            row = synthetic_annulus(2., [-.25, .04, .33], [1., 2., 6.],
+                                    gradient=gradient, unequal_angles=True)
+            self.assertEqual(row["status"], "ok")
+            self.assertAlmostEqual(row["projected_kms"], 80.)
+            self.assertAlmostEqual(row["sine_first_harmonic_kms"], 3.4)
+
+    def test_one_sided_or_degenerate_radial_support(self):
+        for side in (-1., 1.):
+            row = synthetic_annulus(1., [.08*side, .2*side], [1., 3.])
+            self.assertEqual(row["status"], "unbracketed_radius")
+            self.assertNotIn("projected_kms", row)
+            self.assertIn("annular_fit_kms", row)
+        row = synthetic_annulus(1., [-.25, .25], [1., 1.e-6])
+        self.assertEqual(row["status"], "insufficient_radial_support")
+        self.assertNotIn("projected_kms", row)
+
+    def test_finite_beam_cannot_rescue_an_unbracketed_ring(self):
+        pixels = sky_grid(4., BEAM_FWHM_KPC)
+        cube = np.zeros((5, len(pixels)-1, len(pixels)-1))
+        before = synthetic_annulus(1., [.2], [1.])
+        row, = beam_rings(cube, pixels, [.7, 1.41], .5, .5, [before], radii=[1.])
+        self.assertEqual(row["status"], "unresolved_native_projection")
+        self.assertEqual(row["unblurred_status"], "unbracketed_radius")
+
     def recover(self, phi, width, second_harmonic=0., *, peculiar_radial=12.):
         radius = 2.
         frame = projection(np.array([0., 0., 1.]), .3, np.deg2rad(60))
@@ -24,13 +85,13 @@ class SkyRotationTest(unittest.TestCase):
         velocity = 80.*tangential + peculiar_radial*radial + 7.*normal
         velocity += second_harmonic * np.cos(2.*phi)[:, None] * minor
         mass = np.ones_like(phi) if second_harmonic else 2.+np.cos(phi)
-        gram = np.zeros((1, 3, 3))
-        rhs = np.zeros_like(gram)
-        quality = np.zeros((1, 4))
+        gram = np.zeros((1, 6, 6))
+        rhs = np.zeros((1, 6, 3))
+        quality = np.zeros((1, 6))
         for ids in np.array_split(np.arange(len(mass)), 3):
             add_projected(gram, rhs, quality, frame, [1.5, 2.5], position[ids], velocity[ids],
-                          mass[ids], width, .5)
-        return summarize_ring(gram[0], rhs[0], quality[0], frame[4])
+                          mass[ids], width, .5, radii=[radius])
+        return summarize_ring(gram[0], rhs[0], quality[0], frame[4], radius)
 
     def test_known_rotation_and_radial_streaming(self):
         fit = self.recover(np.arange(64)*2*np.pi/64, .05)
@@ -73,7 +134,8 @@ class SkyRotationTest(unittest.TestCase):
             row = dict(vphi_kms=speed, g_bar={"fine": 1e-10})
             report["models"][m] = dict(group=m, rings=[row]*3)
 
-        def views(path, m, edges, aperture, *, map_edges):
+        def views(path, m, edges, aperture, *, radii, map_edges):
+            np.testing.assert_array_equal(radii, [1., 2., 4.])
             self.assertIsNone(map_edges)
             self.assertAlmostEqual(aperture, 8.)
             speed = report["models"][m]["rings"][1]["vphi_kms"]
@@ -118,10 +180,10 @@ class SkyRotationTest(unittest.TestCase):
         vel = 10 * minor + 3 * normal
         edges = sky_grid(4., BEAM_FWHM_KPC)
         cube = np.zeros((5, len(edges)-1, len(edges)-1))
-        gram, rhs = np.zeros((1, 3, 3)), np.zeros((1, 3, 3))
-        quality = np.zeros((1, 4))
+        gram, rhs = np.zeros((1, 6, 6)), np.zeros((1, 6, 3))
+        quality = np.zeros((1, 6))
         add_projected(gram, rhs, quality, frame, [1., 4.], np.array([pos, pos]),
-                      np.array([vel, vel]), np.array([2., 3.]), .05, .5, sky=(edges, cube))
+                      np.array([vel, vel]), np.array([2., 3.]), .05, .5, radii=[2.], sky=(edges, cube))
         j, i = np.argwhere(cube[0] > 0)[0]
         self.assertEqual(np.searchsorted(edges, pos @ major, side="right")-1, i)
         self.assertEqual(np.searchsorted(edges, c-s, side="right")-1, j)
@@ -144,9 +206,10 @@ class SkyRotationTest(unittest.TestCase):
         use = (abs(x) < 2.5) & (abs(y) < 1.5)
         old = [dict(status="underresolved"), dict(status="ok")]
         edges = [.3, .6, 2.]
-        reference = beam_rings(moments, pixels, edges, .5, 0., old)
+        reference = beam_rings(moments, pixels, edges, .5, 0., old, radii=[.4, 1.25])
         self.assertEqual(reference[0]["status"], "unresolved_native_projection")
         self.assertEqual(reference[1]["status"], "ok")
+        self.assertAlmostEqual(reference[1]["projected_kms"], 24.*1.25, places=8)
         sin_inc = np.sqrt(.75)
         self.assertAlmostEqual(reference[1]["los_bulk_dispersion_rms_kms"], sin_inc*3.)
         for fwhm in widths[1:]:
@@ -155,10 +218,11 @@ class SkyRotationTest(unittest.TestCase):
             expected = 24 * x[use] * sx**2 / (sx**2 + sigma**2) + 1.5
             np.testing.assert_allclose(blurred[2][use] / blurred[0][use], expected, rtol=1e-4, atol=1e-4)
             np.testing.assert_allclose(blurred[0].sum(), flux.sum(), rtol=1e-12)
-            fit = beam_rings(moments, pixels, edges, .5, fwhm, old)
+            fit = beam_rings(moments, pixels, edges, .5, fwhm, old, radii=[.4, 1.25])
             self.assertEqual(fit[0]["status"], "unresolved_native_projection")
             self.assertEqual(fit[1]["status"], "ok")
             self.assertLess(fit[1]["projected_kms"], reference[1]["projected_kms"])
+            self.assertAlmostEqual(fit[1]["projected_kms"], 24.*1.25*sx**2/(sx**2+sigma**2), delta=.001)
             self.assertGreater(fit[1]["brightness_effective_beam_areas"], 0.)
             bulk_variance = 9. + sigma**2 * (24.**2*sx**2/(sx**2+sigma**2) + .4**2*sy**2/(sy**2+sigma**2))
             self.assertAlmostEqual(fit[1]["los_bulk_dispersion_rms_kms"],
