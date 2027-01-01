@@ -1,0 +1,3 @@
+Position, nH (cm^-3), fraction of L12 mass cut, fraction of star formation density
+inside_tagged 0.012217739 0.12397453 0.00495898
+outside_tagged 0.012236685 0.12416677 0.00496667

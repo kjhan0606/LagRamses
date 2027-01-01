@@ -1,0 +1,11 @@
+1919280|rar-g451-z39-mass-cut|PENDING|(null)|(Priority)
+Nice=100
+2027-01-02T06:06:15+09:00
+JobId=1919280
+Priority=5976
+Nice=0
+JobState=PENDING
+Dependency=(null)
+SubmitTime=2027-01-01T17:43:34
+1919280|rar-g451-z39-mass-cut|PENDING|(null)|(None)
+1919308|rar-g451-z39-birth-coverage-l|PENDING|afterok:1913267(unfulfilled)|(Dependency)

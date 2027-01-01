@@ -1,0 +1,211 @@
+{
+  "writer_job": "1910324",
+  "stars": 0,
+  "births": 0,
+  "gas_refinement": {
+    "gas_mass_unit_msun": 4597.173995641416,
+    "parent_gas_threshold_msun": 36777.391965131326,
+    "birth_mass_floor_nh_cm3": 41335.032804037226,
+    "parents": {
+      "12": {
+        "cooling_holdback": false,
+        "gas_threshold_nh_cm3": 0.0985503978825503,
+        "leaves": 31078616,
+        "tagged_leaves": 30958769,
+        "peak_tagged_nh_cm3": 0.01223668481221282,
+        "peak_tagged_gas_over_threshold": 0.1241667722823014,
+        "tagged_at_mass_cut": 0,
+        "untagged_at_mass_cut": 0
+      },
+      "13": {
+        "cooling_holdback": false,
+        "gas_threshold_nh_cm3": 0.7884031830604024,
+        "leaves": 0,
+        "tagged_leaves": 0,
+        "peak_tagged_nh_cm3": null,
+        "peak_tagged_gas_over_threshold": null,
+        "tagged_at_mass_cut": 0,
+        "untagged_at_mass_cut": 0
+      },
+      "14": {
+        "cooling_holdback": false,
+        "gas_threshold_nh_cm3": 6.307225464483219,
+        "leaves": 0,
+        "tagged_leaves": 0,
+        "peak_tagged_nh_cm3": null,
+        "peak_tagged_gas_over_threshold": null,
+        "tagged_at_mass_cut": 0,
+        "untagged_at_mass_cut": 0
+      },
+      "15": {
+        "cooling_holdback": true,
+        "gas_threshold_nh_cm3": 50.45780371586575,
+        "leaves": 0,
+        "tagged_leaves": 0,
+        "peak_tagged_nh_cm3": null,
+        "peak_tagged_gas_over_threshold": null,
+        "tagged_at_mass_cut": 0,
+        "untagged_at_mass_cut": 0
+      },
+      "16": {
+        "cooling_holdback": true,
+        "gas_threshold_nh_cm3": 403.662429726926,
+        "leaves": 0,
+        "tagged_leaves": 0,
+        "peak_tagged_nh_cm3": null,
+        "peak_tagged_gas_over_threshold": null,
+        "tagged_at_mass_cut": 0,
+        "untagged_at_mass_cut": 0
+      },
+      "17": {
+        "cooling_holdback": true,
+        "gas_threshold_nh_cm3": 3229.299437815408,
+        "leaves": 0,
+        "tagged_leaves": 0,
+        "peak_tagged_nh_cm3": null,
+        "peak_tagged_gas_over_threshold": null,
+        "tagged_at_mass_cut": 0,
+        "untagged_at_mass_cut": 0
+      },
+      "18": {
+        "cooling_holdback": true,
+        "gas_threshold_nh_cm3": 25834.395502523264,
+        "leaves": 0,
+        "tagged_leaves": 0,
+        "peak_tagged_nh_cm3": null,
+        "peak_tagged_gas_over_threshold": null,
+        "tagged_at_mass_cut": 0,
+        "untagged_at_mass_cut": 0
+      },
+      "19": {
+        "cooling_holdback": true,
+        "gas_threshold_nh_cm3": 206675.16402018612,
+        "leaves": 0,
+        "tagged_leaves": 0,
+        "peak_tagged_nh_cm3": null,
+        "peak_tagged_gas_over_threshold": null,
+        "tagged_at_mass_cut": 0,
+        "untagged_at_mass_cut": 0
+      }
+    }
+  },
+  "sinks": 0,
+  "densest_zone": "outside_untagged",
+  "redshift": 38.999999999999936,
+  "model": "q",
+  "step": 779,
+  "nism_cm3": 2.4637599470637572,
+  "nbar_cm3": 0.012318799735318787,
+  "leaves": 48640530,
+  "cuts": {
+    "dense": 0,
+    "cool_and_dense": 0,
+    "sufficient_mass": 0,
+    "only_tracer_veto": 0,
+    "only_level_veto": 0,
+    "both_veto": 0,
+    "eligible": 0
+  },
+  "zones": {
+    "outside_untagged": {
+      "leaves": 17681194,
+      "volume": 0.9995494270551717,
+      "mass_code": 0.9995540011015346,
+      "peak": {
+        "nh_cm3": 0.025959489587054185,
+        "ratio_to_threshold": 0.010536533649713726,
+        "level": 8,
+        "tracer": 0.0,
+        "xyz_box": [
+          0.744140625,
+          0.916015625,
+          0.150390625
+        ]
+      },
+      "counts": {
+        "dense": 0,
+        "cool_and_dense": 0,
+        "sufficient_mass": 0,
+        "only_tracer_veto": 0,
+        "only_level_veto": 0,
+        "both_veto": 0,
+        "eligible": 0
+      }
+    },
+    "outside_tagged": {
+      "leaves": 22705903,
+      "volume": 0.000330469585605897,
+      "mass_code": 0.0003271802202805122,
+      "peak": {
+        "nh_cm3": 0.01223668481221282,
+        "ratio_to_threshold": 0.004966670891292056,
+        "level": 12,
+        "tracer": 0.5109000964247031,
+        "xyz_box": [
+          0.5496826171875,
+          0.5035400390625,
+          0.4747314453125
+        ]
+      },
+      "counts": {
+        "dense": 0,
+        "cool_and_dense": 0,
+        "sufficient_mass": 0,
+        "only_tracer_veto": 0,
+        "only_level_veto": 0,
+        "both_veto": 0,
+        "eligible": 0
+      }
+    },
+    "inside_untagged": {
+      "leaves": 25,
+      "volume": 4.656612873077393e-10,
+      "mass_code": 4.595324423402294e-10,
+      "peak": {
+        "nh_cm3": 0.01215813262253707,
+        "ratio_to_threshold": 0.004934787838006217,
+        "level": 12,
+        "tracer": 0.4383133460591586,
+        "xyz_box": [
+          0.4688720703125,
+          0.5198974609375,
+          0.5428466796875
+        ]
+      },
+      "counts": {
+        "dense": 0,
+        "cool_and_dense": 0,
+        "sufficient_mass": 0,
+        "only_tracer_veto": 0,
+        "only_level_veto": 0,
+        "both_veto": 0,
+        "eligible": 0
+      }
+    },
+    "inside_tagged": {
+      "leaves": 8253408,
+      "volume": 0.0001201028935611248,
+      "mass_code": 0.00011884247944244997,
+      "peak": {
+        "nh_cm3": 0.01221773878647066,
+        "ratio_to_threshold": 0.004958981008288341,
+        "level": 12,
+        "tracer": 1.0,
+        "xyz_box": [
+          0.5037841796875,
+          0.5155029296875,
+          0.4766845703125
+        ]
+      },
+      "counts": {
+        "dense": 0,
+        "cool_and_dense": 0,
+        "sufficient_mass": 0,
+        "only_tracer_veto": 0,
+        "only_level_veto": 0,
+        "both_veto": 0,
+        "eligible": 0
+      }
+    }
+  }
+}
