@@ -1,0 +1,836 @@
+{
+  "scope": "Native gas-peak frames before stellar birth. Momentum terms use peculiar velocities.",
+  "models": {
+    "l": {
+      "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_l_1804836/output_00004/data_00004.h5",
+      "aexp": 0.020007157295233988,
+      "rings": [
+        {
+          "radius_kpc": 0.25,
+          "vphi_kms": 0.027366098576363025,
+          "radial_momentum": {
+            "density_weighted_gravity_v2_km2_s2": 9.958040420219627,
+            "streaming_v2_km2_s2": 0.0007489033512912184,
+            "azimuthal_variance_km2_s2": 0.30041364962012135,
+            "thermal_support_km2_s2": null,
+            "radial_momentum_flux_km2_s2": null,
+            "gravity_minus_midplane_terms_km2_s2": null,
+            "radial_stencil": null,
+            "vertical_samples": [
+              {
+                "half_height_proper_kpc": 0.25,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 64,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": -1.7228867290505467,
+                "gravity_minus_spatial_terms_km2_s2": null
+              },
+              {
+                "half_height_proper_kpc": 0.5,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 64,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": -1.1282816381124432,
+                "gravity_minus_spatial_terms_km2_s2": null
+              }
+            ]
+          }
+        },
+        {
+          "radius_kpc": 0.5,
+          "vphi_kms": -0.06515981661566075,
+          "radial_momentum": {
+            "density_weighted_gravity_v2_km2_s2": 31.808781280921806,
+            "streaming_v2_km2_s2": 0.0042458017013865396,
+            "azimuthal_variance_km2_s2": 0.5155389797731809,
+            "thermal_support_km2_s2": 0.3095057769266808,
+            "radial_momentum_flux_km2_s2": -15.14243770612559,
+            "gravity_minus_midplane_terms_km2_s2": 46.12192842864615,
+            "radial_stencil": {
+              "height_kpc": 0.0,
+              "radii_kpc": [
+                0.25,
+                0.5,
+                1.0
+              ],
+              "shared_leaves_left_middle": 0,
+              "shared_leaves_middle_right": 0,
+              "shared_leaves_left_right": 0,
+              "middle_azimuths_reusing_flank_leaf": 0,
+              "azimuths_with_three_distinct_leaves": 64,
+              "disjoint_rings": true,
+              "overlaps_centre_cell": false
+            },
+            "vertical_samples": [
+              {
+                "half_height_proper_kpc": 0.25,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 64,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": -5.033032422238574,
+                "gravity_minus_spatial_terms_km2_s2": 51.15496085088473
+              },
+              {
+                "half_height_proper_kpc": 0.5,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 64,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": -4.010394338250782,
+                "gravity_minus_spatial_terms_km2_s2": 50.132322766896934
+              }
+            ]
+          }
+        },
+        {
+          "radius_kpc": 1.0,
+          "vphi_kms": -0.02041414640824365,
+          "radial_momentum": {
+            "density_weighted_gravity_v2_km2_s2": 92.19794239453726,
+            "streaming_v2_km2_s2": 0.00041673737357720707,
+            "azimuthal_variance_km2_s2": 1.122563669503134,
+            "thermal_support_km2_s2": 0.235714810564741,
+            "radial_momentum_flux_km2_s2": -39.08292170785339,
+            "gravity_minus_midplane_terms_km2_s2": 129.9221688849492,
+            "radial_stencil": {
+              "height_kpc": 0.0,
+              "radii_kpc": [
+                0.5,
+                1.0,
+                2.0
+              ],
+              "shared_leaves_left_middle": 0,
+              "shared_leaves_middle_right": 0,
+              "shared_leaves_left_right": 0,
+              "middle_azimuths_reusing_flank_leaf": 0,
+              "azimuths_with_three_distinct_leaves": 64,
+              "disjoint_rings": true,
+              "overlaps_centre_cell": false
+            },
+            "vertical_samples": [
+              {
+                "half_height_proper_kpc": 0.25,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 64,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": -11.86418412109435,
+                "gravity_minus_spatial_terms_km2_s2": 141.78635300604356
+              },
+              {
+                "half_height_proper_kpc": 0.5,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 64,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": -12.97992130808123,
+                "gravity_minus_spatial_terms_km2_s2": 142.90209019303043
+              }
+            ]
+          }
+        },
+        {
+          "radius_kpc": 2.0,
+          "vphi_kms": 0.06061824199984124,
+          "radial_momentum": {
+            "density_weighted_gravity_v2_km2_s2": 298.6976049043385,
+            "streaming_v2_km2_s2": 0.0036745712631513164,
+            "azimuthal_variance_km2_s2": 2.0312950187215852,
+            "thermal_support_km2_s2": 0.15410594117242465,
+            "radial_momentum_flux_km2_s2": -91.75367193392145,
+            "gravity_minus_midplane_terms_km2_s2": 388.2622013071028,
+            "radial_stencil": {
+              "height_kpc": 0.0,
+              "radii_kpc": [
+                1.0,
+                2.0,
+                4.0
+              ],
+              "shared_leaves_left_middle": 0,
+              "shared_leaves_middle_right": 0,
+              "shared_leaves_left_right": 0,
+              "middle_azimuths_reusing_flank_leaf": 0,
+              "azimuths_with_three_distinct_leaves": 64,
+              "disjoint_rings": true,
+              "overlaps_centre_cell": false
+            },
+            "vertical_samples": [
+              {
+                "half_height_proper_kpc": 0.25,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 64,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": -32.76152284577925,
+                "gravity_minus_spatial_terms_km2_s2": 421.0237241528821
+              },
+              {
+                "half_height_proper_kpc": 0.5,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 64,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": -29.929716336094135,
+                "gravity_minus_spatial_terms_km2_s2": 418.191917643197
+              }
+            ]
+          }
+        },
+        {
+          "radius_kpc": 4.0,
+          "vphi_kms": -0.06616977212407069,
+          "radial_momentum": {
+            "density_weighted_gravity_v2_km2_s2": 862.1709505672723,
+            "streaming_v2_km2_s2": 0.004378438742951442,
+            "azimuthal_variance_km2_s2": 6.104588364150212,
+            "thermal_support_km2_s2": 0.13445840891554767,
+            "radial_momentum_flux_km2_s2": -139.78857374315842,
+            "gravity_minus_midplane_terms_km2_s2": 995.716099098622,
+            "radial_stencil": {
+              "height_kpc": 0.0,
+              "radii_kpc": [
+                2.0,
+                4.0,
+                8.0
+              ],
+              "shared_leaves_left_middle": 0,
+              "shared_leaves_middle_right": 0,
+              "shared_leaves_left_right": 0,
+              "middle_azimuths_reusing_flank_leaf": 0,
+              "azimuths_with_three_distinct_leaves": 64,
+              "disjoint_rings": true,
+              "overlaps_centre_cell": false
+            },
+            "vertical_samples": [
+              {
+                "half_height_proper_kpc": 0.25,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 64,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": -91.49046220680545,
+                "gravity_minus_spatial_terms_km2_s2": 1087.2065613054274
+              },
+              {
+                "half_height_proper_kpc": 0.5,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 64,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": -87.43061116856633,
+                "gravity_minus_spatial_terms_km2_s2": 1083.1467102671884
+              }
+            ]
+          }
+        },
+        {
+          "radius_kpc": 8.0,
+          "vphi_kms": 0.11881058331191616,
+          "radial_momentum": {
+            "density_weighted_gravity_v2_km2_s2": 1900.238744470748,
+            "streaming_v2_km2_s2": 0.01411595470691777,
+            "azimuthal_variance_km2_s2": 12.354917251773614,
+            "thermal_support_km2_s2": 0.2211400532329839,
+            "radial_momentum_flux_km2_s2": -109.6049391476942,
+            "gravity_minus_midplane_terms_km2_s2": 1997.2535103587288,
+            "radial_stencil": {
+              "height_kpc": 0.0,
+              "radii_kpc": [
+                4.0,
+                8.0,
+                12.0
+              ],
+              "shared_leaves_left_middle": 0,
+              "shared_leaves_middle_right": 0,
+              "shared_leaves_left_right": 0,
+              "middle_azimuths_reusing_flank_leaf": 0,
+              "azimuths_with_three_distinct_leaves": 64,
+              "disjoint_rings": true,
+              "overlaps_centre_cell": false
+            },
+            "vertical_samples": [
+              {
+                "half_height_proper_kpc": 0.25,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 64,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": -49.63688482304124,
+                "gravity_minus_spatial_terms_km2_s2": 2046.8903951817701
+              },
+              {
+                "half_height_proper_kpc": 0.5,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 64,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": -50.27924805666563,
+                "gravity_minus_spatial_terms_km2_s2": 2047.5327584153945
+              }
+            ]
+          }
+        },
+        {
+          "radius_kpc": 12.0,
+          "vphi_kms": -0.14064180986582092,
+          "radial_momentum": {
+            "density_weighted_gravity_v2_km2_s2": 2491.0233258964645,
+            "streaming_v2_km2_s2": 0.019780118682333724,
+            "azimuthal_variance_km2_s2": 24.202821665770216,
+            "thermal_support_km2_s2": 0.09326593322120241,
+            "radial_momentum_flux_km2_s2": -60.98710108747939,
+            "gravity_minus_midplane_terms_km2_s2": 2527.69455926627,
+            "radial_stencil": {
+              "height_kpc": 0.0,
+              "radii_kpc": [
+                8.0,
+                12.0,
+                16.0
+              ],
+              "shared_leaves_left_middle": 0,
+              "shared_leaves_middle_right": 0,
+              "shared_leaves_left_right": 0,
+              "middle_azimuths_reusing_flank_leaf": 0,
+              "azimuths_with_three_distinct_leaves": 64,
+              "disjoint_rings": true,
+              "overlaps_centre_cell": false
+            },
+            "vertical_samples": [
+              {
+                "half_height_proper_kpc": 0.25,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 64,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": -23.599573170960976,
+                "gravity_minus_spatial_terms_km2_s2": 2551.294132437231
+              },
+              {
+                "half_height_proper_kpc": 0.5,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 64,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": -29.79569720673116,
+                "gravity_minus_spatial_terms_km2_s2": 2557.4902564730014
+              }
+            ]
+          }
+        },
+        {
+          "radius_kpc": 16.0,
+          "vphi_kms": -0.13377043761220522,
+          "radial_momentum": {
+            "density_weighted_gravity_v2_km2_s2": 2683.560774424299,
+            "streaming_v2_km2_s2": 0.01789452997896089,
+            "azimuthal_variance_km2_s2": 38.6828168466282,
+            "thermal_support_km2_s2": 0.07570703052855521,
+            "radial_momentum_flux_km2_s2": -30.653848378240077,
+            "gravity_minus_midplane_terms_km2_s2": 2675.4382043954033,
+            "radial_stencil": {
+              "height_kpc": 0.0,
+              "radii_kpc": [
+                12.0,
+                16.0,
+                20.87
+              ],
+              "shared_leaves_left_middle": 0,
+              "shared_leaves_middle_right": 0,
+              "shared_leaves_left_right": 0,
+              "middle_azimuths_reusing_flank_leaf": 0,
+              "azimuths_with_three_distinct_leaves": 64,
+              "disjoint_rings": true,
+              "overlaps_centre_cell": false
+            },
+            "vertical_samples": [
+              {
+                "half_height_proper_kpc": 0.25,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 64,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": -104.41506587575036,
+                "gravity_minus_spatial_terms_km2_s2": 2779.8532702711536
+              },
+              {
+                "half_height_proper_kpc": 0.5,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 64,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": -95.63547037283993,
+                "gravity_minus_spatial_terms_km2_s2": 2771.073674768243
+              }
+            ]
+          }
+        },
+        {
+          "radius_kpc": 20.87,
+          "vphi_kms": 0.10936190911456203,
+          "radial_momentum": {
+            "density_weighted_gravity_v2_km2_s2": 2186.22895635482,
+            "streaming_v2_km2_s2": 0.011960027165181726,
+            "azimuthal_variance_km2_s2": 60.88970858609123,
+            "thermal_support_km2_s2": null,
+            "radial_momentum_flux_km2_s2": null,
+            "gravity_minus_midplane_terms_km2_s2": null,
+            "radial_stencil": null,
+            "vertical_samples": [
+              {
+                "half_height_proper_kpc": 0.25,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 61,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": null,
+                "gravity_minus_spatial_terms_km2_s2": null
+              },
+              {
+                "half_height_proper_kpc": 0.5,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 64,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": -143.61440627290543,
+                "gravity_minus_spatial_terms_km2_s2": null
+              }
+            ]
+          }
+        }
+      ],
+      "coverage": [
+        {
+          "half_height_proper_kpc": 0.25,
+          "distinct_leaf_radii_kpc": [
+            0.25,
+            0.5,
+            1.0,
+            2.0,
+            4.0,
+            8.0,
+            12.0,
+            16.0
+          ],
+          "spatial_balance_radii_kpc": [
+            0.5,
+            1.0,
+            2.0,
+            4.0,
+            8.0,
+            12.0,
+            16.0
+          ]
+        },
+        {
+          "half_height_proper_kpc": 0.5,
+          "distinct_leaf_radii_kpc": [
+            0.25,
+            0.5,
+            1.0,
+            2.0,
+            4.0,
+            8.0,
+            12.0,
+            16.0,
+            20.87
+          ],
+          "spatial_balance_radii_kpc": [
+            0.5,
+            1.0,
+            2.0,
+            4.0,
+            8.0,
+            12.0,
+            16.0
+          ]
+        }
+      ]
+    },
+    "q": {
+      "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/output_00004/data_00004.h5",
+      "aexp": 0.020007157295233967,
+      "rings": [
+        {
+          "radius_kpc": 0.25,
+          "vphi_kms": 9.052686513574725e-05,
+          "radial_momentum": {
+            "density_weighted_gravity_v2_km2_s2": -0.031046399001743396,
+            "streaming_v2_km2_s2": 8.195113311305772e-09,
+            "azimuthal_variance_km2_s2": 0.00010485508701387835,
+            "thermal_support_km2_s2": null,
+            "radial_momentum_flux_km2_s2": null,
+            "gravity_minus_midplane_terms_km2_s2": null,
+            "radial_stencil": null,
+            "vertical_samples": [
+              {
+                "half_height_proper_kpc": 0.25,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 57,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": null,
+                "gravity_minus_spatial_terms_km2_s2": null
+              },
+              {
+                "half_height_proper_kpc": 0.5,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 64,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": -2.978678016662792e-05,
+                "gravity_minus_spatial_terms_km2_s2": null
+              }
+            ]
+          }
+        },
+        {
+          "radius_kpc": 0.5,
+          "vphi_kms": -0.00038390312857193673,
+          "radial_momentum": {
+            "density_weighted_gravity_v2_km2_s2": -0.20128097269939696,
+            "streaming_v2_km2_s2": 1.4738161212732097e-07,
+            "azimuthal_variance_km2_s2": 0.0003027452131473522,
+            "thermal_support_km2_s2": 0.0002436980773288255,
+            "radial_momentum_flux_km2_s2": -0.002037067658400599,
+            "gravity_minus_midplane_terms_km2_s2": -0.1997904957130847,
+            "radial_stencil": {
+              "height_kpc": 0.0,
+              "radii_kpc": [
+                0.25,
+                0.5,
+                1.0
+              ],
+              "shared_leaves_left_middle": 2,
+              "shared_leaves_middle_right": 0,
+              "shared_leaves_left_right": 0,
+              "middle_azimuths_reusing_flank_leaf": 17,
+              "azimuths_with_three_distinct_leaves": 53,
+              "disjoint_rings": false,
+              "overlaps_centre_cell": false
+            },
+            "vertical_samples": [
+              {
+                "half_height_proper_kpc": 0.25,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 52,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": null,
+                "gravity_minus_spatial_terms_km2_s2": null
+              },
+              {
+                "half_height_proper_kpc": 0.5,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 64,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": -0.00014565890535598623,
+                "gravity_minus_spatial_terms_km2_s2": null
+              }
+            ]
+          }
+        },
+        {
+          "radius_kpc": 1.0,
+          "vphi_kms": -0.000624057025406379,
+          "radial_momentum": {
+            "density_weighted_gravity_v2_km2_s2": -0.740036039307255,
+            "streaming_v2_km2_s2": 3.894471709590579e-07,
+            "azimuthal_variance_km2_s2": 0.0012460345140809523,
+            "thermal_support_km2_s2": -7.320885612946849e-05,
+            "radial_momentum_flux_km2_s2": -0.0077400667713651145,
+            "gravity_minus_midplane_terms_km2_s2": -0.7334691876410124,
+            "radial_stencil": {
+              "height_kpc": 0.0,
+              "radii_kpc": [
+                0.5,
+                1.0,
+                2.0
+              ],
+              "shared_leaves_left_middle": 0,
+              "shared_leaves_middle_right": 0,
+              "shared_leaves_left_right": 0,
+              "middle_azimuths_reusing_flank_leaf": 0,
+              "azimuths_with_three_distinct_leaves": 64,
+              "disjoint_rings": true,
+              "overlaps_centre_cell": false
+            },
+            "vertical_samples": [
+              {
+                "half_height_proper_kpc": 0.25,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 53,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": null,
+                "gravity_minus_spatial_terms_km2_s2": null
+              },
+              {
+                "half_height_proper_kpc": 0.5,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 64,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": -0.0005666256181814211,
+                "gravity_minus_spatial_terms_km2_s2": -0.732902562022831
+              }
+            ]
+          }
+        },
+        {
+          "radius_kpc": 2.0,
+          "vphi_kms": -0.0010140066103003335,
+          "radial_momentum": {
+            "density_weighted_gravity_v2_km2_s2": -3.015440823563595,
+            "streaming_v2_km2_s2": 1.0282094057327725e-06,
+            "azimuthal_variance_km2_s2": 0.0047020214303817795,
+            "thermal_support_km2_s2": 5.701438795762423e-05,
+            "radial_momentum_flux_km2_s2": -0.03195743599543082,
+            "gravity_minus_midplane_terms_km2_s2": -2.9882434515959093,
+            "radial_stencil": {
+              "height_kpc": 0.0,
+              "radii_kpc": [
+                1.0,
+                2.0,
+                4.0
+              ],
+              "shared_leaves_left_middle": 0,
+              "shared_leaves_middle_right": 0,
+              "shared_leaves_left_right": 0,
+              "middle_azimuths_reusing_flank_leaf": 0,
+              "azimuths_with_three_distinct_leaves": 64,
+              "disjoint_rings": true,
+              "overlaps_centre_cell": false
+            },
+            "vertical_samples": [
+              {
+                "half_height_proper_kpc": 0.25,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 42,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": null,
+                "gravity_minus_spatial_terms_km2_s2": null
+              },
+              {
+                "half_height_proper_kpc": 0.5,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 61,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": null,
+                "gravity_minus_spatial_terms_km2_s2": null
+              }
+            ]
+          }
+        },
+        {
+          "radius_kpc": 4.0,
+          "vphi_kms": -0.0029999363248889932,
+          "radial_momentum": {
+            "density_weighted_gravity_v2_km2_s2": -11.96444440963365,
+            "streaming_v2_km2_s2": 8.999617953388479e-06,
+            "azimuthal_variance_km2_s2": 0.01823911629802377,
+            "thermal_support_km2_s2": -7.55423500516928e-05,
+            "radial_momentum_flux_km2_s2": -0.12813774283738708,
+            "gravity_minus_midplane_terms_km2_s2": -11.854479240362188,
+            "radial_stencil": {
+              "height_kpc": 0.0,
+              "radii_kpc": [
+                2.0,
+                4.0,
+                8.0
+              ],
+              "shared_leaves_left_middle": 0,
+              "shared_leaves_middle_right": 0,
+              "shared_leaves_left_right": 0,
+              "middle_azimuths_reusing_flank_leaf": 0,
+              "azimuths_with_three_distinct_leaves": 64,
+              "disjoint_rings": true,
+              "overlaps_centre_cell": false
+            },
+            "vertical_samples": [
+              {
+                "half_height_proper_kpc": 0.25,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 36,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": null,
+                "gravity_minus_spatial_terms_km2_s2": null
+              },
+              {
+                "half_height_proper_kpc": 0.5,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 47,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": null,
+                "gravity_minus_spatial_terms_km2_s2": null
+              }
+            ]
+          }
+        },
+        {
+          "radius_kpc": 8.0,
+          "vphi_kms": 0.0006595553325520228,
+          "radial_momentum": {
+            "density_weighted_gravity_v2_km2_s2": -47.98705980646693,
+            "streaming_v2_km2_s2": 4.350132366978095e-07,
+            "azimuthal_variance_km2_s2": 0.07435391553634496,
+            "thermal_support_km2_s2": -0.00011019792200022701,
+            "radial_momentum_flux_km2_s2": -0.47128822543628773,
+            "gravity_minus_midplane_terms_km2_s2": -47.59001573365823,
+            "radial_stencil": {
+              "height_kpc": 0.0,
+              "radii_kpc": [
+                4.0,
+                8.0,
+                12.0
+              ],
+              "shared_leaves_left_middle": 0,
+              "shared_leaves_middle_right": 0,
+              "shared_leaves_left_right": 0,
+              "middle_azimuths_reusing_flank_leaf": 0,
+              "azimuths_with_three_distinct_leaves": 64,
+              "disjoint_rings": true,
+              "overlaps_centre_cell": false
+            },
+            "vertical_samples": [
+              {
+                "half_height_proper_kpc": 0.25,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 28,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": null,
+                "gravity_minus_spatial_terms_km2_s2": null
+              },
+              {
+                "half_height_proper_kpc": 0.5,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 35,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": null,
+                "gravity_minus_spatial_terms_km2_s2": null
+              }
+            ]
+          }
+        },
+        {
+          "radius_kpc": 12.0,
+          "vphi_kms": 9.0288221212694e-06,
+          "radial_momentum": {
+            "density_weighted_gravity_v2_km2_s2": -107.26254419622379,
+            "streaming_v2_km2_s2": 8.151962889752366e-11,
+            "azimuthal_variance_km2_s2": 0.16631643403933916,
+            "thermal_support_km2_s2": 0.00014495091708022494,
+            "radial_momentum_flux_km2_s2": -1.0356147252059056,
+            "gravity_minus_midplane_terms_km2_s2": -106.39339085605582,
+            "radial_stencil": {
+              "height_kpc": 0.0,
+              "radii_kpc": [
+                8.0,
+                12.0,
+                16.0
+              ],
+              "shared_leaves_left_middle": 0,
+              "shared_leaves_middle_right": 0,
+              "shared_leaves_left_right": 0,
+              "middle_azimuths_reusing_flank_leaf": 0,
+              "azimuths_with_three_distinct_leaves": 64,
+              "disjoint_rings": true,
+              "overlaps_centre_cell": false
+            },
+            "vertical_samples": [
+              {
+                "half_height_proper_kpc": 0.25,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 26,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": null,
+                "gravity_minus_spatial_terms_km2_s2": null
+              },
+              {
+                "half_height_proper_kpc": 0.5,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 34,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": null,
+                "gravity_minus_spatial_terms_km2_s2": null
+              }
+            ]
+          }
+        },
+        {
+          "radius_kpc": 16.0,
+          "vphi_kms": -0.0015480859220551296,
+          "radial_momentum": {
+            "density_weighted_gravity_v2_km2_s2": -193.66012262114074,
+            "streaming_v2_km2_s2": 2.3965700220652808e-06,
+            "azimuthal_variance_km2_s2": 0.3055946494080919,
+            "thermal_support_km2_s2": 0.00012174484754933125,
+            "radial_momentum_flux_km2_s2": -1.8287899895975595,
+            "gravity_minus_midplane_terms_km2_s2": -192.13705142236884,
+            "radial_stencil": {
+              "height_kpc": 0.0,
+              "radii_kpc": [
+                12.0,
+                16.0,
+                20.87
+              ],
+              "shared_leaves_left_middle": 0,
+              "shared_leaves_middle_right": 0,
+              "shared_leaves_left_right": 0,
+              "middle_azimuths_reusing_flank_leaf": 0,
+              "azimuths_with_three_distinct_leaves": 64,
+              "disjoint_rings": true,
+              "overlaps_centre_cell": false
+            },
+            "vertical_samples": [
+              {
+                "half_height_proper_kpc": 0.25,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 21,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": null,
+                "gravity_minus_spatial_terms_km2_s2": null
+              },
+              {
+                "half_height_proper_kpc": 0.5,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 27,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": null,
+                "gravity_minus_spatial_terms_km2_s2": null
+              }
+            ]
+          }
+        },
+        {
+          "radius_kpc": 20.87,
+          "vphi_kms": 0.0021722346741835947,
+          "radial_momentum": {
+            "density_weighted_gravity_v2_km2_s2": -325.72244126468786,
+            "streaming_v2_km2_s2": 4.718603479725508e-06,
+            "azimuthal_variance_km2_s2": 0.5162790702986457,
+            "thermal_support_km2_s2": null,
+            "radial_momentum_flux_km2_s2": null,
+            "gravity_minus_midplane_terms_km2_s2": null,
+            "radial_stencil": null,
+            "vertical_samples": [
+              {
+                "half_height_proper_kpc": 0.25,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 17,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": null,
+                "gravity_minus_spatial_terms_km2_s2": null
+              },
+              {
+                "half_height_proper_kpc": 0.5,
+                "azimuths": 64,
+                "azimuths_with_three_distinct_leaves": 22,
+                "overlaps_centre_cell": false,
+                "vertical_flux_term_km2_s2": null,
+                "gravity_minus_spatial_terms_km2_s2": null
+              }
+            ]
+          }
+        }
+      ],
+      "coverage": [
+        {
+          "half_height_proper_kpc": 0.25,
+          "distinct_leaf_radii_kpc": [],
+          "spatial_balance_radii_kpc": []
+        },
+        {
+          "half_height_proper_kpc": 0.5,
+          "distinct_leaf_radii_kpc": [
+            0.25,
+            0.5,
+            1.0
+          ],
+          "spatial_balance_radii_kpc": [
+            1.0
+          ]
+        }
+      ]
+    }
+  }
+}

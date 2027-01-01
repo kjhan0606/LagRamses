@@ -1,0 +1,1 @@
+Read-only native ring and velocity analysis. No simulation outputs or backups.
