@@ -68,9 +68,13 @@ The ordinary stellar endpoint then publishes one new force for the
 next interval. The change uses the fixed radiative efficiency of the
 current G451 runs.
 
-The HDF5 source mode records the option. A synchronized checkpoint with
-the original merger guard can enable it at restart when all other source
-settings agree. Subsequent restarts use the recorded capture mode.
+The HDF5 source mode records the option in bit 7. The reader decodes
+this bit as a restart policy before passing the material source mode
+to the native gravity and stellar routines. This preserves the exact
+source-mode requirement of the primordial stellar source routine. A
+synchronized checkpoint with the original merger guard can enable
+capture when all other source settings agree. Subsequent restarts use
+the recorded capture mode.
 Both currently submitted G451 writers use the guarded executable.
 
 The Fortran unit checks exercised the conservation routine from the
@@ -80,22 +84,32 @@ rejected changes to mass, momentum, or a pending AGN channel. The
 the survivor, source publication and restart of a small two-body
 fixture.
 
-Grammar job 1921147 applies the patch to the verified G451 QUMOND
-build in an isolated directory. The same patched sources compiled
-and linked with the archived Intel MPI toolchain before submission.
-The job replaces 1921057, which was cancelled while pending after
-we corrected the import of the two coarse accretion counters.
-It tests a separated pair on four
-ranks and the same close pair on one and four ranks. The four-rank
-case also compares the uninterrupted and restarted endpoints.
+The source-mode unit test compiled the actual primordial eligibility
+function with both guarded and enabled policies. It passed for fresh
+runs, a promotion from the guarded mode and a restart from a checkpoint
+with capture enabled. The HDF5 checks accepted a periodic remnant and
+rejected a reused sink ID and an incorrect centre.
+
+Grammar job 1921307 uses the verified G451 QUMOND build in an isolated
+directory. The updated HDF5 writer and reader compiled and linked with
+the archived Intel MPI toolchain. The job replaces pending 1921147.
+It tests a separated pair on four ranks and the same close pair on one
+and four ranks. The four-rank case compares its uninterrupted and
+restarted endpoints. An additional restart reads the verified mode-127
+two-tracer checkpoint from 1781748, with 33 stars and two black holes.
+It enables capture and checks the survivor, the budgets and the
+mode-255 output after one step. This control uses a spatial capture
+criterion to exercise the transaction in the existing fixture.
+
 The allocation requests four CPUs, 16 GiB in total and 12 minutes.
-It schedules three small HDF5 dumps, near redshift 1.5, with a
-combined budget of 240 MiB and zero backups. The effective decks are
-under `/gpfs/kjhan/RAR_QUMOND/runs/g451_q_capture_9BtCknb8`.
+It schedules three small HDF5 dumps near redshift 1.5 and one near
+redshift 48.6, with a combined budget of 320 MiB and zero backups.
+The effective decks are under
+`/gpfs/kjhan/RAR_QUMOND/runs/g451_q_capture_rVEHzqPq`.
 The [Slurm script](../../tools/g451_q_capture.sbatch) matches the
 spooled copy in the same submission directory as the compile and
 link log,
-`/gpfs/kjhan/RAR_QUMOND/analysis/g451_q_capture_submission_XDfjFX3y`.
+`/gpfs/kjhan/RAR_QUMOND/analysis/g451_q_capture_submission_gPAN5aNo`.
 The job awaited priority at registration.
 
 ## Radial captures with zero orbital angular momentum
