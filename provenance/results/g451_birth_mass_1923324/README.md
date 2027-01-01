@@ -65,5 +65,18 @@ grid. Neither test executable gives an L13 zoom measurement here.
 We checked the [resource request](preflight.json) and [upstream jobs](checked.psv).
 The job reads existing data and does not change any production setting.
 
-At 04:47 KST the [job](pending.json) was awaiting priority. The table
-above is an analytic prediction. The native donor checks are pending.
+## Verification on 2 January 2027
+
+Grammar [completed the job](measured/COMPLETE) at 04:50:58 KST with
+exit code zero. We checked the [inputs](measured/inputs.sha256) and
+[result digests](measured/artifacts.sha256). The [four sets of thresholds](measured/limits.json)
+describe the production settings. The [birth records](measured/donors.json)
+come from the small level-5 test box. In each of the three checks the
+continuous and restarted calculations recorded 957 events in 32 new
+stellar particles. All birth cells could supply at least one event
+even at eight times the reference mass. These checks sample the same
+test population. They leave the fraction below the L12 threshold in
+the actual L13 zoom undetermined.
+
+We preserved the [nine restart snapshots](../g451_q_transition_1919507/snapshots.sha256)
+and rank logs for independent checks of the particle births.

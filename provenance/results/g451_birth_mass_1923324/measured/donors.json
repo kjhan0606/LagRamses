@@ -1,0 +1,104 @@
+{
+  "l13": {
+    "continuous": {
+      "particles": 32,
+      "events": 957,
+      "event_mass_msun": 77244404.27172785,
+      "birth_mass_msun": 73922894888.04355,
+      "comparison_event_mass_msun": 617955234.1738228,
+      "minimum_half_cell_mass_over_event": 2370.2738025931044,
+      "combined_particles": 32,
+      "particles_below_comparison_floor": 0,
+      "birth_mass_below_comparison_floor_msun": 0.0,
+      "fraction_of_birth_mass_below_floor": 0.0,
+      "excluded_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "scope": "accepted stellar births in this interval across the whole box",
+      "initial_level": 5,
+      "comparison": "eightfold_control"
+    },
+    "restart": {
+      "particles": 32,
+      "events": 957,
+      "event_mass_msun": 77244404.27172785,
+      "birth_mass_msun": 73922894888.04355,
+      "comparison_event_mass_msun": 617955234.1738228,
+      "minimum_half_cell_mass_over_event": 2370.2738025928466,
+      "combined_particles": 32,
+      "particles_below_comparison_floor": 0,
+      "birth_mass_below_comparison_floor_msun": 0.0,
+      "fraction_of_birth_mass_below_floor": 0.0,
+      "excluded_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "scope": "accepted stellar births in this interval across the whole box",
+      "initial_level": 5,
+      "comparison": "eightfold_control"
+    }
+  },
+  "l12": {
+    "continuous": {
+      "particles": 32,
+      "events": 957,
+      "event_mass_msun": 77244404.27172785,
+      "birth_mass_msun": 73922894888.04355,
+      "comparison_event_mass_msun": 617955234.1738228,
+      "minimum_half_cell_mass_over_event": 2370.2738025931044,
+      "combined_particles": 32,
+      "particles_below_comparison_floor": 0,
+      "birth_mass_below_comparison_floor_msun": 0.0,
+      "fraction_of_birth_mass_below_floor": 0.0,
+      "excluded_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "scope": "accepted stellar births in this interval across the whole box",
+      "initial_level": 5,
+      "comparison": "eightfold_control"
+    },
+    "restart": {
+      "particles": 32,
+      "events": 957,
+      "event_mass_msun": 77244404.27172785,
+      "birth_mass_msun": 73922894888.04355,
+      "comparison_event_mass_msun": 617955234.1738228,
+      "minimum_half_cell_mass_over_event": 2370.2738025928466,
+      "combined_particles": 32,
+      "particles_below_comparison_floor": 0,
+      "birth_mass_below_comparison_floor_msun": 0.0,
+      "fraction_of_birth_mass_below_floor": 0.0,
+      "excluded_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "scope": "accepted stellar births in this interval across the whole box",
+      "initial_level": 5,
+      "comparison": "eightfold_control"
+    }
+  },
+  "fallback": {
+    "continuous": {
+      "particles": 32,
+      "events": 957,
+      "event_mass_msun": 77244404.27172785,
+      "birth_mass_msun": 73922894888.04355,
+      "comparison_event_mass_msun": 617955234.1738228,
+      "minimum_half_cell_mass_over_event": 2370.2738025931044,
+      "combined_particles": 32,
+      "particles_below_comparison_floor": 0,
+      "birth_mass_below_comparison_floor_msun": 0.0,
+      "fraction_of_birth_mass_below_floor": 0.0,
+      "excluded_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "scope": "accepted stellar births in this interval across the whole box",
+      "initial_level": 5,
+      "comparison": "eightfold_control"
+    },
+    "restart": {
+      "particles": 32,
+      "events": 957,
+      "event_mass_msun": 77244404.27172785,
+      "birth_mass_msun": 73922894888.04355,
+      "comparison_event_mass_msun": 617955234.1738228,
+      "minimum_half_cell_mass_over_event": 2370.2738025928466,
+      "combined_particles": 32,
+      "particles_below_comparison_floor": 0,
+      "birth_mass_below_comparison_floor_msun": 0.0,
+      "fraction_of_birth_mass_below_floor": 0.0,
+      "excluded_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "scope": "accepted stellar births in this interval across the whole box",
+      "initial_level": 5,
+      "comparison": "eightfold_control"
+    }
+  }
+}

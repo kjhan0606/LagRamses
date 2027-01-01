@@ -1,0 +1,8 @@
+test_empty_and_output_boundary (test_g451_birth_mass.DonorTest.test_empty_and_output_boundary) ... ok
+test_inconsistent_mass (test_g451_birth_mass.DonorTest.test_inconsistent_mass) ... ok
+test_mass_weighted_and_integer_limits (test_g451_birth_mass.DonorTest.test_mass_weighted_and_integer_limits) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK

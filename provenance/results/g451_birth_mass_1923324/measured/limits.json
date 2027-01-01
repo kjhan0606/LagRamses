@@ -1,0 +1,274 @@
+{
+  "g451_l12_epoch_l_1914121": {
+    "initial_level": 12,
+    "event_msun": 459.71739956414245,
+    "required_gas_msun": 919.4347991282849,
+    "mass_floor_over_mean": 3355443.2,
+    "epochs": {
+      "39": {
+        "density_cut_cm3": 2.463759947063768,
+        "mass_floor_cm3": 41335.0328040374,
+        "limiting_density_cm3": 41335.0328040374
+      },
+      "29": {
+        "density_cut_cm3": 1.039398727667527,
+        "mass_floor_cm3": 17438.21696420328,
+        "limiting_density_cm3": 17438.21696420328
+      },
+      "24": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 10091.560743173197,
+        "limiting_density_cm3": 10091.560743173197
+      },
+      "19": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 5166.879100504675,
+        "limiting_density_cm3": 5166.879100504675
+      },
+      "14": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 2179.77712052541,
+        "limiting_density_cm3": 2179.77712052541
+      },
+      "9": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 645.8598875630844,
+        "limiting_density_cm3": 645.8598875630844
+      },
+      "7": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 330.68026243229923,
+        "limiting_density_cm3": 330.68026243229923
+      },
+      "4": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 80.73248594538555,
+        "limiting_density_cm3": 80.73248594538555
+      },
+      "3": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 41.335032804037404,
+        "limiting_density_cm3": 41.335032804037404
+      },
+      "2": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 17.43821696420328,
+        "limiting_density_cm3": 17.43821696420328
+      },
+      "1": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 5.1668791005046755,
+        "limiting_density_cm3": 5.1668791005046755
+      },
+      "0": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 0.6458598875630844,
+        "limiting_density_cm3": 1.0
+      }
+    }
+  },
+  "g451_l12_epoch_q_1914122": {
+    "initial_level": 12,
+    "event_msun": 459.71739956414245,
+    "required_gas_msun": 919.4347991282849,
+    "mass_floor_over_mean": 3355443.2,
+    "epochs": {
+      "39": {
+        "density_cut_cm3": 2.463759947063768,
+        "mass_floor_cm3": 41335.0328040374,
+        "limiting_density_cm3": 41335.0328040374
+      },
+      "29": {
+        "density_cut_cm3": 1.039398727667527,
+        "mass_floor_cm3": 17438.21696420328,
+        "limiting_density_cm3": 17438.21696420328
+      },
+      "24": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 10091.560743173197,
+        "limiting_density_cm3": 10091.560743173197
+      },
+      "19": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 5166.879100504675,
+        "limiting_density_cm3": 5166.879100504675
+      },
+      "14": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 2179.77712052541,
+        "limiting_density_cm3": 2179.77712052541
+      },
+      "9": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 645.8598875630844,
+        "limiting_density_cm3": 645.8598875630844
+      },
+      "7": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 330.68026243229923,
+        "limiting_density_cm3": 330.68026243229923
+      },
+      "4": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 80.73248594538555,
+        "limiting_density_cm3": 80.73248594538555
+      },
+      "3": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 41.335032804037404,
+        "limiting_density_cm3": 41.335032804037404
+      },
+      "2": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 17.43821696420328,
+        "limiting_density_cm3": 17.43821696420328
+      },
+      "1": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 5.1668791005046755,
+        "limiting_density_cm3": 5.1668791005046755
+      },
+      "0": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 0.6458598875630844,
+        "limiting_density_cm3": 1.0
+      }
+    }
+  },
+  "g451_first_l_1914693": {
+    "initial_level": 13,
+    "event_msun": 57.46467494551781,
+    "required_gas_msun": 114.92934989103561,
+    "mass_floor_over_mean": 419430.4,
+    "epochs": {
+      "39": {
+        "density_cut_cm3": 2.463759947063768,
+        "mass_floor_cm3": 5166.879100504675,
+        "limiting_density_cm3": 5166.879100504675
+      },
+      "29": {
+        "density_cut_cm3": 1.039398727667527,
+        "mass_floor_cm3": 2179.77712052541,
+        "limiting_density_cm3": 2179.77712052541
+      },
+      "24": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 1261.4450928966496,
+        "limiting_density_cm3": 1261.4450928966496
+      },
+      "19": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 645.8598875630844,
+        "limiting_density_cm3": 645.8598875630844
+      },
+      "14": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 272.47214006567623,
+        "limiting_density_cm3": 272.47214006567623
+      },
+      "9": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 80.73248594538555,
+        "limiting_density_cm3": 80.73248594538555
+      },
+      "7": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 41.335032804037404,
+        "limiting_density_cm3": 41.335032804037404
+      },
+      "4": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 10.091560743173194,
+        "limiting_density_cm3": 10.091560743173194
+      },
+      "3": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 5.1668791005046755,
+        "limiting_density_cm3": 5.1668791005046755
+      },
+      "2": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 2.17977712052541,
+        "limiting_density_cm3": 2.17977712052541
+      },
+      "1": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 0.6458598875630844,
+        "limiting_density_cm3": 1.0
+      },
+      "0": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 0.08073248594538555,
+        "limiting_density_cm3": 1.0
+      }
+    }
+  },
+  "g451_first_q_1914869": {
+    "initial_level": 13,
+    "event_msun": 57.46467494551781,
+    "required_gas_msun": 114.92934989103561,
+    "mass_floor_over_mean": 419430.4,
+    "epochs": {
+      "39": {
+        "density_cut_cm3": 2.463759947063768,
+        "mass_floor_cm3": 5166.879100504675,
+        "limiting_density_cm3": 5166.879100504675
+      },
+      "29": {
+        "density_cut_cm3": 1.039398727667527,
+        "mass_floor_cm3": 2179.77712052541,
+        "limiting_density_cm3": 2179.77712052541
+      },
+      "24": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 1261.4450928966496,
+        "limiting_density_cm3": 1261.4450928966496
+      },
+      "19": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 645.8598875630844,
+        "limiting_density_cm3": 645.8598875630844
+      },
+      "14": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 272.47214006567623,
+        "limiting_density_cm3": 272.47214006567623
+      },
+      "9": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 80.73248594538555,
+        "limiting_density_cm3": 80.73248594538555
+      },
+      "7": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 41.335032804037404,
+        "limiting_density_cm3": 41.335032804037404
+      },
+      "4": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 10.091560743173194,
+        "limiting_density_cm3": 10.091560743173194
+      },
+      "3": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 5.1668791005046755,
+        "limiting_density_cm3": 5.1668791005046755
+      },
+      "2": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 2.17977712052541,
+        "limiting_density_cm3": 2.17977712052541
+      },
+      "1": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 0.6458598875630844,
+        "limiting_density_cm3": 1.0
+      },
+      "0": {
+        "density_cut_cm3": 1.0,
+        "mass_floor_cm3": 0.08073248594538555,
+        "limiting_density_cm3": 1.0
+      }
+    }
+  }
+}
