@@ -1,0 +1,11 @@
+JobId=1923024
+JobName=rar-g451-fine-region
+JobState=PENDING
+Reason=Dependency
+Dependency=afterok:1913267(unfulfilled)
+TimeLimit=00:05:00
+SubmitTime=2027-01-02T03:50:30
+Partition=debug,normal,normal1,normal2
+NumCPUs=2
+MinMemoryNode=3G
+Command=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_fine_region.sbatch

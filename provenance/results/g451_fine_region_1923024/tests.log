@@ -1,0 +1,13 @@
+test_duplicate (test_g451_fine_region.FineTest.test_duplicate) ... ok
+test_missing_child (test_g451_fine_region.FineTest.test_missing_child) ... ok
+test_nested (test_g451_fine_region.FineTest.test_nested) ... ok
+test_no_extra_levels (test_g451_fine_region.FineTest.test_no_extra_levels) ... ok
+test_wrong_parent (test_g451_fine_region.FineTest.test_wrong_parent) ... ok
+test_independent_measurement_disagreement (test_g451_pair_coverage.RegionCensus.test_independent_measurement_disagreement) ... ok
+test_no_second_cell_pass (test_g451_pair_coverage.RegionCensus.test_no_second_cell_pass) ... ok
+test_wrong_region_or_eligible_count (test_g451_pair_coverage.RegionCensus.test_wrong_region_or_eligible_count) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.074s
+
+OK
