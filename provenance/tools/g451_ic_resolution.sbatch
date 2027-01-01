@@ -374,7 +374,8 @@ if [[ $mode == compare* ]]; then
         phase=${mode#compare-}
         show tools/g451_l13_q_cooling.sha256 >g451_l13_q_cooling.sha256
         show tools/g451_l13_q_birth_sync.sha256 >g451_l13_q_birth_sync.sha256
-        extras+=(g451_l13_q_cooling.sha256 g451_l13_q_birth_sync.sha256)
+        show tools/g451_lcdm_restart.sha256 >g451_lcdm_restart.sha256
+        extras+=(g451_l13_q_cooling.sha256 g451_l13_q_birth_sync.sha256 g451_lcdm_restart.sha256)
     else
         phase=epoch
     fi

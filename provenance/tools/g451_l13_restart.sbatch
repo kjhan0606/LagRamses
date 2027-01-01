@@ -611,7 +611,26 @@ print(p["parent"], p["ranks"], p["node_gib"], p["rank_gib"], format(p["scheduled
         cp "$planner/$model.nml" effective.nml
         binary=$parent/ramses_final3d
         binary_proof=()
-        if [[ $parent_marker == "G451_L13_EPOCH_VERIFIED q" ]]; then
+        if [[ $model == l ]]; then
+            # Both resolutions read GRAFIC with the capped initializer. Its
+            # HDF5 reader loses the CDM count. Use the tested restart build
+            # from the first HDF5 input onwards, including split intervals.
+            show g451_lcdm_restart.sha256 >g451_lcdm_restart.sha256
+            (cd "$base/builds"; sha256sum --strict --status -c "$out/g451_lcdm_restart.sha256")
+            initial=$base/builds/g451_capped_reader_l_1911552
+            release=$base/builds/g451_live_reader_l_1897471
+            verify "$release" G451_LIVE_BUILT_l
+            (cd "$release"; sha256sum --strict --status -c binary.sha256 parents.sha256)
+            binary=$release/source/bin/ramses_final3d
+            if [[ $parent_marker == "G451_L${level}_EPOCH_VERIFIED l" ]]; then
+                cmp "$parent/ramses_final3d" "$initial/source/bin/ramses_final3d"
+            else
+                cmp "$parent/ramses_final3d" "$binary"
+                cmp "$parent/g451_lcdm_restart.sha256" g451_lcdm_restart.sha256
+            fi
+            LC_ALL=C grep -aFq RAR_LCDM_RESTORED_DM_V1 "$binary"
+            binary_proof=(g451_lcdm_restart.sha256)
+        elif [[ $parent_marker == "G451_L13_EPOCH_VERIFIED q" ]]; then
             for variant in birth_sync cooling; do
                 case $variant in
                     birth_sync) release=$base/builds/g451_l13_q_birth_sync_1916390 ;;

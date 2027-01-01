@@ -239,8 +239,38 @@ def verify_qumond_relink(run, original, pin, records, proof, release_name, marke
     return dict(release=str(release), sha256=pins["ramses_final3d"], proof_sha256=digest(pin))
 
 
+def verify_lcdm_restart(runs, original, pin):
+    """The same initializer and the same HDF5 reader must serve both resolutions."""
+    initial, reader = "g451_capped_reader_l_1911552", "g451_live_reader_l_1897471"
+    builds = runs[0].parent.parent / "builds"
+    pins = entries(pin)
+    binary = "source/bin/ramses_final3d"
+    expected = {f"{b}/{f}" for b in (initial, reader) for f in ("artifacts.sha256", binary)}
+    if pins.keys() != expected:
+        raise ValueError("Incomplete LCDM reader provenance")
+    for name, checksum in pins.items():
+        check_recorded_file(builds / name, checksum)
+    start, restart = (pins[f"{b}/{binary}"] for b in (initial, reader))
+    if (original["mode"] != "identical" or original["sha256"] != dict(l12=start, l13=start)
+            or start == restart or (builds / reader / "COMPLETE").read_text().strip() != "G451_LIVE_BUILT_l"):
+        raise ValueError("Unexpected LCDM initializer or restart build")
+    proof = digest(pin)
+    for run in runs:
+        recorded = entries(run / "inputs.sha256")
+        if (run.parent.parent / "builds" != builds or recorded.get("ramses_final3d") != restart
+                or recorded.get("g451_lcdm_restart.sha256") != proof):
+            raise ValueError(f"Unverified LCDM restart binary or proof in {run}")
+        check_recorded_file(run / "g451_lcdm_restart.sha256", proof)
+        check_recorded_file(run / "ramses_final3d", restart)
+    return dict(mode="lcdm_common_hdf5_reader", initial=original, sha256=dict(l12=restart, l13=restart),
+                proof_sha256=proof, release=str(builds / reader))
+
+
 def verify_restart_executables(model, coarse, fine, original, *, pin=Path("g451_l13_q_cooling.sha256"),
+                               lcdm_pin=Path("g451_lcdm_restart.sha256"),
                                birth_sync_pin=Path("g451_l13_q_birth_sync.sha256"), later_low=(), later=()):
+    if model == "l":
+        return verify_lcdm_restart((coarse, fine, *later_low, *later), original, lcdm_pin)
     records = [entries(run / "inputs.sha256") for run in (coarse, fine)]
     binaries = [record["ramses_final3d"] for record in records]
     for run, binary in zip((coarse, fine), binaries, strict=True):

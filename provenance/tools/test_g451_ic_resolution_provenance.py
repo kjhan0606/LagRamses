@@ -1,5 +1,6 @@
 """Keep the G451 resolution comparison bound to verified executable provenance."""
 import hashlib
+from contextlib import chdir
 import json
 import subprocess
 from pathlib import Path
@@ -235,10 +236,28 @@ class ExecutableProvenance(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "different parent output"):
                 restart_parent(run, "l", 13)
 
+    def lcdm_builds(self, root):
+        builds = root/"builds"
+        pin = root/"g451_lcdm_restart.sha256"
+        if not pin.exists():
+            files = []
+            for name in ("g451_capped_reader_l_1911552", "g451_live_reader_l_1897471"):
+                dest = builds/name
+                (dest/"source/bin").mkdir(parents=True)
+                (dest/"artifacts.sha256").write_text(name)
+                (dest/"source/bin/ramses_final3d").write_text(name)
+                files.extend([dest/"artifacts.sha256", dest/"source/bin/ramses_final3d"])
+            (dest/"COMPLETE").write_text("G451_LIVE_BUILT_l\n")
+            self.manifest(pin, files, relative=builds)
+            (root/"runs").mkdir()
+        return pin
+
     def write_resolution_history(self, root, staged, level, labels):
+        pin = self.lcdm_builds(root)
         runs = []
         for i, (stage, aexp) in enumerate(labels, start=1):
-            run = self.write_run(root, f"g451_l{level}_{stage}_l_{level * 100 + i}", b"shared binary")
+            binary = b"g451_live_reader_l_1897471" if runs else b"g451_capped_reader_l_1911552"
+            run = self.write_run(root/"runs", f"g451_l{level}_{stage}_l_{level * 100 + i}", binary)
             for refinement in range(8, level + 1):
                 ic = run / f"ic{refinement}"
                 if i == 1 and refinement == 12 and level == 12:
@@ -269,11 +288,14 @@ class ExecutableProvenance(unittest.TestCase):
                 record = staged.parent / "artifacts.sha256"
             with (run / "inputs.sha256").open("a") as handle:
                 handle.write(f"{digest(record)}  {record}\n")
+                if runs:
+                    (run/pin.name).write_bytes(pin.read_bytes())
+                    handle.write(f"{digest(pin)}  {pin.name}\n")
             runs.append(run)
         return runs
 
     def test_z49_resolves_distinct_native_output_numbers(self):
-        with TemporaryDirectory() as folder:
+        with TemporaryDirectory() as folder, chdir(folder):
             root = Path(folder)
             staged = root / "initial" / "l"
             staged.mkdir(parents=True)
@@ -297,7 +319,7 @@ class ExecutableProvenance(unittest.TestCase):
                 comparison_inputs("l", low[-1], high[-1], staged, "z49")
 
     def test_z39_requires_the_transport_switch_on_both_resolution_paths(self):
-        with TemporaryDirectory() as folder:
+        with TemporaryDirectory() as folder, chdir(folder):
             root = Path(folder)
             staged = root / "initial" / "l"
             staged.mkdir(parents=True)
@@ -320,6 +342,36 @@ class ExecutableProvenance(unittest.TestCase):
             policy_path.write_text(json.dumps(wrong_policy))
             with self.assertRaisesRegex(ValueError, "Unexpected z39 hydro transport"):
                 comparison_inputs("l", low[-1], high[-1], staged, "z39")
+
+    def test_both_lcdm_resolutions_need_the_recorded_reader_after_initialization(self):
+        with TemporaryDirectory() as folder:
+            runs = Path(folder)/"runs"
+            pin = self.lcdm_builds(Path(folder))
+            files = [Path(folder)/"builds"/s.split()[1] for s in pin.read_text().splitlines()]
+            first = [self.write_run(runs, k, files[1].read_bytes()) for k in ("l12","l13")]
+            initial = verify_executables("l", *first)
+            def arm(name):
+                run = self.write_run(runs, name, files[3].read_bytes())
+                (run/pin.name).write_bytes(pin.read_bytes())
+                self.manifest(run/"inputs.sha256", [run/"ramses_final3d",run/pin.name], relative=run)
+                return run
+            low, high, later = map(arm, ("low", "high", "later"))
+            def check():
+                return verify_restart_executables("l", low, high, initial, lcdm_pin=pin, later=(later,))
+            self.assertEqual(check()["mode"], "lcdm_common_hdf5_reader")
+            (later/pin.name).write_text("wrong pin")
+            with self.assertRaisesRegex(ValueError, "differs from the build record"):
+                check()
+            (later/pin.name).write_bytes(pin.read_bytes())
+            for run in (low, high, later):
+                for binary in (files[1].read_bytes(), b"unknown"):
+                    (run/"ramses_final3d").write_bytes(binary)
+                    self.manifest(run/"inputs.sha256", [run/"ramses_final3d",run/pin.name], relative=run)
+                    with self.assertRaisesRegex(ValueError, "Unverified LCDM"):
+                        check()
+                (run/"ramses_final3d").write_bytes(files[3].read_bytes())
+                self.manifest(run/"inputs.sha256", [run/"ramses_final3d",run/pin.name], relative=run)
+            self.assertEqual(check()["proof_sha256"], digest(pin))
 
     def test_z71_cooling_relink_must_match_the_verified_pair_of_binaries(self):
         self.check_qumond_relink("cooling", 1915893, "pin")
