@@ -1,4 +1,5 @@
 import json
+import shutil
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -6,7 +7,7 @@ import unittest
 import h5py
 import numpy as np
 
-from g451_field_growth import checkpoint, history, Moments
+from g451_field_growth import checkpoint, field_pair, history, Moments
 
 
 def log():
@@ -59,6 +60,7 @@ class FieldHistory(unittest.TestCase):
             out.mkdir()
             path = out/'data_00005.h5'
             (out/'info_00005.txt').write_text('boxlen = 1\nunit_l=100\nunit_t=1\naexp=.025\nnstep_coarse=4\n')
+            paths = {}
             for model in 'lq':
                 s=dict(model=model,step=4,aexp=.025,leaves=15,tagged_leaves=8,tagged_mass_box=.25,
                        active_stars=0,cumulative_births=0,sinks=0)
@@ -78,10 +80,17 @@ class FieldHistory(unittest.TestCase):
                 r=checkpoint(path,model,.025,first_level=1)
                 self.assertAlmostEqual(r['volume']['rms_m_s2'],np.sqrt(1/8))
                 self.assertAlmostEqual(r['tracer']['rms_about_mean_m_s2'],1.)
+                copy = out.parent/model
+                shutil.copytree(out,copy/out.name)
+                shutil.copy(out.parent/'summary.json',copy)
+                paths[model] = copy/out.name/path.name
                 with h5py.File(path,'r+') as f:
                     f['amr/level_1/son_flag'][0]=0
                 with self.assertRaisesRegex(ValueError,'incomplete mesh'):
                     checkpoint(path,model,.025,first_level=1)
+            parallel = field_pair(paths,.025,first_level=1)
+            for model in 'lq':
+                self.assertEqual(parallel[model],checkpoint(paths[model],model,.025,first_level=1))
 
 
 if __name__ == '__main__':

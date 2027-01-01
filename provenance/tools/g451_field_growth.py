@@ -1,5 +1,7 @@
 """Separate physical-time increments of a box norm from same-time mesh changes in G451."""
+from concurrent.futures import ProcessPoolExecutor
 import hashlib
+import multiprocessing
 import json
 from pathlib import Path
 import sys
@@ -191,16 +193,25 @@ def checkpoint(path, model, a, *, first_level=8):
                 negative_mass_fraction=clipped/tracer_sum, volume=volume.stats(unit), tracer=tagged.stats(unit))
 
 
+def field_pair(paths, a, *, first_level=8):
+    # A separate process per input prevents the global h5py lock from
+    # serializing two otherwise independent AMR streams.
+    with ProcessPoolExecutor(max_workers=2, mp_context=multiprocessing.get_context("spawn")) as pool:
+        jobs = {m: pool.submit(checkpoint,paths[m],m,a,first_level=first_level) for m in "lq"}
+        rows = {m: job.result() for m,job in jobs.items()}
+    np.testing.assert_allclose(rows['l']['unit_m_s2'],rows['q']['unit_m_s2'],rtol=1e-6,atol=0)
+    return rows
+
+
 def study(runs):
     history_rows = epochs(runs)
     matched = {}
     for stage,number,l,q,a in EPOCHS:
-        rows = matched[stage] = {}
+        paths = {}
         for model, job in zip('lq',(l,q),strict=True):
             name = f'g451_{stage}_{model}_{job}'
-            path = runs/name/f'output_{number:05d}/data_{number:05d}.h5'
-            rows[model] = checkpoint(path,model,a)
-        np.testing.assert_allclose(rows['l']['unit_m_s2'],rows['q']['unit_m_s2'],rtol=1e-6,atol=0)
+            paths[model] = runs/name/f'output_{number:05d}/data_{number:05d}.h5'
+        matched[stage] = field_pair(paths, a)
     stored = matched['z39']['q']['volume']['rms_m_s2']
     before, after = history_rows
     check(matched['z39']['q']['leaves']==before['final_leaves'], 'log and saved mesh disagree')

@@ -2,7 +2,7 @@
 #SBATCH --job-name=rar-g451-field-growth
 #SBATCH --partition=normal,normal1,normal2
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=1
+#SBATCH --cpus-per-task=2
 #SBATCH --mem=3G
 #SBATCH --time=00:20:00
 #SBATCH --nice=100
@@ -16,7 +16,7 @@ unset PYTHONPATH PYTHONHOME PYTHONOPTIMIZE LD_LIBRARY_PATH
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
-[[ $# == 1 && $1 =~ ^[a-f0-9]{40}$ && $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 1 ]]
+[[ $# == 1 && $1 =~ ^[a-f0-9]{40}$ && $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 2 ]]
 rev=$1
 show(){ git -C "$repo" show "$rev:$1"; }
 grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
@@ -51,14 +51,19 @@ for job in 1890162 1923299;do
     read -r stage l q <"$pair/snapshots.txt"
     grep -Fxq "G451_PAIR_VERIFIED $stage" "$pair/COMPLETE"
     cmp "$pair/snapshots.txt" <(show "provenance/results/g451_pair_update_$job/snapshots.txt")
+    workers=()
     for path in "$l" "$q";do
         run=$(dirname "$(dirname "$path")")
         info=${path/data_/info_}
         info=${info%.h5}.txt
         grep -Fx "$(sha256sum "$info")" "$pair/sources.sha256" >>parents.sha256
         grep -Fx "$(sha256sum "$run/summary.json")" "$pair/sources.sha256" >>parents.sha256
-        (cd "$run"; sha256sum --strict --status -c checkpoint.sha256)
+        (cd "$run"; sha256sum --strict --status -c checkpoint.sha256) &
+        workers+=("$!")
     done
+    rc=0
+    for pid in "${workers[@]}";do wait "$pid" || rc=1;done
+    [[ $rc == 0 ]]
 done
 sha256sum --strict --status -c parents.sha256
 "$py" -sB g451_field_growth.py "$runs" >report.json
