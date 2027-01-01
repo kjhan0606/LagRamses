@@ -1,0 +1,121 @@
+{
+  "plan": {
+    "id": "1917396",
+    "arguments": [
+      "--parsable",
+      "--no-requeue",
+      "--kill-on-invalid-dep=yes",
+      "--partition=normal",
+      "--ntasks=1",
+      "--cpus-per-task=1",
+      "--job-name=rar-g451-l13-z71-plan",
+      "--dependency=afterok:1915476:1915477",
+      "--mem=4G",
+      "--time=00:20:00",
+      "--chdir=/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_momentum_7f9c6j31",
+      "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_momentum_7f9c6j31/planner.sbatch",
+      "376af0381073a07b38da6a467d8c59c11ef0daed",
+      "plan",
+      "1914681",
+      "1915476",
+      "1915477"
+    ]
+  },
+  "z71": {
+    "id": "1917398",
+    "arguments": [
+      "--parsable",
+      "--no-requeue",
+      "--kill-on-invalid-dep=yes",
+      "--ntasks=1",
+      "--cpus-per-task=1",
+      "--mem=2G",
+      "--time=00:10:00",
+      "--partition=normal",
+      "--chdir=/gpfs/kjhan/RAR_QUMOND/analysis/g451_z49_resolution_921e5850f6b6",
+      "--dependency=afterok:1915742:1917396",
+      "--job-name=rar-g451-ic-resolution-z71-register",
+      "/gpfs/kjhan/RAR_QUMOND/analysis/g451_z49_resolution_921e5850f6b6/job.sbatch",
+      "921e5850f6b625e27511d05729ed3aa0c4a18133",
+      "register-z71",
+      "1914681",
+      "1915742",
+      "1917396"
+    ]
+  },
+  "z49": {
+    "id": "1917400",
+    "arguments": [
+      "--parsable",
+      "--no-requeue",
+      "--kill-on-invalid-dep=yes",
+      "--ntasks=1",
+      "--cpus-per-task=1",
+      "--mem=2G",
+      "--time=00:10:00",
+      "--partition=normal,normal1,normal2",
+      "--nice=100",
+      "--chdir=/gpfs/kjhan/RAR_QUMOND/analysis/g451_z49_resolution_921e5850f6b6",
+      "--dependency=afterok:1916557:1917396",
+      "--job-name=rar-g451-ic-resolution-z49-register",
+      "/gpfs/kjhan/RAR_QUMOND/analysis/g451_z49_resolution_921e5850f6b6/job.sbatch",
+      "921e5850f6b625e27511d05729ed3aa0c4a18133",
+      "register-z49",
+      "1914681",
+      "l12-registration",
+      "1916557",
+      "l13-z71",
+      "1917396"
+    ]
+  },
+  "z39": {
+    "id": "1917402",
+    "arguments": [
+      "--parsable",
+      "--no-requeue",
+      "--kill-on-invalid-dep=yes",
+      "--ntasks=1",
+      "--cpus-per-task=1",
+      "--mem=2G",
+      "--time=00:10:00",
+      "--partition=normal,normal1,normal2",
+      "--nice=100",
+      "--chdir=/gpfs/kjhan/RAR_QUMOND/analysis/g451_z39_resolution_91f89ffc552f",
+      "--dependency=afterok:1916930:1917396",
+      "--job-name=rar-g451-ic-resolution-z39-register",
+      "/gpfs/kjhan/RAR_QUMOND/analysis/g451_z39_resolution_91f89ffc552f/job.sbatch",
+      "91f89ffc552f42b22e4ecb83867d7716bf860b8a",
+      "register-z39",
+      "1914681",
+      "l12-z39-registration",
+      "1916930",
+      "l13-z71",
+      "1917396"
+    ]
+  },
+  "z29": {
+    "id": "1917404",
+    "arguments": [
+      "--parsable",
+      "--kill-on-invalid-dep=yes",
+      "--no-requeue",
+      "--dependency=afterok:1916930:1917396",
+      "--job-name=rar-g451-ic-resolution-z29-register",
+      "--partition=normal,normal1,normal2",
+      "--ntasks=1",
+      "--cpus-per-task=1",
+      "--mem=2G",
+      "--time=00:10:00",
+      "--nice=100",
+      "--chdir=/gpfs/kjhan/RAR_QUMOND/analysis/g451_z29_resolution_submit_376af0381073",
+      "/gpfs/kjhan/RAR_QUMOND/analysis/g451_z29_resolution_submit_376af0381073/job.sbatch",
+      "376af0381073a07b38da6a467d8c59c11ef0daed",
+      "register-z29",
+      "1914681",
+      "l12-z39-registration",
+      "1916930",
+      "l13-z71",
+      "1917396"
+    ]
+  }
+}
