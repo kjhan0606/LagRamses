@@ -43,8 +43,9 @@ def compare(root):
                 avoided_whole_box_reductions_per_arm=reuse, coarse_step_seconds=ticks)
 
 
-def compare_native_snapshots(files):
-    """Require exact attribute and numerical dataset agreement within the same layout."""
+def compare_native_snapshots(files, *, relative_roundoff=0.):
+    """Compare native fields in the same layout, with exact metadata and identities."""
+    worst = 0.
     n_data = 0
     n_groups = 0
     with h5py.File(files[0], "r") as left, h5py.File(files[1], "r") as right:
@@ -62,7 +63,15 @@ def compare_native_snapshots(files):
             if isinstance(a, h5py.Dataset):
                 if a.dtype != b.dtype or a.shape != b.shape:
                     raise ValueError(f"HDF5 dtype or shape differs at {path}")
-                np.testing.assert_array_equal(a[()], b[()], err_msg=path)
+                left_values, right_values = a[()], b[()]
+                if relative_roundoff and a.size and np.issubdtype(a.dtype, np.floating):
+                    scale = max(np.max(abs(left_values)), np.max(abs(right_values)), np.finfo(float).tiny)
+                    relative = float(np.max(abs(left_values - right_values)) / scale)
+                    if not np.isfinite(relative) or relative > relative_roundoff:
+                        raise ValueError(f"Native dataset {path} differs by {relative:g}")
+                    worst = max(worst, relative)
+                else:
+                    np.testing.assert_array_equal(left_values, right_values, err_msg=path)
                 n_data += 1
             else:
                 n_groups += 1
@@ -71,8 +80,11 @@ def compare_native_snapshots(files):
         sinks = int(left["sinks"].attrs["nsink"].item())
         step = int(header["nstep_coarse"].item())
         aexp = float(header["aexp"].item())
-    return dict(step=step, aexp=aexp, stars=stars, sinks=sinks, datasets=n_data, groups=n_groups,
-                snapshot_file_bytes=[f.stat().st_size for f in files])
+    result = dict(step=step, aexp=aexp, stars=stars, sinks=sinks, datasets=n_data, groups=n_groups,
+                  snapshot_file_bytes=[f.stat().st_size for f in files])
+    if relative_roundoff:
+        result["max_relative_field_difference"] = worst
+    return result
 
 
 if __name__ == '__main__':
