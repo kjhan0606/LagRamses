@@ -1,0 +1,218 @@
+{
+  "19": [
+    {
+      "before": "compare_stellar_frame_curves",
+      "after": "compare_stellar_frame_curves",
+      "dependent_models": [],
+      "support_kpc": [
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "fine_count_bound": 1000000,
+      "stars": {
+        "l": 9,
+        "q": 9
+      }
+    },
+    {
+      "before": "compare_stellar_frame_curves",
+      "after": "continue_hydro",
+      "dependent_models": [
+        "q"
+      ],
+      "support_kpc": [
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "fine_count_bound": 1000000,
+      "stars": {
+        "l": 9,
+        "q": 2
+      }
+    },
+    {
+      "before": "compare_stellar_frame_curves",
+      "after": "continue_hydro",
+      "dependent_models": [
+        "l"
+      ],
+      "support_kpc": [
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "fine_count_bound": 1000000,
+      "stars": {
+        "l": 9,
+        "q": 9
+      }
+    }
+  ],
+  "14": [
+    {
+      "before": "compare_stellar_frame_curves",
+      "after": "compare_stellar_frame_curves",
+      "dependent_models": [],
+      "support_kpc": [
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "fine_count_bound": 1000000,
+      "stars": {
+        "l": 9,
+        "q": 9
+      }
+    },
+    {
+      "before": "compare_stellar_frame_curves",
+      "after": "continue_hydro",
+      "dependent_models": [
+        "q"
+      ],
+      "support_kpc": [
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "fine_count_bound": 1000000,
+      "stars": {
+        "l": 9,
+        "q": 2
+      }
+    },
+    {
+      "before": "compare_stellar_frame_curves",
+      "after": "continue_hydro",
+      "dependent_models": [
+        "l"
+      ],
+      "support_kpc": [
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "fine_count_bound": 1000000,
+      "stars": {
+        "l": 9,
+        "q": 9
+      }
+    }
+  ],
+  "9": [
+    {
+      "before": "compare_stellar_frame_curves",
+      "after": "compare_stellar_frame_curves",
+      "dependent_models": [],
+      "support_kpc": [
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "fine_count_bound": 1000000,
+      "stars": {
+        "l": 9,
+        "q": 9
+      }
+    },
+    {
+      "before": "compare_stellar_frame_curves",
+      "after": "continue_hydro",
+      "dependent_models": [
+        "q"
+      ],
+      "support_kpc": [
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "fine_count_bound": 1000000,
+      "stars": {
+        "l": 9,
+        "q": 2
+      }
+    },
+    {
+      "before": "compare_stellar_frame_curves",
+      "after": "continue_hydro",
+      "dependent_models": [
+        "l"
+      ],
+      "support_kpc": [
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "fine_count_bound": 1000000,
+      "stars": {
+        "l": 9,
+        "q": 9
+      }
+    }
+  ],
+  "7": [
+    {
+      "before": "compare_stellar_frame_curves",
+      "after": "compare_stellar_frame_curves",
+      "dependent_models": [],
+      "support_kpc": [
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "fine_count_bound": 1000000,
+      "stars": {
+        "l": 9,
+        "q": 9
+      }
+    },
+    {
+      "before": "compare_stellar_frame_curves",
+      "after": "continue_hydro",
+      "dependent_models": [
+        "q"
+      ],
+      "support_kpc": [
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "fine_count_bound": 1000000,
+      "stars": {
+        "l": 9,
+        "q": 2
+      }
+    },
+    {
+      "before": "compare_stellar_frame_curves",
+      "after": "continue_hydro",
+      "dependent_models": [
+        "l"
+      ],
+      "support_kpc": [
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "fine_count_bound": 1000000,
+      "stars": {
+        "l": 9,
+        "q": 9
+      }
+    }
+  ]
+}

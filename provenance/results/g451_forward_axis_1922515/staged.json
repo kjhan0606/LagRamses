@@ -1,0 +1,205 @@
+{
+  "same_rank_z39_mode": "--same-z39",
+  "staged_after_z39": true,
+  "verified_qumond_reuse": true,
+  "llf_recovery_template": true,
+  "hydro_launched": false,
+  "rotation_review_examples": {
+    "19": {
+      "stage": "z19",
+      "paired_analysis": "282",
+      "rar_analysis": "283",
+      "resolution_analysis": "284",
+      "common_radii_proper_kpc": [
+        1.0,
+        2.0
+      ],
+      "candidate_intervals_proper_kpc": [
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "lcdm_resolution": {
+        "count_bounds": [
+          1000000,
+          1100000
+        ],
+        "target": 1000000,
+        "meets_target": true
+      },
+      "decision": "compare_stellar_frame_curves",
+      "candidate_intervals_by_model_proper_kpc": {
+        "l": [
+          [
+            1.0,
+            2.0
+          ]
+        ],
+        "q": [
+          [
+            1.0,
+            2.0
+          ]
+        ]
+      },
+      "single_star_dependent_models": []
+    },
+    "14": {
+      "stage": "z14",
+      "paired_analysis": "282",
+      "rar_analysis": "283",
+      "resolution_analysis": "284",
+      "common_radii_proper_kpc": [
+        1.0,
+        2.0
+      ],
+      "candidate_intervals_proper_kpc": [
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "lcdm_resolution": {
+        "count_bounds": [
+          1000000,
+          1100000
+        ],
+        "target": 1000000,
+        "meets_target": true
+      },
+      "decision": "compare_stellar_frame_curves",
+      "candidate_intervals_by_model_proper_kpc": {
+        "l": [
+          [
+            1.0,
+            2.0
+          ]
+        ],
+        "q": [
+          [
+            1.0,
+            2.0
+          ]
+        ]
+      },
+      "single_star_dependent_models": []
+    },
+    "9": {
+      "stage": "z9",
+      "paired_analysis": "282",
+      "rar_analysis": "283",
+      "resolution_analysis": "284",
+      "common_radii_proper_kpc": [
+        1.0,
+        2.0
+      ],
+      "candidate_intervals_proper_kpc": [
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "lcdm_resolution": {
+        "count_bounds": [
+          1000000,
+          1100000
+        ],
+        "target": 1000000,
+        "meets_target": true
+      },
+      "decision": "compare_stellar_frame_curves",
+      "candidate_intervals_by_model_proper_kpc": {
+        "l": [
+          [
+            1.0,
+            2.0
+          ]
+        ],
+        "q": [
+          [
+            1.0,
+            2.0
+          ]
+        ]
+      },
+      "single_star_dependent_models": []
+    },
+    "7": {
+      "stage": "z7",
+      "paired_analysis": "282",
+      "rar_analysis": "283",
+      "resolution_analysis": "284",
+      "common_radii_proper_kpc": [
+        1.0,
+        2.0
+      ],
+      "candidate_intervals_proper_kpc": [
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "lcdm_resolution": {
+        "count_bounds": [
+          1000000,
+          1100000
+        ],
+        "target": 1000000,
+        "meets_target": true
+      },
+      "decision": "compare_stellar_frame_curves",
+      "candidate_intervals_by_model_proper_kpc": {
+        "l": [
+          [
+            1.0,
+            2.0
+          ]
+        ],
+        "q": [
+          [
+            1.0,
+            2.0
+          ]
+        ]
+      },
+      "single_star_dependent_models": []
+    }
+  },
+  "source_revision": "cb264915af2937873ea8c55a700038c8a195e8d7",
+  "checked_files": {
+    "tests/check_grafic_zoom_reader.py": "68320ca0694fa886bb0561ffadf29f76f803e89aeebaf18cdf549388fbb83c4e",
+    "tests/check_qumond_cosmo_step.py": "6735d753f4df8fa0326df73ed82af345d690755b60557fb314b237c1950f6f20",
+    "provenance/tools/g451_birth_conditions.py": "25b6bf3172744a4af7813c35936666916037e19035e04e5e6757dcbdd9405cc2",
+    "provenance/tools/g451_budget.py": "458c5e53452d42321b0e902c349f82d86770845ea380072009d1bea6ba2cc289",
+    "provenance/tools/g451_forward.py": "a7de976187d25fc9b9efd3172d4b4d335085477a76abc9b0e281c620f1894e06",
+    "provenance/tools/g451_forward.sbatch": "87da2b29ca52f54878eb846472eab96bf7432298851ae6c66a27195c1cc44708",
+    "provenance/tools/g451_l13_history.py": "1f0bc48f659b661a2de820faeee790bb1abb42fcac03046e0ca17753885b4a54",
+    "provenance/tools/g451_live_header.py": "d50dadd95ac29586e5856ef55ff29d219ec006c6d508adca49da5ecac2e80970",
+    "provenance/tools/g451_next.py": "90f18742a054e12fb2aa2ab236036e2527e893afc5787f9ddc9e431728d302e1",
+    "provenance/tools/g451_pair_update.sbatch": "542fbe97e3d6ea55127f41d159af7efca656acd5e605589e3dcb6ab52757a16a",
+    "provenance/tools/g451_population.py": "9e2c9e103f79356b823895b464719a69f7fae2b93afb9b62a18bf94e69ac8378",
+    "provenance/tools/g451_rank_epoch.py": "c29c3f4e384d5de733f3705940d4a1549f0a82770e515f44f1b25d6579cc63c1",
+    "provenance/tools/g451_ranked.py": "86e57c7646e6fd2a19b32c19a079e0da32a04c8e75f950340e17c5c173f17635",
+    "provenance/tools/g451_rar_epoch.sbatch": "ce41ce8a022ea5c8a211fea2db11b496c49748afd084d1878c57f0818c746f48",
+    "provenance/tools/g451_remap_restart.py": "e755bd92e4db109f9dba5cedecb672be56af21bd037485e1527f8e9412fe71a3",
+    "provenance/tools/g451_resolution.sbatch": "2b61629d12bc55721be34a0da7fc67081a77388041a5b4c9fa633273f192a5de",
+    "provenance/tools/g451_resources.py": "d281cf6aedb6c144d9295a57a098abf39a9c311a1f30a7b2ad0a1b1f22be1210",
+    "provenance/tools/g451_resume.sbatch": "31bef16b4296a97e4af21a0e34a2612a3d1900f6d50091cc7c5691df2238c375",
+    "provenance/tools/g451_rotation_extent.py": "d719ba6e3b28290a5b9eefc9d692006fede0cfba827f0128f555c33893f3a3ad",
+    "provenance/tools/g451_same.py": "86ba9ebcbfb3638294e669cc15071de79ededa482754e5d7b43269193311cb79",
+    "provenance/tools/g451_window.py": "fa5a739f69bc491af1ee48024c1b8d81387759b9c3fc54fa6c3448910dae1c21",
+    "provenance/tools/g451_writer.py": "e6badd014f21e20d09a8e8b68d955ccead3843dc6aca2e49303e43351c79d7cb",
+    "provenance/tools/g451_z24.py": "2f293d9585ab0412eb486035f5af5c16754abd281d82ad36d51f5f5882bf768f",
+    "provenance/tools/g451_z39_q64.py": "338708d956b36b3a64064a9f7e4bfb53d718c1e7de91b50ff81e4a9f2b5e7203",
+    "provenance/tools/peak_qpp_p3_epoch.py": "78cdb20c624f3c8da24ecf03f979d2648e7a8ec5865586222b9a45e316c20803",
+    "provenance/tools/ramses_snapshot_units.py": "144590acac493cd426fd3ab8f92714a39c6e170153cca0cf570f1345a79f4adc",
+    "provenance/tools/test_g451_forward.py": "b46ea4721d213d5064ccba4496368842d9f89df8b9e7745fbc4e638e2845b734",
+    "provenance/tools/test_g451_rank_epoch.py": "7e7f4600ee089049423fa3d2f23ade882aa3b420ead6603c71f4a6e57c81f25b",
+    "provenance/tools/zoom_checkpoint_outlook.py": "996b7be69e27adad0a9bfb0b100424365eda60fe5785443b9cdc8552939207ed",
+    "provenance/tools/zoom_epoch.py": "f51b19fccf0e270ec1717782d817fc3f876c7d27e9ab32c01b77296367f1a74a",
+    "provenance/tools/zoom_hydro_runtime.sh": "141de52797318a506881ed8ff755f5c1b97d3d15814b6ca6a18c95ea968ca334",
+    "provenance/tools/zoom_rank_replay.py": "f47774907701c2188908c124dea227f5c632f26e148b7ecd8b9af16f7be132e2",
+    "provenance/tools/zoom_resume.py": "5df455edc100b9b34349475042e77d2b2c72ed92a69b40d9ee8490d8f628f19a"
+  }
+}
