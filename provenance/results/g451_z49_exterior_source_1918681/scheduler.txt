@@ -1,0 +1,1 @@
+JobId=1918681 JobName=rar-g451-z49-exterior-source Partition=debug,normal,normal1,normal2 TimeLimit=00:30:00 ReqTRES=cpu=2,mem=32G,node=1,billing=2 NumTasks=1 CPUs/Task=2 Nice=100

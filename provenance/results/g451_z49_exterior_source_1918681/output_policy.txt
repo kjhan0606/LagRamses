@@ -1,0 +1,1 @@
+Read-only force analysis. Zero simulation snapshots and zero backups.
