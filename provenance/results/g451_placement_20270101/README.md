@@ -32,3 +32,30 @@ writer. The [before and after records](queue-and-placement.txt) show
 the new order and the production jobs' dependants. The production
 writers 1915476 and 1915477 supply the first common report and the
 paired restart planner.
+
+## Trial of shorter windows and normal1
+
+At 17:40 KST on 1 January, Grammar returned the same start estimate
+within each layout for the 5, 12, and 28 hour ΛCDM requests. The
+5, 14, and 36 hour QUMOND requests likewise gave the same estimate
+within each layout. Each probe kept the model's rank count and
+memory allowance per rank. Dividing the integrations would add a
+restart and a checkpoint in each branch without an earlier start in
+the probes.
+
+The next test-only requests used the original memory and task
+placement on one partition at a time. The listed dates are Slurm
+probe estimates in KST.
+
+| Partition | ΛCDM estimate | QUMOND estimate |
+| --- | --- | --- |
+| normal1 | 1 Jan 23:31:54 | 1 Jan 23:30:54 |
+| normal2 | 3 Jan 10:18:48 | 3 Jan 10:15:48 |
+
+We moved the two pending job IDs to normal1 at 17:42:14. Scheduler
+evaluations at 17:42:35, 17:43:36, and 17:44:35 left both starts
+unknown. At 17:44:49 we restored access to normal, normal1, and
+normal2. Both jobs kept the same ranks, memory, time limits, and
+eligibility timestamp of 06:29:17. We verified the dependencies of
+the paired report 1915482, the continuation 1919164, and the timing
+jobs 1916034 and 1916036.
