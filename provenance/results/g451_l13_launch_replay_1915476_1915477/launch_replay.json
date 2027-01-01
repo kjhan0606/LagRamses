@@ -1,0 +1,89 @@
+{
+  "group": 451,
+  "stage": "L13_first_common_output",
+  "verified_at": "2027-01-01T17:33:44+09:00",
+  "launcher_revision": "a63db537d01b8a34450e370d731aa6471057fd55",
+  "launcher_sha256": "3287d935bd6f95fa8d4d8f2ed2469659f52b015908239037be9ffd74a022f223",
+  "runtime_sha256": "141de52797318a506881ed8ff755f5c1b97d3d15814b6ca6a18c95ea968ca334",
+  "source_checksums": {
+    "zoom_epoch.py": "91bd7b42f2eb64b30faa22b5f257165b6521fb48b0a66cd2096501fc9e03734d",
+    "peak_qpp_p3_epoch.py": "78cdb20c624f3c8da24ecf03f979d2648e7a8ec5865586222b9a45e316c20803",
+    "check.py": "ae498c393ac1007f66abcd21b857ac1843d46b5306d00d22f56d752e4012e9db",
+    "lcdm_g434_trace_density.py": "28566b1c5be87f0e0a9ab99e09d5f12424caf32296fa0ea163292a0580cc8892",
+    "check_qumond_cosmo_step.py": "6735d753f4df8fa0326df73ed82af345d690755b60557fb314b237c1950f6f20",
+    "check_grafic_zoom_reader.py": "68320ca0694fa886bb0561ffadf29f76f803e89aeebaf18cdf549388fbb83c4e"
+  },
+  "common_aexp": 0.011699877790578905,
+  "common_redshift": 84.47097823579236,
+  "expected_bytes_total": 151149887681,
+  "reserve_bytes": 310889709954,
+  "free_bytes": 42367721668608,
+  "models": {
+    "l": {
+      "writer": "1915476",
+      "recorded_slurm_state": "PENDING",
+      "first_step": "1914693",
+      "reference_job": "1801900",
+      "reference_checkpoint_manifest_sha256": "d9d2cba3e68d2b1639be651c7a0c5b8d7daf1c3b64c5a24bf2c0833ca5439f84",
+      "staged_deck_sha256": "7d82df767a605c62a745d2a067ac69beb90e3253682025e71ec9543a9ee5e83b",
+      "effective_preview_sha256": "300d32e44bddc878e5fc55d3b1db4727cbfd5d55acabcef461661248352d508a",
+      "executable_sha256": "969036f817f05fcab4a4955650536abaa83a9c3dec3da7cc575aafdbbedc81a9",
+      "memory_check": {
+        "predicted_mesh_leaves": 275124942,
+        "reference_leaves": 51043042,
+        "reference_peak_gib": 51.0,
+        "expected_peak_gib": 639.5595800799257,
+        "requested_gib": 800.0,
+        "minimum_gib_with_headroom": 799.4494750999071,
+        "reference_job": 1801736,
+        "fixed_capacity_allowance_gib": 364.66663694381714
+      },
+      "policy": {
+        "model": "l",
+        "matched_aexp": 0.011699877790578905,
+        "scheduled_aout": 0.011699877790578905,
+        "periodic_steps": 1000000000,
+        "expected_dumps": 1,
+        "expected_backups": 0,
+        "estimated_bytes": 91847401565,
+        "reference_bytes": 17040151800,
+        "free_bytes": 42367721668608,
+        "planned_live_namelist": "/gpfs/kjhan/RAR_QUMOND/runs/g451_l13_epoch_l_1915476/effective.nml"
+      },
+      "effective_preview_file": "l.preview.nml"
+    },
+    "q": {
+      "writer": "1915477",
+      "recorded_slurm_state": "PENDING",
+      "first_step": "1914869",
+      "reference_job": "1801899",
+      "reference_checkpoint_manifest_sha256": "80221737c130efe788a2741f983bd89fdb56235f20d5348d560f7366b48283cd",
+      "staged_deck_sha256": "4ea745c29ccaf16638b22ecd3776731032a3105d7d49bc93ab0c1a588af3ba0f",
+      "effective_preview_sha256": "4aeea09ecb5d18f3e4efafb171665299c478f895bc2299565e0b4e081fe169be",
+      "executable_sha256": "cbab46d6fd796002e910f3bc51b9ad4d3f99a2f8c8d8d54c3adcb41263254bbd",
+      "memory_check": {
+        "predicted_mesh_leaves": 275124942,
+        "reference_leaves": 48444026,
+        "reference_peak_gib": 153.0,
+        "expected_peak_gib": 1133.637693299724,
+        "requested_gib": 1536.0,
+        "minimum_gib_with_headroom": 1417.0471166246552,
+        "reference_job": 1801737,
+        "fixed_capacity_allowance_gib": 264.7149467468262
+      },
+      "policy": {
+        "model": "q",
+        "matched_aexp": 0.011699877790578905,
+        "scheduled_aout": 0.011699877790578905,
+        "periodic_steps": 1000000000,
+        "expected_dumps": 1,
+        "expected_backups": 0,
+        "estimated_bytes": 59302486116,
+        "reference_bytes": 10839950448,
+        "free_bytes": 42367721668608,
+        "planned_live_namelist": "/gpfs/kjhan/RAR_QUMOND/runs/g451_l13_epoch_q_1915477/effective.nml"
+      },
+      "effective_preview_file": "q.preview.nml"
+    }
+  }
+}
