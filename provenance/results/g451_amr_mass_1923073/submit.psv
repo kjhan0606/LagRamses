@@ -1,0 +1,1 @@
+1923073|rar-g451-amr-mass|PENDING|2|8G|00:15:00|sbatch --parsable --dependency=afterok:1923024 --kill-on-invalid-dep=yes provenance/tools/g451_amr_mass.sbatch adbaa7d1c769f1bfd237caaa87da7dd4ea961cdd

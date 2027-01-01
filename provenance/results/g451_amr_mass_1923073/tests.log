@@ -1,0 +1,21 @@
+test_no_support_for_control (test_g451_amr_mass.Matched.test_no_support_for_control) ... ok
+test_weighted_control (test_g451_amr_mass.Matched.test_weighted_control) ... ok
+test_child_moved (test_g451_amr_mass.Mesh.test_child_moved) ... ok
+test_cic (test_g451_amr_mass.Mesh.test_cic) ... PASS direct CIC weights, periodic seam and incomplete oct coverage
+ok
+test_nested_conservation_and_tracer (test_g451_amr_mass.Mesh.test_nested_conservation_and_tracer) ... ok
+test_no_child (test_g451_amr_mass.Mesh.test_no_child) ... ok
+test_cross_epoch (test_g451_amr_mass.Pair.test_cross_epoch) ... l4 {'run': 'g451_step621_l_1804836', 'step': 53, 'aexp': 0.020007157295233967, 'mass_sph_code': 2.27756875877579e-12}
+q4 {'run': 'g451_step621_q_1804835', 'step': 53, 'aexp': 0.020007157295233967, 'mass_sph_code': 1.4551915228366852e-11}
+l5 {'run': 'g451_z39_l_1913267', 'step': 53, 'aexp': 0.025, 'mass_sph_code': 2.27756875877579e-12, 'cic': {'accepted_dm': 6, 'excluded_dm': 0, 'deposited_count': 6.0, 'max_count': 6.0}}
+q5 {'run': 'g451_z39_q_1910324', 'step': 53, 'aexp': 0.025, 'mass_sph_code': 1.4551915228366852e-11}
+l4 {'run': 'g451_step621_l_1804836', 'step': 53, 'aexp': 0.020007157295233967, 'mass_sph_code': 2.27756875877579e-12}
+q4 {'run': 'g451_step621_q_1804835', 'step': 53, 'aexp': 0.020007157295233967, 'mass_sph_code': 1.4551915228366852e-11}
+l5 {'run': 'g451_z39_l_1913267', 'step': 53, 'aexp': 0.025, 'mass_sph_code': 2.27756875877579e-12, 'cic': {'accepted_dm': 6, 'excluded_dm': 0, 'deposited_count': 6.0, 'max_count': 6.0}}
+q5 {'run': 'g451_z39_q_1910324', 'step': 53, 'aexp': 0.025, 'mass_sph_code': 1.4551915228366852e-11}
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.369s
+
+OK
