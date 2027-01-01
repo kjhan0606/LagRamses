@@ -1,0 +1,19 @@
+{
+  "verified": "2027-01-01T21:04:37.965644+09:00",
+  "absent": 27,
+  "released_bytes": 11432394752,
+  "released_gib": 10.647247314453125,
+  "failed_restart_h5": 773160960,
+  "duplicate_noise": 10659233792,
+  "preserved_controls": 27,
+  "checkpoints": 5,
+  "G451": {
+    "manifests": 52,
+    "distinct": 482,
+    "hashed": 324,
+    "metadata_only": 158,
+    "protected_paths": 832,
+    "missing": [],
+    "read_bytes": 105887367
+  }
+}
