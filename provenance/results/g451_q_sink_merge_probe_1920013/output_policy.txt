@@ -1,0 +1,6 @@
+One CPU and 2 GiB per independent case.
+The separated control and close pair each take one step with the existing G451 executable.
+Each deck requests one unreachable a=1.1 output. Expected snapshots and backups are zero.
+Maximum diagnostics budget 256 MiB. Available bytes 42216592506880.
+/gpfs/kjhan/RAR_QUMOND/runs/g451_q_sink_merge_probe_zlkCdvt2/separated/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g451_q_sink_merge_probe_zlkCdvt2/close/effective.nml
