@@ -51,7 +51,7 @@ def dark_matter(p, count):
     return grids
 
 
-def gas_fields(f,model,summary):
+def gas_fields(f,model,summary,*,observer=None):
     # Keep the exact first moment of tagged mass within each force cell.
     out = np.zeros((6,256**3))
     count = 0
@@ -80,6 +80,8 @@ def gas_fields(f,model,summary):
             w = tag[use]*vol
             bins = parent[use]
             x = (cells[use]+.5)/2**level-.5
+            if observer is not None and len(w):
+                observer.leaves(f, key, sl, idx[use], x, w, rho[use])
             np.add.at(out[2],bins,w)
             for d in range(3):
                 np.add.at(out[3+d],bins,w*x[:,d])
@@ -103,7 +105,7 @@ def newton(rhs):
     return np.array([(np.roll(p,1,d)-np.roll(p,-1,d))*(n/2) for d in range(3)]),err
 
 
-def measure(data,dm,coeff,a0,denom):
+def measure(data,dm,coeff,a0,denom,*,observer=None):
     n = data.shape[-1]
     w = data[1].ravel()
     idx = np.flatnonzero(w)
@@ -111,8 +113,12 @@ def measure(data,dm,coeff,a0,denom):
     xw -= xw.sum(axis=1)[:,None]*(w[idx]/w.sum())
     assert abs(xw.sum(axis=1)).max()<1.e-13
 
-    def project(force):
-        return -(xw*force.reshape(3,-1)[:,idx]).sum()/denom
+    def project(kind, force):
+        values = force.reshape(3,-1)[:,idx]
+        if observer is not None:
+            # xw includes the mass weights and the offset from the tracer centroid.
+            observer.field(n, kind, xw.T, values.T)
+        return -(xw*values).sum()/denom
 
     def source(rho):
         return coeff*(rho-rho.mean())
@@ -120,12 +126,12 @@ def measure(data,dm,coeff,a0,denom):
     gas = data[0]*n**3
     if dm is None:
         gn,gq,en,eq = forces(source(gas),a0)
-        return dict(gas_newton=project(gn),total=project(gq),max_residual=max(en,eq))
+        return dict(gas_newton=project("gas_newton",gn),total=project("total",gq),max_residual=max(en,eq))
     result = {}
     errors = []
     for kind,rho in (("gas_newton",gas),("cdm",dm),("total",gas+dm)):
         field,err = newton(source(rho))
-        result[kind] = project(field)
+        result[kind] = project(kind,field)
         errors.append(err)
         del field
     np.testing.assert_allclose(result["total"],result["gas_newton"]+result["cdm"],
@@ -134,7 +140,7 @@ def measure(data,dm,coeff,a0,denom):
     return result
 
 
-def sample(path,model,prior,native):
+def sample(path,model,prior,native,*,observer=None):
     run = path.parents[1]
     state = read(run/"summary.json")
     assert state["model"]==model and state["checkpoint_bytes"]==path.stat().st_size
@@ -150,7 +156,7 @@ def sample(path,model,prior,native):
         assert h["nstep_coarse"].item()==state["step"]
         count = f["particles"].attrs["npart_total"].item()
         assert count==state["particles"] and (count==0)==q
-        data = gas_fields(f,model,state)
+        data = gas_fields(f,model,state,observer=observer)
         dm = {} if q else dark_matter(f["particles"],count)
     mass = 0. if q else dm[256].mean()
     # The baryon-only header rounds Omega_m and Omega_b differently.
@@ -184,7 +190,7 @@ def sample(path,model,prior,native):
     for n in (256,128):
         if n==128:
             data = data.reshape(5,128,2,128,2,128,2).sum(axis=(2,4,6))
-        result[str(n)] = measure(data,dm.get(n),1.5*om*a,a0,hubble**2*r2)
+        result[str(n)] = measure(data,dm.get(n),1.5*om*a,a0,hubble**2*r2,observer=observer)
         print(model,state["step"],n,result[str(n)],flush=True)
     return result
 
