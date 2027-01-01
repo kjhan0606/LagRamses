@@ -1,0 +1,10 @@
+test_orientation (test_g451_torque.Tests.test_orientation) ... ok
+test_origin_frame_and_chunking (test_g451_torque.Tests.test_origin_frame_and_chunking) ... ok
+test_signed_change (test_g451_torque.Tests.test_signed_change) ... ok
+test_unchanged_force (test_g451_torque.Tests.test_unchanged_force) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.008s
+
+OK
+PASS periodic mass assignment and both plane-wave forces
