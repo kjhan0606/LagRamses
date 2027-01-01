@@ -83,7 +83,7 @@ def source_level(box, outer_radius, size):
 def inner_profile(path, cat, chosen, full, radii, level, size, count, *, tracer_density_index):
     """Replace the unresolved source estimate while keeping the native momentum stencil."""
     inner = profile(path, cat, chosen["first_star_id"], radii, level, size, 64,
-                    tracer_density_index=tracer_density_index)
+                    tracer_density_index=tracer_density_index, include_vertical_momentum=False)
     overlap = []
     source_fields = ("g_bar", "g_sink", "residuals_dex", "fixed_source_qumond_acceleration_m_s2",
                      "fixed_source_qumond_residual_dex", "flags")

@@ -13,6 +13,7 @@ from zoom_stellar_groups import measure as catalogue
 
 MESHES = ("base", "fine", "wide")
 CHANNELS = {"gravity":"gravity_residual_dex", "rotation":"gas_rotation_residual_dex"}
+VERTICAL_HALF_HEIGHTS_KPC = (0.25, 0.5)
 FIXED_SOURCE_SCOPE = (
     "Fixed-source QUMOND uses gas, stars and sinks in periodic cutouts with zero imposed external "
     "acceleration. Each model uses its own stellar frame and gas-plus-stars empirical reference. "
@@ -105,7 +106,41 @@ def radial_momentum_terms(ring, stencil):
                 radial_stencil=stencil)
 
 
-def profile(path, cat, group_id, radii, level, size, angles, *, tracer_density_index=None):
+def add_vertical_momentum(path, rings, centre, motion, angles):
+    """Sample the vertical transport of radial momentum at two proper spacings."""
+    radii = [ring["radius_kpc"] for ring in rings]
+    count = len(radii)
+    for ring in rings:
+        ring["radial_momentum"]["vertical_samples"] = []
+    for half_height in VERTICAL_HALF_HEIGHTS_KPC:
+        sampled = measure(path, radii, [-half_height, 0., half_height], centre,
+                          motion["spin_axis"], angles, ideal_gas_systemic_kms=motion["bulk_velocity_kms"])
+        planes = sampled["rings"]
+        lower, midplane, upper = planes[:count], planes[count:2*count], planes[2*count:]
+        for ring, below, sample, above in zip(rings, lower, midplane, upper, strict=True):
+            gas, budget = sample["gas"], ring["radial_momentum"]
+            if (sample["height_physical_kpc"] != 0. or sample["radius_physical_kpc"] != ring["radius_kpc"]
+                    or gas["mean_vphi_km_s"] != ring["vphi_kms"]
+                    or gas["gravity_v2_km2_s2"] != budget["density_weighted_gravity_v2_km2_s2"]):
+                raise ValueError("The vertical sampling must use the same midplane as the rotation curve")
+            distinct = gas["vertical_stencil"]["azimuths_with_three_distinct_leaves"]
+            centre_hit = any(row["azimuths_in_center_leaf"] for row in (below, sample, above))
+            vertical = gas["vertical_flux_term_km2_s2"] if distinct == angles and not centre_hit else None
+            radial = budget["radial_stencil"]
+            remainder = budget["gravity_minus_midplane_terms_km2_s2"]
+            if (vertical is not None and remainder is not None and radial
+                    and radial["disjoint_rings"] and not radial["overlaps_centre_cell"]):
+                remainder -= vertical
+            else:
+                remainder = None
+            budget["vertical_samples"].append(dict(
+                half_height_proper_kpc=half_height, azimuths=angles,
+                azimuths_with_three_distinct_leaves=distinct, overlaps_centre_cell=centre_hit,
+                vertical_flux_term_km2_s2=vertical, gravity_minus_spatial_terms_km2_s2=remainder))
+
+
+def profile(path, cat, group_id, radii, level, size, angles, *, tracer_density_index=None,
+            include_vertical_momentum=True):
     report = dict(snapshot=cat["snapshot"],stars=cat["positive_mass_stars"],
                   cdm_records=cat["cdm_records"],associations=len(cat["groups"]),rings=[])
     if group_id is None:
@@ -146,6 +181,8 @@ def profile(path, cat, group_id, radii, level, size, angles, *, tracer_density_i
             stencil = dict(stencil, overlaps_centre_cell=centre_hit)
         ring["radial_momentum"] = radial_momentum_terms(base_rings[index], stencil)
         report["rings"].append(ring)
+    if include_vertical_momentum:
+        add_vertical_momentum(path, report["rings"], group["centre_box"], motion, angles)
     return report
 
 

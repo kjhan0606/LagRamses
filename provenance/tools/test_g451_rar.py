@@ -11,8 +11,8 @@ from g451_rar import common_rings, pair
 from rar_zoom_source import CHILD
 
 
-def fixture(path, q, *, radial=False, pressure_curvature=0., level=5, refined=False):
-    # The two models have the same physical gas and stars, with 1 kpc cells.
+def fixture(path, q, *, radial=False, pressure_curvature=0., level=5, refined=False, cell_kpc=1.):
+    # The two models have the same physical grid and stellar positions.
     # Bulk velocities, stellar IDs, native gravity and rotation differ.
     om = .05 if q else .3
     n = 2**level
@@ -20,7 +20,7 @@ def fixture(path, q, *, radial=False, pressure_curvature=0., level=5, refined=Fa
     bulk = np.array([5.,-2.,7.])*(1 if q else -1)
     with h5py.File(path,"w") as f:
         base = level - int(refined)
-        f.create_group("header").attrs.update(aexp=1.,boxlen_ini=.0007*n,h0=70.,
+        f.create_group("header").attrs.update(aexp=1.,boxlen_ini=.0007*n*cell_kpc,h0=70.,
             omega_m=om,omega_b=.05,levelmin=base,nlevelmax=level,boxlen=1.,nboundary=0,
             gamma=5/3,qumond_force_enabled=int(q),qumond_source_generation=12,nstep_coarse=12)
         p = f.create_group("particles")
@@ -147,6 +147,28 @@ class PairTests(unittest.TestCase):
                                middle["density_weighted_gravity_v2_km2_s2"])
         q_momentum = result["models"]["q"]["rings"][1]["radial_momentum"]
         self.assertAlmostEqual(q_momentum["thermal_support_km2_s2"], 0.)
+        for sample in middle["vertical_samples"]:
+            self.assertLess(sample["azimuths_with_three_distinct_leaves"], sample["azimuths"])
+            self.assertIsNone(sample["vertical_flux_term_km2_s2"])
+            self.assertIsNone(sample["gravity_minus_spatial_terms_km2_s2"])
+
+    def test_resolved_vertical_momentum_flux(self):
+        for m, path in self.paths.items():
+            fixture(path, m == "q", radial=True, cell_kpc=.25)
+        result = pair(self.paths, dict(l=1, q=11), [.45, 1.05, 1.65], link=1., count=2,
+                      level=5, size=16, angles=64)
+        for model in result["models"].values():
+            inner, middle, outer = [ring["radial_momentum"] for ring in model["rings"]]
+            for endpoint in (inner, outer):
+                self.assertIsNone(endpoint["vertical_samples"][0]["gravity_minus_spatial_terms_km2_s2"])
+            narrow, wide = middle["vertical_samples"]
+            for sample in (narrow, wide):
+                self.assertEqual(sample["azimuths_with_three_distinct_leaves"], 64)
+                vertical = sample["vertical_flux_term_km2_s2"]
+                self.assertLess(vertical, 0.)
+                self.assertAlmostEqual(sample["gravity_minus_spatial_terms_km2_s2"] + vertical,
+                                       middle["gravity_minus_midplane_terms_km2_s2"])
+            self.assertAlmostEqual(narrow["vertical_flux_term_km2_s2"] / wide["vertical_flux_term_km2_s2"], 1.)
 
     def test_radial_motion(self):
         fixture(self.paths["q"],True,radial=True)
