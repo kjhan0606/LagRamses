@@ -5,10 +5,26 @@ import unittest
 import h5py
 import numpy as np
 
+from rar_zoom_ring_forces import take_cells
 from g451_plane_scan import read_field, normals, radial, combine, classify, ring_directions
 
 
 class PlaneTests(unittest.TestCase):
+    def test_batched_cells_preserve_order_and_repeated_rays(self):
+        # Cross two slab boundaries and touch only two rows in the last slab.
+        unique = np.r_[0:65536:101, 65535, 65536:131072:107, 131072, 131082]
+        rows = np.r_[unique[::-1], unique[::4], 0, 65536, 131082]
+        with TemporaryDirectory() as tmp, h5py.File(Path(tmp) / "cells.h5", "w") as f:
+            for dtype in (np.int32, np.float64):
+                data = np.arange(131083, dtype=dtype) - 70001
+                d = f.create_dataset(dtype.__name__, data=data, chunks=(512,))
+                for query in (rows, rows[:512], rows[:0]):
+                    result = take_cells(d, query)
+                    self.assertEqual(result.dtype, data.dtype)
+                    np.testing.assert_array_equal(result, data[query])
+                with self.assertRaises(IndexError):
+                    take_cells(d, np.r_[rows, len(data)])
+
     def test_manifest_path_with_real_leaf_reader(self):
         with TemporaryDirectory() as temporary:
             path = Path(temporary) / "data_00004.h5"

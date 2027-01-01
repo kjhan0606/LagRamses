@@ -44,8 +44,28 @@ def locate_grid_rows(amr, level, parent_cell):
 
 
 def take_cells(dataset, cell_rows):
+    """Gather one scalar per cell, preserving repeated rays and input order."""
     indices, inverse = np.unique(cell_rows, return_inverse=True)
-    return np.asarray(dataset[indices])[inverse]
+    if indices.size <= 512:
+        return np.asarray(dataset[indices])[inverse]
+    if indices[0] < 0 or indices[-1] >= len(dataset):
+        raise IndexError("Cell outside the AMR dataset")
+
+    # Long lists of disjoint HDF5 selections are costly to construct.
+    # Group sorted rows by storage range. Bound each slab to 65536
+    # elements and avoid reading a whole slab for a few isolated rays.
+    values = np.empty(indices.size, dtype=dataset.dtype)
+    blocks = indices // 65536
+    edges = np.r_[0, np.flatnonzero(np.diff(blocks)) + 1, indices.size]
+    for start, stop in zip(edges[:-1], edges[1:]):
+        rows = indices[start:stop]
+        if rows.size < 64:
+            values[start:stop] = dataset[rows]
+        else:
+            first = int(rows[0])
+            slab = dataset[first:int(rows[-1]) + 1]
+            values[start:stop] = slab[rows - first]
+    return values[inverse]
 
 
 def leaf_forces(handle, points, levelmin, levelmax):
