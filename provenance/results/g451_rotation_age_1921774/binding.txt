@@ -1,0 +1,10 @@
+2027-01-02T01:00:26+09:00
+script verified with scontrol write batch_script
+96f85b52fbfea0f7b80700d9752687dd72aa67fe1cd8f5477e2db68232720f2c  job.sbatch
+1921774|rar-g451-rotation-age|PENDING|N/A|(Dependency)|afterok:1921517(unfulfilled)
+1921517|rar-g451-z39-proper-rotation|PENDING|N/A|(Dependency)|afterok:1914530(unfulfilled)
+1913267|rar-g451-z39-l-llf32|PENDING|2027-01-03T01:18:10|(Priority)|(null)
+1915477|rar-g451-l13-epoch-q|PENDING|2027-01-03T10:01:17|(Priority)|(null)
+1915476|rar-g451-l13-epoch-l|PENDING|2027-01-03T01:18:10|(Priority)|(null)
+1914530|rar-g451-z39-pair-pipeline|PENDING|N/A|(Dependency)|afterok:1913267(unfulfilled)
+1921774|PENDING|1|1G|00:03:00|sbatch --hold --parsable --dependency=afterok:1921517 --kill-on-invalid-dep=yes job.sbatch b654f6a32e793d1937e2c526c83878efa2e57761

@@ -1,0 +1,22 @@
+test_equal_redshift_source_is_checked (test_g451_rotation_age.GasClockTest.test_equal_redshift_source_is_checked) ... ok
+test_fixed_centre_survives_peak_motion (test_g451_rotation_age.GasClockTest.test_fixed_centre_survives_peak_motion) ... ok
+test_full_comparison_without_interpolation (test_g451_rotation_age.GasClockTest.test_full_comparison_without_interpolation) ... ok
+test_header_cannot_be_exchanged_for_another_clock (test_g451_rotation_age.GasClockTest.test_header_cannot_be_exchanged_for_another_clock) ... ok
+test_indeterminate_or_reversed_difference (test_g451_rotation_age.GasClockTest.test_indeterminate_or_reversed_difference) ... ok
+test_no_extrapolation (test_g451_rotation_age.GasClockTest.test_no_extrapolation) ... ok
+test_no_unmeasured_gas_rate_after_birth (test_g451_rotation_age.GasClockTest.test_no_unmeasured_gas_rate_after_birth) ... ok
+test_wrong_control_label (test_g451_rotation_age.GasClockTest.test_wrong_control_label) ... ok
+test_equal_epochs_do_not_allow_swapping_the_two_backgrounds (test_g451_rotation_extent.GasStreamingTests.test_equal_epochs_do_not_allow_swapping_the_two_backgrounds) ... ok
+test_expansion_can_dominate_coherent_peculiar_streaming (test_g451_rotation_extent.GasStreamingTests.test_expansion_can_dominate_coherent_peculiar_streaming) ... ok
+test_invalid_radii_or_velocities (test_g451_rotation_extent.GasStreamingTests.test_invalid_radii_or_velocities) ... ok
+test_paired_summary_uses_each_expansion_rate_and_the_tagged_frame (test_g451_rotation_extent.GasStreamingTests.test_paired_summary_uses_each_expansion_rate_and_the_tagged_frame) ... ok
+test_proper_radial_frame_requires_consistent_first_and_second_moments (test_g451_rotation_extent.GasStreamingTests.test_proper_radial_frame_requires_consistent_first_and_second_moments) ... ok
+test_proper_radial_scatter_survives_cancellation_of_the_mean (test_g451_rotation_extent.GasStreamingTests.test_proper_radial_scatter_survives_cancellation_of_the_mean) ... ok
+test_signed_intervals_end_at_gaps_and_reversals (test_g451_rotation_extent.GasStreamingTests.test_signed_intervals_end_at_gaps_and_reversals) ... ok
+test_single_streaming_sample_sits_outside_an_interval (test_g451_rotation_extent.GasStreamingTests.test_single_streaming_sample_sits_outside_an_interval) ... ok
+test_snapshot_header_must_match_state (test_g451_rotation_extent.GasStreamingTests.test_snapshot_header_must_match_state) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.103s
+
+OK

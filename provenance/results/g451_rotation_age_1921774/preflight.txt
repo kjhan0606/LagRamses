@@ -1,0 +1,6 @@
+1899844 extend l header digest, epoch, H, fixed cells, radial grid verified
+1899844 extend q header digest, epoch, H, fixed cells, radial grid verified
+1890162 step621 l header digest, epoch, H, fixed cells, radial grid verified
+1890162 step621 q header digest, epoch, H, fixed cells, radial grid verified
+sbatch: [grammar] 1코어 작업은 우선순위가 최하로 조정됩니다 (2026-09-15 운영위 기준). 1코어 작업은 RNA/DNA 클러스터 이용을 권장합니다.
+sbatch: Job 1921767 to start at 2027-01-04T19:12:22 using 1 processors on nodes grammar-debug in partition debug
