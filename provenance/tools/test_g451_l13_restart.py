@@ -15,7 +15,7 @@ from g451_budget import interval
 from g451_l13_continue import L13
 from g451_l13_history import EPOCHS
 from g451_l13_restart import (
-    L12, L12_NEXT, L12_Z49, L13_SINK_CAPACITY, Q_PARTICLE_SLOTS_PER_RANK, cost, fixed_epoch, forecast_restart,
+    L12, L12_NEXT, L12_REFERENCES, L12_Z49, L13_SINK_CAPACITY, Q_PARTICLE_SLOTS_PER_RANK, cost, fixed_epoch, forecast_restart,
     particle_workspace, plan, restart_deck, setting, sink_workspace,
 )
 
@@ -484,6 +484,101 @@ class L13Restart(unittest.TestCase):
                 q_deck.write_text(q_deck.read_text().replace('informat="hdf5"', 'informat="binary"'))
                 with self.assertRaisesRegex(ValueError, "native HDF5 restart format"):
                     fixed_epoch(root, "2000", "3001", "3002", table, root)
+
+    def test_l12_controls_resume_at_one_scale_factor_after_the_archived_time_limit(self):
+        with TemporaryDirectory() as folder:
+            base = Path(folder)
+            runs = base / "runs"
+            inputs = base / "initial_conditions/g451_reader_inputs_2000"
+            inputs.mkdir(parents=True)
+            (inputs / "capacity.json").write_text(json.dumps(dict(target="g451", initial_ic_levels=[8, 13])))
+            table = {}
+
+            def account(job, ranks, seconds):
+                table[job] = dict(State="COMPLETED", ExitCode="0:0", AllocCPUS=str(ranks), ElapsedRaw=str(seconds))
+                table[job + ".0"] = dict(table[job], NTasks=str(ranks), MaxRSS="8000000K")
+
+            def checkpoint(run, summary, deck, number):
+                out = run / f"output_{number:05d}"
+                out.mkdir(parents=True)
+                (run / "summary.json").write_text(json.dumps(summary))
+                (run / "effective.nml").write_text(deck)
+                matter = .315 if summary["model"] == "l" else .0493017
+                (out / f"info_{number:05d}.txt").write_text(
+                    f"aexp = {summary['aexp']}\nomega_m = {matter}\nomega_k = 0\nomega_l = {1.-matter}\n")
+
+            for model, child, first in (("l", "3011", "2011"), ("q", "3012", "2012")):
+                ranks = L12[model][2]
+                cdm = 12_345 if model == "l" else 0
+                gib = 20 if model == "l" else 16
+                direct = LCDM if model == "l" else LCDM.replace("use_mond=.false.", "use_mond=.true.")
+                start = dict(model=model, aexp=A0, step=175, checkpoint_bytes=640)
+                root_run = runs / f"g451_l12_epoch_{model}_{first}"
+                checkpoint(root_run, start, direct, 1)
+                (root_run / "policy.json").write_text(json.dumps(dict(
+                    output_number=1, ranks=ranks, allocated_gib_per_rank=gib, matched_aexp=A0)))
+                (root_run / "reader.json").write_text(json.dumps(dict(
+                    model=model, initial_max_level=12, inventory_cdm_count=cdm)))
+                root_policy = dict(parent_job=first, parent=str(root_run), input_number=1, output_number=2,
+                                   ranks=ranks, rank_gib=gib, expected_cdm=cdm, start_step=175,
+                                   start_aexp=A0, scheduled_aout=A1, nstepmax=650)
+                z71 = runs / f"g451_l12_z71_{model}_{child}"
+                saved = dict(model=model, aexp=A1, step=350, checkpoint_bytes=640)
+                restart = restart_deck(direct, model, start, A1, 650)
+                checkpoint(z71, saved, restart, 2)
+                (z71 / "policy.json").write_text(json.dumps(root_policy))
+                account(child, ranks, 16000)
+
+                archive_root = runs / f"g451_resume_{model}_{L12_NEXT[model]}"
+                archive_root.mkdir()
+                (archive_root / "summary.json").write_text(json.dumps(dict(
+                    model=model, aexp=A1, step=365 if model == "l" else 320)))
+                archive_end, end_step = L12_REFERENCES["z49"][1][model]
+                archived = runs / f"g451_step621_{model}_{archive_end}"
+                archived.mkdir()
+                (archived / "summary.json").write_text(json.dumps(dict(model=model, aexp=A49, step=end_step)))
+                archive_mid = L12_REFERENCES["z59"][1][model][0]
+                for job, duration in zip((archive_mid, archive_end),
+                                         (44709, 42619) if model == "l" else (54716, 62985), strict=True):
+                    account(job, ranks, duration)
+
+            with (patch("g451_l13_restart.check_snapshot", return_value={"step": 350}),
+                  patch("g451_l13_restart.measured_series", side_effect=self.synthetic_interval),
+                  patch("g451_l13_restart.shutil.disk_usage",
+                        return_value=type("Space", (), {"free": 20 * 1024**3})())):
+                split = fixed_epoch(base, "2000", "3011", "3012", table, base, initial_level=12)
+                self.assertTrue(split["ready"])
+                self.assertEqual(split["output_label"], "z49-part")
+                aout = split["models"]["q"]["scheduled_aout"]
+                self.assertLess(A1, aout)
+                self.assertLess(aout, A49)
+                self.assertGreater(split["science_target_forecast"]["models"]["q"]["requested_hours"], 46)
+                for model, job in (("l", "4011"), ("q", "4012")):
+                    arm = split["models"][model]
+                    self.assertEqual(arm["scheduled_aout"], aout)
+                    self.assertEqual(arm["parent_marker"], f"G451_L12_Z71_VERIFIED {model}")
+                    self.assertEqual((arm["input_number"], arm["output_number"]), (2, 3))
+                    self.assertEqual(arm["noutput"], 1)
+                    self.assertEqual(arm["backups"], 0)
+                    self.assertIn("measured_l12", arm)
+                    self.assertEqual(arm["hydro_transport"], ["'hllc'", "1"])
+                    self.assertEqual(arm["sink_capacity"], 8)
+                    self.assertIsNone(arm["nparttot"])
+                    run = runs / f"g451_l12_z49-part_{model}_{job}"
+                    saved = dict(model=model, aexp=aout,
+                                 step=arm["start_step"] + arm["estimated_steps"], checkpoint_bytes=650)
+                    checkpoint(run, saved, (base / f"{model}.nml").read_text(), 3)
+                    (run / "policy.json").write_text(json.dumps(arm))
+                    account(job, arm["ranks"], 20000)
+                final = fixed_epoch(base, "2000", "4011", "4012", table, base,
+                                    initial_level=12, destination="z49-continue")
+                self.assertTrue(final["ready"])
+                self.assertEqual(final["output_label"], "z49")
+                for model, arm in final["models"].items():
+                    self.assertEqual(arm["scheduled_aout"], A49)
+                    self.assertEqual((arm["input_number"], arm["output_number"]), (3, 4))
+                    self.assertEqual(arm["parent_marker"], f"G451_L12_Z49-PART_VERIFIED {model}")
+                    self.assertEqual(arm["hydro_transport"], ["'hllc'", "1"])
 
     def test_writer_checks_the_l13_refinement_mass(self):
         ranks = 32

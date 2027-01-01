@@ -1,4 +1,4 @@
-"""Bind G451 L13 restart records to the matched output sequence."""
+"""Bind the G451 restart records to the matched output sequence."""
 
 import json
 import math
@@ -48,20 +48,21 @@ def at_epoch(label, scale_factor):
     return math.isclose(scale_factor, EPOCHS[label], rel_tol=1.e-11)
 
 
-def history(runs, label, model, job):
+def history(runs, label, model, job, *, initial_level=13):
     """Return the tip output number and its ancestry, newest first."""
-    if model not in ("l", "q") or (label not in EPOCHS and label not in PARTIAL_OUTPUTS):
-        raise ValueError("Unexpected G451 L13 checkpoint type")
+    if (initial_level not in (12, 13) or model not in ("l", "q")
+            or (label not in EPOCHS and label not in PARTIAL_OUTPUTS)):
+        raise ValueError("Unexpected G451 checkpoint type")
     paths = []
     output = expected = None
     while True:
         if not re.fullmatch(r"[1-9]\d*", str(job)):
-            raise ValueError("Invalid G451 L13 checkpoint job ID")
-        run = runs / f"g451_l13_{label}_{model}_{job}"
+            raise ValueError("Invalid G451 checkpoint job ID")
+        run = runs / f"g451_l{initial_level}_{label}_{model}_{job}"
         paths.append((label, run))
         if label == "epoch":
             if expected not in (None, 1):
-                raise ValueError("The L13 restart record names a different parent output")
+                raise ValueError("The G451 restart record names a different parent output")
             return 1 if output is None else output, paths
 
         plan = json.loads((run / "policy.json").read_text())
@@ -69,27 +70,28 @@ def history(runs, label, model, job):
         if (type(number) is not int or not 2 <= number <= MAX_OUTPUT_NUMBER
                 or plan.get("input_number", number - 1) != number - 1
                 or expected is not None and number != expected):
-            raise ValueError("The L13 restart record names a different parent output")
+            raise ValueError("The G451 restart record names a different parent output")
         if output is None:
             output = number
         expected = number - 1
         job = plan["parent_job"]
         parent = Path(plan["parent"])
         for candidate in PARENTS[label]:
-            if parent == runs / f"g451_l13_{candidate}_{model}_{job}":
+            if parent == runs / f"g451_l{initial_level}_{candidate}_{model}_{job}":
                 if label in PARTIAL_OUTPUTS or candidate in PARTIAL_OUTPUTS:
                     start, end = plan["start_aexp"], plan["scheduled_aout"]
                     if not at_epoch(candidate, start) or not at_epoch(label, end) or start >= end:
-                        raise ValueError("The L13 continuation record has an invalid expansion interval")
+                        raise ValueError("The G451 continuation record has an invalid expansion interval")
                 label = candidate
                 break
         else:
-            raise ValueError("The L13 restart record names a different parent path")
+            raise ValueError("The G451 restart record names a different parent path")
 
 
 if __name__ == "__main__":
-    base, phase, branch, job_id = sys.argv[1:]
-    number, path_history = history(Path(base), phase, branch, job_id)
+    base, phase, branch, job_id, *level = sys.argv[1:]
+    number, path_history = history(Path(base), phase, branch, job_id,
+                                   initial_level=int(level[0]) if level else 13)
     print(number)
     for epoch, directory in path_history:
         print(epoch, directory)

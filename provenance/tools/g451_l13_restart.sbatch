@@ -167,6 +167,127 @@ print(p["ranks"], p["rank_gib"], p["requested_hours"])' "$model")
             "${products[@]}" >artifacts.sha256
         printf '%s\n' "$marker" >COMPLETE
         ;;
+    register-l12-z49)
+        [[ $# == 4 && $3 =~ ^[1-9][0-9]*$ && $4 =~ ^[1-9][0-9]*$ ]]
+        low=$base/analysis/g451_l12_z71_plan_$3
+        staged=$base/initial_conditions/g451_reader_inputs_$4
+        out=$base/analysis/g451_l12_z49_registration_$SLURM_JOB_ID
+        init
+        verify "$staged" G451_PAIRED_READER_INPUTS_VERIFIED
+        sha256sum "$low/artifacts.sha256" "$staged/artifacts.sha256" >parents.sha256
+        grep -Fxq "$(sha256sum "$staged/artifacts.sha256")" "$low/parents.sha256"
+        if grep -Fxq G451_L12_Z71_RESOURCE_REVIEW "$low/COMPLETE"; then
+            verify "$low" G451_L12_Z71_RESOURCE_REVIEW
+            cp "$low/plan.json" .
+            sha256sum job.sbatch revision.txt parents.sha256 plan.json >artifacts.sha256
+            echo G451_L12_Z49_AWAITS_Z71_OUTPUTS >COMPLETE
+            exit 0
+        fi
+        verify "$low" G451_L12_Z71_RUNS_SUBMITTED
+        mapfile -t pair <"$low/children.txt"
+        [[ ${#pair[@]} == 2 && ${pair[0]} =~ ^l[[:blank:]][1-9][0-9]*$ && ${pair[1]} =~ ^q[[:blank:]][1-9][0-9]*$ ]]
+        l=${pair[0]:2} q=${pair[1]:2}
+        [[ $l != "$q" ]]
+        sacct -X -n -P -j "$l,$q" -o JobIDRaw,State,ExitCode >prerequisites.psv
+        dependencies=$(py - "$SLURM_JOB_ID" "$l" "$q" <<'PY'
+from pathlib import Path
+import sys
+
+states = {row[0]: tuple(row[1:]) for line in Path("prerequisites.psv").read_text().splitlines()
+          if line and len(row := line.split("|")) == 3}
+registrar, *children = sys.argv[1:]
+waiting = [registrar]
+for job in children:
+    if states.get(job) == ("COMPLETED", "0:0"):
+        continue
+    if job in states and states[job][0] not in ("PENDING", "RUNNING", "CONFIGURING", "COMPLETING"):
+        raise ValueError(f"L12 redshift-71 job {job} did not complete successfully")
+    waiting.append(job)
+print(":".join(waiting))
+PY
+)
+        cp "$low/children.txt" z71-jobs.txt
+        submit rar-g451-l12-z49-plan "$dependencies" --nice=100 --chdir="$out" \
+            "$out/job.sbatch" "$rev" plan-l12-z49 "$4" "$l" "$q" "$3" >planner.txt
+        sha256sum job.sbatch revision.txt parents.sha256 prerequisites.psv z71-jobs.txt planner.txt >artifacts.sha256
+        echo G451_L12_Z49_PLANNER_SUBMITTED >COMPLETE
+        ;;
+    plan-l12-z49|plan-l12-z49-continue)
+        [[ $# == 6 && $3 =~ ^[1-9][0-9]*$ && $4 =~ ^[1-9][0-9]*$ && $5 =~ ^[1-9][0-9]*$ && $4 != "$5" && $6 =~ ^[1-9][0-9]*$ ]]
+        stage=$3 left=$4 right=$5 origin=$6
+        previous=z71
+        if [[ $mode == plan-l12-z49-continue ]]; then previous=z49-part; fi
+        staged=$base/initial_conditions/g451_reader_inputs_$stage
+        low=$base/analysis/g451_l12_z71_plan_$origin
+        out=$base/analysis/g451_l12_z49_plan_$SLURM_JOB_ID
+        init
+        verify "$staged" G451_PAIRED_READER_INPUTS_VERIFIED
+        verify "$low" G451_L12_Z71_RUNS_SUBMITTED
+        grep -Fxq "$(sha256sum "$staged/artifacts.sha256")" "$low/parents.sha256"
+        sha256sum "$staged/artifacts.sha256" "$low/artifacts.sha256" >parents.sha256
+        verify_reference z59
+        verify_reference z49
+        modules
+        for spec in "l:$left:1802556" "q:$right:1802555"; do
+            IFS=: read -r model id reference <<<"$spec"
+            old=$base/runs/g451_resume_${model}_$reference
+            verify "$old" "G451_RESUMED_VERIFIED $model"
+            sha256sum "$old/artifacts.sha256" >>parents.sha256
+            ancestry=$(py g451_l13_history.py "$base/runs" "$previous" "$model" "$id" 12)
+            descendant=
+            saw_z71=no
+            {
+                read -r number
+                [[ $number =~ ^[1-9][0-9]*$ && $number -ge 2 ]]
+                while read -r phase run; do
+                    verify "$run" "G451_L12_${phase^^}_VERIFIED $model"
+                    if [[ -n $descendant ]]; then
+                        grep -Fxq "$(sha256sum "$run/checkpoint.sha256")" "$descendant/inputs.sha256"
+                    fi
+                    if [[ $phase == z71 ]]; then
+                        grep -Fxq "$model ${run##*_}" "$low/children.txt"
+                        grep -Fxq "$(sha256sum "$low/artifacts.sha256")" "$run/inputs.sha256"
+                        saw_z71=yes
+                    fi
+                    sha256sum "$run/"{artifacts.sha256,checkpoint.sha256} >>parents.sha256
+                    descendant=$run
+                done
+            } <<<"$ancestry"
+            [[ $saw_z71 == yes ]]
+        done
+        sacct -P --units=K -j "$left,$right,1804770,1804769,1804836,1804835" \
+            -o JobID,AllocCPUS,NTasks,MaxRSS,State,ExitCode,ElapsedRaw >accounting.psv
+        py g451_l13_restart.py "$mode" "$base" "$stage" "$left" "$right" >plan.json
+        cat plan.json
+        products=(plan.json l.nml q.nml)
+        marker=G451_L12_Z49_RESOURCE_REVIEW
+        if py -c 'import json; raise SystemExit(not json.load(open("plan.json"))["ready"])'; then
+            label=$(py -c 'import json; print(json.load(open("plan.json"))["output_label"])')
+            [[ $label == z49 || $label == z49-part ]]
+            for model in l q; do
+                read -r ranks mem hours < <(py -c '
+import json, sys
+plan = json.load(open("plan.json"))["models"][sys.argv[1]]
+print(plan["ranks"], plan["rank_gib"], plan["requested_hours"])' "$model")
+                job=$(submit "rar-g451-l12-$label-$model" "$SLURM_JOB_ID" --partition=normal,normal1,normal2 \
+                    --ntasks="$ranks" --mem-per-cpu="${mem}G" --time="${hours}:00:00" --nice=100 --chdir="$out" \
+                    "$out/job.sbatch" "$rev" "run-l12-$label" "$SLURM_JOB_ID" "$model")
+                printf '%s %s\n' "$model" "$job" >>children.txt
+            done
+            products+=(children.txt)
+            marker=G451_L12_${label^^}_RUNS_SUBMITTED
+            if [[ $label == z49-part ]]; then
+                read -r _ l < <(sed -n '1p' children.txt)
+                read -r _ q < <(sed -n '2p' children.txt)
+                submit rar-g451-l12-z49-plan "$SLURM_JOB_ID:$l:$q" --nice=100 --chdir="$out" \
+                    "$out/job.sbatch" "$rev" plan-l12-z49-continue "$stage" "$l" "$q" "$origin" >z49-planner.txt
+                products+=(z49-planner.txt)
+            fi
+        fi
+        sha256sum --strict --status -c parents.sha256
+        sha256sum job.sbatch revision.txt *.py accounting.psv parents.sha256 "${products[@]}" >artifacts.sha256
+        echo "$marker" >COMPLETE
+        ;;
     plan|plan-z[0-9]*)
         [[ ( $# == 5 || $# == 6 ) && $3 =~ ^[1-9][0-9]*$ && $4 =~ ^[1-9][0-9]*$ && $5 =~ ^[1-9][0-9]*$ && $4 != "$5" ]]
         stage=$3 left=$4 right=$5 label=${mode#plan-}
@@ -398,13 +519,13 @@ raise SystemExit(not (p["free_bytes"] > p["required_free_bytes"] and
         sha256sum job.sbatch revision.txt *.py accounting.psv parents.sha256 "${products[@]}" >artifacts.sha256
         echo "$marker" >COMPLETE
         ;;
-    run|run-z[0-9]*|run-l12-z71)
+    run|run-z[0-9]*|run-l12-z71|run-l12-z49|run-l12-z49-part)
         [[ $# == 4 && $3 =~ ^[1-9][0-9]*$ && ( $4 == l || $4 == q ) ]]
         label=${mode#run-}
         level=13
         case $mode in
             run) label=z71 ;;
-            run-l12-z71) label=z71; level=12 ;;
+            run-l12-*) label=${mode#run-l12-}; level=12 ;;
         esac
         [[ $label =~ ^z(0|[1-9][0-9]?)(-(mid|part))?$ ]]
         planner=$base/analysis/g451_l${level}_${label%-part}_plan_$3 model=$4
@@ -424,7 +545,7 @@ plan = json.loads(Path(sys.argv[1]).read_text())
 assert plan["ready"] and plan.get("output_label", sys.argv[3]) == sys.argv[3]
 free = shutil.disk_usage(".").free
 if free <= plan["required_free_bytes"]:
-    raise ValueError("Insufficient space for the planned L13 pair")
+    raise ValueError("Insufficient space for the planned G451 pair")
 record = dict(plan["models"][sys.argv[2]], namelist=str(Path("effective.nml").resolve()),
               free_bytes_at_launch=free, required_free_bytes=plan["required_free_bytes"])
 print(json.dumps(record, indent=2, allow_nan=False))

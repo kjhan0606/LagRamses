@@ -157,6 +157,20 @@ def check_snapshot(path, summary, model, ranks, deck):
     return record
 
 
+def l12_layout(parent, model, previous):
+    policy = read(parent / "policy.json")
+    reader = read(parent / "reader.json")
+    ranks, rank_gib = L12[model][2], policy["allocated_gib_per_rank"]
+    cdm = reader["inventory_cdm_count"]
+    if (policy["ranks"] != ranks or policy["output_number"] != 1
+            or not matches(policy["matched_aexp"], previous["aexp"])
+            or reader["model"] != model or reader["initial_max_level"] != 12
+            or type(rank_gib) is not int or rank_gib <= 0
+            or type(cdm) is not int or (cdm <= 0 if model == "l" else cdm != 0)):
+        raise ValueError("Expected the verified common-input L12 checkpoint")
+    return ranks, rank_gib, cdm
+
+
 def plan(base, stage, left, right, table, output, *, initial_level=13):
     if initial_level not in (12, 13):
         raise ValueError("Expected an L12 or L13 G451 initial hierarchy")
@@ -181,16 +195,7 @@ def plan(base, stage, left, right, table, output, *, initial_level=13):
                 raise ValueError("L13 job used a different input layout")
             cdm = capacity["initial_lcdm_hierarchy"]["cdm"] if model == "l" else 0
         else:
-            parent_policy = read(prev / "policy.json")
-            reader = read(prev / "reader.json")
-            ranks, rank_gib = low_ranks, parent_policy["allocated_gib_per_rank"]
-            cdm = reader["inventory_cdm_count"]
-            if (parent_policy["ranks"] != ranks or parent_policy["output_number"] != 1
-                    or not matches(parent_policy["matched_aexp"], previous["aexp"])
-                    or reader["model"] != model or reader["initial_max_level"] != 12
-                    or type(rank_gib) is not int or rank_gib <= 0
-                    or type(cdm) is not int or (cdm <= 0 if model == "l" else cdm != 0)):
-                raise ValueError("Expected the verified common-input L12 checkpoint")
+            ranks, rank_gib, cdm = l12_layout(prev, model, previous)
         text = (prev / "effective.nml").read_text()
         transports[model] = [setting(text, key) for key in ("riemann", "slope_type")]
         record = check_snapshot(prev / "output_00001/data_00001.h5", previous, model, ranks, text)
@@ -274,13 +279,14 @@ def plan(base, stage, left, right, table, output, *, initial_level=13):
 
 
 def forecast_restart(model, start, saved, recent, background, target, rank_gib, *,
-                     from_a=None, timing=None):
+                     from_a=None, timing=None, archived_rate=None, initial_level=13):
     """Forecast from the complete interval and the recent coarse updates."""
     steps_done = saved["step"] - start["step"]
     start_a = saved["aexp"] if from_a is None else from_a
     if steps_done <= 0 or not 0 < start["aexp"] < saved["aexp"] <= start_a < target <= 1:
-        raise ValueError("Invalid completed L13 interval")
-    ratio = interval(model, start_a, target, background) / interval(
+        raise ValueError(f"Invalid completed L{initial_level} interval")
+    span = interval(model, start_a, target, background)
+    ratio = span / interval(
         model, start["aexp"], saved["aexp"], background)
     steps = math.ceil(steps_done * ratio)
     seconds = recent["elapsed_s"] * max(1., ratio)
@@ -293,13 +299,16 @@ def forecast_restart(model, start, saved, recent, background, target, rank_gib, 
         seconds = max(mean_projection, 3600 * recent_projection["longest_hours"])
         recent_steps = max(w["steps"] for w in recent_projection["windows"].values())
         steps = max(steps, recent_steps)
+    if archived_rate is not None:
+        seconds = max(seconds, archived_rate["seconds_per_clock"] * span)
+        steps = max(steps, math.ceil(archived_rate["steps_per_clock"] * span))
     step_budget = math.ceil(1.5 * steps)
     hours = max(1, math.ceil(1.5 * seconds / 3600))
     size = math.ceil(saved["checkpoint_bytes"] * max(
         1., saved["checkpoint_bytes"] / start["checkpoint_bytes"]))
     return dict(estimated_steps=steps, estimated_hours=seconds / 3600,
                 requested_hours=hours, nstepmax=saved["step"] + step_budget,
-                estimated_dump_bytes=size, measured_l13=recent,
+                estimated_dump_bytes=size, **{f"measured_l{initial_level}": recent},
                 passes_time=hours <= MAX_HOURS and step_budget <= 1024,
                 passes_memory=1.25 * recent["peak_rank_gib"] <= rank_gib)
 
@@ -367,8 +376,25 @@ def checkpoint_background(info, aexp):
     return background
 
 
-def fixed_epoch(base, stage, left, right, table, output, *, destination="z49"):
+def l12_z49_reference_rate(runs, model, ranks, background, table):
+    """Measure the archived two-leg L12 timing from redshifts 71 to 49."""
+    start = read(runs / f"g451_resume_{model}_{L12_NEXT[model]}" / "summary.json")
+    finish_id, finish_step = L12_REFERENCES["z49"][1][model]
+    finish = read(runs / f"g451_step621_{model}_{finish_id}" / "summary.json")
+    if (start["model"] != model or finish["model"] != model
+            or not at_epoch("z71", start["aexp"]) or not at_epoch("z49", finish["aexp"])
+            or finish["step"] != finish_step or start["step"] >= finish_step):
+        raise ValueError("Invalid archived L12 timing reference")
+    jobs = [L12_REFERENCES["z59"][1][model][0], finish_id]
+    seconds = sum(mpi_accounting(table, job, ranks)["elapsed_s"] for job in jobs)
+    span = interval(model, start["aexp"], finish["aexp"], background)
+    return dict(jobs=jobs, seconds_per_clock=seconds / span, steps_per_clock=(finish_step - start["step"]) / span)
+
+
+def fixed_epoch(base, stage, left, right, table, output, *, destination="z49", initial_level=13):
     """Continue the pair from verified checkpoints at a shared scale factor."""
+    if initial_level == 12 and destination not in ("z49", "z49-continue"):
+        raise ValueError("The matched L12 continuation is registered through redshift 49")
     prepared = base / "initial_conditions" / f"g451_reader_inputs_{stage}"
     capacity = read(prepared / "capacity.json")
     if capacity["target"] != "g451" or capacity["initial_ic_levels"] != [8, 13]:
@@ -385,13 +411,22 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49"):
 
     model_plans, decks, transports, tail, measurements = {}, {}, {}, {}, {}
     for model, job in (("l", left), ("q", right)):
-        number, ancestry = history(runs, parent_stage, model, job)
+        number, ancestry = history(runs, parent_stage, model, job, initial_level=initial_level)
         if number == MAX_OUTPUT_NUMBER:
-            raise ValueError("The next L13 dump would exceed the RAMSES output number")
+            raise ValueError("The next G451 dump would exceed the RAMSES output number")
         parent, (start_stage, start_path) = ancestry[0][1], ancestry[1]
+        root_run = ancestry[-1][1]
         parent_policy = read(parent / "policy.json")
-        if read(ancestry[-1][1] / "capacity.json") != capacity:
-            raise ValueError("L13 history used a different input layout")
+        if initial_level == 13:
+            if read(root_run / "capacity.json") != capacity:
+                raise ValueError("L13 history used a different input layout")
+            ranks, rank_gib = l13_layout(capacity, model)
+            cdm = capacity["initial_lcdm_hierarchy"]["cdm"] if model == "l" else 0
+        else:
+            ranks, rank_gib, cdm = l12_layout(root_run, model, read(root_run / "summary.json"))
+            if (parent_policy["ranks"] != ranks or parent_policy["rank_gib"] != rank_gib
+                    or parent_policy["expected_cdm"] != cdm):
+                raise ValueError("L12 continuation changed its verified layout")
         saved, start = read(parent / "summary.json"), read(start_path / "summary.json")
         if (any(row["model"] != model for row in (saved, start))
                 or not at_epoch(parent_stage, saved["aexp"])
@@ -400,9 +435,8 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49"):
                 or saved["step"] > parent_policy["nstepmax"]
                 or start["step"] != parent_policy["start_step"]
                 or not matches(start["aexp"], parent_policy["start_aexp"])):
-            raise ValueError("L13 restart history disagrees with its plan")
+            raise ValueError("G451 restart history disagrees with its plan")
 
-        ranks, rank_gib = l13_layout(capacity, model)
         text = (parent / "effective.nml").read_text()
         transports[model] = [setting(text, key) for key in ("riemann", "slope_type")]
         snapshot = parent / f"output_{number:05d}/data_{number:05d}.h5"
@@ -415,11 +449,13 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49"):
             bill = dict(table[job], JobIDRaw=job, ElapsedRaw=measured["elapsed_s"])
             timing = measured_series(parent, model, number, bill, saved, ranks,
                                      start["step"], start["aexp"])
-        sink_capacity, sink_extra_gib = sink_workspace(text, initial_level=13)
+        sink_capacity, sink_extra_gib = sink_workspace(text, initial_level=initial_level)
         particle_total, particle_extra_gib = particle_workspace(
-            text, model, 13, ranks, record.get("max_particles_per_rank"))
+            text, model, initial_level, ranks, record.get("max_particles_per_rank"))
+        archived_rate = l12_z49_reference_rate(runs, model, ranks, background, table) if initial_level == 12 else None
         measurements[model] = dict(start=start, saved=saved, recent=measured, background=background,
-                                   rank_gib=rank_gib - sink_extra_gib - particle_extra_gib, timing=timing)
+                                   rank_gib=rank_gib - sink_extra_gib - particle_extra_gib, timing=timing,
+                                   archived_rate=archived_rate, initial_level=initial_level)
         budget = forecast_restart(model, target=target, **measurements[model])
         if tail_target is not None:
             tail[model] = forecast_tail(model, measurements[model], tail_target, target,
@@ -436,7 +472,6 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49"):
             selected_transport = ["'llf'", "9"]
         elif goal in LATE_PREDECESSORS and selected_transport != ["'llf'", "9"]:
             raise ValueError("The late L13 restart requires the matched LLF transport")
-        cdm = capacity["initial_lcdm_hierarchy"]["cdm"] if model == "l" else 0
         model_plans[model] = dict(**budget, parent_job=job, parent=str(parent), writer=record,
                                  expected_cdm=cdm, start_aexp=saved["aexp"],
                                  start_step=saved["step"], noutput=1, scheduled_aout=target,
@@ -444,13 +479,15 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49"):
                                  hydro_transport=selected_transport, sink_capacity=sink_capacity,
                                  sink_extra_gib_per_rank=sink_extra_gib,
                                  nparttot=particle_total, particle_extra_gib_per_rank=particle_extra_gib,
-                                 rank_gib=rank_gib, node_gib=16 * rank_gib,
+                                 rank_gib=rank_gib, node_gib=(16 if initial_level == 13 else ranks) * rank_gib,
                                  input_number=number, output_number=number + 1,
-                                 parent_marker=f"G451_L13_{parent_stage.upper()}_VERIFIED {model}")
+                                 parent_marker=f"G451_L{initial_level}_{parent_stage.upper()}_VERIFIED {model}")
+        if archived_rate is not None:
+            model_plans[model]["archived_l12_rate"] = archived_rate
     if (not matches(model_plans["l"]["start_aexp"], model_plans["q"]["start_aexp"])
             or model_plans["l"]["input_number"] != model_plans["q"]["input_number"]
             or transports["l"] != transports["q"]):
-        raise ValueError("The L13 restart would use mismatched epochs or hydro transport")
+        raise ValueError("The G451 restart would use mismatched epochs or hydro transport")
     free = shutil.disk_usage(base / "runs").free
     budgets = [*model_plans.values(), *tail.values()]
     required = storage_needed(budgets)
@@ -460,7 +497,7 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49"):
     partial = f"{label}-part"
     full_target = None
     if (not ready and enough_storage_and_memory and partial in PARTIAL_OUTPUTS
-            and not preferred_split_fits(label, parent_stage, measurements, target, free)):
+            and (initial_level == 12 or not preferred_split_fits(label, parent_stage, measurements, target, free))):
         choice = budgeted_output(measurements, target)
         if choice is not None:
             aout, shortened = choice
@@ -512,8 +549,10 @@ if __name__ == "__main__":
                       initial_level=initial_level)
     elif mode.startswith("plan-"):
         root, stage, left, right = args
+        initial_level = 12 if mode.startswith("plan-l12-") else 13
+        destination = mode.removeprefix("plan-").removeprefix("l12-")
         report = fixed_epoch(Path(root), stage, left, right, read_accounting("accounting.psv"),
-                             Path.cwd(), destination=mode.removeprefix("plan-"))
+                             Path.cwd(), destination=destination, initial_level=initial_level)
     elif mode == "audit":
         model, parent, outfile, policy = args
         report = audit(model, Path(parent), Path(outfile), Path.cwd(), read(Path(policy)))
