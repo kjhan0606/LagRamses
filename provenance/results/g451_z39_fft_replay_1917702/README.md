@@ -32,3 +32,15 @@ The [preflight](preflight.txt) records the Slurm check before
 the submission. The batch script stored by Slurm matched the
 staged script byte for byte. The work directory is
 <code>/gpfs/kjhan/RAR_QUMOND/analysis/g451_z39_fft_replay_rbsAIQC6</code>.
+
+## Reader dependency verified on 2 January 2027
+
+Before allocation on Grammar, an isolated import of the comparison
+script failed because the cosmology reader imports
+`check_grafic_zoom_reader.py`. We added that file from the verified
+restart directory and compared it byte for byte with the file in
+the submitted Git revision. A second import succeeded with the
+library and Python search paths unset. The [supplementary hashes](reader_supplement.sha256)
+cover the added reader and the original script and input manifests.
+The Slurm script and all original inputs stayed unchanged. Future
+submissions check both readers and import the comparison before queuing.

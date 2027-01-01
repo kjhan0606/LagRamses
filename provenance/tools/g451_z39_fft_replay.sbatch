@@ -42,7 +42,12 @@ if [[ $mode == stage ]]; then
     for name in g451_z39_fft_replay.py g451_regrid.py g451_fft_pair_native.patch; do
         show "$name" >"$name"
     done
-    cp "$reader/"{zoom_hydro_runtime.sh,check_qumond_cosmo_step.py} .
+    cp "$reader/zoom_hydro_runtime.sh" .
+    for name in check_qumond_cosmo_step check_grafic_zoom_reader; do
+        git -C "$repo" show "$rev:tests/$name.py" >"$name.py"
+        cmp "$reader/$name.py" "$name.py"
+    done
+    env -u LD_LIBRARY_PATH -u PYTHONPATH OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 "$python" -sB -c 'import g451_z39_fft_replay'
     git -C "$repo" show "$rev:provenance/results/g451_region_history_1860287/parent_cells.csv.gz" >parent_cells.csv.gz
     cat >parents.sha256 <<EOF_PARENTS
 3de6f8bda8672bb0d118322c071882f9eb5a46305ed8a710c0a88a07e8f48f37  $prior/checkpoint.sha256
