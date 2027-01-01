@@ -1,0 +1,29 @@
+{
+  "allocated_bytes": 34527510528,
+  "allocated_bytes_by_run": {
+    "fdm_spatial_convergence_1765259": 2190278656,
+    "ngc2403_fr02_uniform128_456155": 896598016,
+    "ngc2403_matched_uniform256_halogas_448349": 7171309568,
+    "ngc2403_matched_uniform256_things_448346": 7171309568,
+    "ngc2403_ml070_uniform256_449502": 7171309568,
+    "ngc2403_observed_amr256_halogas_448347": 1377697792,
+    "ngc2403_observed_amr256_things_448348": 1377697792,
+    "ngc7793_uniform256_zero_filled_449670": 7171309568
+  },
+  "compact_evidence_files": 91,
+  "logical_bytes": 34527256400,
+  "protected_snapshots": 19,
+  "removed_files": 22,
+  "removed_files_with_archived_sha256": 10,
+  "runs": {
+    "fdm_spatial_convergence_1765259": 8,
+    "ngc2403_fr02_uniform128_456155": 2,
+    "ngc2403_matched_uniform256_halogas_448349": 2,
+    "ngc2403_matched_uniform256_things_448346": 2,
+    "ngc2403_ml070_uniform256_449502": 2,
+    "ngc2403_observed_amr256_halogas_448347": 2,
+    "ngc2403_observed_amr256_things_448348": 2,
+    "ngc7793_uniform256_zero_filled_449670": 2
+  },
+  "verified_kst": "2027-01-01T09:50:46.731056+09:00"
+}

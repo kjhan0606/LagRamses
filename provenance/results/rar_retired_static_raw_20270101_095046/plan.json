@@ -1,0 +1,1046 @@
+{
+  "accounting": {
+    "1765259": {
+      "cluster": "grammar",
+      "ended_at": "2026-12-16T22:52:33",
+      "exit_code": "1:0",
+      "name": "rar-fdm-spatial",
+      "status": "FAILED"
+    },
+    "1765264": {
+      "cluster": "grammar",
+      "ended_at": "2026-12-16T22:53:10",
+      "exit_code": "0:0",
+      "name": "rar-fdm-spatial-report",
+      "status": "COMPLETED"
+    },
+    "448346": {
+      "cluster": "syntax",
+      "ended_at": "2026-11-03T09:37:25",
+      "exit_code": "0:0",
+      "name": "rar-ngc-hires",
+      "status": "COMPLETED"
+    },
+    "448347": {
+      "cluster": "syntax",
+      "ended_at": "2026-11-03T09:34:57",
+      "exit_code": "0:0",
+      "name": "rar-ngc-amr-high",
+      "status": "COMPLETED"
+    },
+    "448348": {
+      "cluster": "syntax",
+      "ended_at": "2026-11-03T09:36:35",
+      "exit_code": "0:0",
+      "name": "rar-ngc-amr-high",
+      "status": "COMPLETED"
+    },
+    "448349": {
+      "cluster": "syntax",
+      "ended_at": "2026-11-03T09:40:31",
+      "exit_code": "0:0",
+      "name": "rar-ngc-hires",
+      "status": "COMPLETED"
+    },
+    "448350": {
+      "cluster": "syntax",
+      "ended_at": "2026-11-03T09:40:39",
+      "exit_code": "0:0",
+      "name": "rar-ngc-amr-compare256",
+      "status": "COMPLETED"
+    },
+    "449502": {
+      "cluster": "syntax",
+      "ended_at": "2026-11-04T11:18:41",
+      "exit_code": "0:0",
+      "name": "rar-ngc-ml07-res",
+      "status": "COMPLETED"
+    },
+    "449512": {
+      "cluster": "syntax",
+      "ended_at": "2026-11-04T11:57:38",
+      "exit_code": "0:0",
+      "name": "rar-nbc-256",
+      "status": "COMPLETED"
+    },
+    "449670": {
+      "cluster": "syntax",
+      "ended_at": "2026-11-04T15:36:31",
+      "exit_code": "0:0",
+      "name": "rar-ngc7793-256",
+      "status": "COMPLETED"
+    },
+    "449673": {
+      "cluster": "syntax",
+      "ended_at": "2026-11-04T17:10:32",
+      "exit_code": "0:0",
+      "name": "rar-ngc7793-512",
+      "status": "COMPLETED"
+    },
+    "451793": {
+      "cluster": "syntax",
+      "ended_at": "2026-11-07T22:30:29",
+      "exit_code": "1:0",
+      "name": "rar-ngc2403-512",
+      "status": "FAILED"
+    },
+    "456155": {
+      "cluster": "syntax",
+      "ended_at": "2026-11-08T22:52:19",
+      "exit_code": "0:0",
+      "name": "rar-fr02-128",
+      "status": "COMPLETED"
+    },
+    "456162": {
+      "cluster": "syntax",
+      "ended_at": "2026-11-08T23:18:39",
+      "exit_code": "0:0",
+      "name": "rar-fr02-512",
+      "status": "COMPLETED"
+    },
+    "457508": {
+      "cluster": "syntax",
+      "ended_at": "2026-11-10T00:01:37",
+      "exit_code": "0:0",
+      "name": "rar-fr02-ml07",
+      "status": "COMPLETED"
+    }
+  },
+  "candidates": {
+    "runs/fdm_spatial_convergence_1765259/count_128/output_00001/data_00001.h5": {
+      "archived_sha256": "57bd0bd465842587dd678b270f46d4655c8a4c86d5cc4c1aeddd938ba12ef5d2",
+      "identity": {
+        "allocated": 486653952,
+        "ctime_ns": 1797428243815357071,
+        "device": 45,
+        "inode": 664683070,
+        "links": 1,
+        "mode": 33152,
+        "mtime_ns": 1797428243815357071,
+        "owner": 10396,
+        "size": 486641120
+      },
+      "reason": "Periodicity and force-convergence test evaluated by report 1765264",
+      "run": "fdm_spatial_convergence_1765259"
+    },
+    "runs/fdm_spatial_convergence_1765259/count_128/output_00002/data_00002.h5": {
+      "archived_sha256": "08d3c1aa19cdf6d76f3737be39ec560a6ba9e51308f7aa7299c391ab4363b0e5",
+      "identity": {
+        "allocated": 486653952,
+        "ctime_ns": 1797429150897741070,
+        "device": 45,
+        "inode": 664683115,
+        "links": 1,
+        "mode": 33152,
+        "mtime_ns": 1797429150897741070,
+        "owner": 10396,
+        "size": 486641120
+      },
+      "reason": "Periodicity and force-convergence test evaluated by report 1765264",
+      "run": "fdm_spatial_convergence_1765259"
+    },
+    "runs/fdm_spatial_convergence_1765259/count_64/output_00001/data_00001.h5": {
+      "archived_sha256": "598aa9a46dface22d7d96f8c3fe06ec8087c08ca6eb7a2b37d81e5e4d939f298",
+      "identity": {
+        "allocated": 60915712,
+        "ctime_ns": 1797427215978965849,
+        "device": 45,
+        "inode": 665211380,
+        "links": 1,
+        "mode": 33152,
+        "mtime_ns": 1797427215978965849,
+        "owner": 10396,
+        "size": 60906936
+      },
+      "reason": "Periodicity and force-convergence test evaluated by report 1765264",
+      "run": "fdm_spatial_convergence_1765259"
+    },
+    "runs/fdm_spatial_convergence_1765259/count_64/output_00002/data_00002.h5": {
+      "archived_sha256": "84d5fd1c6fbdcb48f29d373a270234fd6186bd0104b152da323978f58b4b13ea",
+      "identity": {
+        "allocated": 60915712,
+        "ctime_ns": 1797427324609487896,
+        "device": 45,
+        "inode": 664155439,
+        "links": 1,
+        "mode": 33152,
+        "mtime_ns": 1797427324609487896,
+        "owner": 10396,
+        "size": 60906936
+      },
+      "reason": "Periodicity and force-convergence test evaluated by report 1765264",
+      "run": "fdm_spatial_convergence_1765259"
+    },
+    "runs/fdm_spatial_convergence_1765259/synchronous_128/output_00001/data_00001.h5": {
+      "archived_sha256": "d0d89daee73096c2f05372778fab81ccb084973db0992feb2a796c152ee46b2b",
+      "identity": {
+        "allocated": 486653952,
+        "ctime_ns": 1797427329257982057,
+        "device": 45,
+        "inode": 658816970,
+        "links": 1,
+        "mode": 33152,
+        "mtime_ns": 1797427329257982057,
+        "owner": 10396,
+        "size": 486641120
+      },
+      "reason": "Periodicity and force-convergence test evaluated by report 1765264",
+      "run": "fdm_spatial_convergence_1765259"
+    },
+    "runs/fdm_spatial_convergence_1765259/synchronous_128/output_00002/data_00002.h5": {
+      "archived_sha256": "ddde50b074223d09ff3187e7a255dd362af5dcb8ec8761ee7206dca557e689d7",
+      "identity": {
+        "allocated": 486653952,
+        "ctime_ns": 1797428237418338056,
+        "device": 45,
+        "inode": 664178786,
+        "links": 1,
+        "mode": 33152,
+        "mtime_ns": 1797428237418338056,
+        "owner": 10396,
+        "size": 486641120
+      },
+      "reason": "Periodicity and force-convergence test evaluated by report 1765264",
+      "run": "fdm_spatial_convergence_1765259"
+    },
+    "runs/fdm_spatial_convergence_1765259/synchronous_64/output_00001/data_00001.h5": {
+      "archived_sha256": "95574dc4b220fe32024685248d7514fb4cf11402f529cb31dcfd5118783b5b76",
+      "identity": {
+        "allocated": 60915712,
+        "ctime_ns": 1797427103812798636,
+        "device": 45,
+        "inode": 664155635,
+        "links": 1,
+        "mode": 33152,
+        "mtime_ns": 1797427103812798636,
+        "owner": 10396,
+        "size": 60906936
+      },
+      "reason": "Periodicity and force-convergence test evaluated by report 1765264",
+      "run": "fdm_spatial_convergence_1765259"
+    },
+    "runs/fdm_spatial_convergence_1765259/synchronous_64/output_00002/data_00002.h5": {
+      "archived_sha256": "872780354cb16721f67ed867d06f9407d84480aa2c9754b6d3f81760e8eb1164",
+      "identity": {
+        "allocated": 60915712,
+        "ctime_ns": 1797427214136149215,
+        "device": 45,
+        "inode": 665211369,
+        "links": 1,
+        "mode": 33152,
+        "mtime_ns": 1797427214136149215,
+        "owner": 10396,
+        "size": 60906936
+      },
+      "reason": "Periodicity and force-convergence test evaluated by report 1765264",
+      "run": "fdm_spatial_convergence_1765259"
+    },
+    "runs/ngc2403_fr02_uniform128_456155/newtonian/output_00001/data_00001.h5": {
+      "archived_sha256": "2e373fa845eebf322dc35b35a22853ba1fe6c50fe840b492c0ec854b05e2b135",
+      "identity": {
+        "allocated": 448299008,
+        "ctime_ns": 1794145911738197286,
+        "device": 45,
+        "inode": 620358481,
+        "links": 1,
+        "mode": 33152,
+        "mtime_ns": 1794145911738197286,
+        "owner": 10396,
+        "size": 448291224
+      },
+      "reason": "128^3 test before the 512^3 solve in 456162 and comparison 1279603",
+      "run": "ngc2403_fr02_uniform128_456155"
+    },
+    "runs/ngc2403_fr02_uniform128_456155/qumond/output_00001/data_00001.h5": {
+      "archived_sha256": "2cb3272ac6dce184e7362969f3682b6c2a4a131921f02cecd3cabe561de7ebc4",
+      "identity": {
+        "allocated": 448299008,
+        "ctime_ns": 1794145923904892182,
+        "device": 45,
+        "inode": 620358493,
+        "links": 1,
+        "mode": 33152,
+        "mtime_ns": 1794145923904892182,
+        "owner": 10396,
+        "size": 448291224
+      },
+      "reason": "128^3 test before the 512^3 solve in 456162 and comparison 1279603",
+      "run": "ngc2403_fr02_uniform128_456155"
+    },
+    "runs/ngc2403_matched_uniform256_halogas_448349/newtonian/output_00001/data_00001.h5": {
+      "archived_sha256": null,
+      "identity": {
+        "allocated": 3585654784,
+        "ctime_ns": 1793666260788176055,
+        "device": 45,
+        "inode": 615520523,
+        "links": 1,
+        "mode": 33188,
+        "mtime_ns": 1793666260788176055,
+        "owner": 10396,
+        "size": 3585642320
+      },
+      "reason": "256^3 alternate gas input force and AMR-reference test",
+      "run": "ngc2403_matched_uniform256_halogas_448349"
+    },
+    "runs/ngc2403_matched_uniform256_halogas_448349/qumond/output_00001/data_00001.h5": {
+      "archived_sha256": null,
+      "identity": {
+        "allocated": 3585654784,
+        "ctime_ns": 1793666366826105960,
+        "device": 45,
+        "inode": 615554381,
+        "links": 1,
+        "mode": 33188,
+        "mtime_ns": 1793666366826105960,
+        "owner": 10396,
+        "size": 3585642320
+      },
+      "reason": "256^3 alternate gas input force and AMR-reference test",
+      "run": "ngc2403_matched_uniform256_halogas_448349"
+    },
+    "runs/ngc2403_matched_uniform256_things_448346/newtonian/output_00001/data_00001.h5": {
+      "archived_sha256": null,
+      "identity": {
+        "allocated": 3585654784,
+        "ctime_ns": 1793666068933297875,
+        "device": 45,
+        "inode": 616590738,
+        "links": 1,
+        "mode": 33188,
+        "mtime_ns": 1793666068933297875,
+        "owner": 10396,
+        "size": 3585642320
+      },
+      "reason": "256^3 THINGS input force and AMR-reference test",
+      "run": "ngc2403_matched_uniform256_things_448346"
+    },
+    "runs/ngc2403_matched_uniform256_things_448346/qumond/output_00001/data_00001.h5": {
+      "archived_sha256": null,
+      "identity": {
+        "allocated": 3585654784,
+        "ctime_ns": 1793666177538473344,
+        "device": 45,
+        "inode": 616590759,
+        "links": 1,
+        "mode": 33188,
+        "mtime_ns": 1793666177538473344,
+        "owner": 10396,
+        "size": 3585642320
+      },
+      "reason": "256^3 THINGS input force and AMR-reference test",
+      "run": "ngc2403_matched_uniform256_things_448346"
+    },
+    "runs/ngc2403_ml070_uniform256_449502/newtonian/output_00001/data_00001.h5": {
+      "archived_sha256": null,
+      "identity": {
+        "allocated": 3585654784,
+        "ctime_ns": 1793758559411976099,
+        "device": 45,
+        "inode": 619442273,
+        "links": 1,
+        "mode": 33188,
+        "mtime_ns": 1793758559411976099,
+        "owner": 10396,
+        "size": 3585642320
+      },
+      "reason": "256^3 stellar mass-to-light sensitivity test",
+      "run": "ngc2403_ml070_uniform256_449502"
+    },
+    "runs/ngc2403_ml070_uniform256_449502/qumond/output_00001/data_00001.h5": {
+      "archived_sha256": null,
+      "identity": {
+        "allocated": 3585654784,
+        "ctime_ns": 1793758659844621361,
+        "device": 45,
+        "inode": 619437094,
+        "links": 1,
+        "mode": 33188,
+        "mtime_ns": 1793758659844621361,
+        "owner": 10396,
+        "size": 3585642320
+      },
+      "reason": "256^3 stellar mass-to-light sensitivity test",
+      "run": "ngc2403_ml070_uniform256_449502"
+    },
+    "runs/ngc2403_observed_amr256_halogas_448347/newtonian/output_00001/data_00001.h5": {
+      "archived_sha256": null,
+      "identity": {
+        "allocated": 688848896,
+        "ctime_ns": 1793666028924929457,
+        "device": 45,
+        "inode": 389043050,
+        "links": 1,
+        "mode": 33188,
+        "mtime_ns": 1793666028924929457,
+        "owner": 10396,
+        "size": 688835792
+      },
+      "reason": "AMR source accounting, evaluated with the uniform control in 448350",
+      "run": "ngc2403_observed_amr256_halogas_448347"
+    },
+    "runs/ngc2403_observed_amr256_halogas_448347/qumond/output_00001/data_00001.h5": {
+      "archived_sha256": null,
+      "identity": {
+        "allocated": 688848896,
+        "ctime_ns": 1793666076057251796,
+        "device": 45,
+        "inode": 389043062,
+        "links": 1,
+        "mode": 33188,
+        "mtime_ns": 1793666076057251796,
+        "owner": 10396,
+        "size": 688835792
+      },
+      "reason": "AMR source accounting, evaluated with the uniform control in 448350",
+      "run": "ngc2403_observed_amr256_halogas_448347"
+    },
+    "runs/ngc2403_observed_amr256_things_448348/newtonian/output_00001/data_00001.h5": {
+      "archived_sha256": null,
+      "identity": {
+        "allocated": 688848896,
+        "ctime_ns": 1793666126840149710,
+        "device": 45,
+        "inode": 389043088,
+        "links": 1,
+        "mode": 33188,
+        "mtime_ns": 1793666126840149710,
+        "owner": 10396,
+        "size": 688835792
+      },
+      "reason": "AMR source accounting, evaluated in 448350 and 449512",
+      "run": "ngc2403_observed_amr256_things_448348"
+    },
+    "runs/ngc2403_observed_amr256_things_448348/qumond/output_00001/data_00001.h5": {
+      "archived_sha256": null,
+      "identity": {
+        "allocated": 688848896,
+        "ctime_ns": 1793666174736125038,
+        "device": 45,
+        "inode": 389043108,
+        "links": 1,
+        "mode": 33188,
+        "mtime_ns": 1793666174736125038,
+        "owner": 10396,
+        "size": 688835792
+      },
+      "reason": "AMR source accounting, evaluated in 448350 and 449512",
+      "run": "ngc2403_observed_amr256_things_448348"
+    },
+    "runs/ngc7793_uniform256_zero_filled_449670/newtonian/output_00001/data_00001.h5": {
+      "archived_sha256": null,
+      "identity": {
+        "allocated": 3585654784,
+        "ctime_ns": 1793774033675120644,
+        "device": 45,
+        "inode": 619489490,
+        "links": 1,
+        "mode": 33188,
+        "mtime_ns": 1793774033675120644,
+        "owner": 10396,
+        "size": 3585642320
+      },
+      "reason": "256^3 test before the 512^3 solve in 449673",
+      "run": "ngc7793_uniform256_zero_filled_449670"
+    },
+    "runs/ngc7793_uniform256_zero_filled_449670/qumond/output_00001/data_00001.h5": {
+      "archived_sha256": null,
+      "identity": {
+        "allocated": 3585654784,
+        "ctime_ns": 1793774131614806098,
+        "device": 45,
+        "inode": 619624562,
+        "links": 1,
+        "mode": 33188,
+        "mtime_ns": 1793774131614806098,
+        "owner": 10396,
+        "size": 3585642320
+      },
+      "reason": "256^3 test before the 512^3 solve in 449673",
+      "run": "ngc7793_uniform256_zero_filled_449670"
+    }
+  },
+  "evidence": {
+    "/gpfs/kjhan/RAR_QUMOND/analysis/ngc2403_observed_amr256_compare_448350/COMPLETE": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/ngc2403_observed_amr256_compare_448350/halogas/analysis.json": "f0a118b1b54e541dee07c63c5a35865c134335aa9cbcdd944e5bb6edacd4e010",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/ngc2403_observed_amr256_compare_448350/things/analysis.json": "10d0168828b9720fccb1a410e2ecb487b92a266daae22b029fb2475b05ea252c",
+    "/gpfs/kjhan/RAR_QUMOND/runs/fdm_spatial_convergence_1765259/count_128/effective.nml": "32d1c1ee419261cbfa1d6843cd02072ec6ef861968217dc0c18539b24b4823c3",
+    "/gpfs/kjhan/RAR_QUMOND/runs/fdm_spatial_convergence_1765259/count_128/output_00001/COMPLETE": "3737c7bac6c62bea048cb5e0c11766a382c0f2772aa9c48b07807f404a721b6a",
+    "/gpfs/kjhan/RAR_QUMOND/runs/fdm_spatial_convergence_1765259/count_128/output_00001/info_00001.txt": "df00839d139870ee3b09681f271a9ee5237718d2daff37c7db9031467c993bff",
+    "/gpfs/kjhan/RAR_QUMOND/runs/fdm_spatial_convergence_1765259/count_128/output_00002/COMPLETE": "b2e7fabadc012b4b4501c51beca7b33ca585370b386d30f3f162d3a5ddecb8c1",
+    "/gpfs/kjhan/RAR_QUMOND/runs/fdm_spatial_convergence_1765259/count_128/output_00002/info_00002.txt": "ac59f58c7a20b1c253c5d38ea826124c180e3b1e5f2b1ae195b513514626367c",
+    "/gpfs/kjhan/RAR_QUMOND/runs/fdm_spatial_convergence_1765259/count_128/run.log": "0b292efb8a805345cd0cf9f84699dbc6d1bb359761936d2e6ca66c62b7ab51d1",
+    "/gpfs/kjhan/RAR_QUMOND/runs/fdm_spatial_convergence_1765259/count_64/effective.nml": "33376db4b45a802be9177d7346d321041202030ed6a257e3c8e62c42f23dffe8",
+    "/gpfs/kjhan/RAR_QUMOND/runs/fdm_spatial_convergence_1765259/count_64/output_00001/COMPLETE": "3737c7bac6c62bea048cb5e0c11766a382c0f2772aa9c48b07807f404a721b6a",
+    "/gpfs/kjhan/RAR_QUMOND/runs/fdm_spatial_convergence_1765259/count_64/output_00001/info_00001.txt": "6a39d71f1efd33af6ad1be41f413c576a5dcfe2d1592b396116f99ea670f3eb9",
+    "/gpfs/kjhan/RAR_QUMOND/runs/fdm_spatial_convergence_1765259/count_64/output_00002/COMPLETE": "b2e7fabadc012b4b4501c51beca7b33ca585370b386d30f3f162d3a5ddecb8c1",
+    "/gpfs/kjhan/RAR_QUMOND/runs/fdm_spatial_convergence_1765259/count_64/output_00002/info_00002.txt": "0dbc0f01f054f3e8997e13796ce369bc9593f987ebf127345ee505cd8c20fea4",
+    "/gpfs/kjhan/RAR_QUMOND/runs/fdm_spatial_convergence_1765259/count_64/run.log": "4b61b36a50d670cc096ed2fca4a8d8ec8024217b41298d327e481d932faeff50",
+    "/gpfs/kjhan/RAR_QUMOND/runs/fdm_spatial_convergence_1765259/synchronous_128/effective.nml": "32d1c1ee419261cbfa1d6843cd02072ec6ef861968217dc0c18539b24b4823c3",
+    "/gpfs/kjhan/RAR_QUMOND/runs/fdm_spatial_convergence_1765259/synchronous_128/output_00001/COMPLETE": "3737c7bac6c62bea048cb5e0c11766a382c0f2772aa9c48b07807f404a721b6a",
+    "/gpfs/kjhan/RAR_QUMOND/runs/fdm_spatial_convergence_1765259/synchronous_128/output_00001/info_00001.txt": "df00839d139870ee3b09681f271a9ee5237718d2daff37c7db9031467c993bff",
+    "/gpfs/kjhan/RAR_QUMOND/runs/fdm_spatial_convergence_1765259/synchronous_128/output_00002/COMPLETE": "b2e7fabadc012b4b4501c51beca7b33ca585370b386d30f3f162d3a5ddecb8c1",
+    "/gpfs/kjhan/RAR_QUMOND/runs/fdm_spatial_convergence_1765259/synchronous_128/output_00002/info_00002.txt": "ac59f58c7a20b1c253c5d38ea826124c180e3b1e5f2b1ae195b513514626367c",
+    "/gpfs/kjhan/RAR_QUMOND/runs/fdm_spatial_convergence_1765259/synchronous_128/run.log": "75091c4eba4d442ab865a79d562afa07542660e16801b727bcce9daf29c64ea7",
+    "/gpfs/kjhan/RAR_QUMOND/runs/fdm_spatial_convergence_1765259/synchronous_64/effective.nml": "33376db4b45a802be9177d7346d321041202030ed6a257e3c8e62c42f23dffe8",
+    "/gpfs/kjhan/RAR_QUMOND/runs/fdm_spatial_convergence_1765259/synchronous_64/output_00001/COMPLETE": "3737c7bac6c62bea048cb5e0c11766a382c0f2772aa9c48b07807f404a721b6a",
+    "/gpfs/kjhan/RAR_QUMOND/runs/fdm_spatial_convergence_1765259/synchronous_64/output_00001/info_00001.txt": "6a39d71f1efd33af6ad1be41f413c576a5dcfe2d1592b396116f99ea670f3eb9",
+    "/gpfs/kjhan/RAR_QUMOND/runs/fdm_spatial_convergence_1765259/synchronous_64/output_00002/COMPLETE": "b2e7fabadc012b4b4501c51beca7b33ca585370b386d30f3f162d3a5ddecb8c1",
+    "/gpfs/kjhan/RAR_QUMOND/runs/fdm_spatial_convergence_1765259/synchronous_64/output_00002/info_00002.txt": "0dbc0f01f054f3e8997e13796ce369bc9593f987ebf127345ee505cd8c20fea4",
+    "/gpfs/kjhan/RAR_QUMOND/runs/fdm_spatial_convergence_1765259/synchronous_64/run.log": "ae437f40b9b29717e3c12758120a1c9499c5265d9eab2272a27cb813586d2479",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_fr02_uniform128_456155/COMPLETE": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_fr02_uniform128_456155/analysis.json": "7e133f5366cf3ec462214e5d69147e0fc657d99c1f3d747f3bd690d4c96e3459",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_fr02_uniform128_456155/analysis.sha256": "5d4bb8bb6a77a2604846da4fc63871ad69ff60d7d85c5c9da3b0718d3ce7a6ee",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_fr02_uniform128_456155/artifacts.sha256": "9e9d3bae15e6dfa8e57fa195e255079449857d3b7977bcdf34475ce34efd9ede",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_fr02_uniform128_456155/job.sbatch": "a0a606c2fad84e92bcead1c75a9572ff933cdf9d70c97ae4796af2425e4df03c",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_fr02_uniform128_456155/newtonian/output_00001/info_00001.txt": "0d3dd4db8a215ac9613546420757b187cabd604654f09a97981cf38e1826f61b",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_fr02_uniform128_456155/output_policy.json": "e56dc33e730af4498559d3fa107428079ae3e1f7b2dcf447de418924293d6529",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_fr02_uniform128_456155/qumond/output_00001/info_00001.txt": "c50cee9d373915b264cbf91a42e03a48b8c4972ac47625381a812850d32f936f",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_fr02_uniform128_456155/source_contract.json": "007e745db540161b701e924f3d66475721953a11010cfcd7c658e5a1e7eeb591",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_matched_uniform256_halogas_448349/COMPLETE": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_matched_uniform256_halogas_448349/analysis.json": "991cadee36f82d4aa7517daae6d74b468089e1aec3c4360ef54f1531711c8f06",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_matched_uniform256_halogas_448349/analysis.sha256": "df42bb1561dda19629188375db9fff30d46340ad14504423c8b46363a50ab1d2",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_matched_uniform256_halogas_448349/job.sbatch": "2b575f1af8f05aa2a9f3d364b61064721881b9d53b8ae5569927165a37a8b8e3",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_matched_uniform256_halogas_448349/newtonian/output_00001/info_00001.txt": "abd8fc717218bb00b8d73959bc4d4035da68843ee4bdf49e2c0f3efc5b07c42c",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_matched_uniform256_halogas_448349/output_policy.json": "b64a7c0841a7eeffcda3fcb4ab0d6c7a73c10b43f80bd86112602739b96f9f32",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_matched_uniform256_halogas_448349/qumond/output_00001/info_00001.txt": "abd8fc717218bb00b8d73959bc4d4035da68843ee4bdf49e2c0f3efc5b07c42c",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_matched_uniform256_halogas_448349/source_contract.json": "9b9493553a1b5b54c684f1b9ec7b4592071f6031fd2e396d046202bdd34f343d",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_matched_uniform256_things_448346/COMPLETE": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_matched_uniform256_things_448346/analysis.json": "357bad7051a435601f5c5a5b51b6a7e99dedcfa4d2454b1c6c9f70754e49e0c0",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_matched_uniform256_things_448346/analysis.sha256": "78de564789ec4bb677f262976f66556952d85148251d2232b07fe7590bd86222",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_matched_uniform256_things_448346/job.sbatch": "2b575f1af8f05aa2a9f3d364b61064721881b9d53b8ae5569927165a37a8b8e3",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_matched_uniform256_things_448346/newtonian/output_00001/info_00001.txt": "abd8fc717218bb00b8d73959bc4d4035da68843ee4bdf49e2c0f3efc5b07c42c",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_matched_uniform256_things_448346/output_policy.json": "abfa670c3f7df1593eb65be1a1b30d2b338843bee156fd1355ff74ba59dbe524",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_matched_uniform256_things_448346/qumond/output_00001/info_00001.txt": "abd8fc717218bb00b8d73959bc4d4035da68843ee4bdf49e2c0f3efc5b07c42c",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_matched_uniform256_things_448346/source_contract.json": "e0561823cb9c1d964002601b028b4acf08c971bd75bc32bd7e3c11d16255731b",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_ml070_uniform256_449502/COMPLETE": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_ml070_uniform256_449502/analysis.json": "a0c0975a386ebd2fe117986759096c9d6b8379c103b22023d788cb6aba745abe",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_ml070_uniform256_449502/analysis.sha256": "5f4fafe390410731353df8af6161bd0050b9a766fb0aee3c7e679708ddb2ce5f",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_ml070_uniform256_449502/job.sbatch": "e45230ba17eeabb24333793ef80243031b392bccce97b51c85c7a012b615adfa",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_ml070_uniform256_449502/newtonian/output_00001/info_00001.txt": "abd8fc717218bb00b8d73959bc4d4035da68843ee4bdf49e2c0f3efc5b07c42c",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_ml070_uniform256_449502/output_policy.json": "e67f2fc838e0608a386c44871b8ad639a86b348d24c9a5d0c97d2887d0abdb72",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_ml070_uniform256_449502/qumond/output_00001/info_00001.txt": "1164b9d1ded7c903f85907b06f4f7cda9bfb891f657d07916092021c2bfec0ac",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_ml070_uniform256_449502/source_contract.json": "a5875ea817b92831fae1dad106a50ba849bb46f3e470d4a7167c58d5ffef71aa",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_observed_amr256_halogas_448347/COMPLETE": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_observed_amr256_halogas_448347/analysis.json": "4790814b48db5c3712f5dda28ae70aab1a50e413e7c6b4685380818300651e28",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_observed_amr256_halogas_448347/analysis.sha256": "d98e42cefd00509e2194bdd9a4ea938315d7dbbc842741e1d3d6dbcd39268539",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_observed_amr256_halogas_448347/job.sbatch": "c2b8bbd60e732ba613bc7b8cbe2993a529b9c4835cab41986a3b7cf0386147e0",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_observed_amr256_halogas_448347/newtonian/output_00001/info_00001.txt": "d9a30afe9d7c42f6f6e8633f4e8d5f9bf88219b2937fb31fdb8d023dc7af338c",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_observed_amr256_halogas_448347/output_policy.json": "af8ccd4fd5527b6def6a8647b88b0dc722b7859a8f03f781686ff94fc8a2ecc9",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_observed_amr256_halogas_448347/qumond/output_00001/info_00001.txt": "d9a30afe9d7c42f6f6e8633f4e8d5f9bf88219b2937fb31fdb8d023dc7af338c",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_observed_amr256_halogas_448347/source_contract.json": "9b9493553a1b5b54c684f1b9ec7b4592071f6031fd2e396d046202bdd34f343d",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_observed_amr256_things_448348/COMPLETE": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_observed_amr256_things_448348/analysis.json": "e0e69e245d7197f7d9bcfc5fcfcd21361dc00cd20185ef19994cedeea33db3aa",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_observed_amr256_things_448348/analysis.sha256": "6cdcc4ffcbb381c82d5bbed6db18d81bb48128a2b2061370bd805d11ad56f5ae",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_observed_amr256_things_448348/job.sbatch": "c2b8bbd60e732ba613bc7b8cbe2993a529b9c4835cab41986a3b7cf0386147e0",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_observed_amr256_things_448348/newtonian/output_00001/info_00001.txt": "d9a30afe9d7c42f6f6e8633f4e8d5f9bf88219b2937fb31fdb8d023dc7af338c",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_observed_amr256_things_448348/output_policy.json": "a4fa120d8f43f5a6b04915a8e6615eb779162cf21295b4a213309fe12a20ccae",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_observed_amr256_things_448348/qumond/output_00001/info_00001.txt": "d9a30afe9d7c42f6f6e8633f4e8d5f9bf88219b2937fb31fdb8d023dc7af338c",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_observed_amr256_things_448348/source_contract.json": "e0561823cb9c1d964002601b028b4acf08c971bd75bc32bd7e3c11d16255731b",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc7793_uniform256_zero_filled_449670/COMPLETE": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc7793_uniform256_zero_filled_449670/analysis.json": "8fb5571a2eeeb7f7ace560354d1ec37ddc6c63d85750075a00b3655839a4de23",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc7793_uniform256_zero_filled_449670/analysis.sha256": "a83b644fcf92c930522a239191c9ed80ba6c33f1ac605a3eaae47ac40caad1f5",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc7793_uniform256_zero_filled_449670/job.sbatch": "d07d0f7e20d587edced12ff2e52f0c95b1c88e16c99826ce97cd6e858b7da245",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc7793_uniform256_zero_filled_449670/newtonian/output_00001/info_00001.txt": "abd8fc717218bb00b8d73959bc4d4035da68843ee4bdf49e2c0f3efc5b07c42c",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc7793_uniform256_zero_filled_449670/output_policy.json": "b260951a5457952a4b18bf469dc95ae0072f11e47bd1b98fc90e84a429f3d857",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc7793_uniform256_zero_filled_449670/qumond/output_00001/info_00001.txt": "abd8fc717218bb00b8d73959bc4d4035da68843ee4bdf49e2c0f3efc5b07c42c",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc7793_uniform256_zero_filled_449670/source_contract.json": "e37f62ab0c7e97f1af9d6b4fb881b36b63cbe4124d57589fd88c8c47ede51324",
+    "/gpfs/kjhan/RAR_QUMOND/runs/qumond_nboundary_trial256_449512/COMPLETE": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/gpfs/kjhan/RAR_QUMOND/runs/qumond_nboundary_trial256_449512/trial_analysis.json": "02a3dfcce0f2adb57084990064df9921e41f3d894ef17204b4ab005d48755f9f",
+    "/gpfs/kjhan/RAR_QUMOND/runs/qumond_nboundary_trial256_449512/uniform_comparison/analysis.json": "1df35fd567a908b03353fad79dd74825b6ecee68fe677b850ddd407cf9f73d58",
+    "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/results/fdm_spatial_report_1765264/COMPLETE": "766d8c67de3f58772fd77aa068fb9e13e5db3be6bf719bd111d75ded5042e376",
+    "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/results/fdm_spatial_report_1765264/convergence.json": "6e3c5d848b08282bf2aaf187d715af43e5c28f9593119d2a59fce235bc1e291e",
+    "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/results/fdm_spatial_report_1765264/inputs.sha256": "5c414ed54df4008e7fecb3d822fe8e45c23552198678b5522db92e9ed57d675c",
+    "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/results/fdm_spatial_report_1765264/snapshot_bytes.txt": "d57e7a668965e00244c89b4780ba23174f5588895b19e0de54c99d99f3c8fea1"
+  },
+  "historical_links": {
+    "analysis/ngc2403_observed_amr256_compare_448350/reference_halogas/amr_newton": "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_observed_amr256_halogas_448347/newtonian",
+    "analysis/ngc2403_observed_amr256_compare_448350/reference_halogas/uniform_newton": "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_matched_uniform256_halogas_448349/newtonian",
+    "analysis/ngc2403_observed_amr256_compare_448350/reference_halogas/uniform_qumond": "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_matched_uniform256_halogas_448349/qumond",
+    "analysis/ngc2403_observed_amr256_compare_448350/reference_things/amr_newton": "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_observed_amr256_things_448348/newtonian",
+    "analysis/ngc2403_observed_amr256_compare_448350/reference_things/uniform_newton": "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_matched_uniform256_things_448346/newtonian",
+    "analysis/ngc2403_observed_amr256_compare_448350/reference_things/uniform_qumond": "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_matched_uniform256_things_448346/qumond",
+    "runs/qumond_nboundary_trial256_449512/uniform_refs/amr_newton": "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_observed_amr256_things_448348/newtonian",
+    "runs/qumond_nboundary_trial256_449512/uniform_refs/uniform_newton": "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_matched_uniform256_things_448346/newtonian",
+    "runs/qumond_nboundary_trial256_449512/uniform_refs/uniform_qumond": "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_matched_uniform256_things_448346/qumond"
+  },
+  "inventory_compute_device_ids": [
+    50
+  ],
+  "login_device_id": 45,
+  "protected": {
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_direction_p1_1909415/output_00001/data_00001.h5": {
+      "allocated": 10839965696,
+      "ctime_ns": 1798722833755696314,
+      "device": 45,
+      "inode": 684071452,
+      "links": 1,
+      "mode": 33152,
+      "mtime_ns": 1798722833755696314,
+      "owner": 10396,
+      "size": 10839950448
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_epoch_l_1801900/output_00001/data_00001.h5": {
+      "allocated": 17040162816,
+      "ctime_ns": 1798045060300087313,
+      "device": 45,
+      "inode": 671070196,
+      "links": 1,
+      "mode": 33152,
+      "mtime_ns": 1798045060300087313,
+      "owner": 10396,
+      "size": 17040151800
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_epoch_q_1801899/output_00001/data_00001.h5": {
+      "allocated": 10839965696,
+      "ctime_ns": 1798004122812614241,
+      "device": 45,
+      "inode": 671710353,
+      "links": 1,
+      "mode": 33152,
+      "mtime_ns": 1798004122812614241,
+      "owner": 10396,
+      "size": 10839950448
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_extend_l_1804770/output_00003/data_00003.h5": {
+      "allocated": 17016537088,
+      "ctime_ns": 1798265964146935848,
+      "device": 45,
+      "inode": 679015955,
+      "links": 1,
+      "mode": 33152,
+      "mtime_ns": 1798265964146935848,
+      "owner": 10396,
+      "size": 17016522480
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_extend_q_1804769/output_00003/data_00003.h5": {
+      "allocated": 10854858752,
+      "ctime_ns": 1798144445670682352,
+      "device": 45,
+      "inode": 679712345,
+      "links": 1,
+      "mode": 33152,
+      "mtime_ns": 1798144445670682352,
+      "owner": 10396,
+      "size": 10852315008
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_fixed_n_1891724/output_00001/data_00001.h5": {
+      "allocated": 10839965696,
+      "ctime_ns": 1798675421267630374,
+      "device": 45,
+      "inode": 684572226,
+      "links": 1,
+      "mode": 33152,
+      "mtime_ns": 1798675421267630374,
+      "owner": 10396,
+      "size": 10839950448
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_resume_l_1802556/output_00002/data_00002.h5": {
+      "allocated": 17045651456,
+      "ctime_ns": 1798087646039836048,
+      "device": 45,
+      "inode": 675302776,
+      "links": 1,
+      "mode": 33152,
+      "mtime_ns": 1798087646039836048,
+      "owner": 10396,
+      "size": 17031056120
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_resume_q_1802555/output_00002/data_00002.h5": {
+      "allocated": 10854858752,
+      "ctime_ns": 1798034266488424883,
+      "device": 45,
+      "inode": 670781991,
+      "links": 1,
+      "mode": 33152,
+      "mtime_ns": 1798034266488424883,
+      "owner": 10396,
+      "size": 10839950448
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_l_1804836/output_00004/data_00004.h5": {
+      "allocated": 17004675072,
+      "ctime_ns": 1798626894104820460,
+      "device": 45,
+      "inode": 237088050,
+      "links": 1,
+      "mode": 33152,
+      "mtime_ns": 1798626894104820460,
+      "owner": 10396,
+      "size": 17004660696
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/output_00004/data_00004.h5": {
+      "allocated": 10865655808,
+      "ctime_ns": 1798478547430907927,
+      "device": 45,
+      "inode": 676785367,
+      "links": 1,
+      "mode": 33152,
+      "mtime_ns": 1798478547430907927,
+      "owner": 10396,
+      "size": 10865654568
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_z39_q_1910324/output_00005/data_00005.h5": {
+      "allocated": 10883760128,
+      "ctime_ns": 1798730006760208839,
+      "device": 45,
+      "inode": 684190458,
+      "links": 1,
+      "mode": 33152,
+      "mtime_ns": 1798730006760208839,
+      "owner": 10396,
+      "size": 10883748248
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_fr02_ml07_uniform512_457508/newtonian/output_00001/data_00001.h5": {
+      "allocated": 28684386304,
+      "ctime_ns": 1794235518297394022,
+      "device": 45,
+      "inode": 623855577,
+      "links": 1,
+      "mode": 33152,
+      "mtime_ns": 1794235518297394022,
+      "owner": 10396,
+      "size": 28684370544
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_fr02_ml07_uniform512_457508/qumond/output_00001/data_00001.h5": {
+      "allocated": 28684386304,
+      "ctime_ns": 1794236138177441053,
+      "device": 45,
+      "inode": 623808218,
+      "links": 1,
+      "mode": 33152,
+      "mtime_ns": 1794236138177441053,
+      "owner": 10396,
+      "size": 28684370544
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_fr02_uniform512_456162/newtonian/output_00001/data_00001.h5": {
+      "allocated": 28684386304,
+      "ctime_ns": 1794146375644731707,
+      "device": 45,
+      "inode": 620358404,
+      "links": 1,
+      "mode": 33152,
+      "mtime_ns": 1794146375644731707,
+      "owner": 10396,
+      "size": 28684370544
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_fr02_uniform512_456162/qumond/output_00001/data_00001.h5": {
+      "allocated": 28684386304,
+      "ctime_ns": 1794147047135706866,
+      "device": 45,
+      "inode": 620358541,
+      "links": 1,
+      "mode": 33152,
+      "mtime_ns": 1794147047135706866,
+      "owner": 10396,
+      "size": 28684370544
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_uniform512_things_451793/newtonian/output_00001/data_00001.h5": {
+      "allocated": 28684386304,
+      "ctime_ns": 1794057333086779309,
+      "device": 45,
+      "inode": 620783848,
+      "links": 1,
+      "mode": 33188,
+      "mtime_ns": 1794057333086779309,
+      "owner": 10396,
+      "size": 28684370544
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc2403_uniform512_things_451793/qumond/output_00001/data_00001.h5": {
+      "allocated": 28684386304,
+      "ctime_ns": 1794057945966225020,
+      "device": 45,
+      "inode": 620783860,
+      "links": 1,
+      "mode": 33188,
+      "mtime_ns": 1794057945966225020,
+      "owner": 10396,
+      "size": 28684370544
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc7793_uniform512_zero_filled_449673/newtonian/output_00001/data_00001.h5": {
+      "allocated": 28684386304,
+      "ctime_ns": 1793778321213181640,
+      "device": 45,
+      "inode": 619608321,
+      "links": 1,
+      "mode": 33188,
+      "mtime_ns": 1793778321213181640,
+      "owner": 10396,
+      "size": 28684370544
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/ngc7793_uniform512_zero_filled_449673/qumond/output_00001/data_00001.h5": {
+      "allocated": 28684386304,
+      "ctime_ns": 1793779182860005746,
+      "device": 45,
+      "inode": 619650351,
+      "links": 1,
+      "mode": 33188,
+      "mtime_ns": 1793779182860005746,
+      "owner": 10396,
+      "size": 28684370544
+    }
+  },
+  "queued_jobs_at_plan": {
+    "checked_kst": "2027-01-01T09:50:45+09:00",
+    "grammar": {
+      "active_rows": 171,
+      "candidate_references": 0,
+      "relevant_jobs": [
+        {
+          "id": "1916036",
+          "name": "rar-g451-l13-production-timing",
+          "state": "PENDING"
+        },
+        {
+          "id": "1916034",
+          "name": "rar-g451-l13-production-start",
+          "state": "PENDING"
+        },
+        {
+          "id": "1915528",
+          "name": "rar-g451-l13-common-status",
+          "state": "PENDING"
+        },
+        {
+          "id": "1909416",
+          "name": "rar-g451-dir-p2",
+          "state": "PENDING"
+        },
+        {
+          "id": "1916462",
+          "name": "rar-g451-ic-resolution-z71-register",
+          "state": "PENDING"
+        },
+        {
+          "id": "1916460",
+          "name": "rar-g451-l13-z71-plan",
+          "state": "PENDING"
+        },
+        {
+          "id": "1909418",
+          "name": "rar-g451-dir-m2",
+          "state": "PENDING"
+        },
+        {
+          "id": "1909417",
+          "name": "rar-g451-dir-m1",
+          "state": "PENDING"
+        },
+        {
+          "id": "1913101",
+          "name": "rar-g451-forward-z39",
+          "state": "PENDING"
+        },
+        {
+          "id": "1913100",
+          "name": "rar-g451-z39-mass",
+          "state": "PENDING"
+        },
+        {
+          "id": "1912934",
+          "name": "rar-g451-z39-rotation-extent",
+          "state": "PENDING"
+        },
+        {
+          "id": "1912933",
+          "name": "rar-g451-z39-kin",
+          "state": "PENDING"
+        },
+        {
+          "id": "1894370",
+          "name": "rar-r24-capture",
+          "state": "PENDING"
+        },
+        {
+          "id": "1912925",
+          "name": "rar-g451-z39-l-llf",
+          "state": "PENDING"
+        },
+        {
+          "id": "1894369",
+          "name": "rar-origin-r24",
+          "state": "RUNNING"
+        },
+        {
+          "id": "1914121",
+          "name": "rar-g451-l12-common-l",
+          "state": "PENDING"
+        },
+        {
+          "id": "1913267",
+          "name": "rar-g451-z39-l-llf32",
+          "state": "PENDING"
+        },
+        {
+          "id": "1913546",
+          "name": "rar-g451-z29-q",
+          "state": "PENDING"
+        },
+        {
+          "id": "1915477",
+          "name": "rar-g451-l13-epoch-q",
+          "state": "PENDING"
+        },
+        {
+          "id": "1915476",
+          "name": "rar-g451-l13-epoch-l",
+          "state": "PENDING"
+        },
+        {
+          "id": "1915697",
+          "name": "rar-g451-l13-clock-stage",
+          "state": "PENDING"
+        },
+        {
+          "id": "1915482",
+          "name": "rar-g451-l13-first-report",
+          "state": "PENDING"
+        },
+        {
+          "id": "1914530",
+          "name": "rar-g451-z39-pair-pipeline",
+          "state": "PENDING"
+        },
+        {
+          "id": "1916557",
+          "name": "rar-g451-l12-z49-register",
+          "state": "PENDING"
+        },
+        {
+          "id": "1915742",
+          "name": "rar-g451-l12-z71-plan",
+          "state": "PENDING"
+        },
+        {
+          "id": "1914122",
+          "name": "rar-g451-l12-common-q",
+          "state": "PENDING"
+        },
+        {
+          "id": "1915730",
+          "name": "rar-g451-ic-resolution-compare",
+          "state": "PENDING"
+        }
+      ],
+      "scripts_checked": {
+        "1894369": {
+          "path": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/peak_origin9.sbatch",
+          "sha256": "c16f9b01a01a8219860e5d3ec139214dd12f728ad4daf0de2fe37a8928637d8b"
+        },
+        "1894370": {
+          "path": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/peak_radial_capture.sbatch",
+          "sha256": "f5c2008d5ac78724a77b4697ea204494e23d6858ccfcbf8e3481c9b099f3eedb"
+        },
+        "1909416": {
+          "path": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_direction.sbatch",
+          "sha256": "b0ac9fda97481705362818f36db1428a2577489436102a1b14ab8646580492e0"
+        },
+        "1909417": {
+          "path": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_direction.sbatch",
+          "sha256": "b0ac9fda97481705362818f36db1428a2577489436102a1b14ab8646580492e0"
+        },
+        "1909418": {
+          "path": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_direction.sbatch",
+          "sha256": "b0ac9fda97481705362818f36db1428a2577489436102a1b14ab8646580492e0"
+        },
+        "1912925": {
+          "path": "/tmp/rar-g451-z39-l-llf.M5uSpdcc/g451_resume.sbatch",
+          "sha256": "3264be43d8d175d6baf9a2aab7b49520429e7eaadfcec2830fbe8c5c6018b417"
+        },
+        "1912933": {
+          "path": "/tmp/rar-g451-z39-reanalysis.1VcNAPcf/g451_pair_update.sbatch",
+          "sha256": "eba0f4a7ada1685bce73ef6676f9e4069b69fc32a9b78424fd8fca330d4012bc"
+        },
+        "1912934": {
+          "path": "/tmp/rar-g451-z39-reanalysis.1VcNAPcf/g451_rotation_extent.sbatch",
+          "sha256": "8ee89784470f98dcf1e013efb22f09aa4f75dc180593c4247625a3042f156c8b"
+        },
+        "1913100": {
+          "path": "/tmp/rar-g451-llf-forward-check.G5S6BDac/zoom_mass_history.sbatch",
+          "sha256": "773e16fc7a0f4c57dbd380b740204f45e6413069d5f3a6a84ed5cc33ce976031"
+        },
+        "1913101": {
+          "path": "/tmp/rar-g451-llf-forward-check.G5S6BDac/g451_forward.sbatch",
+          "sha256": "dbfe8bf034b414bc70790ca4791b0bf82f6fe040c3ff48a4e71dd609ebccf535"
+        },
+        "1913267": {
+          "path": "/tmp/rar-g451-llf32-production.IVrRHO93/g451_resume.sbatch",
+          "sha256": "54e7c52e1ea28542ef710965955b000bf9f3774544059ab3cb8e0fd7dcab36b6"
+        },
+        "1913546": {
+          "path": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_resume.sbatch",
+          "sha256": "31bef16b4296a97e4af21a0e34a2612a3d1900f6d50091cc7c5691df2238c375"
+        },
+        "1914121": {
+          "path": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_rebind_1914078_verified/1913722_g451_l12_epoch.sbatch",
+          "sha256": "651f6c8e328a8abce257ad87d80ea3020effd48bd6716140958845ca9ce2a8d0"
+        },
+        "1914122": {
+          "path": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_rebind_1914078_verified/1913723_g451_l12_epoch.sbatch",
+          "sha256": "651f6c8e328a8abce257ad87d80ea3020effd48bd6716140958845ca9ce2a8d0"
+        },
+        "1914530": {
+          "path": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_pair_pipeline.sbatch",
+          "sha256": "ce714e303e7ca7f8f0480ffbc6faa5cfc16d3193bd8481227d2f2798b84a6571"
+        },
+        "1915476": {
+          "path": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_continue_1914870/g451_first_step.sbatch",
+          "sha256": "3287d935bd6f95fa8d4d8f2ed2469659f52b015908239037be9ffd74a022f223"
+        },
+        "1915477": {
+          "path": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_continue_1914870/g451_first_step.sbatch",
+          "sha256": "3287d935bd6f95fa8d4d8f2ed2469659f52b015908239037be9ffd74a022f223"
+        },
+        "1915482": {
+          "path": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_report_register_1914873/job.sbatch",
+          "sha256": "aa2cb34d3662562634d83cde0d6b99fc3f573529536230c0a378454814fdae2b"
+        },
+        "1915528": {
+          "path": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_common_watch_8c113fa71963/job.sbatch",
+          "sha256": "e6b9a7fa2a216553094da1874d35fe1286c7c6cabb2ce1c0695c29ffa9e22baa"
+        },
+        "1915697": {
+          "path": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_clock_stage_submit_e1f7a4bd61fa/job.sbatch",
+          "sha256": "e6df7d905e3d4f7647503842a97a0cdba3b654622517b8ede225291b76f1cdfa"
+        },
+        "1915730": {
+          "path": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_ic_resolution_rebind_97a5e46b7200/job.sbatch",
+          "sha256": "352475ad56e6f00cddc0a8ff8344910e95af8f4090bc30e1c60689a6b12a5b2b"
+        },
+        "1915742": {
+          "path": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l12_z71_registration_63e115fb4abf/job.sbatch",
+          "sha256": "2541c3c8f93ce4fc858e65ec8243838309f4d4762799eae55706eeb76015969d"
+        },
+        "1916034": {
+          "path": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_live_watch_ec485782ba8b/job.sbatch",
+          "sha256": "d3cdd681d9b0a5cab0e436097d7388569168f0e454f8e134fc6426850e6fb433"
+        },
+        "1916036": {
+          "path": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_live_watch_ec485782ba8b/job.sbatch",
+          "sha256": "d3cdd681d9b0a5cab0e436097d7388569168f0e454f8e134fc6426850e6fb433"
+        },
+        "1916460": {
+          "path": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_tracer_aperture_7aa270cf6e02/planner.sbatch",
+          "sha256": "2ffba10569742897f559c28bd8747da88c8d9bf0561ab5cccb1e743e3a694cf8"
+        },
+        "1916462": {
+          "path": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_tracer_aperture_7aa270cf6e02/resolution.sbatch",
+          "sha256": "60cc166b56e5b866710c031229805adfe5f66f70a147b86471ad2bceb7e96d02"
+        },
+        "1916557": {
+          "path": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l12_z49_c417e7568e80/job.sbatch",
+          "sha256": "33f8a640f4644235b6ba080129e5a19858090298fb2a248c1652a337244f62ba"
+        }
+      },
+      "unresolved_scripts": []
+    },
+    "syntax": {
+      "active_rows": 40,
+      "candidate_references": 0,
+      "relevant_jobs": [],
+      "scripts_checked": {},
+      "unresolved_scripts": []
+    }
+  },
+  "root": "/gpfs/kjhan/RAR_QUMOND",
+  "source_inventory_sha256": "ec08d8701330e221b0c9294c18a942b08d415286c4b4ba75836bafd1449ce0ff"
+}
