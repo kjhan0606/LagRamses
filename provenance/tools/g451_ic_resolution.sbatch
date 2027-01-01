@@ -15,7 +15,7 @@ base=/gpfs/kjhan/RAR_QUMOND
 rev=$1 mode=$2 id=${SLURM_JOB_ID:?}
 late_epoch='z(39|29|24|19|14|9|7|4|3|2|1|0)'
 fixed_epoch_register="^register-(z49|$late_epoch)$"
-[[ $rev =~ ^[0-9a-f]{40}$ && $mode =~ ^((register|compare|replay)(-z(71|49))?|(register|compare)-$late_epoch|register-l12-z39)$ ]]
+[[ $rev =~ ^[0-9a-f]{40}$ && $mode =~ ^((register|compare|replay)(-z(71|49))?|(register|compare)-$late_epoch|register-l12-z39|register-first-rar)$ ]]
 if [[ ! $mode =~ $fixed_epoch_register && $mode != register-l12-z39 ]]; then
     for job in "${@:3}"; do [[ $job =~ ^[1-9][0-9]*$ ]]; done
 fi
@@ -79,6 +79,58 @@ submit_comparison(){
         scheduler_check.txt analysis_job.txt "${registrar_products[@]}" >artifacts.sha256
     echo "$marker" >COMPLETE
 }
+
+if [[ $mode == register-first-rar ]]; then
+    [[ $# == 5 && $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 1 ]]
+    first_stage=$3 high_start=$4 low_registrar=$5
+    for f in g451_first_rar g451_z49_registration g451_l13_history; do
+        show "tools/$f.py" >"$f.py"
+    done
+    select_first_rar(){
+        py g451_first_rar.py "$base" "$id" "$first_stage" "$high_start" "$low_registrar" >prerequisites.txt
+        read -r -a action <prerequisites.txt
+        sha256sum --strict --status -c parents.sha256
+    }
+    select_first_rar
+    if [[ ${action[0]} == follow ]]; then
+        dependencies=$(analysis_dependencies "${action[1]}")
+        if [[ $dependencies == "$id" ]]; then select_first_rar; fi
+    fi
+    registrar_products=(g451_first_rar.py g451_z49_registration.py g451_l13_history.py first-rar.json)
+    case ${action[0]} in
+        follow)
+            waiting=${action[1]}
+            dependencies=$(analysis_dependencies "$waiting")
+            if [[ $dependencies == "$id" ]]; then
+                echo "Completed G451 prerequisite $waiting has no verified result."
+                exit 1
+            fi
+            submit_comparison "$base/analysis/g451_first_rar_wait_${3}_$waiting" \
+                G451_FIRST_RAR_FOLLOWS_ANALYSIS \
+                --kill-on-invalid-dep=yes --dependency="afterok:$dependencies" \
+                --job-name=rar-g451-ic-resolution-first-rar --partition=normal,normal1,normal2 \
+                --ntasks=1 --cpus-per-task=1 --mem=2G --time=00:10:00 --nice=100 \
+                "$out/job.sbatch" "$rev" "$mode" "$3" "$4" "$5"
+            ;;
+        register)
+            read -r _ target lower higher projected <prerequisites.txt
+            dependencies=$(analysis_dependencies "$lower" "$higher" "$projected")
+            submit_comparison "$base/analysis/g451_first_rar_epoch_${3}_$target" \
+                G451_FIRST_RAR_COMPARISON_REGISTERED \
+                --kill-on-invalid-dep=yes --dependency="afterok:$dependencies" \
+                --job-name="rar-g451-ic-resolution-$target-register" --partition=normal,normal1,normal2 \
+                --ntasks=1 --cpus-per-task=1 --mem=2G --time=00:10:00 --nice=100 \
+                "$out/job.sbatch" "$rev" "register-$target" "$3" l12-z29 "$lower" "l13-$target" "$higher"
+            ;;
+        already-registered|resource-review|no-comparable-epoch)
+            sha256sum job.sbatch revision.txt parents.sha256 prerequisites.txt \
+                "${registrar_products[@]}" >artifacts.sha256
+            echo G451_FIRST_RAR_REVIEW_VERIFIED >COMPLETE
+            ;;
+        *) exit 2 ;;
+    esac
+    exit 0
+fi
 
 if [[ $mode == register ]]; then
     [[ $# == 6 && $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 1 ]]
@@ -211,7 +263,7 @@ if [[ $mode =~ $fixed_epoch_register || $mode == register-l12-z39 ]]; then
             registrar_products+=(dependency.txt)
             claim=$base/analysis/g451_ic_resolution_${target}_from_${children[0]}_${children[1]}_${children[2]}_${children[3]}
             memory=12G wall=01:00:00
-            if [[ $target =~ ^$late_epoch$ ]]; then memory=16G wall=02:00:00; fi
+            if [[ $target =~ ^(z49|$late_epoch)$ ]]; then memory=16G wall=02:00:00; fi
             submit_comparison "$claim" "G451_IC_RESOLUTION_${target^^}_SUBMITTED" \
                 --kill-on-invalid-dep=yes --dependency="afterok:$dependencies" \
                 --job-name="rar-g451-ic-resolution-$target-compare" --partition=normal,normal1,normal2 --ntasks=1 \
@@ -321,7 +373,7 @@ for name in g451_ic_resolution g451_l13_history g451_region_history g451_radial_
     rar_zoom_ring_forces rar_zoom_gas_rotation ngc2403_radial_contrast; do
     show "tools/$name.py" >"$name.py"
 done
-if [[ $mode =~ ^compare-$late_epoch$ ]]; then
+if [[ $mode =~ ^compare-(z49|$late_epoch)$ ]]; then
     for name in g451_equal_acceleration g451_rar_epoch g451_rar zoom_stellar_groups rar_zoom_matched_rar rar_zoom_source \
         rar_zoom_force_convergence rar_zoom_equal_gbar rar_zoom_field_split rar_zoom_spherical \
         rar_zoom_birth_annuli analyze_qumond_spherical_reference ngc2403_cpu512_radial_holdout \

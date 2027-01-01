@@ -81,6 +81,16 @@ def verify(directory):
                    cwd=directory, check=True)
 
 
+def initial_receipts(base, stage):
+    staged = base / "initial_conditions" / f"g451_reader_inputs_{stage}"
+    complete = staged / "COMPLETE"
+    if (staged / "FAILED").exists() or complete.read_text().strip() != "G451_PAIRED_READER_INPUTS_VERIFIED":
+        raise ValueError(f"Unverified initial conditions in {staged}")
+    verify(staged)
+    manifest = staged / "artifacts.sha256"
+    return f"{digest(manifest)}  {manifest}", [manifest, complete]
+
+
 def resolve(analysis, kind, job, stage_record, visited, receipts, target):
     """Read completed planners until a writer pair or an outstanding successor."""
     while True:
@@ -169,14 +179,7 @@ def registration(base, own_job, stage, low_kind, low_job, high_kind=None, high_j
             or (high_kind is None and (high_job is not None or target != "z49"))):
         raise ValueError(f"Unexpected G451 {target} job or phase")
 
-    staged = base / "initial_conditions" / f"g451_reader_inputs_{stage}"
-    complete = staged / "COMPLETE"
-    if (staged / "FAILED").exists() or complete.read_text().strip() != "G451_PAIRED_READER_INPUTS_VERIFIED":
-        raise ValueError(f"Unverified initial conditions in {staged}")
-    verify(staged)
-    manifest = staged / "artifacts.sha256"
-    stage_record = f"{digest(manifest)}  {manifest}"
-    receipts = [manifest, complete]
+    stage_record, receipts = initial_receipts(base, stage)
     visited = {own_job, stage}
     branches = tuple(resolve(base / "analysis", kind, job, stage_record, visited, receipts, goal)
                      for kind, job, goal in selected)

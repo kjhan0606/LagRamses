@@ -1,0 +1,107 @@
+"""Exercise the first projected RAR selection with scheduler receipts."""
+
+import json
+import unittest
+
+from g451_first_rar import SCIENCE_EPOCHS, first_rar
+from g451_z49_registration import digest
+import test_g451_z49_registration as registration_tests
+
+
+class FirstProjectedRAR(unittest.TestCase):
+    def setUp(self):
+        self.fixture = registration_tests.RegisterZ49()
+        self.fixture.setUp()
+        self.addCleanup(self.fixture.doCleanups)
+        self.base = self.fixture.base
+        self.analysis = self.base / "analysis"
+        self.fixture.planner("l13-z71", "11", "G451_L13_Z71_RUNS_SUBMITTED",
+                             **{"z49-planner.txt": "20\n"})
+
+    def node(self, directory, marker, parents, **files):
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / "COMPLETE").write_text(marker + "\n")
+        (directory / "parents.sha256").write_text(parents)
+        for name, contents in files.items():
+            (directory / name).write_text(contents)
+        self.fixture.manifest(directory, ("parents.sha256", *files))
+
+    def scan(self):
+        return first_rar(self.base, "99", "10", "11", "90")[0]
+
+    def high(self, phase, *, projected=False, pending=False, inclinations=()):
+        index = SCIENCE_EPOCHS.index(phase)
+        plan_job, pair_job, projected_job = [str(20 + 3*index + offset) for offset in range(3)]
+        successor = SCIENCE_EPOCHS[index + 1] if phase != "z0" else None
+        next_job = str(int(plan_job) + 3)
+        prefix = f"G451_L13_{phase.upper()}"
+        plan_files = {"children.txt": f"l {300+2*index}\nq {301+2*index}\n",
+                      f"{phase}-analysis.txt": pair_job + "\n"}
+        if phase == "z49":
+            plan_files["z39-planner.txt"] = next_job + "\n"
+        plan = self.analysis / f"g451_l13_{phase}_plan_{plan_job}"
+        self.node(plan, prefix + "_RUNS_SUBMITTED", self.fixture.stage_record, **plan_files)
+        if pending and not projected:
+            return
+        plan_manifest = plan / "artifacts.sha256"
+        pair = self.analysis / f"g451_l13_{phase}_pair_{pair_job}"
+        pair_files = {}
+        if successor and phase != "z49":
+            pair_files[f"{successor}-planner.txt"] = next_job + "\n"
+        if projected:
+            pair_files["projected-job.txt"] = projected_job + "\n"
+        decision = ("compare_stellar_frame_curves" if projected else
+                    "continue_hydro" if successor else "present_epoch_without_comparable_rotation")
+        pair_files["rotation_review.json"] = json.dumps(dict(stage=f"l13-{phase}", decision=decision))
+        self.node(pair, prefix + "_PAIR_VERIFIED",
+                  self.fixture.stage_record + f"{digest(plan_manifest)}  {plan_manifest}\n", **pair_files)
+        if projected and not pending:
+            manifest = pair / "artifacts.sha256"
+            out = self.analysis / f"g451_l13_{phase}_projected_{projected_job}"
+            result = dict(stage=f"l13-{phase}", status="evaluated",
+                          common_projected_inclinations_deg=list(inclinations))
+            self.node(out, prefix + "_PROJECTED_VERIFIED", f"{digest(manifest)}  {manifest}\n",
+                      **{"equal_acceleration.json": json.dumps(result)})
+
+    def test_follows_the_projected_result_and_skips_a_pair_without_a_common_view(self):
+        self.high("z49", projected=True, pending=True)
+        self.assertEqual(self.scan(), ["follow", "22"])
+        self.high("z49", projected=True)
+        self.high("z39", projected=True, inclinations=(60,))
+        self.assertEqual(self.scan(), ["already-registered", "z39", "25"])
+
+    def test_first_late_comparison_consumes_the_verified_z29_restart(self):
+        for phase in ("z49", "z39", "z29", "z24"):
+            self.high(phase)
+        self.high("z19", projected=True, inclinations=(60, 75))
+        self.assertEqual(self.scan(), ["follow", "90"])
+        self.node(self.analysis / "g451_ic_resolution_register-z29_90",
+                  "G451_IC_RESOLUTION_Z29_FOLLOWS_RESTART", self.fixture.stage_record,
+                  **{"analysis_job.txt": "91\n"})
+        self.assertEqual(self.scan(), ["follow", "91"])
+        self.fixture.planner("l12-z29", "81", "G451_L12_Z29_RUNS_SUBMITTED",
+                             **{"children.txt": "l 401\nq 402\n"})
+        self.node(self.analysis / "g451_ic_resolution_register-z29_91",
+                  "G451_IC_RESOLUTION_Z29_SUBMITTED", self.fixture.stage_record,
+                  **{"analysis_job.txt": "92\n", "z49-registration.json": json.dumps(dict(
+                      l12=dict(kind="l12-z29", state="ready", job="81", writers=["401", "402"])))})
+        self.assertEqual(self.scan(), ["register", "z19", "81", "32", "34"])
+
+    def test_selection_at_the_present_epoch_does_not_need_a_successor(self):
+        for phase in SCIENCE_EPOCHS:
+            self.high(phase)
+        self.assertEqual(self.scan(), ["no-comparable-epoch"])
+        self.high("z0", projected=True, inclinations=(60,))
+        self.assertEqual(self.scan(), ["follow", "90"])
+
+    def test_rejects_a_projected_result_from_another_pair(self):
+        self.high("z49", projected=True, inclinations=(60,))
+        projected = self.analysis / "g451_l13_z49_projected_22"
+        (projected / "parents.sha256").write_text("other pair\n")
+        self.fixture.manifest(projected, ("parents.sha256", "equal_acceleration.json"))
+        with self.assertRaisesRegex(ValueError, "Different G451 source record"):
+            self.scan()
+
+
+if __name__ == "__main__":
+    unittest.main()

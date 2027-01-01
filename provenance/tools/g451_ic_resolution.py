@@ -475,7 +475,7 @@ def main(mode, stage, *runs):
                 differences[level] = qumond[name][key] - lcdm[name][key]
             contrasts[name] = dict(q_minus_l=differences, l13_minus_l12=differences["l13"] - differences["l12"])
         result["tracer_gas_mass_fraction_contrast"] = contrasts
-        if phase in LLF_EPOCHS:
+        if phase in ("z49", *LLF_EPOCHS):
             result["stellar_rar_resolution"] = stellar_resolution(models, phase)
     with open("comparison.json", "x") as handle:
         json.dump(result, handle, indent=2, allow_nan=False)
