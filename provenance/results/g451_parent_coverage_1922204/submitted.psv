@@ -1,0 +1,1 @@
+1922204|PENDING|sbatch --parsable --qos=normal --account=kias --chdir=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107 /home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_parent_coverage.sbatch c73b1196ab569a3e57a947102ad0ccdfef44f395

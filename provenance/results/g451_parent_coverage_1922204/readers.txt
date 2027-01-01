@@ -1,0 +1,4 @@
+/gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_reader_inputs_1914078/l/ic12/ic_refmap /gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_l13_ic_pair_1912083/l/ics/level_012/ic_refmap
+/gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_reader_inputs_1914078/q/ic12/ic_refmap /gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_l13_ic_pair_1912083/q/ics/level_012/ic_refmap
+/gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_reader_inputs_1914681/l/ic13/ic_refmap /gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_l13_ic_pair_1912083/l/ics/level_013/ic_refmap
+/gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_reader_inputs_1914681/q/ic13/ic_refmap /gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_l13_ic_pair_1912083/q/ics/level_013/ic_refmap
