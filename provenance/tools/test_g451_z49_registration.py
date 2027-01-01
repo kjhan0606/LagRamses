@@ -1,0 +1,102 @@
+"""Check the scheduler handoffs needed for the G451 four-snapshot comparison."""
+
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from g451_z49_registration import PLANNERS, digest, registration
+
+
+class RegisterZ49(unittest.TestCase):
+    def setUp(self):
+        temporary = TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.base = Path(temporary.name)
+        staged = self.base / "initial_conditions/g451_reader_inputs_10"
+        staged.mkdir(parents=True)
+        (staged / "COMPLETE").write_text("G451_PAIRED_READER_INPUTS_VERIFIED\n")
+        self.manifest(staged, ("COMPLETE",))
+        manifest = staged / "artifacts.sha256"
+        self.stage_record = f"{digest(manifest)}  {manifest}\n"
+
+    def manifest(self, path, names):
+        (path / "artifacts.sha256").write_text("".join(f"{digest(path / n)}  {n}\n" for n in names))
+
+    def planner(self, kind, job, marker, **products):
+        p = self.base / "analysis" / f"{PLANNERS[kind]}_{job}"
+        p.mkdir(parents=True)
+        (p / "COMPLETE").write_text(marker + "\n")
+        (p / "parents.sha256").write_text(self.stage_record)
+        for name, contents in products.items():
+            (p / name).write_text(contents)
+        self.manifest(p, ("parents.sha256", *products))
+        return p
+
+    def root_receipts(self):
+        self.planner("l12-registration", "11", "G451_L12_Z49_PLANNER_SUBMITTED", **{"planner.txt": "21\n"})
+        self.planner("l13-z71", "12", "G451_L13_Z71-PART_RUNS_SUBMITTED", **{"z71-planner.txt": "22\n"})
+
+    def register(self, low="l12-registration", ljob="11", high="l13-z71", hjob="12"):
+        return registration(self.base, "99", "10", low, ljob, high, hjob)
+
+    def final(self, level, job, model_l, model_q):
+        return self.planner(f"l{level}-z49", job, f"G451_L{level}_Z49_RUNS_SUBMITTED",
+                            **{"children.txt": f"l {model_l}\nq {model_q}\n"})
+
+    def test_follows_both_pending_planners_then_preserves_the_ready_side(self):
+        self.root_receipts()
+        action, _, _ = self.register()
+        self.assertEqual(action, ["follow", "l12-z49", "21", "l13-z71", "22", "21", "22"])
+        self.final(12, "21", "101", "102")
+        self.planner("l13-z71", "22", "G451_L13_Z71_RUNS_SUBMITTED", **{"z49-planner.txt": "23\n"})
+        action, _, _ = self.register("l12-z49", "21", "l13-z71", "22")
+        self.assertEqual(action, ["follow", "l12-z49", "21", "l13-z49", "23", "23"])
+        self.final(13, "23", "103", "104")
+        action, _, _ = self.register("l12-z49", "21", "l13-z49", "23")
+        self.assertEqual(action, ["compare", "101", "102", "103", "104"])
+
+    def test_follows_completed_partial_and_intermediate_receipts_in_one_job(self):
+        self.root_receipts()
+        self.planner("l12-z49", "21", "G451_L12_Z49-PART_RUNS_SUBMITTED", **{"z49-planner.txt": "31\n"})
+        self.final(12, "31", "101", "102")
+        self.planner("l13-z71", "22", "G451_L13_Z71_RUNS_SUBMITTED", **{"z49-planner.txt": "23\n"})
+        self.planner("l13-z49", "23", "G451_L13_Z49_INTERMEDIATE_PLANNER_SUBMITTED", **{"z59-planner.txt": "24\n"})
+        self.planner("l13-z59", "24", "G451_L13_Z59_RUNS_SUBMITTED", **{"z49-planner.txt": "25\n"})
+        self.planner("l13-z49", "25", "G451_L13_Z49-PART_RUNS_SUBMITTED", **{"z49-planner.txt": "26\n"})
+        high = self.final(13, "26", "103", "104")
+        action, _, receipts = self.register()
+        self.assertEqual(action, ["compare", "101", "102", "103", "104"])
+        self.assertEqual(len(receipts), 20)
+        self.assertIn(high / "artifacts.sha256", receipts)
+
+    def test_resource_review_records_both_branches_without_a_submission(self):
+        self.root_receipts()
+        self.planner("l12-z49", "21", "G451_L12_Z49_RESOURCE_REVIEW", **{"plan.json": "{}\n"})
+        action, branches, _ = self.register()
+        self.assertEqual(action, ["resource-review"])
+        self.assertEqual([b.state for b in branches], ["resource_review", "waiting"])
+
+    def test_rejects_a_receipt_from_a_different_stage(self):
+        p = self.final(12, "21", "101", "102")
+        (p / "parents.sha256").write_text("different initial conditions\n")
+        self.manifest(p, ("parents.sha256", "children.txt"))
+        with self.assertRaisesRegex(ValueError, "Different initial-condition stage"):
+            self.register("l12-z49", "21")
+
+    def test_rejects_a_loop_or_unmanifested_successor(self):
+        p = self.planner("l12-z49", "21", "G451_L12_Z49-PART_RUNS_SUBMITTED", **{"z49-planner.txt": "21\n"})
+        with self.assertRaisesRegex(ValueError, "Invalid or repeated G451 successor"):
+            self.register("l12-z49", "21")
+        self.manifest(p, ("parents.sha256",))
+        with self.assertRaisesRegex(ValueError, "Missing verified z49 continuation"):
+            self.register("l12-z49", "21")
+
+    def test_rejects_shared_writer_ids(self):
+        self.final(12, "21", "101", "102")
+        self.final(13, "23", "103", "102")
+        with self.assertRaisesRegex(ValueError, "repeated writer jobs"):
+            self.register("l12-z49", "21", "l13-z49", "23")
+
+
+if __name__ == "__main__":
+    unittest.main()

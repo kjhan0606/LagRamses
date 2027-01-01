@@ -14,7 +14,9 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1 mode=$2 id=${SLURM_JOB_ID:?}
 [[ $rev =~ ^[0-9a-f]{40}$ && $mode =~ ^(register|compare|replay)(-z(71|49))?$ ]]
-for job in "${@:3}"; do [[ $job =~ ^[1-9][0-9]*$ ]]; done
+if [[ $mode != register-z49 ]]; then
+    for job in "${@:3}"; do [[ $job =~ ^[1-9][0-9]*$ ]]; done
+fi
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
 cmp "$0" <(show tools/g451_ic_resolution.sbatch)
 grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
@@ -53,6 +55,7 @@ print(":".join(waiting))
 PY
 }
 
+registrar_products=()
 submit_comparison(){
     local claim=$1 marker=$2
     shift 2
@@ -66,7 +69,7 @@ submit_comparison(){
     printf '%s\n' "$child" >"$claim/analysis_job"
     printf '%s\n' "$child" >analysis_job.txt
     sha256sum job.sbatch revision.txt parents.sha256 prerequisites.txt \
-        scheduler_check.txt analysis_job.txt >artifacts.sha256
+        scheduler_check.txt analysis_job.txt "${registrar_products[@]}" >artifacts.sha256
     echo "$marker" >COMPLETE
 }
 
@@ -106,6 +109,48 @@ PY
         --job-name=rar-g451-ic-resolution-compare --partition=normal1 --ntasks=1 \
         --cpus-per-task=2 --mem=12G --time=00:30:00 \
         "$out/job.sbatch" "$rev" compare "$4" "$5" "$6" "$high_l" "$high_q"
+    exit 0
+fi
+
+if [[ $mode == register-z49 ]]; then
+    [[ $# == 7 && $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 1 ]]
+    show tools/g451_z49_registration.py >g451_z49_registration.py
+    py g451_z49_registration.py "$base" "$id" "${@:3}" >prerequisites.txt
+    sha256sum --strict --status -c parents.sha256
+    registrar_products=(g451_z49_registration.py z49-registration.json)
+    read -r -a action <prerequisites.txt
+    case ${action[0]} in
+        resource-review)
+            sha256sum job.sbatch revision.txt parents.sha256 prerequisites.txt \
+                "${registrar_products[@]}" >artifacts.sha256
+            echo G451_IC_RESOLUTION_AWAITS_Z49_OUTPUTS >COMPLETE
+            ;;
+        follow)
+            resume=("${action[@]:1:4}")
+            dependencies=$(analysis_dependencies "${action[@]:5}")
+            printf '%s\n' "$dependencies" >dependency.txt
+            registrar_products+=(dependency.txt)
+            claim=$base/analysis/g451_ic_resolution_z49_wait_${3}_${resume[1]}_${resume[3]}
+            submit_comparison "$claim" G451_IC_RESOLUTION_Z49_FOLLOWS_RESTART \
+                --kill-on-invalid-dep=yes --dependency="afterok:$dependencies" \
+                --job-name=rar-g451-ic-resolution-z49-register --partition=normal,normal1,normal2 --ntasks=1 \
+                --cpus-per-task=1 --mem=2G --time=00:10:00 --nice=100 \
+                "$out/job.sbatch" "$rev" register-z49 "$3" "${resume[@]}"
+            ;;
+        compare)
+            children=("${action[@]:1}")
+            dependencies=$(analysis_dependencies "${children[@]}")
+            printf '%s\n' "$dependencies" >dependency.txt
+            registrar_products+=(dependency.txt)
+            claim=$base/analysis/g451_ic_resolution_z49_from_${children[0]}_${children[1]}_${children[2]}_${children[3]}
+            submit_comparison "$claim" G451_IC_RESOLUTION_Z49_SUBMITTED \
+                --kill-on-invalid-dep=yes --dependency="afterok:$dependencies" \
+                --job-name=rar-g451-ic-resolution-z49-compare --partition=normal,normal1,normal2 --ntasks=1 \
+                --cpus-per-task=2 --mem=12G --time=01:00:00 --nice=100 \
+                "$out/job.sbatch" "$rev" compare-z49 "$3" "${children[@]}"
+            ;;
+        *) exit 2 ;;
+    esac
     exit 0
 fi
 
