@@ -11,6 +11,7 @@ import numpy as np
 
 from g451_equal_acceleration import FINE, MODELS, difference_range, interpolate, segments
 from g451_l13_history import EPOCHS, projection_decision
+from g451_pressure import momentum_contrast
 from g451_sky_rotation import paired_views
 from rar_zoom_matched_rar import G_DAGGER, empirical_log_g, streaming_radii_by_model
 from zoom_stellar_groups import measure as stellar_catalogue
@@ -160,6 +161,8 @@ def joint_intervals(resolution, projections, particles):
                               joint_range_dex=bounds, direction=direction(bounds)))
         records.append(dict(gbar_bounds_m_s2=[lo, hi], radial_segments_proper_kpc=radii,
                             gravity_frame="proper_relative" if relative_gravity else "peculiar",
+                            radial_momentum=(momentum_contrast(resolution["profiles"], pair, log_points,
+                                                               relative_gravity) if views else None),
                             outer_apertures=outer, no_coarse_cdm_enclosed=clean, views=views))
     supported = [r for r in records if r["views"]]
     clear = [r for r in supported if r["no_coarse_cdm_enclosed"]]

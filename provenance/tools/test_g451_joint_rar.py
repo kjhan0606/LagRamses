@@ -11,6 +11,8 @@ import numpy as np
 
 from g451_equal_acceleration import compare, resolution_contrast
 from g451_joint_rar import LEVELS, digest, joint_intervals, profile_statistics, run, stellar_spin, verify_native
+from g451_pressure import ring_terms
+from ramses_snapshot_units import M_PER_KPC
 from g451_sparc import match_joint
 from test_g451_sparc import galaxy
 import test_g451_radial_purity as radial
@@ -155,6 +157,79 @@ class JointProjectedComparison(unittest.TestCase):
         for level in LEVELS:
             gravity = fallback["views"][0]["dynamical_residuals"][level]["gravity_minus_empirical"]
             np.testing.assert_allclose(gravity["q_minus_l"]["fine_median_dex"], .2, atol=1.e-12)
+
+    def momentum_fixture(self):
+        resolution, sky, counts = fixture()
+        for level in LEVELS:
+            for model, contrast in (("l", .1), ("q", .3)):
+                for row in resolution["profiles"][level]["models"][model]["rings"]:
+                    r = row["radius_kpc"]
+                    v2 = row["vphi_kms"]**2
+                    row["g_rot"] = v2 * 1.e6 / (r * M_PER_KPC)
+                    row["g_grav"] = row["g_rot"] * (1. + contrast)
+                    row["g_grav_relative_m_s2"] = row["g_grav"] + .05 * row["g_rot"]
+                    pressure = contrast * v2
+                    row["radial_momentum"] = dict(
+                        radial_velocity_frame="peculiar", streaming_v2_km2_s2=v2,
+                        density_weighted_gravity_v2_km2_s2=v2 * (1.02 + contrast),
+                        azimuthal_variance_km2_s2=.04*v2, thermal_support_km2_s2=pressure,
+                        radial_momentum_flux_km2_s2=-.03*v2, gravity_minus_midplane_terms_km2_s2=.01*v2,
+                        radial_stencil=dict(disjoint_rings=True, overlaps_centre_cell=False,
+                                            radii_kpc=[r/2, r, 2*r]),
+                        vertical_samples=[dict(half_height_proper_kpc=h, azimuths=64,
+                                               azimuths_with_three_distinct_leaves=64, overlaps_centre_cell=False,
+                                               vertical_flux_term_km2_s2=h*.02*v2) for h in (.25, .5)])
+        return resolution, sky, counts
+
+    def test_signed_pressure_terms_close_at_both_resolutions(self):
+        interval, = joint_intervals(*self.momentum_fixture())["intervals"]
+        momentum = interval["radial_momentum"]
+        self.assertEqual(momentum["common_heights_kpc"], [.25, .5])
+        self.assertTrue(momentum["common_radial_derivative"])
+        for item in momentum["comparisons"]:
+            for level in LEVELS:
+                terms = item["terms_dex"][level]
+                native = interval["views"][0]["dynamical_residuals"][level]["streaming_minus_gravity"]
+                for label in ("l", "q", "q_minus_l"):
+                    total = np.sum([term[label+"_fine"] for term in terms.values()], axis=0)
+                    np.testing.assert_allclose(total, native[label]["fine_median_dex"], atol=1.e-12)
+                self.assertTrue(np.all(np.array(terms["radial_flux"]["q_fine"]) > 0))
+                self.assertTrue(np.all(np.array(terms["thermal_pressure"]["q_minus_l_fine"]) < 0))
+                np.testing.assert_allclose(terms["thermal_pressure"]["q_fine"], -.3*np.log10(1.35)/.35)
+                self.assertIn("background", terms)
+        json.dumps(momentum, allow_nan=False)
+
+    def test_mixed_derivative_coverage_is_not_zero_support(self):
+        args = self.momentum_fixture()
+        row = args[0]["profiles"]["l13"]["models"]["q"]["rings"][-1]
+        budget = row["radial_momentum"]
+        budget["radial_stencil"] = None
+        budget["vertical_samples"][0]["azimuths_with_three_distinct_leaves"] = 63
+        del row["g_grav_relative_m_s2"]
+        interval, = joint_intervals(*args)["intervals"]
+        result = interval["radial_momentum"]
+        self.assertEqual(result["common_heights_kpc"], [.5])
+        self.assertFalse(result["common_radial_derivative"])
+        for terms in result["comparisons"][0]["terms_dex"].values():
+            self.assertFalse({"thermal_pressure", "radial_flux", "background"} & terms.keys())
+            self.assertIn("vertical_flux", terms)
+        budget["vertical_samples"][1]["vertical_flux_term_km2_s2"] = None
+        case, = joint_intervals(*args)["intervals"][0]["radial_momentum"]["comparisons"]
+        self.assertIsNone(case["half_height_proper_kpc"])
+        self.assertNotIn("vertical_flux", case["terms_dex"]["l13"])
+        del row["radial_momentum"]
+        status = joint_intervals(*args)["intervals"][0]["radial_momentum"]["status"]
+        self.assertEqual(status, "missing_native_momentum")
+
+    def test_equal_speed_and_invalid_momentum(self):
+        args = self.momentum_fixture()
+        row = args[0]["profiles"]["l12"]["models"]["l"]["rings"][0]
+        row["g_grav"] = row["g_rot"]
+        terms = ring_terms(row, False)
+        self.assertAlmostEqual(terms["factor"] * row["vphi_kms"]**2, -1/np.log(10.))
+        row["radial_momentum"]["thermal_support_km2_s2"] *= 2
+        with self.assertRaisesRegex(ValueError, "do not close"):
+            joint_intervals(*args)
 
     def test_contamination_only_in_outer_shell(self):
         resolution, projections, counts = fixture()

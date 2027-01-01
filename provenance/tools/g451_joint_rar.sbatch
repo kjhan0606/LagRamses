@@ -100,7 +100,7 @@ assert json.load(open("observed.json"))["reason"] in {
     esac
 else
     [[ $SLURM_MEM_PER_NODE == 8192 && $status == ready && $prerequisite == "$next" ]]
-    for name in g451_joint_rar g451_radial_purity g451_equal_acceleration g451_sky_rotation g451_galaxy_figure \
+    for name in g451_joint_rar g451_pressure g451_radial_purity g451_equal_acceleration g451_sky_rotation g451_galaxy_figure \
         zoom_stellar_groups \
         lcdm_g205_spatial_refinement_z49 rar_zoom_gas_rotation rar_zoom_matched_rar rar_zoom_force_convergence \
         ngc2403_radial_contrast ramses_snapshot_units test_g451_equal_acceleration test_g451_joint_rar \
