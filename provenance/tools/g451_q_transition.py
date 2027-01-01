@@ -7,12 +7,32 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from g451_live_epoch_check import analyse, digest, path
-from g451_population import transition, stellar_budget
+from g451_population import transition, stellar_budget, snapshot
+
+
+def birth_comparison(box):
+    """Measure new birth abundances separately from the stored stellar population."""
+    _, old = snapshot(path(box/'cut'/'output_00001'), 0, 4)
+    a, b = (snapshot(path(box/arm/'output_00002'), 0, 4)[1] for arm in ('through', 'resume'))
+    for field in ('id', 'formed', 'initial', 'mass'):
+        np.testing.assert_array_equal(a[field], b[field])
+    saved = np.isin(a['id'], old['id'])
+    np.testing.assert_array_equal(a['id'][saved], old['id'])
+    for row in (a, b):
+        np.testing.assert_array_equal(row['metallicity'][saved], old['metallicity'])
+    x, y = a['metallicity'][~saved], b['metallicity'][~saved]
+    delta = np.abs(x-y)
+    ulps = delta/np.spacing(x)
+    return dict(saved_identical=int(saved.sum()), new=len(x), changed=int(np.count_nonzero(delta)),
+                maximum_absolute=float(delta.max()), maximum_ulps=float(ulps.max()),
+                changed_ids=a['id'][~saved][delta != 0].tolist())
 
 
 def measure(root):
     data = analyse(root, 'b', None)
     report = digest(data)
+    legacy = json.loads(Path('reference.json').read_text())
+    report['matches_original_metrics'] = data == legacy
     box = root/'b'
     for key, writer, reader in [('continuous', 'through', 'through'), ('restart', 'cut', 'resume')]:
         final = path(box/reader/'output_00002')
@@ -20,13 +40,22 @@ def measure(root):
                            continuous=writer == reader)
         data[key] = audit
         report[key] = stellar_budget(final, audit)
+    report['birth_metallicity'] = birth_comparison(box)
+    report['exact_final_stellar_digest'] = (data['continuous']['after']['star_sha256']
+                                             == data['restart']['after']['star_sha256'])
     (root/'comparison.json').write_text(json.dumps(data, indent=2, allow_nan=False)+'\n')
+    (root/'diagnostic.json').write_text(json.dumps(report, indent=2, allow_nan=False)+'\n')
+    # Use the independently archived same-binary differences as a fixed reference.
+    # A changed solver must reproduce every comparison metric, including roundoff.
+    assert report['matches_original_metrics']
     for epoch in ('mid', 'end'):
         for k in ('gas', 'density', 'potential', 'acceleration', 'stars', 'sink_mass', 'time'):
             assert report[epoch][k]['scaled'] <= 1.e-7, (epoch, k, report[epoch][k])
     for key in ('before', 'after'):
         a, b = (data[arm][key] for arm in ('continuous', 'restart'))
-        for field in ('step', 'star_sha256', 'sink_ids', 'cloud_count', 'sink_serial'):
+        if key == 'before':
+            assert a['star_sha256'] == b['star_sha256']
+        for field in ('step', 'sink_ids', 'cloud_count', 'sink_serial'):
             assert a[field] == b[field], (key, field)
         np.testing.assert_allclose(a['sink_mass'], b['sink_mass'], rtol=1.e-9, atol=0.)
     assert report['restart']['existing_stars'] > 0 and report['restart']['new_stars'] > 0

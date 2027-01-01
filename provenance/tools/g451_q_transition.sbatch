@@ -89,7 +89,8 @@ for mod in g451_q_transition g451_live_epoch_check g451_live_header g451_live_au
 done
 for mod in check_grafic_zoom_reader check_qumond_cosmo_step; do show "tests/$mod.py" >"$mod.py"; done
 show patch/cuRamses/hilbert.f90 >hilbert.f90
-sha256sum job.sbatch claimed/id *.py hilbert.f90 stage.sha256 birth_sync.sha256 cooling.sha256 \
+show provenance/results/g451_live_epoch_check_1899696/b.json >reference.json
+sha256sum job.sbatch claimed/id *.py hilbert.f90 reference.json stage.sha256 birth_sync.sha256 cooling.sha256 \
     "$sync/ramses_final3d" "$cool/ramses_final3d" >inputs.sha256
 cat policy.txt
 module purge
@@ -151,5 +152,5 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 env -u LD_LIBRARY_PATH -u PYTHONHOME -u PYTHONPATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -IsB g451_q_transition.py
 sha256sum --strict --status -c inputs.sha256 snapshots.sha256 stage.sha256 parents.sha256
 sha256sum {l13,l12}/b/*/{rank_*.log,runtime.txt} fallback/b/resume/{rank_*.log,runtime.txt} >logs.sha256
-sha256sum inputs.sha256 snapshots.sha256 logs.sha256 summary.json */comparison.json >artifacts.sha256
+sha256sum inputs.sha256 snapshots.sha256 logs.sha256 summary.json */comparison.json */diagnostic.json >artifacts.sha256
 echo G451_Q_TRANSITION_MEASURED >COMPLETE
