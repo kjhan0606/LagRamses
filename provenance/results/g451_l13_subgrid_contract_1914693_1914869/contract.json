@@ -1,0 +1,193 @@
+{
+  "group": 451,
+  "other_explicit_hydro_settings": {
+    "l": {
+      "gamma": "1.666666666666667d0",
+      "mhd_enabled": ".false.",
+      "scheme": "'muscl'"
+    },
+    "q": {
+      "gamma": "1.6666666666666667",
+      "smallc": "1d-10",
+      "smallr": "1d-10"
+    }
+  },
+  "runs": {
+    "l": {
+      "deck_sha256": "7d82df767a605c62a745d2a067ac69beb90e3253682025e71ec9543a9ee5e83b",
+      "executable_sha256": "969036f817f05fcab4a4955650536abaa83a9c3dec3da7cc575aafdbbedc81a9",
+      "input_deck": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_reader_inputs_1914681/l/effective.nml",
+      "logs": [
+        "Stellar feedback mode: channel_resolved",
+        "RAR_BIRTH_MASK slot=18 min_level= 20 cut= 0.500000000000000",
+        "Phase 0 stellar enrichment enabled"
+      ],
+      "model_specific_values": {
+        "cosmo_params": {
+          "h0": "67.36000061035156",
+          "omega_b": "0.04930169880390167",
+          "omega_l": "0.6850000023841858",
+          "omega_m": "0.3149999976158142"
+        },
+        "poisson_params": {
+          "abort_on_mg_nonconvergence": ".true.",
+          "epsilon": "1.0d-4",
+          "maxiter_fine": "100"
+        },
+        "refine_params": {
+          "ic_refmap_fixed": ".false.",
+          "interpol_type": "0",
+          "interpol_var": "1",
+          "ivar_refine": "18",
+          "m_refine": "100*8.0d0",
+          "mass_cut_refine": "3.06858661739776550e-12",
+          "rar_adaptive_birth": ".true.",
+          "rar_birth_cut": "0.5",
+          "rar_birth_level": "20",
+          "rar_early_gas_refine": ".true.",
+          "sink_refine": ".false.",
+          "var_cut_refine": "0.5d0"
+        }
+      },
+      "pilot_elapsed": "00:24:26",
+      "pilot_job": "1914693",
+      "rank_0_log_sha256": "0f45013bc45a4c1e9593bbb36cbd2aa4f9a100c9b3bfedc3556f1c30d4c118ab",
+      "revision": "10db9257811e80690d763166ff0f0839c6acce02",
+      "run": "/gpfs/kjhan/RAR_QUMOND/runs/g451_first_l_1914693",
+      "runtime_sha256": "141de52797318a506881ed8ff755f5c1b97d3d15814b6ca6a18c95ea968ca334",
+      "sinks": 0,
+      "stars": 0,
+      "writer_job": "1915476"
+    },
+    "q": {
+      "deck_sha256": "4ea745c29ccaf16638b22ecd3776731032a3105d7d49bc93ab0c1a588af3ba0f",
+      "executable_sha256": "cbab46d6fd796002e910f3bc51b9ad4d3f99a2f8c8d8d54c3adcb41263254bbd",
+      "input_deck": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_reader_inputs_1914681/q/effective.nml",
+      "logs": [
+        "Stellar feedback mode: channel_resolved",
+        "RAR_BIRTH_MASK slot=19 min_level= 20 cut= 0.500000000000000",
+        "Phase 0 stellar enrichment enabled"
+      ],
+      "model_specific_values": {
+        "cosmo_params": {
+          "h0": "67.36",
+          "omega_b": "0.0493017",
+          "omega_l": "0.9506983",
+          "omega_m": "0.0493017"
+        },
+        "poisson_params": {
+          "abort_on_mg_nonconvergence": ".true.",
+          "gravity_type": "0",
+          "maxiter_fine": "100"
+        },
+        "refine_params": {
+          "ic_refmap_fixed": ".false.",
+          "interpol_type": "0",
+          "interpol_var": "0",
+          "ivar_refine": "0",
+          "m_refine": "262144.,32768.,4096.,512.,64.,8*8.",
+          "rar_birth_cut": "0.5",
+          "rar_birth_level": "20",
+          "rar_composite_birth": ".true.",
+          "rar_early_gas_refine": ".true.",
+          "sink_refine": ".false."
+        }
+      },
+      "pilot_elapsed": "00:26:41",
+      "pilot_job": "1914869",
+      "rank_0_log_sha256": "a5443f3a093385852ba300585f86a4e83b53a7e35e6d1dc6ac7fbb5bfbf96207",
+      "revision": "a63db537d01b8a34450e370d731aa6471057fd55",
+      "run": "/gpfs/kjhan/RAR_QUMOND/runs/g451_first_q_1914869",
+      "runtime_sha256": "141de52797318a506881ed8ff755f5c1b97d3d15814b6ca6a18c95ea968ca334",
+      "sinks": 0,
+      "stars": 0,
+      "writer_job": "1915477"
+    }
+  },
+  "shared_hydro_settings": {
+    "courant_factor": "0.4",
+    "pressure_fix": ".false.",
+    "riemann": "'hllc'",
+    "slope_type": "1"
+  },
+  "shared_physics": {
+    "physics_params": {
+      "agn": ".true.",
+      "agn_coarse_dump": ".false.",
+      "bondi": ".true.",
+      "cooling": ".true.",
+      "cooling_method": "'original'",
+      "cooling_varmax": "4.0d0",
+      "cr_enabled": ".false.",
+      "del_star": "200.",
+      "delayed_cooling": ".false.",
+      "drag": ".false.",
+      "dust_mass_enabled": ".false.",
+      "eps_star": "0.01",
+      "f_w": "0.",
+      "haardt_madau": ".true.",
+      "isothermal": ".false.",
+      "j21": "0.0d0",
+      "jeans_ncells": "0.",
+      "m_star": "0.1",
+      "mad_jet": ".false.",
+      "metal": ".true.",
+      "mseed": "1.d5",
+      "n_star": "1.0",
+      "neq_chem": ".false.",
+      "self_shielding": ".false.",
+      "sf_birth_properties": ".false.",
+      "sf_virial": ".false.",
+      "sink_agn": ".true.",
+      "smbh": ".true.",
+      "spin_bh": ".false.",
+      "t2_star": "0.",
+      "t_star": "0.0",
+      "yieldtablefilename": "'ssp/legacy_yield_table_parser_only.asc'",
+      "z_reion": "8.5d0"
+    },
+    "sink_params": {
+      "accretion_scheme": "'bondi'",
+      "create_sinks": ".true.",
+      "eddington_limit": ".true.",
+      "nsinkmax": "8"
+    },
+    "stellar_enrichment_params": {
+      "binary_fraction": "0",
+      "channel_mass_max_msun": "600,600,600,8,600",
+      "channel_mass_min_msun": "2,2,2,3,2",
+      "fate_policy": "'user_selected_model_v1'",
+      "feedback_mode": "'channel_resolved'",
+      "high_mass_history_path": "'ssp/history.nml'",
+      "high_mass_preset": "'source_consistent'",
+      "imf_id": "1",
+      "imf_mass_max_msun": "600",
+      "imf_mass_min_msun": ".08",
+      "population_model": "'effective_ssp'",
+      "use_agb": ".true.",
+      "use_pisn": ".true.",
+      "use_snia": ".true.",
+      "use_snii": ".true.",
+      "use_wind": ".true.",
+      "yield_source_basis": "'per_star_cumulative'"
+    }
+  },
+  "shared_run_settings": {
+    "cosmo": ".true.",
+    "hydro": ".true.",
+    "nsubcycle": "13*1",
+    "pic": ".true.",
+    "poisson": ".true.",
+    "radiation_transport": "'none'",
+    "rt": ".false.",
+    "sink": ".true."
+  },
+  "shared_tables_sha256": {
+    "ssp/history.nml": "ac72b8022dcd7258926b2cd891d09983dc61c91c978747ca4122c619cf880874",
+    "ssp/legacy_yield_table_parser_only.asc": "ba1099c5a4c3afe5e9ba28b3eb59d2e85fd3d40b7e7cb4ec30799eec00a5ac2e",
+    "ssp/phase0_yields.dat": "a442f8b5637d8cb80260b835f02efae93908b6989029b1dd511f132fe4c140c6",
+    "ssp/snia_effective_ssp_runtime.nml": "2fa8341815db02defbcf40ac4b9496d485c0c5cfcd98fa1241bd7ba04683f74e"
+  },
+  "stage": "L13_reader_and_first_hydrodynamic_step",
+  "verified_at": "2027-01-01T17:04:08+09:00"
+}
