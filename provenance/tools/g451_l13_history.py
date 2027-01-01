@@ -57,6 +57,28 @@ def at_epoch(label, scale_factor, *, initial_level=13):
     return math.isclose(scale_factor, EPOCHS[label], rel_tol=1.e-11)
 
 
+def link_restart_inputs(parent, destination, initial_level):
+    """Point each new restart at the original IC and stellar input directories."""
+    if initial_level not in (12, 13):
+        raise ValueError("Unexpected G451 IC level")
+    names = [f"ic{level}" for level in range(8, initial_level + 1)] + ["ssp"]
+    sources = {}
+    for name in names:
+        previous, new = parent / name, destination / name
+        source = previous.resolve(strict=True)
+        if not source.is_dir() or not source.samefile(previous):
+            raise ValueError(f"Invalid restart input directory {previous}")
+        if new.is_symlink() or new.exists():
+            raise FileExistsError(new)
+        sources[name] = source
+    for name, source in sources.items():
+        new = destination / name
+        new.symlink_to(source, target_is_directory=True)
+        if not new.samefile(parent / name):
+            raise ValueError(f"Changed restart input {name}")
+    return {name: str(path) for name, path in sources.items()}
+
+
 def history(runs, label, model, job, *, initial_level=13):
     """Return the tip output number and its ancestry, newest first."""
     if (initial_level not in (12, 13) or model not in ("l", "q")

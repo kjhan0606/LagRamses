@@ -632,8 +632,14 @@ PY
         else
             cp "$parent/zoom_hydro_runtime.sh" .
         fi
-        for ((ic_level=8; ic_level<=level; ic_level++)); do ln -s "$parent/ic$ic_level" .; done
-        ln -s "$parent/ssp" .
+        py - "$parent" "$level" >restart_directories.json <<'PY'
+import json
+from pathlib import Path
+import sys
+from g451_l13_history import link_restart_inputs
+
+print(json.dumps(link_restart_inputs(Path(sys.argv[1]), Path.cwd(), int(sys.argv[2])), indent=2))
+PY
         prior=output_$input
         destination=output_$output
         mkdir "$prior"
@@ -644,7 +650,7 @@ PY
             grep -Fxq LAGRAMSES_POISSON_PHI_VALID_V1 "$parent/$prior/POISSON_PHI_VALID"
             ln -s "$parent/$prior/POISSON_PHI_VALID" "$prior/"
         fi
-        sha256sum job.sbatch revision.txt effective.nml policy.json ramses_final3d *.py ssp/* \
+        sha256sum job.sbatch revision.txt effective.nml policy.json restart_directories.json ramses_final3d *.py ssp/* \
             zoom_hydro_runtime.sh "$planner/artifacts.sha256" "$parent/checkpoint.sha256" \
             "${binary_proof[@]}" >inputs.sha256
         source zoom_hydro_runtime.sh
