@@ -122,9 +122,14 @@ def check_rotation_review(root, z):
     source = root/'g451_pair_update_282'
     rar = root/'g451_rar_epoch_283'
     resolution = root/'g451_resolution_284'
-    selected = dict(first_star_id=12, centre_box=[.2, .3, .4], stars=9)
+    selected = dict(first_star_id=12, centre_box=[.2, .3, .4], stars=9, stellar_mass_msun=500.)
+    def frame(stars, lost):
+        omissions = dict(defined_axes=stars-lost, undefined_axes=lost,
+                         maximum_axis_change_deg=177. if stars > lost else None)
+        return dict(selected, stars=stars, kinematics=dict(spin_axis=[0., 0., 1.],
+                                                           leave_one_out_spin=omissions))
     report = dict(stage=stage, aexp=epoch, proper_radii_kpc=[.25, .5, 1., 2.],
-                  models={m: dict(selected=selected,
+                  models={m: dict(selected=selected.copy(), group=frame(9, 0),
                                   rings=[dict(radius_kpc=r, vphi_kms=v)
                                          for r, v in zip([.25, .5, 1., 2.], speed, strict=True)])
                           for m, speed in (('l', [10., -12., 20., 40.]), ('q', [-10., -12., -20., -40.]))})
@@ -149,7 +154,7 @@ def check_rotation_review(root, z):
         save(rar/'pair.json', report)
         manifests(rar, ['pair.json'], ['snapshots.txt', 'report.json'])
         shutil.copyfile(rar/'pair.json', resolution/'stellar_rar.json')
-        stellar = {m: dict(stellar_association=selected, aexp=epoch) for m in ('l', 'q')}
+        stellar = {m: dict(stellar_association=report['models'][m]['selected'], aexp=epoch) for m in ('l', 'q')}
         stellar['l']['overdensity_at_stellar_centre'] = dict(
             centre_box=selected['centre_box'], status='radius_bracketed',
             fine_cdm_count_bounds=counts, finest_cdm_target=1_000_000)
@@ -172,6 +177,29 @@ def check_rotation_review(root, z):
         finalize([1_000_000, 1_100_000])
         result = forward.review_rotation('a'*40, z, '282', '283', '284')
         assert result['decision'] == 'compare_stellar_frame_curves'
+        assert result['single_star_dependent_models'] == []
+        for model, stars, lost in [('q', 2, 2), ('l', 9, 1)]:
+            row = report['models'][model]
+            row['selected']['stars'] = stars
+            row['group'] = frame(stars, lost)
+            finalize([1_000_000, 1_100_000])
+            follow = forward.review_rotation('a'*40, z, '282', '283', '284')
+            assert follow['decision'] == 'continue_hydro'
+            assert follow['single_star_dependent_models'] == [model]
+            assert follow['lcdm_resolution'] == result['lcdm_resolution']
+            assert follow['candidate_intervals_proper_kpc'] == [[1., 2.]]
+            row['selected']['stars'] = 9
+            row['group'] = frame(9, 0)
+        report['models']['q']['group']['first_star_id'] += 1
+        finalize([1_000_000, 1_100_000])
+        try:
+            forward.review_rotation('a'*40, z, '282', '283', '284')
+        except ValueError as error:
+            assert 'different stellar association' in str(error)
+        else:
+            raise AssertionError('A different group supplied the stellar axis')
+        report['models']['q']['group'] = frame(9, 0)
+        finalize([1_000_000, 1_100_000])
         for rar_job, resolution_job in (('0', '284'), ('283', '0'), ('283', '285')):
             missing = forward.review_rotation('a'*40, z, '282', rar_job, resolution_job)
             assert missing['decision'] == 'continue_hydro' and missing['lcdm_resolution'] is None
@@ -540,7 +568,7 @@ def test():
         assert '--job-name=rar-g451-rar-z4' in z4_commands[3]
         assert z4_commands[4][-5:] == ['z4', '602', '601', 'a'*40, '603']
         reviews = {}
-        for z in (19, 9, 7):
+        for z in forward.ROTATION_REVIEW_EPOCHS:
             fixture = root / f'review_at_z{z}'
             fixture.mkdir()
             reviews[str(z)] = check_rotation_review(fixture, z)

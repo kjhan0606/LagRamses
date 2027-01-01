@@ -42,6 +42,19 @@ for partial, target in PARTIAL_OUTPUTS.items():
 MAX_OUTPUT_NUMBER = 99999  # RAMSES output names have five digits.
 
 
+def axis_depends_on_one_star(stars, check):
+    """A finite tilt measures sensitivity. Loss of the axis requires another epoch."""
+    defined, lost = check["defined_axes"], check["undefined_axes"]
+    tilt = check["maximum_axis_change_deg"]
+    if (any(type(n) is not int or n < 0 for n in (stars, defined, lost))
+            or stars < 2 or defined + lost != stars
+            or (stars == 2 and defined != 0)
+            or (defined == 0) != (tilt is None)
+            or (tilt is not None and not 0 <= tilt <= 180)):
+        raise ValueError("Inconsistent stellar spin omission counts or angles")
+    return lost > 0
+
+
 def projection_decision(report, phase):
     """Preserve the first curves and look for declining-branch low accelerations."""
     if report["stage"] != f"l13-{phase}" or report["status"] not in (

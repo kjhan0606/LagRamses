@@ -7,7 +7,7 @@ import re
 import sys
 
 from g451_first_rar_observer import EARLY_EPOCHS, STAGE, job_id, receipt, require_parent, resolve_first
-from g451_l13_history import EPOCHS, LATE_SUCCESSORS
+from g451_l13_history import EPOCHS, LATE_SUCCESSORS, axis_depends_on_one_star
 
 
 NO_COMMON_MEASUREMENT = {
@@ -26,17 +26,7 @@ def dependent_axes(frames):
     for level in ("l12", "l13"):
         for model in ("l", "q"):
             frame = frames[level][model]
-            stars = frame["stars"]
-            check = frame["leave_one_out_spin"]
-            defined, lost = check["defined_axes"], check["undefined_axes"]
-            tilt = check["maximum_axis_change_deg"]
-            if (any(type(n) is not int or n < 0 for n in (stars, defined, lost))
-                    or stars < 2 or defined + lost != stars
-                    or (stars == 2 and defined != 0)
-                    or (defined == 0) != (tilt is None)
-                    or (tilt is not None and not 0 <= tilt <= 180)):
-                raise ValueError("Inconsistent stellar spin omission counts or angles")
-            if lost:
+            if axis_depends_on_one_star(frame["stars"], frame["leave_one_out_spin"]):
                 dependent.append([level, model])
     return dependent
 

@@ -14,6 +14,7 @@ import g451_rank_epoch as restart
 import g451_same as same
 import g451_z24 as scheduler
 from g451_budget import project, series
+from g451_l13_history import axis_depends_on_one_star
 from g451_next import L_BINARY, require
 from g451_ranked import projected_cost
 from g451_rotation_extent import rotation_candidates, stellar_resolution
@@ -89,6 +90,22 @@ def review_stellar_resolution(revision, stage, source, rar, resolution, report):
     return stellar_resolution(report, load(resolution/'resolution.json'))
 
 
+def dependent_stellar_axes(report):
+    """Use the association defining the measured rings, not all stars in the box."""
+    affected = []
+    for model in ('l', 'q'):
+        row = report['models'][model]
+        selected, group = row['selected'], row['group']
+        require(all(group[key] == selected[key] for key in
+                    ('first_star_id', 'stars', 'centre_box', 'stellar_mass_msun')),
+                'spin measurement used a different stellar association')
+        motion = group['kinematics']
+        require(motion and motion['spin_axis'] is not None, 'streaming interval lacks a stellar axis')
+        if axis_depends_on_one_star(group['stars'], motion['leave_one_out_spin']):
+            affected.append(model)
+    return affected
+
+
 def review_rotation(revision, z, pair, analysis, res_id):
     source = ANALYSIS/f'g451_pair_update_{pair}'
     rar = ANALYSIS/f'g451_rar_epoch_{analysis}'
@@ -109,7 +126,9 @@ def review_rotation(revision, z, pair, analysis, res_id):
     if result['candidate_intervals_proper_kpc'] and (resolution/'COMPLETE').is_file():
         verdict = review_stellar_resolution(revision, stage, source, rar, resolution, report)
         result['lcdm_resolution'] = verdict
-        if verdict['meets_target']:
+        dependent = dependent_stellar_axes(report)
+        result['single_star_dependent_models'] = dependent
+        if verdict['meets_target'] and not dependent:
             result['decision'] = 'compare_stellar_frame_curves'
     return result
 
