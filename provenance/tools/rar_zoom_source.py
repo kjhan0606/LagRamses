@@ -52,7 +52,7 @@ def leaf_grid(h, start, level, n, wave=None):
     """Deposit gas or FDM mass in code units and check the leaf volume per target cell."""
     attrs = h["header"].attrs
     first,last = (int(np.asarray(attrs[k]).item()) for k in ("levelmin","nlevelmax"))
-    if not 1<=first<=last<=22 or level<first:
+    if not 1<=first<=last<=22 or not 1<=level<=22:
         raise ValueError("Unsupported AMR level range")
     mass = np.zeros((n,n,n))
     coverage = np.zeros_like(mass)
