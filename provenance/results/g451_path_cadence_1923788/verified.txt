@@ -1,0 +1,9 @@
+common paths 6955650 fraction 0.8903545404798249
+l z 71.0818203252953 58.83220275717994 48.982113162983694 weight 0.5087112617189267
+all changes of sign 0.007163672697734935 opposite with both integrals 0.21957990985745401 RMS residuals relative to signal 0.2620794303438065 0.2878320087706459
+inner changes of sign 0.004368709488577454 opposite with both integrals 0.21903781183656484 RMS residuals relative to signal 0.18453634569160773 0.19679448617217993
+outer changes of sign 0.00748085602982033 opposite with both integrals 0.2196414292563567 RMS residuals relative to signal 0.2799013719071087 0.30848707151073057
+q z 71.08182032529531 58.83220275717999 48.98211316298375 weight 0.5087112617189262
+all changes of sign 0.0 opposite with both integrals 0.0 RMS residuals relative to signal 0.1335258281642034 0.033334615429585004
+inner changes of sign 0.0 opposite with both integrals 0.0 RMS residuals relative to signal 0.13403395656594186 0.03346574594416851
+outer changes of sign 0.0 opposite with both integrals 0.0 RMS residuals relative to signal 0.1334701188884014 0.0333202377219959
