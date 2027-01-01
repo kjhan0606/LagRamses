@@ -48,12 +48,47 @@ def contrast(tracks):
 
 def profile_statistics(tracks, log_reference):
     """Difference the two endpoints at fixed position angle and source mesh."""
-    residual = np.stack(tracks, axis=-1) - log_reference
+    return residual_statistics(np.stack(tracks, axis=-1) - log_reference)
+
+
+def residual_statistics(residual):
     change = residual[:, :, 0] - residual[:, :, -1]
     return dict(fine_median_dex=np.median(residual[:, FINE, :], axis=0).tolist(),
                 view_and_mesh_range_dex=[residual.min(axis=(0, 1)).tolist(), residual.max(axis=(0, 1)).tolist()],
                 outer_minus_inner_fine_median_dex=float(np.median(change[:, FINE])),
                 outer_minus_inner_range_dex=[float(change.min()), float(change.max())])
+
+
+def dynamical_residuals(pair, projected, log_points, log_reference, *, relative_gravity):
+    """Decompose the projected RAR along the same view and source-grid tracks."""
+    components = {}
+    for model in MODELS:
+        segment = pair[model]
+        field = (np.vstack((segment.log_relative_gravity, segment.native[1:]))
+                 if relative_gravity else segment.native)
+        gravity, streaming = np.stack([interpolate(field, segment.weights(x)) for x in log_points], axis=-1)
+        observed = np.stack([sample[model] for sample in projected], axis=-1)
+        terms = dict(gravity_minus_empirical=(gravity - log_reference)[None, :],
+                     streaming_minus_gravity=(streaming - gravity)[None, :],
+                     projection_minus_streaming=observed - streaming)
+        np.testing.assert_allclose(sum(terms.values()), observed - log_reference, rtol=0., atol=1.e-12)
+        for name, piece in terms.items():
+            components.setdefault(name, {})[model] = residual_statistics(piece)
+
+    for models in components.values():
+        left, right = (models[m] for m in MODELS)
+        left_range, right_range = (np.asarray(models[m]["view_and_mesh_range_dex"]) for m in MODELS)
+        models["q_minus_l"] = dict(
+            fine_median_dex=np.subtract(right["fine_median_dex"], left["fine_median_dex"]).tolist(),
+            view_and_mesh_range_dex=[(right_range[0] - left_range[1]).tolist(),
+                                     (right_range[1] - left_range[0]).tolist()],
+            outer_minus_inner_fine_median_dex=(right["outer_minus_inner_fine_median_dex"]
+                                               - left["outer_minus_inner_fine_median_dex"]),
+            outer_minus_inner_range_dex=[
+                right["outer_minus_inner_range_dex"][0] - left["outer_minus_inner_range_dex"][1],
+                right["outer_minus_inner_range_dex"][1] - left["outer_minus_inner_range_dex"][0]],
+        )
+    return components
 
 
 def direction(bounds):
@@ -83,6 +118,7 @@ def joint_intervals(resolution, projections, particles):
         tracks = [pair[k][m] for k in LEVELS for m in MODELS]
         if not all(np.all(np.diff(s.log_gbar, axis=1) < 0) for s in tracks):
             raise ValueError("A selected low-acceleration branch does not decline outwards")
+        relative_gravity = all(s.log_relative_gravity is not None for s in tracks)
         lo, hi = row["below_empirical_scale_on_all_outward_branches_m_s2"]
         expected = [10.**max(s.bracket()[0] for s in tracks),
                     min(G_DAGGER, 10.**min(s.bracket()[1] for s in tracks))]
@@ -100,6 +136,8 @@ def joint_intervals(resolution, projections, particles):
             values = {k: [projected_acceleration(pair[k], inc, x) for x in log_points] for k in LEVELS}
             profiles = {k: {m: profile_statistics([s[m] for s in values[k]], log_reference)
                             for m in MODELS} for k in LEVELS}
+            dynamics = {k: dynamical_residuals(pair[k], values[k], log_points, log_reference,
+                                               relative_gravity=relative_gravity) for k in LEVELS}
             for i, log_gbar in enumerate(log_points):
                 estimates = {k: contrast(values[k][i]) for k in LEVELS}
                 low, high = (estimates[k] for k in LEVELS)
@@ -115,10 +153,12 @@ def joint_intervals(resolution, projections, particles):
             bounds = [min(x[0] for x in limits), max(x[1] for x in limits)]
             views.append(dict(inclination_deg=inc, samples=samples,
                               projected_residuals=profiles,
+                              dynamical_residuals=dynamics,
                               azimuths_deg={k: {m: sorted(pair[k][m].projected[inc]) for m in MODELS}
                                             for k in LEVELS},
                               joint_range_dex=bounds, direction=direction(bounds)))
         records.append(dict(gbar_bounds_m_s2=[lo, hi], radial_segments_proper_kpc=radii,
+                            gravity_frame="proper_relative" if relative_gravity else "peculiar",
                             outer_apertures=outer, no_coarse_cdm_enclosed=clean, views=views))
     supported = [r for r in records if r["views"]]
     clear = [r for r in supported if r["no_coarse_cdm_enclosed"]]
@@ -188,6 +228,11 @@ def run(base, record):
         for a, b in zip(direct["rings"], repeat["rings"], strict=True):
             if any(a[key] != b[key] for key in ("flags", "source_window", "radius_kpc")):
                 raise ValueError("Different L13 native radial support")
+            for key in ("g_grav", "g_grav_relative_m_s2", "g_rot", "vphi_kms"):
+                first, second = a.get(key), b.get(key)
+                if first != second and (first is None or second is None
+                                        or not math.isclose(first, second, rel_tol=1.e-10)):
+                    raise ValueError(f"Different L13 native force or streaming sample: {key}")
             for key in ("base", "fine", "wide"):
                 if not math.isclose(a["g_bar"][key], b["g_bar"][key], rel_tol=1.e-10):
                     raise ValueError("Different L13 baryonic acceleration")

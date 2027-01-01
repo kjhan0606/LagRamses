@@ -112,6 +112,49 @@ class JointProjectedComparison(unittest.TestCase):
             self.assertAlmostEqual(sample["l13_minus_l12_fine_dex"], 0.)
             np.testing.assert_allclose(sample["l13_minus_l12_range_dex"], [-.04, .04], atol=1.e-11)
 
+    def test_projected_contrast_closes_with_opposite_gravity_and_streaming_terms(self):
+        resolution, projections, counts = fixture()
+        for level in LEVELS:
+            for model in "lq":
+                rings = resolution["profiles"][level]["models"][model]["rings"]
+                for row in rings:
+                    x = np.log10(row["g_bar"]["fine"])
+                    correction = .05 if model == "l" else -.35 + .5*(x+10.)
+                    row["g_grav_relative_m_s2"] = row["g_grav"] * 10.**correction
+            q_views = projections[level]["models"]["q"]["views"]
+            extra = deepcopy(q_views[0])
+            extra["azimuth_deg"] = 90
+            for native, sky in zip(resolution["profiles"][level]["models"]["q"]["rings"],
+                                   extra["rings"], strict=True):
+                x = np.log10(native["g_bar"]["fine"])
+                sky["projected_kms"] *= 10.**((.12 + .4*(x+10.))/2)
+            q_views.append(extra)
+
+        interval, = joint_intervals(resolution, projections, counts)["intervals"]
+        self.assertEqual(interval["gravity_frame"], "proper_relative")
+        view, = interval["views"]
+        x = np.log10([row["gbar_m_s2"] for row in view["samples"]])
+        expected = dict(gravity_minus_empirical=-.2 + .5*(x+10.),
+                        projection_minus_streaming=.06 + .2*(x+10.))
+        expected["streaming_minus_gravity"] = .2 - expected["gravity_minus_empirical"]
+        for level in LEVELS:
+            terms = view["dynamical_residuals"][level]
+            for name, values in expected.items():
+                contrast = terms[name]["q_minus_l"]
+                np.testing.assert_allclose(contrast["fine_median_dex"], values, atol=1.e-12)
+                self.assertAlmostEqual(contrast["outer_minus_inner_fine_median_dex"], values[0] - values[-1])
+            observed = [row["q_minus_l_dex"][level]["fine_median"] for row in view["samples"]]
+            np.testing.assert_allclose(observed, sum(expected.values()), atol=1.e-12)
+            self.assertTrue(np.all(np.asarray(observed) > 0))
+            self.assertTrue(np.all(expected["gravity_minus_empirical"] < 0))
+
+        del resolution["profiles"]["l12"]["models"]["q"]["rings"][3]["g_grav_relative_m_s2"]
+        fallback, = joint_intervals(resolution, projections, counts)["intervals"]
+        self.assertEqual(fallback["gravity_frame"], "peculiar")
+        for level in LEVELS:
+            gravity = fallback["views"][0]["dynamical_residuals"][level]["gravity_minus_empirical"]
+            np.testing.assert_allclose(gravity["q_minus_l"]["fine_median_dex"], .2, atol=1.e-12)
+
     def test_contamination_only_in_outer_shell(self):
         resolution, projections, counts = fixture()
         counts["l13"]["l"]["apertures"][6].update(coarse_cdm_count=1, coarse_cdm_fraction=.03)
@@ -219,6 +262,12 @@ class JointProjectedComparison(unittest.TestCase):
             for k in LEVELS:
                 self.assertEqual(result["particle_profiles"][k]["l"]["apertures"][-1]["coarse_cdm_count"], 1)
             json.dumps(result, allow_nan=False)
+
+            modified = deepcopy(high_native)
+            modified["models"]["q"]["rings"][7]["g_rot"] *= 1.2
+            (pair/"stellar_rar.json").write_text(json.dumps(modified))
+            with self.assertRaisesRegex(ValueError, "Different L13 native force or streaming sample"):
+                run(base, record)
 
 
 if __name__ == "__main__":
