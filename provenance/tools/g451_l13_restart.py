@@ -565,6 +565,10 @@ def audit(model, parent, path, directory, policy):
     before = read(parent / "summary.json")
     after = read(directory / "summary.json")
     deck = (directory / "effective.nml").read_text()
+    parent_slots = int(setting((parent / "effective.nml").read_text(), "nsinkmax"))
+    slots = int(setting(deck, "nsinkmax"))
+    if not 0 < parent_slots <= slots or slots != policy["sink_capacity"]:
+        raise ValueError("Inconsistent black hole capacity across the restart")
     ranks = policy["ranks"]
     cdm = policy["expected_cdm"]
     writer = check_snapshot(path, after, model, ranks, deck)
@@ -574,7 +578,8 @@ def audit(model, parent, path, directory, policy):
     initial = parent / f"output_{number:05d}/data_{number:05d}.h5"
     pre_stellar = not any(before[key] for key in ("active_stars", "cumulative_births", "sinks"))
     result = transition(initial, path, cdm, ranks, directory, before, after,
-                        pre_stellar_writer=ranks if pre_stellar else None)
+                        pre_stellar_writer=ranks if pre_stellar else None,
+                        parent_sink_capacity=parent_slots, sink_capacity=slots)
     return dict(writer=writer, population=result, stellar_mass=stellar_budget(path, result))
 
 

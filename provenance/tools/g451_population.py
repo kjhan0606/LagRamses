@@ -35,8 +35,9 @@ def identities(dataset, start, length):
     return result
 
 
-def snapshot(path, expected_dm, ranks, summary=None, *, pre_stellar=False):
+def snapshot(path, expected_dm, ranks, summary=None, *, pre_stellar=False, sink_capacity=8):
     """Scan the species by slabs and keep the live stars in memory."""
+    require(type(sink_capacity) is int and sink_capacity > 0, 'invalid sink capacity')
     header = counts(path.parent)
     types = header['hdf5']
     # The original LCDM reader left nDM at zero. Its text header alone
@@ -56,7 +57,8 @@ def snapshot(path, expected_dm, ranks, summary=None, *, pre_stellar=False):
             require(all(summary[k] == v for k, v in inv.items()), 'particle inventory disagrees with summary')
         n = inv['sinks']
         serial = s.attrs['nindsink'].item()
-        require(0 <= n <= 8 and serial >= n, 'black hole counters')
+        # The slot count limits live sinks. The serial also counts retired IDs.
+        require(0 <= n <= sink_capacity and serial >= n, 'black hole counters')
         if pre_stellar:
             require(serial == 0 and types['clouds'] == 0 and not any(inv[key] for key in (
                 'active_stars', 'cumulative_births', 'sinks', 'nonzero_particle_epochs')),
@@ -138,12 +140,11 @@ def births(folder, n, start, end, continuous):
 
 
 def transition(parent, child, dm, ranks, logs, old=None, new=None, *, continuous=False,
-               pre_stellar_writer=None):
-    if pre_stellar_writer is None:
-        before, first = snapshot(parent, dm, ranks, old)
-    else:
-        before, first = snapshot(parent, dm, pre_stellar_writer, old, pre_stellar=True)
-    after, last = snapshot(child, dm, ranks, new)
+               pre_stellar_writer=None, parent_sink_capacity=8, sink_capacity=8):
+    pre_stellar = pre_stellar_writer is not None
+    before, first = snapshot(parent, dm, pre_stellar_writer if pre_stellar else ranks, old,
+                             pre_stellar=pre_stellar, sink_capacity=parent_sink_capacity)
+    after, last = snapshot(child, dm, ranks, new, sink_capacity=sink_capacity)
     require(before['step'] < after['step'] and before['aexp'] < after['aexp'], 'non-increasing time')
     index = np.searchsorted(last['id'], first['id'])
     require((index < len(last)).all() and np.array_equal(last['id'][index], first['id']), 'missing old star')
