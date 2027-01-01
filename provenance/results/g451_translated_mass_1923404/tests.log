@@ -1,0 +1,9 @@
+test_direction_and_fraction (__main__.TestAperture.test_direction_and_fraction) ... ok
+test_mixed_levels_direct_intersection (__main__.TestAperture.test_mixed_levels_direct_intersection) ... ok
+test_normalize_after_summing (__main__.TestAperture.test_normalize_after_summing) ... ok
+test_reject_unwrapped_periodic_edge (__main__.TestAperture.test_reject_unwrapped_periodic_edge) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.021s
+
+OK
