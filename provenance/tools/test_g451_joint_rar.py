@@ -470,7 +470,9 @@ class JointProjectedComparison(unittest.TestCase):
                         # The active native profiles predate the spin diagnostics.
                         group["kinematics"].pop("effective_stellar_count")
                         group["kinematics"].pop("leave_one_out_spin")
-                    row.update(group=group, selected=dict(group), status="stellar_frame")
+                    selected = dict(group, g451_gas_aperture=dict(half_width_proper_kpc=1., mass_fraction=.75))
+                    row.update(group=group, selected=selected, stellar_centres=[selected], status="stellar_frame")
+                    models[model][k] = dict(box_kpc=64.)
                     for ring in row["rings"]:
                         ring["vc_relative_kms"] = abs(ring["vphi_kms"])
                         if ring["radius_kpc"] not in resolution["profiles"][k]["native_streaming_radii_kpc"][model]:
@@ -496,6 +498,8 @@ class JointProjectedComparison(unittest.TestCase):
             sky["l12"]["beam_rotation"] = beams["l12"]
             with patch("g451_joint_rar.paired_views", return_value=json.loads(json.dumps(sky["l12"]))):
                 result, _ = run(base, record)
+            self.assertEqual(result["stellar_selection"]["common_threshold_interval"], [0., .75])
+            self.assertTrue(result["stellar_selection"]["all_four_selected"])
             self.assertEqual(result["status"], "coarse_cdm_inside_outer_radius")
             for k in LEVELS:
                 self.assertEqual(result["particle_profiles"][k]["l"]["apertures"][-1]["coarse_cdm_count"], 1)

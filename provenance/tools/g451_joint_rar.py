@@ -15,6 +15,7 @@ from g451_pressure import momentum_contrast
 from g451_force_ordering import ordering
 from g451_sky_rotation import BEAM_FWHM_KPC, paired_views
 from g451_rotation_shape import compare as rotation_shape
+from g451_selection import selection_limits
 from rar_zoom_matched_rar import G_DAGGER, empirical_log_g, streaming_radii_by_model
 from zoom_stellar_groups import measure as stellar_catalogue
 
@@ -344,7 +345,7 @@ def run(base, record):
     for m in MODELS:
         direct = high_native["models"][m]
         repeat = native["l13"]["models"][m]
-        for key in ("snapshot", "selected", "group", "particle_aperture"):
+        for key in ("snapshot", "selected", "stellar_centres", "group", "particle_aperture"):
             if direct[key] != repeat[key]:
                 raise ValueError(f"Different L13 stellar association or snapshot in {m}")
         if high_native["proper_radii_kpc"] != native["l13"]["proper_radii_kpc"]:
@@ -381,6 +382,7 @@ def run(base, record):
         projections["l12"] = paired_views(paths["l12"], native["l12"], beam_widths=BEAM_FWHM_KPC)
         beams["l12"] = projections["l12"]["beam_rotation"]
     result = joint_intervals(resolution, projections, particles, beams=beams)
+    result["stellar_selection"] = selection_limits(native, data["models"])
     result["rotation_shape"] = {
         k: dict(direct=rotation_shape(native[k], projections[k]),
                 matched_beams=rotation_shape(native[k], projections[k], beams[k])) for k in projections}
