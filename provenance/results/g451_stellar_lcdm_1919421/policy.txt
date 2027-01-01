@@ -1,0 +1,6 @@
+Short LCDM gas and CDM test on eight ranks. One pre-existing sink. No change to G451.
+/gpfs/kjhan/RAR_QUMOND/runs/g451_stellar_lcdm_i8BBWQuW/continuous/effective.nml and /gpfs/kjhan/RAR_QUMOND/runs/g451_stellar_lcdm_i8BBWQuW/resume/effective.nml use noutput=3.
+aout=0.024,0.027,1.1. The first output is read on restart. The last target is unreachable.
+match_aout=false. tout=3*1e100 and foutput=fbackup=1000000000.
+No backups. Free bytes 42265212878848.
+Reuse /gpfs/kjhan/RAR_QUMOND/runs/g451_stellar_lcdm_bLA5BiPZ/continuous/effective.nml and both existing outputs. One new dump about 43 MiB.
