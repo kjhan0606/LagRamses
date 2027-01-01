@@ -42,7 +42,7 @@ def profile_settings(profile):
     return cases, fixed_maxq, band_edges
 
 
-def solve(profile, case, run, *, background_boost=None):
+def solve(profile, case, run, *, background_boost=None, transfer_names=TRANSFER_NAMES):
     import camb
 
     cases, _, band_edges = profile_settings(profile)
@@ -76,7 +76,7 @@ def solve(profile, case, run, *, background_boost=None):
 
     transfer = results.get_matter_transfer_data()
     q = transfer.q  # Fortran double precision, k in Mpc^-1 in this flat model.
-    values = np.column_stack([transfer.transfer_z(name, z_index=0) for name in TRANSFER_NAMES])
+    values = np.column_stack([transfer.transfer_z(name, z_index=0) for name in transfer_names])
     first_fft_k = 2 * math.pi / 25
     if (q.ndim != 1 or not np.isfinite(q).all() or np.any(np.diff(q) <= 0)
             or not 0 < q[0] / H <= first_fft_k or q[-1] / H < band_edges[-1]
@@ -105,7 +105,7 @@ def solve(profile, case, run, *, background_boost=None):
         'cmb_or_nominal_maxq_Mpc_inv': cmb_maxq,
         'init_vars_maxq_Mpc_inv': guard_maxq,
         'init_vars_tau_start_Mpc': 0.001 / guard_maxq,
-        'transfer_fields': TRANSFER_NAMES,
+        'transfer_fields': transfer_names,
         'thermal_fields': THERMAL_NAMES,
     }
     if background_boost is not None:
