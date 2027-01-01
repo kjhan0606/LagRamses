@@ -783,7 +783,13 @@ and
 The target requires a verified restart marker and matching manifest. Final
 checks include clock closure, mass conservation, positive raw gas internal
 energy, matched endpoint times, and same-mesh and common-level-8 force
-comparisons. The two jobs are submitted; the new results remain pending.
+comparisons. Both jobs completed. In the [archived comparison](results/fdm_g434_hjm_restart_1768465/README.md), the
+native level-9 force difference is 2.96198 per cent of the total wave
+force RMS. On the common level-8 analysis mesh it is 2.96212 per cent,
+compared with 2.96206 per cent for the earlier level-8 HJM history.
+Increasing the HJM mesh resolution thus changes little in the measured
+difference at this epoch. The wave and HJM comparison measures a
+representation difference and gives no individual solver error bound.
 
 ### Generated force harmonics in the periodic gas and wave test
 
