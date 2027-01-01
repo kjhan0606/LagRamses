@@ -132,10 +132,12 @@ def compare(left, earlier, later, same):
                       "centre and axis. Endpoint comparisons impose no interpolation or continuity of rotation.")
 
 
-def main(root, rotation):
+def main(root, rotation, owner):
+    if not owner.isdecimal() or int(owner) < 1:
+        raise ValueError("Invalid paired analysis job")
     early, _ = read_epoch(root / "g451_pair_update_1899844", "extend")
     late, _ = read_epoch(root / "g451_pair_update_1890162", "step621")
-    current, curves = read_epoch(root / "g451_pair_update_1914530", "z39")
+    current, curves = read_epoch(root / f"g451_pair_update_{owner}", "z39")
     # Use the independently registered proper-velocity decision at the same redshift.
     if json.loads(json.dumps(curves, allow_nan=False)) != load(rotation):
         raise ValueError("Disagreement with the sealed G451 z=39 rotation report")
@@ -144,4 +146,4 @@ def main(root, rotation):
 
 
 if __name__ == "__main__":
-    main(*map(Path, sys.argv[1:]))
+    main(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3])

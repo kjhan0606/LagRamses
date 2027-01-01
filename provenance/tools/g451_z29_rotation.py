@@ -21,10 +21,23 @@ def next_pair(plan, jobs, children, owner, revision):
         entry, = [row for row in children if row["role"] == role]
         if entry["id"] != jobs[role]:
             raise ValueError("Registration and controller job IDs differ")
+    qrow, = [row for row in children if row["role"] == "q"]
+    advance = plan.get("qumond_advance", {})
+    receipt = advance.get("checkpoint_manifest_sha256")
+    dependency = f"--dependency=afterok:{owner}:{left}"
+    if receipt is None:
+        if "checkpoint_manifest_sha256" in qrow:
+            raise ValueError("Unexpected QUMOND checkpoint receipt")
+        dependency += f":{right}"
+    elif (advance.get("job") != right or advance.get("state") != "COMPLETED"
+          or advance.get("reused") is not True or qrow.get("status") != "reused"
+          or qrow.get("checkpoint_manifest_sha256") != receipt
+          or not re.fullmatch("[a-f0-9]{64}", receipt)):
+        raise ValueError("Inconsistent QUMOND checkpoint receipt")
     args, = [row["argv"] for row in children if row["role"] == "pair"]
     if (Path(args[-7]).name != "g451_pair_update.sbatch"
             or args[-6:] != [revision, "z29", owner, revision, left, right]
-            or f"--dependency=afterok:{owner}:{left}:{right}" not in args):
+            or [s for s in args if s.startswith("--dependency=")] != [dependency]):
         raise ValueError("The analysis does not follow both writers")
     return pair
 

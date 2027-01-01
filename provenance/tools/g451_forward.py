@@ -192,6 +192,20 @@ def reuse_qumond(job, parent, staged, bill):
     return job
 
 
+def checked_advance(job, parent, staged, bill):
+    state = bill['State'].split()[0]
+    checkpoint = RUNS/f'g451_z29_q_{job}'/'checkpoint.sha256'
+    receipt = restart.digest(checkpoint) if state == 'COMPLETED' and bill['ExitCode'] == '0:0' else None
+    reused = reuse_qumond(job, parent, staged, bill)
+    advance = dict(job=job, state=bill['State'], reused=reused is not None)
+    if receipt is not None:
+        # reuse_qumond checks the output, parent, executable and deck.
+        require(reused == job and restart.digest(checkpoint) == receipt,
+                'QUMOND manifest changed during verification')
+        advance.update(state=state, checkpoint_manifest_sha256=receipt)
+    return reused, advance
+
+
 def hydro_args(revision, owner, z, jobs, model, plan):
     other = 'q' if model=='l' else 'l'
     data = plan['models'][model]
@@ -206,10 +220,15 @@ def hydro_args(revision, owner, z, jobs, model, plan):
             'g451',plan['mode'],jobs[model],model,jobs[other],data['effective_sha256']]
 
 
-def pair_args(revision,owner,z,jobs,children,pair,pair_revision,number):
+def pair_args(revision,owner,z,jobs,children,pair,pair_revision,number,*,verified_q=False):
+    # Slurm can discard finished job IDs after MinJobAge. A reused, fully
+    # verified QUMOND checkpoint is still an input to the paired measurement.
+    waiting = [owner, children['l']]
+    if not verified_q:
+        waiting.append(children['q'])
     end = 'z'+str(TARGETS[z])
     args = ['--job-name=rar-g451-'+end+'-kin','--time=00:30:00','--mem=8G',
-            '--dependency=afterok:'+':'.join((owner,children['l'],children['q'])),
+            '--dependency=afterok:'+':'.join(waiting),
             str(TOOLS/'g451_pair_update.sbatch'),revision,end,pair,pair_revision,children['l'],children['q']]
     if z!=39:
         args.extend([jobs['l'],jobs['q'],f'{number:05d}'])
@@ -219,6 +238,16 @@ def pair_args(revision,owner,z,jobs,children,pair,pair_revision,number):
 def dispatch(revision,owner,z,jobs,pair,pair_revision,plan,claim,submit,*,reused_q=None):
     # Children require the successful end of this controller. An incomplete
     # graph cannot start either integration or reserve a later restart.
+    advance = plan.get('qumond_advance', {})
+    receipt = advance.get('checkpoint_manifest_sha256')
+    verified_q = receipt is not None
+    if verified_q:
+        require(reused_q is not None and re.fullmatch('[1-9][0-9]*', reused_q)
+                and advance.get('job') == reused_q and advance.get('state') == 'COMPLETED'
+                and advance.get('reused') is True and
+                re.fullmatch('[a-f0-9]{64}', receipt) and
+                restart.digest(RUNS/f'g451_z29_q_{reused_q}'/'checkpoint.sha256') == receipt,
+                'invalid completed QUMOND checkpoint receipt')
     claim.mkdir()
     children = {}
     if reused_q is not None:
@@ -227,6 +256,8 @@ def dispatch(revision,owner,z,jobs,pair,pair_revision,plan,claim,submit,*,reused
                 reused_q not in (*jobs.values(), pair, owner), 'invalid reused QUMOND job')
         children['q'] = reused_q
         row = dict(role='q', id=reused_q, status='reused')
+        if verified_q:
+            row['checkpoint_manifest_sha256'] = receipt
         (claim/'children.jsonl').write_text(json.dumps(row)+'\n')
         print(json.dumps(row), flush=True)
     def add(role, args):
@@ -244,7 +275,7 @@ def dispatch(revision,owner,z,jobs,pair,pair_revision,plan,claim,submit,*,reused
         if model not in children:
             add(model,hydro_args(revision,owner,z,jobs,model,plan))
     number = plan['models']['q']['policy']['input_number']
-    add('pair',pair_args(revision,owner,z,jobs,children,pair,pair_revision,number))
+    add('pair',pair_args(revision,owner,z,jobs,children,pair,pair_revision,number,verified_q=verified_q))
     end = TARGETS[z]
     dependency = '--dependency=afterok:'+owner+':'+children['pair']
     followup = ['--job-name=rar-g451-forward-z'+str(end), dependency,
@@ -331,8 +362,7 @@ def main(revision,z,left,right,pair,pair_revision,*evidence):
     if advanced_q is not None:
         require(plan['mode'] == '--same-z39', 'QUMOND advance requires the 32-rank LCDM route')
         bill = table[advanced_q]
-        reused_q = reuse_qumond(advanced_q, paths['q'], plan['models']['q'], bill)
-        plan['qumond_advance'] = dict(job=advanced_q, state=bill['State'], reused=reused_q is not None)
+        reused_q, plan['qumond_advance'] = checked_advance(advanced_q, paths['q'], plan['models']['q'], bill)
     save('plan.json',plan)
     print(json.dumps(plan),flush=True)
     queue = subprocess.check_output(['squeue','-u',os.environ['USER'],'-h','-o','%i|%j|%o'],text=True)

@@ -70,7 +70,7 @@ class GasClockTest(unittest.TestCase):
     def test_full_comparison_without_interpolation(self):
         buf = StringIO()
         with redirect_stdout(buf):
-            main(self.root, self.rotation)
+            main(self.root, self.rotation, "1914530")
         result = json.loads(buf.getvalue())
         self.assertEqual(result["closest_q_stage"], "extend")
         self.assertAlmostEqual(result["closest_abs_offset_over_l_elapsed"], .0064, delta=.0002)
@@ -128,7 +128,7 @@ class GasClockTest(unittest.TestCase):
     def test_equal_redshift_source_is_checked(self):
         self.rotation.write_text("{}")
         with self.assertRaisesRegex(ValueError, "sealed"):
-            main(self.root, self.rotation)
+            main(self.root, self.rotation, "1914530")
 
     def test_indeterminate_or_reversed_difference(self):
         self.assertIsNone(contrast([1., 2., None], 3.))

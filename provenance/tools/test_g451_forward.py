@@ -218,7 +218,26 @@ def check_qumond_advance(root, parents, jobs, plan):
         assert own['step'] == 959
 
     with patch.object(forward, 'RUNS', root):
-        assert forward.reuse_qumond('193', q, staged, {'State': 'COMPLETED', 'ExitCode': '0:0'}) == '193'
+        reused, receipt = forward.checked_advance('193', q, staged, {'State': 'COMPLETED', 'ExitCode': '0:0'})
+        assert reused == '193' and receipt['checkpoint_manifest_sha256'] == restart.digest(child/'checkpoint.sha256')
+        complete = plan | dict(qumond_advance=receipt)
+        ready = []
+        def accept(args):
+            ready.append(args)
+            return str(700+len(ready))
+        done = forward.dispatch('a'*40, '195', 39, jobs, '195', 'a'*40, complete,
+                                root/'verified_q_claim', accept, reused_q=reused)
+        assert done['q'] == '193' and len(ready) == 5
+        assert '--dependency=afterok:195:701' in ready[1] and ready[1][-2:] == ['701', '193']
+        assert not any('--job-name=rar-g451-z29-q' in cmd for cmd in ready)
+        changed = complete | dict(qumond_advance=receipt | dict(checkpoint_manifest_sha256='0'*64))
+        try:
+            forward.dispatch('a'*40, '195', 39, jobs, '195', 'a'*40, changed,
+                             root/'invalid_q_claim', accept, reused_q=reused)
+        except ValueError as exc:
+            assert 'checkpoint receipt' in str(exc) and len(ready) == 5
+        else:
+            raise AssertionError('A changed checkpoint receipt allowed submission')
         assert forward.reuse_qumond('193', q, staged, {'State': 'CANCELLED by 100'}) is None
         try:
             forward.reuse_qumond('193', q, staged | {'effective_sha256': '0'*64},
@@ -526,7 +545,7 @@ def test():
             fixture.mkdir()
             reviews[str(z)] = check_rotation_review(fixture, z)
         print('PASS recovery decks, population checks and rotation-dependent continuation to z4')
-        save(ROOT/'test.json',dict(z39_deck=True,recovered_writer=64,writer_check=True,
+        save(ROOT/'test.json',dict(verified_qumond_reuse=True,z39_deck=True,recovered_writer=64,writer_check=True,
                                   staged_after_z39=True,z29_output_headers=True,llf_recovery_template=True,
                                   example_commands=commands,analysis_failure_logged=True,
                                   same_rank_z39_mode=fixed_plan['mode'],

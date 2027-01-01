@@ -13,10 +13,10 @@ umask 077
 module purge
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
-owner=1914530
-pin=8764a176dc621ac37f10b2e28d8b329feb454d72
 rev=$1
-[[ $# == 1 && $rev =~ ^[a-f0-9]{40}$ ]]
+owner=$2
+pin=$rev
+[[ $# == 2 && $rev =~ ^[a-f0-9]{40}$ && $owner =~ ^[1-9][0-9]*$ ]]
 grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
 show(){ git -C "$repo" show "$1:provenance/tools/$2"; }
 cmp "$0" <(show "$rev" g451_z29_rotation.sbatch)

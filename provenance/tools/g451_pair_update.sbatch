@@ -103,6 +103,24 @@ for f in origins.csv.gz membership.csv history.csv; do
 done
 # A dependent job can start before the fourth pair has been archived in Git.
 # Tie the compact mass table to both restart manifests used to reach z=39.
+verify_restart_parent(){
+    local child=$1 parent=$2 branch=$3 epoch=$4 manifest=inputs.sha256 checkpoint line
+    (cd "$child"
+     grep -Fxq "$(sha256sum inputs.sha256)" artifacts.sha256
+     # The recovered 64-rank writer sealed a separate list of its inputs.
+     # Check both links in the chain and the actual checkpoint destination.
+     if [[ $branch == q && $epoch == z39 && -f parents.sha256 ]]; then
+         grep -Fxq "$(sha256sum parents.sha256)" inputs.sha256
+         grep -Fxq "$(sha256sum parents.sha256)" artifacts.sha256
+         sha256sum --strict --status -c parents.sha256
+         [[ $(realpath -e output_00004/data_00004.h5) == "$parent/output_00004/data_00004.h5" ]]
+         manifest=parents.sha256
+     fi
+     for checkpoint in checkpoint.sha256 artifacts.sha256; do
+         line=$(sha256sum "$parent/$checkpoint")
+         grep -Fxq "$line" "$manifest"
+     done)
+}
 stage_live_pair(){
     local src=$base/analysis/$1 pin=$2 m parent child checkpoint line
     [[ $pin =~ ^[0-9a-f]{40}$ ]]
@@ -150,8 +168,8 @@ stage_live_pair(){
         for checkpoint in checkpoint.sha256 artifacts.sha256; do
             line=$(sha256sum "$parent/$checkpoint")
             grep -Fxq "$line" "$src/sources.sha256"
-            grep -Fxq "$line" "$child/inputs.sha256"
         done
+        verify_restart_parent "$child" "$parent" "$m" "$stage"
     done
     cp "$src/artifacts.sha256" preceding.sha256
     cp "$src/sample.csv.gz" preceding.csv.gz
