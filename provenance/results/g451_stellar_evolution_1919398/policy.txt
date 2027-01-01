@@ -1,0 +1,5 @@
+Short QUMOND source evolution. Four ranks, one thread each. No change to the G451 zoom.
+/gpfs/kjhan/RAR_QUMOND/runs/g451_stellar_evolution_ttypcm87/continuous/effective.nml has foutput=4 at steps 4 and 8.
+/gpfs/kjhan/RAR_QUMOND/runs/g451_stellar_evolution_ttypcm87/reference/effective.nml resumes step 4 with foutput=8 and writes step 8.
+Both use noutput=1, unreachable aout=1.1 and tout=1e100, fbackup=1000000000.
+Three dumps of about 52 MiB each, total 156 MiB. No backups. Free bytes 42277007261696.

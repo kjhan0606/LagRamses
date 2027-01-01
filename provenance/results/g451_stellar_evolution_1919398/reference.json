@@ -1,0 +1,26 @@
+{
+  "steps": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "births": [
+    8,
+    8,
+    8,
+    8
+  ],
+  "total_stars": 65,
+  "final_mass_code": {
+    "gas": 0.993689704644779,
+    "stars": 0.006310311420929139,
+    "sinks": 8.158854726030618e-09
+  },
+  "stellar_commits": 180,
+  "element_checks": 1980,
+  "agn_energy_code": 8.939208552217104e-11,
+  "accreted_net_code": 1.8838294509277675e-10,
+  "max_solver_residual": 8.948928191282332e-10,
+  "corrected_mass_range_code": 1.1102230246251565e-15
+}
