@@ -223,12 +223,12 @@ class ObserverTest(unittest.TestCase):
             self.chain("z39", swap=level)
             self.assertEqual(resolve_first(self.base)["status"], "review")
 
-    def joint_measurement(self, status="no_four_way_low_acceleration_interval"):
+    def joint_measurement(self, status="no_four_way_low_acceleration_interval", **diagnostic):
         self.chain("z39", stopped=True)
         observed = resolve_first(self.base)
         self.assertEqual(observed["status"], "ready", observed)
         receipt(self.analysis / "g451_joint_measure_501", "G451_JOINT_RAR_VERIFIED measure ready",
-                **{"joint.json": dict(epoch="z39", status=status, aexp=EPOCHS["z39"]),
+                **{"joint.json": dict(epoch="z39", status=status, aexp=EPOCHS["z39"], **diagnostic),
                    "observed.json": observed, "verified.json": observed,
                    "registrations.txt": "\n".join(("1919174", *EARLY.values()))})
 

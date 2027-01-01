@@ -9,7 +9,7 @@ import sys
 
 from g451_first_rar_observer import EARLY_EPOCHS, STAGE, job_id, receipt, resolve_first
 from g451_l13_history import EPOCHS, LATE_SUCCESSORS
-from g451_l13_resume_guard import NO_COMMON_MEASUREMENT
+from g451_l13_resume_guard import continuation_reason
 
 
 def continuation_request(base, observed, joint, measurement):
@@ -17,11 +17,9 @@ def continuation_request(base, observed, joint, measurement):
     if (observed["status"] != "ready" or observed["stage"] != STAGE or joint["epoch"] != epoch
             or not math.isclose(joint["aexp"], EPOCHS[epoch], rel_tol=1e-11)):
         raise ValueError("Different epoch or inputs in the joint comparison")
-    reason = joint["status"]
-    if reason == "matched_support":
+    reason = continuation_reason(joint)
+    if reason is None:
         return dict(status="common_interval", epoch=epoch)
-    if reason not in NO_COMMON_MEASUREMENT or joint.get("projected_intervals_without_enclosed_coarse_cdm", 0):
-        raise ValueError("The comparison did not establish lack of common support")
 
     target = LATE_SUCCESSORS.get(epoch)
     if target is None:

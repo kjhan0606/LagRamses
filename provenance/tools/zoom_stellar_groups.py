@@ -14,6 +14,10 @@ from ramses_snapshot_units import M_PER_KPC, physical_units
 
 def spin_after_omitting_each_star(weights, angular_momenta, mean_j, axis, angular_scale, eps):
     """Measure the sensitivity of the oriented spin to omitting any one star."""
+    # A single surviving star is exactly at rest about its own centroid.
+    # Subtracting two large terms can otherwise invent an axis at high mass ratio.
+    if len(weights) <= 2:
+        return dict(defined_axes=0, undefined_axes=len(weights), maximum_axis_change_deg=None)
     remaining = 1. - weights
     contribution = weights[:, None] * angular_momenta
     # Recentring both position and velocity after dropping particle i gives

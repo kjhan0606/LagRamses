@@ -65,6 +65,17 @@ class RotationTests(unittest.TestCase):
         self.assertEqual(report["leave_one_out_spin"],
                          dict(defined_axes=0, undefined_axes=2, maximum_axis_change_deg=None))
 
+    def test_two_unequal_masses_cannot_leave_a_spin_axis(self):
+        mass = np.array([1., 1.e-6])
+        pos = np.array([[-.1, 0., 0.], [.1, 0., 0.]])
+        pos -= np.average(pos, axis=0, weights=mass)
+        vel = np.array([[0., -5., 0.], [0., 5., 0.]])
+        for order in (slice(None), slice(None, None, -1)):
+            report = stellar_kinematics(pos[order], vel[order], mass[order])
+            np.testing.assert_allclose(report["spin_axis"], [0., 0., 1.])
+            self.assertEqual(report["leave_one_out_spin"],
+                             dict(defined_axes=0, undefined_axes=2, maximum_axis_change_deg=None))
+
     def test_degenerate_axis(self):
         r=np.array([[1.,0,0],[-1.,0,0],[0,1.,0],[0,-1.,0]])
         for v in (r, 0*r, np.vstack(([0,1.,0],[0,-1.,0],[1.,0,0],[-1.,0,0]))):

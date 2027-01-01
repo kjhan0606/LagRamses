@@ -542,6 +542,30 @@ class JointProjectedComparison(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "manifest changed"):
                 verify_native(path, hashes, base)
 
+    def test_legacy_two_star_frame_preserves_full_measurement(self):
+        from g451_joint_rar import compare_stellar_spin
+        from g451_l13_resume_guard import continuation_reason
+        resolution, sky, counts = fixture()
+        result = joint_intervals(resolution, sky, counts)
+        self.assertEqual(result["status"], "matched_support")
+        intervals = deepcopy(result["intervals"])
+        paths = {k: dict(l=None, q=None) for k in LEVELS}
+        for level, profile in resolution["profiles"].items():
+            for model, row in profile["models"].items():
+                two = (level, model) == ("l13", "q")
+                omissions = (dict(defined_axes=1, undefined_axes=1, maximum_axis_change_deg=180.)
+                             if two else dict(defined_axes=3, undefined_axes=0, maximum_axis_change_deg=3.))
+                row["group"] = dict(first_star_id=13, stars=2 if two else 3, stellar_mass_msun=2.,
+                                    kinematics=dict(spin_axis=[0., 0., 1.], effective_stellar_count=2.,
+                                                    leave_one_out_spin=omissions))
+        result["stellar_spin"] = compare_stellar_spin(paths, resolution["profiles"])
+        measured = result["stellar_spin"]["frames"]["l13"]["q"]
+        self.assertEqual(measured["leave_one_out_spin"]["undefined_axes"], 2)
+        self.assertEqual(result["stellar_spin"]["single_star_dependent_frames"], [["l13", "q"]])
+        self.assertEqual(continuation_reason(result), "stellar_axis_depends_on_one_star")
+        self.assertEqual(result["intervals"], intervals)
+        self.assertEqual(result["status"], "matched_support")
+
     def test_joint_reader_on_four_small_native_particle_tables(self):
         resolution, sky, _ = fixture()
         with TemporaryDirectory() as directory:
@@ -609,6 +633,7 @@ class JointProjectedComparison(unittest.TestCase):
             for k in LEVELS:
                 self.assertEqual(result["rotation_shape"][k]["matched_beams"]["status"], "no_shared_radial_interval")
             spin = result["stellar_spin"]
+            self.assertEqual(spin["single_star_dependent_frames"], [])
             self.assertEqual(spin["l12_l13_oriented_axis_angle_deg"], {"l": 0., "q": 90.})
             for per_model in spin["frames"].values():
                 for frame in per_model.values():

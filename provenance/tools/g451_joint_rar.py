@@ -11,6 +11,7 @@ import numpy as np
 
 from g451_equal_acceleration import FINE, MODELS, difference_range, interpolate, segments
 from g451_l13_history import EPOCHS, projection_decision
+from g451_l13_resume_guard import dependent_axes
 from g451_pressure import momentum_contrast
 from g451_force_ordering import ordering, velocity_precision, velocity_tracks
 from g451_sky_rotation import BEAM_FWHM_KPC, paired_views
@@ -303,10 +304,14 @@ def stellar_spin(path, group, aexp):
                 or any(current["kinematics"][k] != value for k, value in motion.items())):
             raise ValueError("The spin measurement uses a different stellar association or frame")
         motion = current["kinematics"]
+    # Earlier writers could report a direction for one survivor by roundoff.
+    omitted = motion["leave_one_out_spin"]
+    if group["stars"] == 2:
+        omitted = dict(defined_axes=0, undefined_axes=2, maximum_axis_change_deg=None)
     return dict(first_star_id=group["first_star_id"], stars=group["stars"],
                 stellar_mass_msun=group["stellar_mass_msun"], spin_axis=motion["spin_axis"],
                 effective_stellar_count=motion["effective_stellar_count"],
-                leave_one_out_spin=motion["leave_one_out_spin"])
+                leave_one_out_spin=omitted)
 
 
 def compare_stellar_spin(paths, profiles):
@@ -318,7 +323,10 @@ def compare_stellar_spin(paths, profiles):
         coarse, fine = (np.asarray(frames[level][model]["spin_axis"]) for level in LEVELS)
         differences[model] = float(np.degrees(np.arctan2(np.linalg.norm(np.cross(coarse, fine)), coarse @ fine)))
     return dict(frames=frames, l12_l13_oriented_axis_angle_deg=differences,
-                scope="Omitting individual stars measures sensitivity to the particle sample. "
+                single_star_dependent_frames=dependent_axes(frames),
+                scope="The first projected interval remains available. If removing one star erases "
+                      "the spin axis in any frame, the search continues at the next available epoch. "
+                      "Finite angle changes measure sensitivity without imposing a tilt threshold. "
                       "The angle between resolutions also includes changes in the stellar distribution.")
 
 

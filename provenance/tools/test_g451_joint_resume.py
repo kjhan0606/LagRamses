@@ -92,6 +92,39 @@ class ResumeRegistration(unittest.TestCase):
                                                  status="no_four_way_low_acceleration_interval"), "501")
             self.assertEqual(selected["status"], action)
 
+    def test_measurement_and_restart_require_the_same_spin_evidence(self):
+        import copy
+        from g451_l13_resume_guard import continuation_reason
+        good = dict(stars=4, leave_one_out_spin=dict(defined_axes=4, undefined_axes=0,
+                                                     maximum_axis_change_deg=177.))
+        frames = {k: {m: copy.deepcopy(good) for m in "lq"} for k in ("l12", "l13")}
+        spin = dict(frames=frames, single_star_dependent_frames=[])
+        diagnostic = dict(projected_intervals_without_enclosed_coarse_cdm=1,
+                          intervals=[dict(views=[{}], no_coarse_cdm_enclosed=True)], stellar_spin=spin)
+        self.fixture.joint_measurement("matched_support", **diagnostic)
+        self.assertEqual(self.register()["status"], "common_interval")
+        self.assertEqual(self.commands, [])
+        frames["l12"]["l"]["leave_one_out_spin"].update(defined_axes=3, undefined_axes=1)
+        with self.assertRaisesRegex(ValueError, "spin summary"):
+            continuation_reason(dict(status="matched_support", **diagnostic))
+        spin["single_star_dependent_frames"] = [["l12", "l"]]
+        bad = copy.deepcopy(diagnostic)
+        bad["intervals"][0]["no_coarse_cdm_enclosed"] = False
+        with self.assertRaisesRegex(ValueError, "clean projected interval"):
+            continuation_reason(dict(status="matched_support", **bad))
+        bad = copy.deepcopy(diagnostic)
+        bad["stellar_spin"]["frames"]["l13"]["q"]["stars"] = 3
+        with self.assertRaisesRegex(ValueError, "spin omission"):
+            continuation_reason(dict(status="matched_support", **bad))
+        self.fixture.joint_measurement("matched_support", **diagnostic)
+        check, _ = fixtures.checked_resume(self.fixture.base, "1914681", "z29", "103", "104", "301", "501")
+        result = self.register()
+        self.assertEqual(result["status"], "registered")
+        self.assertEqual(result["reason"], "stellar_axis_depends_on_one_star")
+        self.assertEqual(result["reason"], check["reason"])
+        self.assertEqual(self.register()["status"], "already_claimed")
+        self.assertEqual(len(self.submissions()), 1)
+
     def test_uncertain_submission_is_recorded_without_repeating_it(self):
         self.reject_submission = True
         with self.assertRaises(subprocess.CalledProcessError):
