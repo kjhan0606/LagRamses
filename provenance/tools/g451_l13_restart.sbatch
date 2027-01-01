@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH --job-name=rar-g451-l13-z71
-#SBATCH --partition=normal
+#SBATCH --partition=normal,normal1,normal2
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=4G
