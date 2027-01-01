@@ -1,0 +1,21 @@
+1920194|rar-bimond-native-mode|PENDING|(Dependency)|afterok:1920051(unfulfilled)
+1920095|rar-bimond-dust-growth|PENDING|(Dependency)|afterok:1920051(unfulfilled)
+1920051|rar-bimond-shared-dust|PENDING|(Priority)|(null)
+1915477|rar-g451-l13-epoch-q|PENDING|(Priority)|(null)
+1915476|rar-g451-l13-epoch-l|PENDING|(Priority)|(null)
+sbatch: [grammar] 1코어 작업은 우선순위가 최하로 조정됩니다 (2026-09-15 운영위 기준). 1코어 작업은 RNA/DNA 클러스터 이용을 권장합니다.
+sbatch: Job 1920751 to start at 2027-01-04T14:32:22 using 1 processors on nodes grammar-debug in partition debug
+sbatch: [grammar] 1코어 작업은 우선순위가 최하로 조정됩니다 (2026-09-15 운영위 기준). 1코어 작업은 RNA/DNA 클러스터 이용을 권장합니다.
+registered 1920752
+JobId=1920752
+JobName=rar-bimond-chart-fft
+JobState=PENDING
+Reason=Dependency
+Dependency=afterok:1920095(unfulfilled),afterok:1920194(unfulfilled)
+Requeue=0
+TimeLimit=00:08:00
+SubmitTime=2027-01-01T22:50:22
+ReqTRES=cpu=1,mem=2G,node=1,billing=1
+Command=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/tests/bimond/chart_fft.sbatch
+VERIFIED 1920752
+Fri Jan  1 22:50:23 KST 2027

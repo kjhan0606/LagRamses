@@ -1,0 +1,11 @@
+df5456ae3799628cd3fb9af3bb1acf2c587a4d5ed01e1ae8d088fb212257a816  README.md
+fec0fae8c8578d35bc437bcd33a1c8144a3c852cd4eecbce5c9f0cf63218cffc  registration.txt
+1e647ce3fb9e4c727b89ede697cca129072e92339450daee13d7ebc8c04d47cf  check.json
+f8c682b0e267ae66ea28ab586329e5024196faa198019323f92b1ba63bbb06de  tests.log
+275065e7a9b319ad42c33d894023bc21f1dded5f8c6bfc27b1a94c6e7c01077f  fixture.json
+97ed3ea8b91796d618a2d3ffcd3455f6f13b4bb4ac50cace1aae07ac7b79d909  ../../../tests/bimond/test_chart_fft.py
+96d053947ea288038227048242335acacad0a50b18e7ec721efaa9d1aa4ec3c2  ../../../tests/bimond/verify_chart_fft.py
+54a63f23d77ead0c928ca35ac74abbc5c1b4f38c65e459bdc7cd6f83a684f63b  ../../../tests/bimond/chart_fft.sbatch
+db15c920590e8e7341efa57dd75d79440041b9fa117485de771463c9ecfaca46  ../../../patch/lagRamses/bimond_chart_fft.f90
+04b4c42aa724bfb0f3b8699f1f0cc8760aa04b011422f97aab1f7d5b71f4d116  ../../../patch/lagRamses/bimond_chart_fields.f90
+cafb8050466bd94e8cb94ce6fe86ef894c5dfeb0ca3bc89350cfdf7657c19291  ../../../patch/lagRamses/bimond_shared.f90
