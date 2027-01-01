@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from math import isclose, isfinite
+from math import isclose, isfinite, sqrt
 import re
 
 
@@ -18,6 +18,17 @@ class SnapshotUnits:
     time_seconds: float
     mass_msun: float | None
     source: str
+
+
+def expansion_rate_kms_per_kpc(aexp, h0, omega_m, omega_l, omega_k):
+    """Evaluate the snapshot's matter–curvature–Lambda expansion rate."""
+    if (not all(map(isfinite, (aexp, h0, omega_m, omega_l, omega_k)))
+            or min(aexp, h0) <= 0 or not isclose(omega_m + omega_l + omega_k, 1., abs_tol=1e-6)):
+        raise ValueError("Invalid snapshot expansion parameters")
+    e2 = omega_m / aexp**3 + omega_k / aexp**2 + omega_l
+    if not isfinite(e2) or e2 <= 0:
+        raise ValueError("Nonpositive snapshot expansion rate")
+    return h0 * sqrt(e2) / 1000.
 
 
 def physical_units(snapshot, epoch, box_mpc_h, h0, omega_m=None):

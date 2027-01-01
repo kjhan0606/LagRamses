@@ -5,7 +5,7 @@ from pathlib import Path
 import h5py
 import numpy as np
 
-from ramses_snapshot_units import M_PER_KPC, physical_units
+from ramses_snapshot_units import M_PER_KPC, expansion_rate_kms_per_kpc, physical_units
 from rar_zoom_gas_rotation import read_gas
 from rar_zoom_ring_forces import leaf_forces, take_cells
 from zoom_paired_ages import read_info
@@ -58,9 +58,7 @@ def measure(path, stage, m, centres, region, *, own_only=False):
                                rtol=1.e-12, atol=0)
     np.testing.assert_allclose(box, 25., rtol=1.e-6, atol=0)
     ol, ok = meta["omega_l"], meta["omega_k"]
-    np.testing.assert_allclose(om+ol+ok, 1., rtol=1.e-6)
-    # Geometry and background follow the stored matter, curvature and Lambda terms.
-    hubble = h0*np.sqrt(om/a**3+ok/a**2+ol)/1000
+    hubble = expansion_rate_kms_per_kpc(a, h0, om, ol, ok)
     units = physical_units(path, a, box, h0, om)
     np.testing.assert_allclose([a,units.box_kpc], [r["aexp"],r["box_kpc"]], rtol=1.e-12)
     velocity_unit = units.box_kpc*M_PER_KPC/units.time_seconds/1000

@@ -6,7 +6,11 @@ import math
 from pathlib import Path
 
 
-def streaming_intervals(rings):
+def streaming_intervals(rings, *, hubble_kms_per_kpc=None):
+    """Group neighbouring samples with same-sense azimuthal streaming."""
+    if hubble_kms_per_kpc is not None and not (
+            math.isfinite(hubble_kms_per_kpc) and hubble_kms_per_kpc >= 0):
+        raise ValueError("Invalid Hubble rate for G451 streaming")
     samples = []
     previous_radius = 0.
     for ring in rings:
@@ -19,6 +23,19 @@ def streaming_intervals(rings):
                 or radius <= previous_radius or cell <= 0 or min(radial, dispersion) < 0):
             raise ValueError("Invalid gas ring order, scale or velocities")
         previous_radius = radius
+        velocities = {}
+        if hubble_kms_per_kpc is not None:
+            mean = ring["vr_kms"]
+            magnitude = abs(mean)
+            if not math.isfinite(mean) or (
+                    magnitude > radial and not math.isclose(magnitude, radial, rel_tol=1e-12)):
+                raise ValueError("Inconsistent peculiar radial velocity moments")
+            variance = max(0., (radial - magnitude) * (radial + magnitude))
+            hubble = hubble_kms_per_kpc * radius
+            proper_mean = mean + hubble
+            velocities = dict(vr_mean_peculiar_kms=mean, vr_rms_peculiar_kms=radial,
+                              hubble_speed_kms=hubble, vr_mean_proper_kms=proper_mean)
+            radial = math.hypot(proper_mean, math.sqrt(variance))
         flags = []
         if ring["centre_hits"]:
             flags.append("centre_cell")
@@ -29,7 +46,7 @@ def streaming_intervals(rings):
         direction = 0 if flags else (1 if azimuthal > 0 else -1)
         samples.append(dict(radius_proper_kpc=radius, vphi_kms=azimuthal, vr_rms_kms=radial,
                             sigma_phi_kms=dispersion, largest_cell_proper_kpc=cell,
-                            direction=direction, flags=flags))
+                            direction=direction, flags=flags, **velocities))
 
     spans, isolated = [], []
     # A rejected or counter-rotating sample ends the current radial interval.
@@ -58,6 +75,11 @@ def measure_branch(path, model, states):
     return dict(status="measured", intervals=intervals, **profiles)
 
 
+def interval_pairs(intervals):
+    """Return neighbouring radii from resolved, same-sense intervals."""
+    return {pair for span in intervals for pair in pairwise(span["sampled_radii_proper_kpc"])}
+
+
 def common_tagged_intervals(branches):
     if set(branches) != {"l", "q"}:
         raise ValueError("Expected both G451 gravity models")
@@ -67,8 +89,7 @@ def common_tagged_intervals(branches):
         if gas["status"] != "measured":
             return None
         tag = gas["intervals"][gas["selections"]["tag"]]
-        covered.append({pair for span in tag["intervals"]
-                        for pair in pairwise(span["sampled_radii_proper_kpc"])})
+        covered.append(interval_pairs(tag["intervals"]))
     return sorted(covered[0] & covered[1])
 
 

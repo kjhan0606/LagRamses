@@ -36,6 +36,28 @@ class GasStreamingTests(unittest.TestCase):
             with self.subTest(rings=bad), self.assertRaises(ValueError):
                 streaming_intervals(bad)
 
+    def test_expansion_can_dominate_coherent_peculiar_streaming(self):
+        rings = [dict(ring(r, 2., radial=0., dispersion=.1), vr_kms=0.) for r in (1., 2.)]
+        self.assertEqual(streaming_intervals(rings)["outermost_interval_sample_proper_kpc"], 2.)
+        result = streaming_intervals(rings, hubble_kms_per_kpc=3.)
+        self.assertEqual(result["intervals"], [])
+        self.assertEqual([r["vr_rms_kms"] for r in result["samples"]], [3., 6.])
+
+    def test_proper_radial_scatter_survives_cancellation_of_the_mean(self):
+        rings = [dict(ring(r, -2., radial=((3. * r)**2 + .25)**.5), vr_kms=-3. * r)
+                 for r in (1., 2.)]
+        result = streaming_intervals(rings, hubble_kms_per_kpc=3.)
+        self.assertEqual(result["intervals"], [
+            dict(direction=-1, sampled_radii_proper_kpc=[1., 2.])])
+        for sample in result["samples"]:
+            self.assertEqual(sample["vr_mean_proper_kms"], 0.)
+            self.assertAlmostEqual(sample["vr_rms_kms"], .5)
+
+    def test_proper_radial_frame_requires_consistent_first_and_second_moments(self):
+        rings = [dict(ring(1., 2., radial=1.), vr_kms=-1.5)]
+        with self.assertRaisesRegex(ValueError, "Inconsistent peculiar radial velocity moments"):
+            streaming_intervals(rings, hubble_kms_per_kpc=3.)
+
 
 if __name__ == "__main__":
     unittest.main()

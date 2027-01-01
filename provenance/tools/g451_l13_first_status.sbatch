@@ -58,11 +58,13 @@ input_code=()
 if [[ $common == true ]]; then
     sacct -X --parsable2 --jobs="$left,$right,$report" \
         --format=JobIDRaw,JobName%80,State%35,Start,End,ExitCode,ElapsedRaw >accounting.psv
-    for module in g451_l13_common_status g451_l13_history ramses_snapshot_units; do
+    for module in g451_l13_common_status g451_l13_history ramses_snapshot_units g451_rotation_extent zoom_paired_ages; do
         show "$module.py" >"$module.py"
         input_code+=("$module.py")
     done
-    env -u PYTHONPATH -u PYTHONHOME -u PYTHONOPTIMIZE /usr/bin/python3 -sB g451_l13_common_status.py \
+    export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+    env -u PYTHONPATH -u PYTHONHOME -u PYTHONOPTIMIZE -u LD_LIBRARY_PATH \
+        /home/kjhan/miniconda3/bin/python -sB g451_l13_common_status.py \
         "$base" "$left" "$right" "$report" accounting.psv >"$product"
 elif [[ $live == true ]]; then
     sacct -X --parsable2 --jobs="$left,$right" \

@@ -1,6 +1,7 @@
 """Publish the measured G451 L13 pair without exposing native snapshot paths."""
 import csv
 from datetime import datetime
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -8,7 +9,7 @@ import subprocess
 import sys
 
 from g451_l13_history import EPOCHS
-from ramses_snapshot_units import M_PER_KPC
+from ramses_snapshot_units import M_PER_KPC, expansion_rate_kms_per_kpc
 
 
 TERMINAL = {
@@ -42,29 +43,50 @@ def read_jobs(accounting, expected):
     return result
 
 
-def gas_at_tagged_peak(streaming):
+def checkpoint_hubble(snapshot, region, parent_records):
+    """Read the verified checkpoint header without opening the native HDF5 data."""
+    from zoom_paired_ages import read_info
+
+    run = snapshot.parents[1]
+    manifest = run / "checkpoint.sha256"
+    manifest_bytes = manifest.read_bytes()
+    if f"{hashlib.sha256(manifest_bytes).hexdigest()}  {manifest}" not in parent_records:
+        raise ValueError(f"The G451 report used a different checkpoint manifest for {run.name}")
+    info = snapshot.with_name("info_00001.txt")
+    digest = hashlib.sha256(info.read_bytes()).hexdigest()
+    if f"{digest}  {info.relative_to(run)}" not in manifest_bytes.decode().splitlines():
+        raise ValueError(f"The G451 checkpoint header failed checksum verification for {run.name}")
+    background = read_info(info)
+    if (background["nstep_coarse"] != region["step"]
+            or not math.isclose(background["aexp"], region["aexp"], rel_tol=1e-12)):
+        raise ValueError(f"The G451 checkpoint header used a different epoch for {run.name}")
+    return expansion_rate_kms_per_kpc(*(background[key] for key in (
+        "aexp", "H0", "omega_m", "omega_l", "omega_k")))
+
+
+def gas_at_tagged_peak(streaming, hubble_kms_per_kpc):
+    from g451_rotation_extent import streaming_intervals
+
+    frame = dict(radial_velocity_frame="proper", hubble_kms_per_kpc=hubble_kms_per_kpc)
     state = streaming["status"]
     if state != "measured":
-        return dict(status=state, reason=streaming["reason"])
+        return dict(status=state, reason=streaming["reason"], **frame)
     name = streaming["selections"]["tag"]
     native = streaming["profiles"][name]["rings"]
-    recorded = streaming["intervals"][name]
-    if len(recorded["samples"]) != len(native):
-        raise ValueError("G451 tagged-gas profiles differ in length")
+    measured = streaming_intervals(native, hubble_kms_per_kpc=hubble_kms_per_kpc)
     samples = []
-    for sample, ring in zip(recorded["samples"], native):
+    for sample, ring in zip(measured["samples"], native, strict=True):
         radius = sample["radius_proper_kpc"]
-        if radius != ring["r_kpc"]:
-            raise ValueError("G451 tagged-gas sampling changed")
         inward = ring["inward_m_s2"]
         vc = math.sqrt(radius * M_PER_KPC * inward) / 1000. if inward > 0 else None
         samples.append(dict(sample, distinct_amr_cells=ring["distinct_cells"],
                             inward_m_s2=inward, force_equivalent_speed_kms=vc))
-    return dict(status=state, samples=samples, resolved_intervals=recorded["intervals"],
-                outermost_interval_sample_proper_kpc=recorded["outermost_interval_sample_proper_kpc"])
+    return dict(status=state, samples=samples, resolved_intervals=measured["intervals"],
+                outermost_interval_sample_proper_kpc=measured["outermost_interval_sample_proper_kpc"],
+                **frame)
 
 
-def measure_status(row):
+def measure_status(row, hubble_kms_per_kpc):
     region, aperture = row["region"], row["stellar_aperture"]
     times = row["forecast"]
     if set(times) != {"z49_reference", "z39"}:
@@ -82,7 +104,7 @@ def measure_status(row):
     return dict(active_stars_box=region["active_stars"], stellar_births_box=region["births"],
                 sinks_box=row["sinks"], local_stellar_aperture_kpc=aperture["radius_proper_kpc"],
                 local_positive_mass_stars=aperture["positive_mass_stars"],
-                gas_streaming=gas_at_tagged_peak(row["gas_streaming"]), forecast=forecasts)
+                gas_streaming=gas_at_tagged_peak(row["gas_streaming"], hubble_kms_per_kpc), forecast=forecasts)
 
 
 def status(base, left, right, analysis, accounting):
@@ -112,14 +134,22 @@ def status(base, left, right, analysis, accounting):
             or (source / "snapshots.txt").read_text().splitlines() != list(snapshots.values())
             or set(report["models"]) != set(snapshots)):
         raise ValueError("Expected the first common G451 L13 snapshot report")
+    from g451_rotation_extent import interval_pairs
+
+    parents = set((source / "parents.sha256").read_text().splitlines())
     models = {}
     for model, path in snapshots.items():
         row = report["models"][model]
         if row["checkpoint"] != path or str(row["measured_clock"]["job"]) != jobs[model]["job_id"]:
             raise ValueError(f"Report {model} used a different snapshot")
-        models[model] = measure_status(row)
+        hubble = checkpoint_hubble(Path(path), row["region"], parents)
+        models[model] = measure_status(row, hubble)
+    gas = [model["gas_streaming"] for model in models.values()]
+    common = None
+    if all(row["status"] == "measured" for row in gas):
+        common = sorted(set.intersection(*(interval_pairs(row["resolved_intervals"]) for row in gas)))
     record.update(status="verified", verified=True, aexp=a, redshift=1/a - 1, models=models,
-                  common_tagged_streaming_samples_proper_kpc=report["common_tagged_streaming_samples_proper_kpc"])
+                  common_tagged_streaming_samples_proper_kpc=common)
     return record
 
 
