@@ -110,7 +110,28 @@ def inner_profile(path, cat, chosen, full, radii, level, size, count, *, tracer_
     full.update(inner_sources=inner["sources"], source_window_overlap=overlap)
 
 
-def paired_epoch(paths, measurements, *, radii=RADII_KPC, size=128):
+def original_apertures(paths, report):
+    """Flag enclosed coarse CDM at the selected stellar centre in the original L12 pair."""
+    # The matched L12 and L13 analysis has its own four-profile census.
+    from g451_radial_purity import particle_profile
+
+    if report["stage"] != "step621" and not report["stage"].startswith("z"):
+        raise ValueError("Expected an original G451 output")
+    for model, row in report["models"].items():
+        if "selected" not in row:
+            if row["rings"]:
+                raise ValueError("Rings without a selected stellar centre")
+            continue
+        census = particle_profile(paths[model], model, 12, report)
+        for ring, sphere in zip(row["rings"], census["apertures"], strict=True):
+            if ring["radius_kpc"] != sphere["radius_kpc"]:
+                raise ValueError("Particle and rotation radii disagree")
+            if sphere["coarse_cdm_count"]:
+                ring["flags"] = sorted(set(ring["flags"]) | {"enclosed_coarse_cdm"})
+        row["particle_profile"] = census
+
+
+def paired_epoch(paths, measurements, *, radii=RADII_KPC, size=128, original=False):
     radii = np.asarray(radii, dtype=float)
     if (radii.ndim != 1 or radii.size < 3 or not np.isfinite(radii).all()
             or radii[0] <= 0 or not (np.diff(radii) > 0).all()):
@@ -162,6 +183,9 @@ def paired_epoch(paths, measurements, *, radii=RADII_KPC, size=128):
             row["particle_aperture"] = particle_counts(paths[m], chosen["centre_box"],
                                                        cat["physical_box_kpc"], radii[-1])
         output[m] = row
+    if original:
+        original_apertures(paths, dict(stage=measurements["stage"], aexp=stages["l"]["scale_factor"],
+                                       proper_radii_kpc=radii.tolist(), models=output))
     common = common_rings(output)
     source_windows = {ring["radius_kpc"]:ring["source_window"] for ring in output["l"]["rings"]}
     for ring in common:
@@ -189,7 +213,11 @@ def main():
     info = json.loads(args.report.read_text())
     if info["stage"] != stage or info["scope"] != "pair":
         raise ValueError("Expected the verified paired analysis")
-    report = paired_epoch({"l": Path(left), "q": Path(right)}, info)
+    report = paired_epoch({"l": Path(left), "q": Path(right)}, info,
+                          radii=L13_RADII_KPC, original=True)
+    report["particle_scope"] = ("A positive enclosed coarse CDM count excludes a Lambda CDM ring from "
+                                "the RAR. Gas rotation is measured independently. Zero enclosed coarse "
+                                "particles cannot exclude tides from outside the sphere.")
     print(json.dumps(report, indent=2, allow_nan=False))
 
 

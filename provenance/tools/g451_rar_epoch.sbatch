@@ -57,7 +57,8 @@ for model in l q;do
      grep -Fq "  ${path#"$dir"/}" checkpoint.sha256)
     sha256sum "$dir"/{COMPLETE,artifacts.sha256,checkpoint.sha256,summary.json} >>parents.sha256
 done
-for f in g451_rar_epoch test_g451_rar_epoch g451_rotation_extent g451_rar test_g451_rar rar_zoom_matched_rar \
+for f in g451_rar_epoch test_g451_rar_epoch g451_radial_purity test_g451_radial_purity test_g451_original_rings \
+         g451_rotation_extent g451_rar test_g451_rar rar_zoom_matched_rar \
          rar_zoom_force_convergence test_zoom_baryon_ring analyze_qumond_spherical_reference \
          rar_zoom_source rar_zoom_ring_forces rar_zoom_gas_rotation zoom_stellar_groups \
          g451_equal_acceleration test_g451_equal_acceleration g451_rotation_shape test_g451_rotation_shape \
@@ -71,7 +72,8 @@ export TMPDIR="$out"
 export MPLCONFIGDIR="$out/matplotlib" MPLBACKEND=Agg
 sha256sum job.sbatch revision.txt output_policy.txt *.py report.json snapshots.txt parents.sha256 >inputs.sha256
 "$py" -sB -m unittest -v test_zoom_baryon_ring test_g451_rar test_g451_rar_epoch test_g451_sky_rotation \
-    test_g451_epoch_contrasts test_g451_equal_acceleration test_g451_rotation_shape >tests.txt 2>&1
+    test_g451_epoch_contrasts test_g451_equal_acceleration test_g451_rotation_shape \
+    test_g451_radial_purity test_g451_original_rings >tests.txt 2>&1
 "$py" -sB g451_rar_epoch.py snapshots.txt report.json >pair.json
 if "$py" -sB g451_sky_rotation.py snapshots.txt pair.json >projected_rotation.work 2>projected_rotation.err; then
     mv projected_rotation.work projected_rotation.json
