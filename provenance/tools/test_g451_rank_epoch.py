@@ -37,10 +37,19 @@ def mock_output(root, number, model, step, expansion, writer=None):
     n = 51043042 if model == 'l' else 0
     writer = writer or (8 if n else 16)
     key = ('corrected' if writer == 32 else 'native_l') if n else 'native_q'
-    row = json.loads((ROOT/'writers.json').read_text())[key]
-    with h5py.File(row['path'], 'r') as src:
+    evidence = json.loads((ROOT/'writers.json').read_text())
+    source = evidence['native_l' if key == 'corrected' else key]
+    with h5py.File(source['path'], 'r') as src:
         values = src[SOURCE][:]
-        assert hashlib.sha256(values).hexdigest() == row['source_sha256']
+    assert hashlib.sha256(values).hexdigest() == source['source_sha256']
+    if key == 'corrected':
+        # The archived comparison found only one change in the stellar table.
+        # Build the test table from the original snapshot and the recorded rank.
+        comparison = evidence['comparison']
+        assert comparison['changed_dataset'] == SOURCE and comparison['changed_float64_indices'] == [RANK]
+        assert values[RANK] == comparison['old_value'] and writer == comparison['new_value']
+        values[RANK] = writer
+    assert hashlib.sha256(values).hexdigest() == evidence[key]['source_sha256']
     with h5py.File(path, 'x') as f:
         h = f.create_group('header')
         h.attrs.update(dict(ncpu=writer, nstep_coarse=step, levelmin=8, nlevelmax=20,
