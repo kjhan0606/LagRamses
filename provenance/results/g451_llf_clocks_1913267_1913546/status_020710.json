@@ -1,0 +1,16 @@
+{
+  "l": {
+    "job": "1913267",
+    "state": "PENDING",
+    "target_z": 39,
+    "elapsed_s": 0
+  },
+  "q": {
+    "job": "1913546",
+    "state": "PENDING",
+    "target_z": 29,
+    "elapsed_s": 0
+  },
+  "as_of": "2027-01-02T02:07:13+09:00",
+  "scope": "Different destinations. At fixed speed the bounds assign the difference between Slurm and solver clocks to unlogged progress or startup. They exclude output, validation and future changes in speed. A one-step rate is provisional. An epoch clock alone does not verify a checkpoint."
+}
