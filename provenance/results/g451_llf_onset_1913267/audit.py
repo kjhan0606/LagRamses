@@ -41,6 +41,31 @@ def log_prefix(run, previous=None):
     return main,logs
 
 
+def cooling_record_count(block, step, aexp, leaves):
+    """The restart and each later update print their own oct hierarchy."""
+    levels = [(int(level), int(n)) for level, n in
+              re.findall(r"^\s*Level\s+(\d+) has\s+(\d+) grids", block, re.M)]
+    grids = dict(levels)
+    finest = max(grids, default=0)
+    assert 8 <= finest <= 20
+    assert [level for level, _ in levels] == list(range(1, finest+1))
+    assert all(grids[l] == 8**(l-1) for l in range(1, 9))
+    assert all(n > 0 for _, n in levels)
+    counts = [dict(re.findall(r"(\w+)=\s*(\S+)", line)) for line in block.splitlines()
+              if "[RAR_COOLING_LEVEL]" in line]
+    assert [int(c["level"]) for c in counts] == list(range(finest, 7, -1))
+    total = 0
+    for c in counts:
+        level = int(c["level"])
+        expected = 8*grids[level] - grids.get(level+1, 0)
+        assert int(c["step"]) == step and int(c["nonfinite_cells"]) == 0
+        assert math.isclose(float(c["aexp"]), aexp, rel_tol=1e-12)
+        assert int(c["leaf_updates"]) == expected >= 0
+        total += expected
+    assert total == leaves
+    return len(counts)
+
+
 def measure(log, state):
     stamps = list(CLOCK.finditer(log))
     assert stamps
@@ -64,17 +89,14 @@ def measure(log, state):
     epochs = [state["aexp"]]+gas[:,1].tolist()
     assert all(math.isclose(x,y,rel_tol=1e-12) for x,y in zip(merged[:,1],epochs))
     assert all(x<y for x,y in zip(epochs,epochs[1:]))
-    counts = [dict(re.findall(r"(\w+)=\s*(\S+)",s)) for s in text.splitlines() if "[RAR_COOLING_LEVEL]" in s]
-    assert [(int(c["step"]),int(c["level"])) for c in counts] == [
-        (i,l) for i in labels for l in range(12,7,-1)]
-    assert all(int(c["nonfinite_cells"])==0 for c in counts)
-    for i,row in enumerate(gas):
-        block = counts[i*5:(i+1)*5]
-        assert all(math.isclose(float(c["aexp"]),row[1],rel_tol=1e-12) for c in block)
-        assert sum(int(c["leaf_updates"]) for c in block)==row[21]
+    count = 0
+    start = 0
+    for step, stamp, row in zip(labels, stamps, gas, strict=True):
+        count += cooling_record_count(text[start:stamp.start()], step, row[1], row[21])
+        start = stamp.end()
     return dict(updates=len(labels), first_label=labels[0], last_label=labels[-1],
                 last_solver_s=times[-1], last_a=epochs[-1], last_z=1/epochs[-1]-1,
-                cooling_level_records=len(counts), nonfinite_cooling_cells=0,
+                cooling_level_records=count, nonfinite_cooling_cells=0,
                 maximum_relative_gas_mass_change=float(max(abs(gas[:,3]/state["gas_mass_box"]-1))),
                 maximum_relative_tagged_mass_change=float(max(abs(gas[:,20]/state["tagged_mass_box"]-1))),
                 merged_particle_census=dict(last_step=labels[-1], last_a=float(merged[-1,1]),

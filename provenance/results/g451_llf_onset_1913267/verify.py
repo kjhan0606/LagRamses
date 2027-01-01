@@ -24,6 +24,33 @@ class TestRestart(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 audit.log_prefix(root)
 
+    def test_cooling_after_refinement(self):
+        grid = "".join(f" Level {i:2} has {8**(i-1)} grids\n" for i in range(1,9))
+        grid += "".join(f" Level {i} has 27 grids\n" for i in range(9,14))
+        def row(level, n):
+            return (f"[RAR_COOLING_LEVEL] level={level} step=840 aexp= 0.0213 "
+                    f"leaf_updates={n} nonfinite_cells=0\n")
+        # One oct at the next finer level replaces one leaf.
+        base = 8**8-27
+        total = base+4*189+216
+        fine = row(13,216)
+        block = grid+fine+"".join(row(l,189) for l in range(12,8,-1))+row(8,base)
+        def read(s):
+            return audit.cooling_record_count(s,840,.0213,total)
+        self.assertEqual(read(block),6)
+        for bad in [block.replace(fine,""), block.replace(fine,fine+fine),
+                    block.replace(" Level 13 has 27 grids\n",""),
+                    block.replace(fine,row(13,215)).replace(row(12,189),row(12,190)),
+                    block.replace("step=840","step=839",1)]:
+            with self.assertRaises(AssertionError):
+                read(bad)
+
+    def test_refined_prefix(self):
+        root=Path("/gpfs/kjhan/RAR_QUMOND/runs")
+        saved=json.loads((audit.HERE/"refinement_step847.json").read_text())
+        self.assertEqual(audit.audit(root,saved["prefixes"]),saved)
+        self.assertEqual(saved["cooling_level_records"],68*5+8*6)
+
     def test_measure(self):
         root=Path("/gpfs/kjhan/RAR_QUMOND/runs")
         frozen=json.loads((audit.HERE/"audit.json").read_text())

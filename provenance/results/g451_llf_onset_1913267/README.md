@@ -46,3 +46,28 @@ a missing merged inventory and altered cooling counters cause rejection.
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 /home/kjhan/miniconda3/bin/python -IsB verify.py -v
 ```
+
+## First refinement above level 12
+
+The mesh reached level 13 at the start of update 840. Its 27 new
+octs supplied 216 leaf cells on that level. The original audit expected
+five cooling records at every update and failed when the sixth appeared.
+The revised audit reads the mesh before each update. Each oct supplies
+eight cells, and each child oct removes one of them from the count of
+leaves. We check the cooling count separately on every level and the
+total against the inventory after cooling. The solver and the original
+nine-update record are unchanged.
+
+The [extended log sample](refinement_step847.json) ends after update
+847 at redshift 45.677. There were 68 updates with five cooling records
+and eight with six. All 388 records agreed with the mesh and reported
+zero nonfinite cells. The merged lists showed no stars or sinks through
+the start of update 847. The maximum relative changes from the restart
+were 2.23e-14 or less in total gas mass and 5.19e-14 or less in tagged gas
+mass. These counts refer to the entire box. The first refinement alone
+cannot identify a centre of rotation. The test command above replays
+both samples.
+
+The [comparison with QUMOND](../g451_llf_refinement_1913267/) uses
+a separate sample through the same completed update. It also checks
+the proper time interval and the heating and cooling terms.
