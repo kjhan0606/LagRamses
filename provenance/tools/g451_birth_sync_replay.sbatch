@@ -68,7 +68,7 @@ cp "$objects/source/patch/lagRamses/"{qumond_composite_runtime.f90,amr_index.h} 
 modified=(qumond_composite_runtime)
 patch=birth_sync.patch
 if [[ $variant == fft-pair ]]; then
-    modified+=(qumond_composite)
+    modified=(qumond_composite qumond_composite_runtime)
     patch=g451_fft_pair_native.patch
     show "provenance/tools/$patch" >"$patch"
     cmp "$upstream/source/bin/qumond_composite.o" "$objects/source/bin/qumond_composite.o"
@@ -100,7 +100,7 @@ read -ra link <link.txt
     cd source/bin
     for name in "${modified[@]}"; do
         read -ra compile <"../../$name.compile"
-        "${compile[@]}"
+        "${compile[@]}" || exit 1
     done
     "${link[@]}"
 ) >build.log 2>&1 || { cat build.log >&2; exit 1; }
