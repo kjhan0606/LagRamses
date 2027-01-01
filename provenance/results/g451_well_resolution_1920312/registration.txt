@@ -1,0 +1,10 @@
+JobId=1920312
+JobName=rar-g451-wells-epoch
+JobState=PENDING
+Reason=Dependency
+Dependency=afterok:1915730(unfulfilled)
+Requeue=0
+TimeLimit=01:00:00
+SubmitTime=2027-01-01T22:13:00
+ReqTRES=cpu=2,mem=20G,node=1,billing=2
+Command=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_well_resolution.sbatch
