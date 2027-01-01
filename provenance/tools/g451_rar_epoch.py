@@ -11,6 +11,7 @@ from g451_rar import FIXED_SOURCE_SCOPE, common_rings, inventory, profile
 from rar_zoom_ring_forces import tracer_apertures
 
 RADII_KPC = (.25, .5, 1., 2., 4., 8.)
+L13_RADII_KPC = (*RADII_KPC, 12., 16., 20.87)
 STELLAR_LINK_KPC = 1.
 TAG_SLOT = {"l": 18, "q": 19}
 
@@ -165,6 +166,8 @@ def paired_epoch(paths, measurements, *, radii=RADII_KPC, size=128):
     return dict(stage=measurements["stage"], aexp=stages["l"]["scale_factor"],
                 proper_radii_kpc=radii.tolist(), grid=grid,
                 models=output, common_streaming_rings=common,
+                native_streaming_radii_kpc={m: [r["radius_kpc"] for r in row["rings"] if not r["flags"]]
+                                            for m, row in output.items()},
                 fixed_source_scope=FIXED_SOURCE_SCOPE,
                 gas_tracer_scope=("The two density weights sample the same cell velocities in the stellar "
                                   "midplane. The tagged weight follows gas advected from the initial G451 mask."),

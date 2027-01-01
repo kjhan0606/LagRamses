@@ -5,6 +5,8 @@ import sys
 
 import numpy as np
 
+from rar_zoom_matched_rar import streaming_radii_by_model
+
 
 def surface_mass(offset, mass, plane, edges):
     """Bin mass in the stellar plane, with image rows along the second axis."""
@@ -50,8 +52,9 @@ def surface_archive(path, projected):
 
 
 def rotation_curves(native, projected, model):
-    """Read only radii accepted in both models and recover the sightline range."""
-    common = {ring["radius_kpc"]: ring for ring in projected["common_streaming_rings"]}
+    """Show the accepted radii in this galaxy and their projected speed range."""
+    rows = {ring["radius_kpc"]: ring for ring in projected.get("streaming_rings", projected["common_streaming_rings"])}
+    accepted = streaming_radii_by_model(native)[model] if "native_streaming_radii_kpc" in native else set(rows)
     rings = native["models"][model]["rings"]
     radii = np.asarray(native["proper_radii_kpc"])
     if not np.array_equal(radii, [ring["radius_kpc"] for ring in rings]):
@@ -59,14 +62,14 @@ def rotation_curves(native, projected, model):
     gravity, streaming, fit = [], [], []
     for ring in rings:
         radius = ring["radius_kpc"]
-        if radius not in common:
+        if radius not in accepted:
             gravity.append(np.nan)
             streaming.append(np.nan)
             fit.append((np.nan, np.nan, np.nan))
             continue
         gravity.append(ring["vc_kms"])
         streaming.append(abs(ring["vphi_kms"]))
-        incl, = (view for view in common[radius]["inclinations"] if view["inclination_deg"] == 60)
+        incl, = (view for view in rows[radius]["inclinations"] if view["inclination_deg"] == 60)
         speed = incl["projected_speed_kms"].get(model)
         fit.append((speed["min"], speed["median"], speed["max"]) if speed else (np.nan,) * 3)
     return radii, np.array(gravity), np.array(streaming), np.array(fit).T
@@ -149,7 +152,8 @@ def render(native, projected, maps, output):
             if ok.any():
                 ax.errorbar(r[ok], fit[ok], yerr=[fit[ok] - lo[ok], hi[ok] - fit[ok]],
                             fmt="s", ms=3, capsize=2, color="#ab5528", label=r"LOS fit at $60^\circ$")
-            ax.set_xticks(r, [f"{x:g}" for x in r])
+            ticks = r if len(r) <= 6 else np.r_[r[:-3], r[-1]]
+            ax.set_xticks(ticks, [f"{x:.3g}" for x in ticks])
             ax.yaxis.tick_right()
             ax.yaxis.set_label_position("right")
             ax.set_ylabel(r"$V$ (km s$^{-1}$)")

@@ -5,17 +5,17 @@ import unittest
 import numpy as np
 
 from g451_equal_acceleration import compare, compare_beams
-from rar_zoom_matched_rar import empirical_log_g
+from g451_l13_restart import projection_decision
+from rar_zoom_matched_rar import G_DAGGER, empirical_log_g
 from ramses_snapshot_units import M_PER_KPC
 
 
-def reports(q_gbar=(-8.5, -9.5, -10.5)):
-    radii = (1., 2., 4.)
+def reports(q_gbar=(-8.5, -9.5, -10.5), *, l_gbar=(-9., -10., -11.), radii=(1., 2., 4.)):
     zero = dict(stage="l13-z3", models={}, status="evaluated", radii_kpc=radii)
     native = dict(stage="l13-z3", models={}, proper_radii_kpc=radii,
                   common_streaming_rings=[dict(radius_kpc=r) for r in radii])
     for model, acceleration, delta, sign in (
-            ("l", (-9., -10., -11.), .2, 1), ("q", q_gbar, .4, -1)):
+            ("l", l_gbar, .2, 1), ("q", q_gbar, .4, -1)):
         rings = []
         views = []
         speed = sign * np.sqrt(10.**(np.asarray(acceleration) + delta) * np.asarray(radii) * M_PER_KPC) / 1000.
@@ -23,9 +23,9 @@ def reports(q_gbar=(-8.5, -9.5, -10.5)):
             rings.append(dict(radius_kpc=r, flags=[], vphi_kms=float(v), g_grav=10.**(log_g+delta),
                               g_rot=10.**(log_g+delta-.1),
                               g_bar=dict(base=10.**(log_g-.01), fine=10.**log_g, wide=10.**(log_g+.01))))
-        for pa, statuses, factor in (
-                (0, ("ok", "ok", "ok"), 1.), (45, ("ok", "no_cool_hydrogen", "ok"), 2.),
-                (90, ("ok", "ok", "ok"), -1.)):
+        valid = ("ok",) * len(radii)
+        incomplete = ("ok", "no_cool_hydrogen", *valid[2:])
+        for pa, statuses, factor in ((0, valid, 1.), (45, incomplete, 2.), (90, valid, -1.)):
             views.append(dict(inclination_deg=60, azimuth_deg=pa,
                               rings=[dict(status=s, projected_kms=float(v*factor))
                                      for s, v in zip(statuses, speed, strict=True)]))
@@ -59,6 +59,42 @@ class SameAcceleration(unittest.TestCase):
                 view, = row["q_minus_l_projected_dex"]
                 self.assertEqual(view["usable_sightlines"], dict(l=1, q=1))
                 self.assertAlmostEqual(view["fine_median"], .2)
+
+    def test_disjoint_resolved_radii_compare_on_the_low_outward_branch(self):
+        native, projected = reports(
+            q_gbar=(-8.25, -8.75, -9.25, -11.25), l_gbar=(-9.5, -10.5, -11.5, -12.5),
+            radii=(1., 2., 4., 8.))
+        native["common_streaming_rings"] = []
+        native["native_streaming_radii_kpc"] = dict(l=[1., 2.], q=[4., 8.])
+        result = compare(native, projected)
+        self.assertEqual(result["status"], "evaluated")
+        self.assertEqual(result["eligible_segments"], dict(l=1, q=1))
+        match, = result["comparisons"]
+        self.assertEqual(match["segments_proper_kpc"], dict(l=[1., 2.], q=[4., 8.]))
+        low, = result["outward_low_acceleration"]["intervals"]
+        self.assertEqual(low["gbar_bounds_m_s2"][1], G_DAGGER)
+        self.assertLess(low["gbar_bounds_m_s2"][0], G_DAGGER)
+        self.assertEqual(low["inclinations_deg"], [60])
+        self.assertEqual(projection_decision(result, "z3"), "outward_low_acceleration")
+
+    def test_inner_high_and_rising_low_profiles_keep_the_first_rotation_report(self):
+        for left, right in (
+                ((-8., -8.5, -9.), (-8.1, -8.6, -9.1)),
+                ((-11., -10., -9.), (-10.9, -9.9, -8.9))):
+            with self.subTest(left=left):
+                report = compare(*reports(q_gbar=right, l_gbar=left))
+                self.assertEqual(report["common_projected_inclinations_deg"], [60])
+                self.assertFalse(report["outward_low_acceleration"]["intervals"])
+                self.assertEqual(projection_decision(report, "z3"), "common_rotation_only")
+
+    def test_low_overlap_requires_a_common_projected_inclination(self):
+        native, projected = reports()
+        for view in projected["models"]["q"]["views"]:
+            view["inclination_deg"] = 75
+        result = compare(native, projected)
+        self.assertTrue(result["comparisons"])
+        self.assertFalse(result["outward_low_acceleration"]["intervals"])
+        self.assertEqual(projection_decision(result, "z3"), "no_matched_projection")
 
     def test_fixed_source_and_streaming_terms_recover_the_projected_difference(self):
         native, projected = reports()
@@ -187,6 +223,15 @@ class SameAcceleration(unittest.TestCase):
         result = compare(*reports(q_gbar=(-10.6, -9.1, -10.6)))
         same_inner_l = [row for row in result["comparisons"] if row["segments_proper_kpc"]["l"] == [1., 2.]]
         self.assertEqual([row["segments_proper_kpc"]["q"] for row in same_inner_l], [[1., 2.], [2., 4.]])
+
+    def test_a_change_of_source_window_ends_a_segment(self):
+        native, projected = reports()
+        for row, window in zip(native["models"]["l"]["rings"], ("inner", "full", "full"), strict=True):
+            row["source_window"] = window
+        result = compare(native, projected)
+        self.assertEqual(result["eligible_segments"]["l"], 1)
+        self.assertTrue(result["comparisons"])
+        self.assertTrue(all(row["segments_proper_kpc"]["l"] == [2., 4.] for row in result["comparisons"]))
 
     def test_gap_and_unmatched_acceleration_never_extrapolate(self):
         native, projected = reports()

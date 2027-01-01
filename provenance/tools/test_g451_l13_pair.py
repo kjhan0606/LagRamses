@@ -11,6 +11,7 @@ import h5py
 import numpy as np
 
 from g451_l13_pair import EPOCH, STAGE, analyse
+from g451_rar_epoch import L13_RADII_KPC
 from g451_resolution import cdm_mass, density_factor, initial_cdm_ledger
 from g451_rotation_extent import stellar_frame_readiness
 
@@ -75,10 +76,12 @@ class InitialLedger(unittest.TestCase):
             with (patch("g451_l13_pair.initial_cdm_ledger", return_value=cohort),
                   patch("g451_l13_pair.registration", return_value=(np.arange(2), {"full": mask}, None)),
                   patch("g451_l13_pair.region_measure", side_effect=region),
-                  patch("g451_l13_pair.paired_epoch", return_value=rar),
+                  patch("g451_l13_pair.paired_epoch", return_value=rar) as epoch_report,
                   patch("g451_l13_pair.measure_branch", return_value={"status": "unresolved_spin"}),
                   patch("g451_l13_pair.measure", return_value={}) as census):
                 analyse(paths, paths["l"], capacity, stage=stage)
+            self.assertEqual(epoch_report.call_args.kwargs["radii"], L13_RADII_KPC)
+            self.assertEqual(L13_RADII_KPC[-1], 20.87)
             self.assertEqual({args[1] for args, _ in census.call_args_list}, {"l", "q"})
             for args, options in census.call_args_list:
                 model = args[1]

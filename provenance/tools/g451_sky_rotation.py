@@ -10,7 +10,7 @@ from scipy.ndimage import gaussian_filter
 from g451_galaxy_figure import stellar_mass, surface_archive, surface_mass
 from lcdm_g205_spatial_refinement_z49 import CHILD_BITS, grid_parent_coordinates
 from rar_zoom_gas_rotation import ideal_gas_gamma, euler_primitives
-from rar_zoom_matched_rar import empirical_log_g
+from rar_zoom_matched_rar import empirical_log_g, streaming_radii_by_model
 from ramses_snapshot_units import M_PER_KPC, physical_units
 
 INCLINATIONS = (45, 60, 75)
@@ -285,15 +285,17 @@ def measure(snapshot, group, edges, aperture, *, map_edges=None, beam_widths=())
     return result
 
 
-def matched_rings(report, radii, measured):
+def summarize_streaming_rings(report, radii, measured):
+    support_radii = streaming_radii_by_model(report)
     matched = []
-    for ring in report["common_streaming_rings"]:
-        radius = ring["radius_kpc"]
+    for radius in sorted(set.union(*support_radii.values())):
         j, = np.flatnonzero(radii == radius)
         per_inclination = []
         for inc in INCLINATIONS:
             residuals, speeds, support = {}, {}, {}
             for model, row in report["models"].items():
+                if radius not in support_radii[model]:
+                    continue
                 native = row["rings"][j]
                 reference = empirical_log_g(native["g_bar"]["fine"])
                 projected = [view["rings"][j] for view in measured[model]["views"]
@@ -320,7 +322,7 @@ def matched_rings(report, radii, measured):
 
 
 def paired_views(paths, report, *, maps=False, beam_widths=()):
-    if not report["common_streaming_rings"]:
+    if not all(streaming_radii_by_model(report).values()):
         return dict(status="no_common_stellar_streaming", stage=report["stage"])
     radii = np.asarray(report["proper_radii_kpc"], dtype=float)
     middle = np.sqrt(radii[1:]*radii[:-1])
@@ -330,10 +332,12 @@ def paired_views(paths, report, *, maps=False, beam_widths=()):
     options = {"beam_widths": beam_widths} if beam_widths else {}
     measured = {m: measure(paths[m], row["group"], edges, aperture, map_edges=map_edges, **options)
                 for m, row in report["models"].items()}
-    matched = matched_rings(report, radii, measured)
+    streaming_rings = summarize_streaming_rings(report, radii, measured)
+    common = {row["radius_kpc"] for row in report["common_streaming_rings"]}
+    matched = [row for row in streaming_rings if row["radius_kpc"] in common]
     result = dict(stage=report["stage"], radii_kpc=radii.tolist(), annulus_edges_kpc=edges.tolist(),
                   status="evaluated", temperature_over_mu_max_k=TEMPERATURE_MAX_K,
-                  models=measured, common_streaming_rings=matched,
+                  models=measured, streaming_rings=streaming_rings, common_streaming_rings=matched,
                   weight="Hydrogen mass in cool gas with T/mu <= 20,000 K.",
                   scope="Zero-width beam at known stellar geometry, with cool hydrogen mass as the emission proxy.")
     if map_edges is not None:
@@ -346,9 +350,10 @@ def paired_views(paths, report, *, maps=False, beam_widths=()):
         series = []
         for width in beam_widths:
             models = {m: dict(views=views[width]) for m, views in beams.items()}
+            rings = summarize_streaming_rings(report, radii, models)
             series.append(dict(stage=report["stage"], status="evaluated", radii_kpc=radii.tolist(),
-                               beam_fwhm_proper_kpc=width, models=models,
-                               common_streaming_rings=matched_rings(report, radii, models)))
+                               beam_fwhm_proper_kpc=width, models=models, streaming_rings=rings,
+                               common_streaming_rings=[row for row in rings if row["radius_kpc"] in common]))
         result["beam_rotation"] = dict(
             stage=report["stage"], status="evaluated", sky_pixel_proper_kpc=pixel_width,
             scope=("Circular sky Gaussians applied to cool-hydrogen mass and velocity moments. "

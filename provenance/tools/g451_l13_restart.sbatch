@@ -415,20 +415,17 @@ print(result["decision"])' "$previous")
                 cmp "$review/snapshots.txt" "$projection/snapshots.txt"
                 cp "$projection/equal_acceleration.json" .
                 sha256sum "$projection/"{COMPLETE,artifacts.sha256,equal_acceleration.json} >>parents.sha256
-                review_products+=(equal_acceleration.json)
-                matched=$(py - "$previous" <<'PY'
-import json
+                matched=$(py - "$previous" <<'PY2'
 import sys
+from g451_l13_restart import projection_decision, read
+from pathlib import Path
 
-result = json.load(open("equal_acceleration.json"))
-assert result["stage"] == "l13-" + sys.argv[1]
-assert result["status"] in {"evaluated", "no_common_acceleration_interval", "no_common_stellar_streaming"}
-inclinations = result["common_projected_inclinations_deg"]
-assert isinstance(inclinations, list) and (not inclinations or result["status"] == "evaluated")
-print("yes" if inclinations else "no")
-PY
+print(projection_decision(read(Path("equal_acceleration.json")), sys.argv[1]))
+PY2
 )
-                if [[ $matched == yes ]]; then
+                printf '%s\n' "$matched" >acceleration_coverage.txt
+                review_products+=(equal_acceleration.json acceleration_coverage.txt)
+                if [[ $matched == outward_low_acceleration ]]; then
                     sha256sum --strict --status -c parents.sha256
                     sha256sum job.sbatch revision.txt parents.sha256 "${review_products[@]}" >artifacts.sha256
                     printf 'G451_L13_STELLAR_RAR_READY %s\n' "$previous" >COMPLETE

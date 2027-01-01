@@ -86,6 +86,25 @@ class SkyRotationTest(unittest.TestCase):
             self.assertAlmostEqual(limits["max"], 2*np.log10(85/65))
 
 
+    def test_plots_independently_resolved_radii_in_each_model(self):
+        radii = [.5, 1., 2., 4.]
+        allowed = {"l": radii[:2], "q": radii[2:]}
+        native = dict(stage="z4", proper_radii_kpc=radii, native_streaming_radii_kpc=allowed,
+                      common_streaming_rings=[], models={m: dict(group=m, rings=[
+                          dict(radius_kpc=r, vphi_kms=40. + r, vc_kms=45. + r, g_bar={"fine": 1e-10})
+                          for r in radii]) for m in "lq"})
+        with patch("g451_sky_rotation.measure") as measure:
+            measure.return_value = dict(views=[
+                dict(inclination_deg=60, rings=[dict(status="ok", projected_kms=38. + r) for r in radii])])
+            projected = paired_views({"l": None, "q": None}, native)
+        self.assertEqual(projected["status"], "evaluated")
+        self.assertEqual(len(projected["streaming_rings"]), 4)
+        self.assertFalse(projected["common_streaming_rings"])
+        for model in "lq":
+            x, gravity, streaming, fit = rotation_curves(native, projected, model)
+            for values in (gravity, streaming, fit[1]):
+                np.testing.assert_array_equal(x[np.isfinite(values)], allowed[model])
+
     def test_sky_moments_use_plane_of_sky_coordinates_and_add_repeated_pixels(self):
         frame = projection(np.array([0., 0., 1.]), 0., np.deg2rad(60))
         major, minor, normal, c, s = frame

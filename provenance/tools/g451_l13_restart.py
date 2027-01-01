@@ -547,6 +547,34 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49", i
     return report
 
 
+def projection_decision(report, phase):
+    """Preserve the first curves and look for declining-branch low accelerations."""
+    if report["stage"] != f"l13-{phase}" or report["status"] not in (
+            "evaluated", "no_common_acceleration_interval", "no_common_stellar_streaming"):
+        raise ValueError("Unexpected projected G451 acceleration report")
+    inclinations = report["common_projected_inclinations_deg"]
+    weak = report["outward_low_acceleration"]
+    supported = weak["common_projected_inclinations_deg"]
+    intervals = weak["intervals"]
+    reference = weak["reference_gbar_m_s2"]
+    if (not isinstance(inclinations, list) or not isinstance(supported, list)
+            or (inclinations and report["status"] != "evaluated")
+            or not math.isfinite(reference) or reference <= 0):
+        raise ValueError("Invalid G451 acceleration coverage")
+    recorded = set()
+    for interval in intervals:
+        lower, upper = interval["gbar_bounds_m_s2"]
+        views = interval["inclinations_deg"]
+        if not 0 < lower < upper <= reference or not views or not set(views).issubset(inclinations):
+            raise ValueError("Inconsistent low-acceleration sightline support")
+        recorded.update(views)
+    if recorded != set(supported):
+        raise ValueError("Missing low-acceleration interval evidence")
+    if supported:
+        return "outward_low_acceleration"
+    return "common_rotation_only" if inclinations else "no_matched_projection"
+
+
 def audit(model, parent, path, directory, policy):
     before = read(parent / "summary.json")
     after = read(directory / "summary.json")

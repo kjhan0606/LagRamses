@@ -7,7 +7,7 @@ import sys
 
 from g451_ic_resolution import registration
 from g451_l13_history import EPOCHS as CHECKPOINT_EPOCHS, LATE_EPOCHS
-from g451_rar_epoch import paired_epoch
+from g451_rar_epoch import L13_RADII_KPC, paired_epoch
 from g451_region_history import measure as region_measure
 from g451_resolution import initial_cdm_ledger, measure, stellar_associations
 from g451_rotation_extent import common_tagged_intervals, measure_branch, stellar_frame_readiness
@@ -55,7 +55,7 @@ def analyse(paths, origin, capacity, *, stage=STAGE):
 
     report = dict(stage=stage, z=1 / epoch - 1, scope="pair", models=models)
     write("report.json", report)
-    rar = paired_epoch(paths, report)
+    rar = paired_epoch(paths, report, radii=L13_RADII_KPC)
     write("stellar_rar.json", rar)
     associations = stellar_associations(rar, report)
     with ThreadPoolExecutor(max_workers=2) as pool:

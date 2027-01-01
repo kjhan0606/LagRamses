@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from rar_zoom_matched_rar import empirical_log_g, lcdm_source_steps
+from rar_zoom_matched_rar import G_DAGGER, empirical_log_g, lcdm_source_steps, streaming_radii_by_model
 from ramses_snapshot_units import M_PER_KPC
 
 
@@ -77,6 +77,8 @@ def segments(rings, radii, usable, views):
     for i, (inner, outer) in enumerate(pairwise(rings)):
         region = radii[i:i+2]
         if not set(region) <= usable:
+            continue
+        if inner.get("source_window") != outer.get("source_window"):
             continue
         if inner["flags"] or outer["flags"]:
             raise ValueError("A common ring has a native quality flag")
@@ -209,20 +211,21 @@ def compare(native, projected):
     stage = native["stage"]
     if projected["stage"] != stage:
         raise ValueError("Projection and native accelerations must use the same epoch")
-    usable = {row["radius_kpc"] for row in native["common_streaming_rings"]}
+    usable = streaming_radii_by_model(native)
+    low = dict(reference_gbar_m_s2=G_DAGGER, intervals=[], common_projected_inclinations_deg=[])
     result = dict(stage=stage, status="no_common_stellar_streaming", comparisons=[],
-                  common_projected_inclinations_deg=[])
-    if not usable:
+                  common_projected_inclinations_deg=[], outward_low_acceleration=low)
+    if not all(usable.values()):
         return result
 
     radii = np.asarray(native["proper_radii_kpc"], dtype=float)
     if (radii.ndim != 1 or len(radii) < 2 or not np.isfinite(radii).all() or radii[0] <= 0
-            or not np.all(np.diff(radii) > 0) or not usable <= set(radii)):
-        raise ValueError("Invalid common annular radii")
+            or not np.all(np.diff(radii) > 0) or any(not allowed <= set(radii) for allowed in usable.values())):
+        raise ValueError("Invalid native annular support")
     if (projected["status"] != "evaluated" or not np.array_equal(projected["radii_kpc"], radii)
             or set(native["models"]) != set(MODELS) or set(projected["models"]) != set(MODELS)):
         raise ValueError("Projection and native accelerations must use the same two radial profiles")
-    branches = {m: list(segments(native["models"][m]["rings"], radii, usable, projected["models"][m]["views"]))
+    branches = {m: list(segments(native["models"][m]["rings"], radii, usable[m], projected["models"][m]["views"]))
                 for m in MODELS}
     result["eligible_segments"] = {m: len(rows) for m, rows in branches.items()}
     result["fine_overlapping_segment_pairs"] = 0
@@ -232,12 +235,22 @@ def compare(native, projected):
             result["fine_overlapping_segment_pairs"] += 1
         lower = max(left.bracket()[0], right.bracket()[0])
         upper = min(left.bracket()[1], right.bracket()[1])
-        if lower < upper:
-            result["comparisons"].append(dict(
-                segments_proper_kpc=dict(l=left.radii.tolist(), q=right.radii.tolist()),
-                gbar_bounds_m_s2=[float(10. ** lower), float(10. ** upper)],
-                samples=[contrast(left, right, value) for value in (lower, (lower + upper) / 2, upper)],
-            ))
+        if lower >= upper:
+            continue
+        locations = dict(l=left.radii.tolist(), q=right.radii.tolist())
+        samples = {lower, (lower + upper) / 2, upper}
+        low_upper = min(upper, np.log10(G_DAGGER))
+        inclinations = sorted(left.projected.keys() & right.projected.keys())
+        if lower < low_upper and inclinations and all(np.all(np.diff(row.log_gbar) < 0) for row in (left, right)):
+            low["intervals"].append(dict(segments_proper_kpc=locations,
+                                         gbar_bounds_m_s2=[float(10. ** lower), min(float(10. ** low_upper), G_DAGGER)],
+                                         inclinations_deg=inclinations))
+            samples.update(((lower + low_upper) / 2, low_upper))
+        result["comparisons"].append(dict(
+            segments_proper_kpc=locations, gbar_bounds_m_s2=[float(10. ** lower), float(10. ** upper)],
+            samples=[contrast(left, right, value) for value in sorted(samples)],
+        ))
+    low["common_projected_inclinations_deg"] = sorted({i for row in low["intervals"] for i in row["inclinations_deg"]})
     result.update(
         common_projected_inclinations_deg=sorted({
             view["inclination_deg"]
@@ -246,7 +259,8 @@ def compare(native, projected):
             for view in sample["q_minus_l_projected_dex"]
         }),
         status="evaluated" if result["comparisons"] else "no_common_acceleration_interval",
-        method=("Logarithmic interpolation across adjacent accepted annuli. Every sample lies within the "
+        method=("Logarithmic interpolation across adjacent accepted annuli in the same source window. "
+                "Every sample lies within the "
                 "baryonic acceleration range of all source reconstructions in both models. Each sightline "
                 "must yield resolved rotation with the native sense at both endpoints."),
         decomposition_scope=("The gravity terms replace the native Lambda CDM field with fixed-source QUMOND "

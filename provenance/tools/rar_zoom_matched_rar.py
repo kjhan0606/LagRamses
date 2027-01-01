@@ -22,6 +22,17 @@ def lcdm_source_steps(log_native, log_total, log_baryons, log_qumond):
                 switch_baryons_to_qumond=float(log_qumond-log_baryons))
 
 
+def streaming_radii_by_model(report):
+    """Use the native quality masks, including older reports with a common mask."""
+    ranges = report.get("native_streaming_radii_kpc")
+    if ranges is None:
+        shared = {row["radius_kpc"] for row in report["common_streaming_rings"]}
+        return {model: shared.copy() for model in "lq"}
+    if set(ranges) != {"l", "q"}:
+        raise ValueError("Expected native annulus support for both G451 models")
+    return {model: set(ranges[model]) for model in "lq"}
+
+
 def empirical_log_g(g):
     """Descriptive empirical RAR, in log10(m/s^2)."""
     return np.log10(g) - np.log10(-np.expm1(-np.sqrt(g / G_DAGGER)))

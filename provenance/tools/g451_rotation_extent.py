@@ -73,16 +73,21 @@ def common_tagged_intervals(branches):
 
 
 def rotation_candidates(report):
-    """Find adjacent shared radii with one rotation sense within each stellar frame."""
+    """Check for adjacent resolved annuli in each stellar frame."""
     radii = report["proper_radii_kpc"]
     common = {row["radius_kpc"] for row in report["common_streaming_rings"]}
-    if not common.issubset(radii):
+    support = report.get("native_streaming_radii_kpc", {model: common for model in "lq"})
+    if set(support) != {"l", "q"} or not all(set(rows) <= set(radii) for rows in (*support.values(), common)):
         raise ValueError("RAR radii differ from the paired sampling")
-    profiles = [{r["radius_kpc"]: r["vphi_kms"] for r in report["models"][model]["rings"]}
-                for model in ("l", "q")]
-    intervals = [[a, b] for a, b in pairwise(radii)
-                 if {a, b} <= common and all(profile[a] * profile[b] > 0 for profile in profiles)]
-    return dict(common_radii_proper_kpc=sorted(common), candidate_intervals_proper_kpc=intervals)
+    intervals = {}
+    for model in "lq":
+        velocity = {r["radius_kpc"]: r["vphi_kms"] for r in report["models"][model]["rings"]}
+        eligible = set(support[model])
+        intervals[model] = [[a, b] for a, b in pairwise(radii)
+                            if {a, b} <= eligible and velocity[a] * velocity[b] > 0]
+    shared_intervals = [span for span in intervals["l"] if span in intervals["q"]]
+    return dict(common_radii_proper_kpc=sorted(common), candidate_intervals_proper_kpc=shared_intervals,
+                candidate_intervals_by_model_proper_kpc=intervals)
 
 
 def stellar_resolution(report, resolved):
@@ -110,7 +115,7 @@ def stellar_frame_readiness(report, resolution):
     """Apply the same comparison criteria to the two resolution sequences."""
     result = dict(stage=report["stage"], aexp=report["aexp"], lcdm_resolution=None, decision="continue_hydro",
                   **rotation_candidates(report))
-    if result["candidate_intervals_proper_kpc"]:
+    if all(result["candidate_intervals_by_model_proper_kpc"].values()):
         verdict = stellar_resolution(report, resolution)
         result["lcdm_resolution"] = verdict
         if verdict["meets_target"]:
