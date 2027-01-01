@@ -1,0 +1,8 @@
+test_equal_totals_do_not_erase_opposite_differences (test_g451_bh_sums.BlackHoleBudget.test_equal_totals_do_not_erase_opposite_differences) ... ok
+test_lost_small_contribution_and_zero (test_g451_bh_sums.BlackHoleBudget.test_lost_small_contribution_and_zero) ... ok
+test_schema_and_rejections (test_g451_bh_sums.BlackHoleBudget.test_schema_and_rejections) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK
