@@ -7,6 +7,7 @@ import csv
 import hashlib
 import json
 import math
+import sys
 from collections import Counter
 from dataclasses import dataclass
 from decimal import Decimal
@@ -199,7 +200,64 @@ def reference_grid(points, sources):
                                                    for lo, hi in pairwise(GRID)])
 
 
+def offsets(profiles, observed):
+    """Compare absolute residuals with a single local sample at all three points."""
+    centre = np.asarray(observed["residual_dex"][1])
+    shift = observed["outer_minus_inner_dex"][1]
+    result = {}
+    for level in ("l12", "l13"):
+        result[level] = {}
+        for model in ("l", "q"):
+            curve = profiles[level][model]
+            result[level][model] = dict(
+                fine_dex=(np.array(curve["fine_median_dex"]) - centre).tolist(),
+                all_views_and_meshes_dex=(np.array(curve["view_and_mesh_range_dex"]) - centre).tolist(),
+                outer_minus_inner_fine_dex=curve["outer_minus_inner_fine_median_dex"] - shift,
+                outer_minus_inner_range_dex=(np.array(curve["outer_minus_inner_range_dex"]) - shift).tolist())
+    return result
+
+
+def match_joint(joint, points, sources):
+    """Use exact simulation brackets, independent of the illustrative grid."""
+    result = dict(epoch=joint["epoch"], aexp=joint["aexp"], joint_status=joint["status"],
+                  inputs_sha256=INPUTS, source_references=sources, local_context_only=True,
+                  sample_order="low to high gbar", percentiles=[16, 50, 84], intervals=[])
+    if joint["status"] != "matched_support":
+        return result
+    samples = samples_for(points)
+    for i, interval in enumerate(joint["intervals"]):
+        if not interval["no_coarse_cdm_enclosed"] or not interval["views"]:
+            continue
+        if any(interval["outer_apertures"][level]["l"]["coarse_cdm_count"] for level in ("l12", "l13")):
+            raise ValueError("Coarse CDM inside a selected aperture")
+        ref = context(samples, *interval["gbar_bounds_m_s2"])
+        views = []
+        for view in interval["views"]:
+            g = np.array([s["gbar_m_s2"] for s in view["samples"]])
+            if g.shape != (3,) or not np.allclose(g, 10.**np.asarray(ref["log_gbar"]), rtol=1.e-12, atol=0):
+                raise ValueError("Different simulation and SPARC acceleration samples")
+            if ref["strict"]["galaxies"]:
+                diff = offsets(view["projected_residuals"], ref["strict"])
+                for level, models in diff.items():
+                    original = [s["q_minus_l_dex"][level]["fine_median"] for s in view["samples"]]
+                    recovered = np.subtract(models["q"]["fine_dex"], models["l"]["fine_dex"])
+                    np.testing.assert_allclose(recovered, original, rtol=0, atol=1.e-12)
+                views.append(dict(inclination_deg=view["inclination_deg"], model_minus_local_median=diff))
+        result["intervals"].append(dict(joint_index=i, reference=ref, views=views,
+                                        status="covered" if views else "no_continuous_observed_branch"))
+    if len(result["intervals"]) != joint["projected_intervals_without_enclosed_coarse_cdm"]:
+        raise ValueError("Did not account for every uncontaminated G451 interval")
+    return result
+
+
 if __name__ == "__main__":
-    report = reference_grid(*read_points(Path.cwd()))
-    with Path("reference.json").open("x") as f:
+    if len(sys.argv) == 1:
+        report = reference_grid(*read_points(Path.cwd()))
+        output = "reference.json"
+    elif sys.argv[1:] == ["--joint"]:
+        report = match_joint(json.loads(Path("joint.json").read_text()), *read_points(Path.cwd()))
+        output = "sparc.json"
+    else:
+        raise SystemExit("Use no arguments for the reference grid or --joint for verified G451 outputs.")
+    with Path(output).open("x") as f:
         print(json.dumps(report, indent=2, allow_nan=False), file=f)

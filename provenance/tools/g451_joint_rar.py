@@ -12,7 +12,7 @@ import numpy as np
 from g451_equal_acceleration import FINE, MODELS, difference_range, interpolate, segments
 from g451_l13_history import EPOCHS, projection_decision
 from g451_sky_rotation import paired_views
-from rar_zoom_matched_rar import G_DAGGER, streaming_radii_by_model
+from rar_zoom_matched_rar import G_DAGGER, empirical_log_g, streaming_radii_by_model
 
 LEVELS = ("l12", "l13")
 
@@ -28,18 +28,32 @@ def segment_index(profile, sky):
         check_fit_radius=True)} for m in MODELS}
 
 
-def projected_contrast(pair, inc, log_gbar):
+def projected_acceleration(pair, inc, log_gbar):
     # Each simulation defines its own spin and azimuthal origin. Vary the
     # position angles independently and include all three source grids.
     tracks = {}
     for m in MODELS:
         row = pair[m]
         angles = row.projected[inc]
-        values = np.asarray(list(angles.values()))
+        values = np.asarray([angles[pa] for pa in sorted(angles)])
         tracks[m] = interpolate(values, row.weights(log_gbar))
+    return tracks
+
+
+def contrast(tracks):
     l, q = (tracks[m] for m in MODELS)
     return dict(fine_median=float(np.median(q[:, FINE]) - np.median(l[:, FINE])),
                 view_and_mesh_range=difference_range(l, q))
+
+
+def profile_statistics(tracks, log_reference):
+    """Difference the two endpoints at fixed position angle and source mesh."""
+    residual = np.stack(tracks, axis=-1) - log_reference
+    change = residual[:, :, 0] - residual[:, :, -1]
+    return dict(fine_median_dex=np.median(residual[:, FINE, :], axis=0).tolist(),
+                view_and_mesh_range_dex=[residual.min(axis=(0, 1)).tolist(), residual.max(axis=(0, 1)).tolist()],
+                outer_minus_inner_fine_median_dex=float(np.median(change[:, FINE])),
+                outer_minus_inner_range_dex=[float(change.min()), float(change.max())])
 
 
 def direction(bounds):
@@ -79,10 +93,15 @@ def joint_intervals(resolution, projections, particles):
         clean = all(outer[k]["l"]["coarse_cdm_count"] == 0 for k in LEVELS)
         inclinations = sorted(set.intersection(*(set(s.projected) for s in tracks)))
         views = []
+        log_points = np.linspace(math.log10(lo), math.log10(hi), 3)
+        log_reference = empirical_log_g(10.**log_points)
         for inc in inclinations:
             samples = []
-            for log_gbar in np.linspace(math.log10(lo), math.log10(hi), 3):
-                estimates = {k: projected_contrast(pair[k], inc, log_gbar) for k in LEVELS}
+            values = {k: [projected_acceleration(pair[k], inc, x) for x in log_points] for k in LEVELS}
+            profiles = {k: {m: profile_statistics([s[m] for s in values[k]], log_reference)
+                            for m in MODELS} for k in LEVELS}
+            for i, log_gbar in enumerate(log_points):
+                estimates = {k: contrast(values[k][i]) for k in LEVELS}
                 low, high = (estimates[k] for k in LEVELS)
                 delta = high["fine_median"] - low["fine_median"]
                 samples.append(dict(gbar_m_s2=float(10.**log_gbar), q_minus_l_dex=estimates,
@@ -95,6 +114,7 @@ def joint_intervals(resolution, projections, particles):
             limits = [s["q_minus_l_dex"][k]["view_and_mesh_range"] for s in samples for k in LEVELS]
             bounds = [min(x[0] for x in limits), max(x[1] for x in limits)]
             views.append(dict(inclination_deg=inc, samples=samples,
+                              projected_residuals=profiles,
                               azimuths_deg={k: {m: sorted(pair[k][m].projected[inc]) for m in MODELS}
                                             for k in LEVELS},
                               joint_range_dex=bounds, direction=direction(bounds)))

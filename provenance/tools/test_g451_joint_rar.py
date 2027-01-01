@@ -10,7 +10,9 @@ import h5py
 import numpy as np
 
 from g451_equal_acceleration import compare, resolution_contrast
-from g451_joint_rar import LEVELS, digest, joint_intervals, run, verify_native
+from g451_joint_rar import LEVELS, digest, joint_intervals, profile_statistics, run, verify_native
+from g451_sparc import match_joint
+from test_g451_sparc import galaxy
 import test_g451_radial_purity as radial
 from test_g451_equal_acceleration import reports
 
@@ -46,6 +48,53 @@ def fixture():
 
 
 class JointProjectedComparison(unittest.TestCase):
+    def test_use_each_azimuth_and_source_mesh_at_both_endpoints(self):
+        # First let the two rows switch order. Then shift all tracks by
+        # the same amount to detect any mixing of endpoint extrema.
+        tracks = [np.array([[.1, .2, .3], [.5, .6, .7]]),
+                  np.full((2, 3), .5),
+                  np.array([[1., .9, .8], [.6, .5, .4]])]
+        report = profile_statistics(tracks, np.zeros(3))
+        np.testing.assert_allclose(report["outer_minus_inner_range_dex"], [-.9, .3])
+        self.assertAlmostEqual(report["outer_minus_inner_fine_median_dex"], -.3)
+        tracks[2] = tracks[0] + .07
+        report = profile_statistics(tracks, np.zeros(3))
+        np.testing.assert_allclose(report["outer_minus_inner_range_dex"], [-.07, -.07])
+
+    def test_projected_vs_local_from_the_same_four_curves(self):
+        joint = dict(joint_intervals(*fixture()), epoch="z3", aexp=.25)
+        report = match_joint(joint, galaxy(), {"a": "synthetic"})
+        json.dumps(report, allow_nan=False)
+        interval, = report["intervals"]
+        self.assertTrue(report["local_context_only"])
+        self.assertEqual(interval["status"], "covered")
+        x = np.array(interval["reference"]["log_gbar"])
+        np.testing.assert_allclose(x, [-10.49, -10.25, -10.01])
+        local = .8*(x+10.) - 10.
+        view, = interval["views"]
+        for level in LEVELS:
+            result = view["model_minus_local_median"][level]
+            for m, offset in (("l", .2), ("q", .4)):
+                expected = x+offset-local
+                np.testing.assert_allclose(result[m]["fine_dex"], expected, atol=1.e-12)
+                self.assertAlmostEqual(result[m]["outer_minus_inner_fine_dex"], expected[0]-expected[2])
+        empty = match_joint(joint, [], {})["intervals"][0]
+        self.assertEqual(empty["status"], "no_continuous_observed_branch")
+        self.assertFalse(empty["views"])
+        joint["intervals"][0]["views"][0]["samples"][0]["gbar_m_s2"] *= 1.01
+        with self.assertRaisesRegex(ValueError, "Different simulation"):
+            match_joint(joint, galaxy(), {})
+
+    def test_no_observational_ranking_for_contaminated_or_missing_pairs(self):
+        args = fixture()
+        args[2]["l12"]["l"]["apertures"][1]["coarse_cdm_count"] = 1
+        joint = dict(joint_intervals(*args), epoch="z3", aexp=.25)
+        self.assertEqual(match_joint(joint, galaxy(), {})["intervals"], [])
+        joint = dict(joint_intervals(*fixture()), epoch="z3", aexp=.25)
+        joint["intervals"][0]["outer_apertures"]["l13"]["l"]["coarse_cdm_count"] = 1
+        with self.assertRaisesRegex(ValueError, "Coarse CDM"):
+            match_joint(joint, galaxy(), {})
+
     def test_disjoint_radii_and_pointwise_contrast(self):
         args = fixture()
         result = joint_intervals(*args)

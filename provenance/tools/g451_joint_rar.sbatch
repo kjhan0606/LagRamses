@@ -103,12 +103,31 @@ else
     for name in g451_joint_rar g451_radial_purity g451_equal_acceleration g451_sky_rotation g451_galaxy_figure \
         lcdm_g205_spatial_refinement_z49 rar_zoom_gas_rotation rar_zoom_matched_rar rar_zoom_force_convergence \
         ngc2403_radial_contrast ramses_snapshot_units test_g451_equal_acceleration test_g451_joint_rar \
-        test_g451_radial_purity; do show "$name.py" >"$name.py"; done
-    "$py" -sB -m unittest -v test_g451_radial_purity test_g451_joint_rar >tests.log 2>&1 || { cat tests.log >&2; exit 1; }
+        test_g451_radial_purity g451_sparc test_g451_sparc; do show "$name.py" >"$name.py"; done
+    "$py" -sB -m unittest -v test_g451_radial_purity test_g451_joint_rar test_g451_sparc >tests.log 2>&1 || { cat tests.log >&2; exit 1; }
     "$py" -sB g451_joint_rar.py "$base" observed.json
     observe >verified.json
     cmp observed.json verified.json
     products+=(tests.log joint.json projected-l12.json verified.json)
+    # The observational comparison cannot change the native decision. Keep
+    # the paired measurement available if the external tables are missing.
+    if "$py" -IsB -c 'import json; raise SystemExit(json.load(open("joint.json"))["status"]!="matched_support")'; then
+        for input in /home/kjhan/BackUP/rar/data/sparc/{SPARC_Lelli2016c,MassModels_Lelli2016c}.mrt \
+                     "$base/analysis/sparc_reconstruct_448184/candidate_rows.csv"; do
+            ln -s "$input" .
+        done
+        if "$py" -sB g451_sparc.py --joint >sparc.log 2>&1; then
+            echo covered_intervals_evaluated >sparc-status.txt
+            products+=(sparc.json)
+        else
+            echo comparison_failed >sparc-status.txt
+            cat sparc.log >&2
+        fi
+        products+=(sparc.log)
+    else
+        echo no_clean_common_interval >sparc-status.txt
+    fi
+    products+=(sparc-status.txt)
 fi
 sha256sum job.sbatch revision.txt prerequisite.txt policy.txt *.py observed.json "${products[@]}" >artifacts.sha256
 sha256sum --strict --status -c artifacts.sha256
