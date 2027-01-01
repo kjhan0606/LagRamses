@@ -1,0 +1,6 @@
+all l 6826573 sign changes 2147408 supported 1753614 peak physical ratio 0.7762393834795356 closure rms 0.008585024813157848
+inner l 708402 sign changes 217366 supported 190361 peak physical ratio 0.7762393834795356 closure rms 0.009178346061213535
+outer l 6118171 sign changes 1930042 supported 1563253 peak physical ratio 0.6609057936061098 closure rms 0.008513655608475494
+all q 6826573 sign changes 0 supported 0 peak physical ratio 0.5101431939149145 closure rms 0.0002371837665747319
+inner q 708402 sign changes 0 supported 0 peak physical ratio 0.5100288501807 closure rms 0.00023491795045521007
+outer q 6118171 sign changes 0 supported 0 peak physical ratio 0.5101431939149145 closure rms 0.00023744472096529721

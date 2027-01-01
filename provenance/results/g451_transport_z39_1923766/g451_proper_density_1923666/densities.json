@@ -1,0 +1,467 @@
+{
+  "history": {
+    "l0": {
+      "run": "g451_step621_l_1804836",
+      "aexp": 0.020007157295233988,
+      "step": 772,
+      "complete": 2013,
+      "split_sites": 0,
+      "nbar": 0.02403434278113667
+    },
+    "q0": {
+      "run": "g451_step621_q_1804835",
+      "aexp": 0.020007157295233967,
+      "step": 621,
+      "complete": 2015,
+      "split_sites": 0,
+      "nbar": 0.02403434336422896
+    },
+    "l1": {
+      "run": "g451_z39_l_1913267",
+      "aexp": 0.02500000000000001,
+      "step": 1020,
+      "complete": 2008,
+      "split_sites": 456,
+      "nbar": 0.012318799436454982
+    },
+    "q1": {
+      "run": "g451_z39_q_1910324",
+      "aexp": 0.02500000000000004,
+      "step": 779,
+      "complete": 2014,
+      "split_sites": 0,
+      "nbar": 0.012318799735318782
+    }
+  },
+  "volume_expansion": {
+    "l": 1.9510296360546233,
+    "q": 1.9510296360546369
+  },
+  "common_parents": 2008,
+  "scales": {
+    "12": {
+      "full": {
+        "l": {
+          "sites": 8224768,
+          "mass_ratio": 1.0102011908607265,
+          "proper_mean_ratio": 0.5177784961296424,
+          "mass_gain": 4166710,
+          "proper_gain": 0,
+          "near_equal_proper": 0,
+          "final_mass_fraction_proper_gain": 0.0,
+          "peak_proper_ratio": 0.919617038148614,
+          "peak_final_nh_cm3": 0.038331395049669204,
+          "peak_fraction_of_sf_density_cut": 0.015558088776181889
+        },
+        "q": {
+          "sites": 8224768,
+          "mass_ratio": 0.9939165974901892,
+          "proper_mean_ratio": 0.5094318298004344,
+          "mass_gain": 0,
+          "proper_gain": 0,
+          "near_equal_proper": 0,
+          "final_mass_fraction_proper_gain": 0.0,
+          "peak_proper_ratio": 0.5101300912602874,
+          "peak_final_nh_cm3": 0.012217738786470655,
+          "peak_fraction_of_sf_density_cut": 0.004958981008288341
+        },
+        "proper_gain_both": 0
+      },
+      "inner": {
+        "l": {
+          "sites": 716800,
+          "mass_ratio": 1.0413418512914558,
+          "proper_mean_ratio": 0.5337396378033804,
+          "mass_gain": 434330,
+          "proper_gain": 0,
+          "near_equal_proper": 0,
+          "final_mass_fraction_proper_gain": 0.0,
+          "peak_proper_ratio": 0.919617038148614,
+          "peak_final_nh_cm3": 0.038331395049669204,
+          "peak_fraction_of_sf_density_cut": 0.015558088776181889
+        },
+        "q": {
+          "sites": 716800,
+          "mass_ratio": 0.9940360340380562,
+          "proper_mean_ratio": 0.509493046988354,
+          "mass_gain": 0,
+          "proper_gain": 0,
+          "near_equal_proper": 0,
+          "final_mass_fraction_proper_gain": 0.0,
+          "peak_proper_ratio": 0.5100066648689453,
+          "peak_final_nh_cm3": 0.012212801364786842,
+          "peak_fraction_of_sf_density_cut": 0.00495697698931332
+        },
+        "proper_gain_both": 0
+      },
+      "outer": {
+        "l": {
+          "sites": 7507968,
+          "mass_ratio": 1.006802725529566,
+          "proper_mean_ratio": 0.516036613142138,
+          "mass_gain": 3732380,
+          "proper_gain": 0,
+          "near_equal_proper": 0,
+          "final_mass_fraction_proper_gain": 0.0,
+          "peak_proper_ratio": 0.9108217429032803,
+          "peak_final_nh_cm3": 0.028219378846068295,
+          "peak_fraction_of_sf_density_cut": 0.011453786138671429
+        },
+        "q": {
+          "sites": 7507968,
+          "mass_ratio": 0.993905193498727,
+          "proper_mean_ratio": 0.509425984686013,
+          "mass_gain": 0,
+          "proper_gain": 0,
+          "near_equal_proper": 0,
+          "final_mass_fraction_proper_gain": 0.0,
+          "peak_proper_ratio": 0.5101300912602874,
+          "peak_final_nh_cm3": 0.012217738786470655,
+          "peak_fraction_of_sf_density_cut": 0.004958981008288341
+        },
+        "proper_gain_both": 0
+      }
+    },
+    "11": {
+      "full": {
+        "l": {
+          "sites": 1028096,
+          "mass_ratio": 1.0102011908607267,
+          "proper_mean_ratio": 0.5177784961296426,
+          "mass_gain": 522315,
+          "proper_gain": 0,
+          "near_equal_proper": 0,
+          "final_mass_fraction_proper_gain": 0.0,
+          "peak_proper_ratio": 0.8810879175113376,
+          "peak_final_nh_cm3": 0.035738959001190236,
+          "peak_fraction_of_sf_density_cut": 0.014505861218678525
+        },
+        "q": {
+          "sites": 1028096,
+          "mass_ratio": 0.9939165974901893,
+          "proper_mean_ratio": 0.5094318298004344,
+          "mass_gain": 0,
+          "proper_gain": 0,
+          "near_equal_proper": 0,
+          "final_mass_fraction_proper_gain": 0.0,
+          "peak_proper_ratio": 0.5101255489554593,
+          "peak_final_nh_cm3": 0.012217553564427292,
+          "peak_fraction_of_sf_density_cut": 0.0049589058296803015
+        },
+        "proper_gain_both": 0
+      },
+      "inner": {
+        "l": {
+          "sites": 89600,
+          "mass_ratio": 1.041341851291456,
+          "proper_mean_ratio": 0.5337396378033805,
+          "mass_gain": 54773,
+          "proper_gain": 0,
+          "near_equal_proper": 0,
+          "final_mass_fraction_proper_gain": 0.0,
+          "peak_proper_ratio": 0.8810879175113376,
+          "peak_final_nh_cm3": 0.035738959001190236,
+          "peak_fraction_of_sf_density_cut": 0.014505861218678525
+        },
+        "q": {
+          "sites": 89600,
+          "mass_ratio": 0.9940360340380563,
+          "proper_mean_ratio": 0.509493046988354,
+          "mass_gain": 0,
+          "proper_gain": 0,
+          "near_equal_proper": 0,
+          "final_mass_fraction_proper_gain": 0.0,
+          "peak_proper_ratio": 0.5100020235371623,
+          "peak_final_nh_cm3": 0.012212611421678074,
+          "peak_fraction_of_sf_density_cut": 0.004956899894501792
+        },
+        "proper_gain_both": 0
+      },
+      "outer": {
+        "l": {
+          "sites": 938496,
+          "mass_ratio": 1.006802725529566,
+          "proper_mean_ratio": 0.516036613142138,
+          "mass_gain": 467542,
+          "proper_gain": 0,
+          "near_equal_proper": 0,
+          "final_mass_fraction_proper_gain": 0.0,
+          "peak_proper_ratio": 0.8536864548346068,
+          "peak_final_nh_cm3": 0.026976514144897806,
+          "peak_fraction_of_sf_density_cut": 0.010949327604549799
+        },
+        "q": {
+          "sites": 938496,
+          "mass_ratio": 0.993905193498727,
+          "proper_mean_ratio": 0.509425984686013,
+          "mass_gain": 0,
+          "proper_gain": 0,
+          "near_equal_proper": 0,
+          "final_mass_fraction_proper_gain": 0.0,
+          "peak_proper_ratio": 0.5101255489554593,
+          "peak_final_nh_cm3": 0.012217553564427292,
+          "peak_fraction_of_sf_density_cut": 0.0049589058296803015
+        },
+        "proper_gain_both": 0
+      }
+    },
+    "10": {
+      "full": {
+        "l": {
+          "sites": 128512,
+          "mass_ratio": 1.0102011908607265,
+          "proper_mean_ratio": 0.5177784961296424,
+          "mass_gain": 65609,
+          "proper_gain": 0,
+          "near_equal_proper": 0,
+          "final_mass_fraction_proper_gain": 0.0,
+          "peak_proper_ratio": 0.807982132202056,
+          "peak_final_nh_cm3": 0.03337039472085422,
+          "peak_fraction_of_sf_density_cut": 0.013544499564665906
+        },
+        "q": {
+          "sites": 128512,
+          "mass_ratio": 0.9939165974901893,
+          "proper_mean_ratio": 0.5094318298004344,
+          "mass_gain": 0,
+          "proper_gain": 0,
+          "near_equal_proper": 0,
+          "final_mass_fraction_proper_gain": 0.0,
+          "peak_proper_ratio": 0.5101164510071265,
+          "peak_final_nh_cm3": 0.012217182759639355,
+          "peak_fraction_of_sf_density_cut": 0.004958755326061481
+        },
+        "proper_gain_both": 0
+      },
+      "inner": {
+        "l": {
+          "sites": 11200,
+          "mass_ratio": 1.041341851291456,
+          "proper_mean_ratio": 0.5337396378033805,
+          "mass_gain": 7084,
+          "proper_gain": 0,
+          "near_equal_proper": 0,
+          "final_mass_fraction_proper_gain": 0.0,
+          "peak_proper_ratio": 0.807982132202056,
+          "peak_final_nh_cm3": 0.03337039472085422,
+          "peak_fraction_of_sf_density_cut": 0.013544499564665906
+        },
+        "q": {
+          "sites": 11200,
+          "mass_ratio": 0.994036034038056,
+          "proper_mean_ratio": 0.5094930469883538,
+          "mass_gain": 0,
+          "proper_gain": 0,
+          "near_equal_proper": 0,
+          "final_mass_fraction_proper_gain": 0.0,
+          "peak_proper_ratio": 0.5099927301091688,
+          "peak_final_nh_cm3": 0.012212231113401683,
+          "peak_fraction_of_sf_density_cut": 0.004956745533571927
+        },
+        "proper_gain_both": 0
+      },
+      "outer": {
+        "l": {
+          "sites": 117312,
+          "mass_ratio": 1.006802725529566,
+          "proper_mean_ratio": 0.516036613142138,
+          "mass_gain": 58525,
+          "proper_gain": 0,
+          "near_equal_proper": 0,
+          "final_mass_fraction_proper_gain": 0.0,
+          "peak_proper_ratio": 0.7675678572079125,
+          "peak_final_nh_cm3": 0.02470924509784518,
+          "peak_fraction_of_sf_density_cut": 0.01002908003547943
+        },
+        "q": {
+          "sites": 117312,
+          "mass_ratio": 0.993905193498727,
+          "proper_mean_ratio": 0.509425984686013,
+          "mass_gain": 0,
+          "proper_gain": 0,
+          "near_equal_proper": 0,
+          "final_mass_fraction_proper_gain": 0.0,
+          "peak_proper_ratio": 0.5101164510071265,
+          "peak_final_nh_cm3": 0.012217182759639355,
+          "peak_fraction_of_sf_density_cut": 0.004958755326061481
+        },
+        "proper_gain_both": 0
+      }
+    },
+    "9": {
+      "full": {
+        "l": {
+          "sites": 16064,
+          "mass_ratio": 1.0102011908607267,
+          "proper_mean_ratio": 0.5177784961296426,
+          "mass_gain": 8358,
+          "proper_gain": 0,
+          "near_equal_proper": 0,
+          "final_mass_fraction_proper_gain": 0.0,
+          "peak_proper_ratio": 0.6991754214344896,
+          "peak_final_nh_cm3": 0.028763398190216373,
+          "peak_fraction_of_sf_density_cut": 0.011674594727590477
+        },
+        "q": {
+          "sites": 16064,
+          "mass_ratio": 0.9939165974901892,
+          "proper_mean_ratio": 0.5094318298004344,
+          "mass_gain": 0,
+          "proper_gain": 0,
+          "near_equal_proper": 0,
+          "final_mass_fraction_proper_gain": 0.0,
+          "peak_proper_ratio": 0.5100982421881629,
+          "peak_final_nh_cm3": 0.012216440258838591,
+          "peak_fraction_of_sf_density_cut": 0.0049584539570901864
+        },
+        "proper_gain_both": 0
+      },
+      "inner": {
+        "l": {
+          "sites": 1400,
+          "mass_ratio": 1.0413418512914558,
+          "proper_mean_ratio": 0.5337396378033804,
+          "mass_gain": 959,
+          "proper_gain": 0,
+          "near_equal_proper": 0,
+          "final_mass_fraction_proper_gain": 0.0,
+          "peak_proper_ratio": 0.6991754214344896,
+          "peak_final_nh_cm3": 0.028763398190216373,
+          "peak_fraction_of_sf_density_cut": 0.011674594727590477
+        },
+        "q": {
+          "sites": 1400,
+          "mass_ratio": 0.9940360340380563,
+          "proper_mean_ratio": 0.509493046988354,
+          "mass_gain": 0,
+          "proper_gain": 0,
+          "near_equal_proper": 0,
+          "final_mass_fraction_proper_gain": 0.0,
+          "peak_proper_ratio": 0.5099741369089257,
+          "peak_final_nh_cm3": 0.012211469561383801,
+          "peak_fraction_of_sf_density_cut": 0.004956436432022164
+        },
+        "proper_gain_both": 0
+      },
+      "outer": {
+        "l": {
+          "sites": 14664,
+          "mass_ratio": 1.006802725529566,
+          "proper_mean_ratio": 0.516036613142138,
+          "mass_gain": 7399,
+          "proper_gain": 0,
+          "near_equal_proper": 0,
+          "final_mass_fraction_proper_gain": 0.0,
+          "peak_proper_ratio": 0.6673822041113113,
+          "peak_final_nh_cm3": 0.022455153471839455,
+          "peak_fraction_of_sf_density_cut": 0.009114180966932539
+        },
+        "q": {
+          "sites": 14664,
+          "mass_ratio": 0.993905193498727,
+          "proper_mean_ratio": 0.509425984686013,
+          "mass_gain": 0,
+          "proper_gain": 0,
+          "near_equal_proper": 0,
+          "final_mass_fraction_proper_gain": 0.0,
+          "peak_proper_ratio": 0.5100982421881629,
+          "peak_final_nh_cm3": 0.012216440258838591,
+          "peak_fraction_of_sf_density_cut": 0.0049584539570901864
+        },
+        "proper_gain_both": 0
+      }
+    },
+    "8": {
+      "full": {
+        "l": {
+          "sites": 2008,
+          "mass_ratio": 1.0102011908607265,
+          "proper_mean_ratio": 0.5177784961296424,
+          "mass_gain": 1075,
+          "proper_gain": 0,
+          "near_equal_proper": 0,
+          "final_mass_fraction_proper_gain": 0.0,
+          "peak_proper_ratio": 0.6152613787260081,
+          "peak_final_nh_cm3": 0.02394675632729169,
+          "peak_fraction_of_sf_density_cut": 0.009719598265568856
+        },
+        "q": {
+          "sites": 2008,
+          "mass_ratio": 0.9939165974901893,
+          "proper_mean_ratio": 0.5094318298004344,
+          "mass_gain": 0,
+          "proper_gain": 0,
+          "near_equal_proper": 0,
+          "final_mass_fraction_proper_gain": 0.0,
+          "peak_proper_ratio": 0.5100616351055599,
+          "peak_final_nh_cm3": 0.012214948550552177,
+          "peak_fraction_of_sf_density_cut": 0.004957848497013529
+        },
+        "proper_gain_both": 0
+      },
+      "inner": {
+        "l": {
+          "sites": 175,
+          "mass_ratio": 1.041341851291456,
+          "proper_mean_ratio": 0.5337396378033805,
+          "mass_gain": 132,
+          "proper_gain": 0,
+          "near_equal_proper": 0,
+          "final_mass_fraction_proper_gain": 0.0,
+          "peak_proper_ratio": 0.6152613787260081,
+          "peak_final_nh_cm3": 0.02394675632729169,
+          "peak_fraction_of_sf_density_cut": 0.009719598265568856
+        },
+        "q": {
+          "sites": 175,
+          "mass_ratio": 0.9940360340380562,
+          "proper_mean_ratio": 0.509493046988354,
+          "mass_gain": 0,
+          "proper_gain": 0,
+          "near_equal_proper": 0,
+          "final_mass_fraction_proper_gain": 0.0,
+          "peak_proper_ratio": 0.5099367580038553,
+          "peak_final_nh_cm3": 0.012209939953832828,
+          "peak_fraction_of_sf_density_cut": 0.00495581558925183
+        },
+        "proper_gain_both": 0
+      },
+      "outer": {
+        "l": {
+          "sites": 1833,
+          "mass_ratio": 1.006802725529566,
+          "proper_mean_ratio": 0.516036613142138,
+          "mass_gain": 943,
+          "proper_gain": 0,
+          "near_equal_proper": 0,
+          "final_mass_fraction_proper_gain": 0.0,
+          "peak_proper_ratio": 0.602914453830384,
+          "peak_final_nh_cm3": 0.01971741182450879,
+          "peak_fraction_of_sf_density_cut": 0.008002976234095962
+        },
+        "q": {
+          "sites": 1833,
+          "mass_ratio": 0.993905193498727,
+          "proper_mean_ratio": 0.509425984686013,
+          "mass_gain": 0,
+          "proper_gain": 0,
+          "near_equal_proper": 0,
+          "final_mass_fraction_proper_gain": 0.0,
+          "peak_proper_ratio": 0.5100616351055599,
+          "peak_final_nh_cm3": 0.012214948550552177,
+          "peak_fraction_of_sf_density_cut": 0.004957848497013529
+        },
+        "proper_gain_both": 0
+      }
+    }
+  },
+  "excluded_parent_ids": [
+    11608234,
+    11609354,
+    11609546,
+    11609994,
+    12059434,
+    12060746,
+    12062538
+  ]
+}

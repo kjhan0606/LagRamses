@@ -1,0 +1,250 @@
+{
+  "stages": [
+    "extend",
+    "step621",
+    "z39"
+  ],
+  "snapshots": {
+    "l": [
+      "/gpfs/kjhan/RAR_QUMOND/runs/g451_extend_l_1804770/output_00003/data_00003.h5",
+      "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_l_1804836/output_00004/data_00004.h5",
+      "/gpfs/kjhan/RAR_QUMOND/runs/g451_z39_l_1913267/output_00005/data_00005.h5"
+    ],
+    "q": [
+      "/gpfs/kjhan/RAR_QUMOND/runs/g451_extend_q_1804769/output_00003/data_00003.h5",
+      "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/output_00004/data_00004.h5",
+      "/gpfs/kjhan/RAR_QUMOND/runs/g451_z39_q_1910324/output_00005/data_00005.h5"
+    ]
+  },
+  "aexp": {
+    "l": [
+      0.01671340772891733,
+      0.020007157295233988,
+      0.02500000000000001
+    ],
+    "q": [
+      0.016713407728917315,
+      0.020007157295233967,
+      0.02500000000000004
+    ]
+  },
+  "complete_parents": 2008,
+  "common_centres": 7792844,
+  "usable_paths": {
+    "l": 6755544,
+    "q": 6708234
+  },
+  "common_paths": 6580876,
+  "zones": {
+    "all": {
+      "l": {
+        "count": 6580876,
+        "fixed_gain": 3501604,
+        "reversed_material_sign": 53992,
+        "reversed_continuity_sign": 394611,
+        "opposite_fixed_both_cadences": 1722708,
+        "opposite_fixed_both_cadences_and_integrals": 1306633,
+        "origin_shift_cells_rms": 0.08065811862190049,
+        "origin_shift_cells_p99": 0.1563720995052092,
+        "rms_log_change_difference": 0.0021460974898776957,
+        "rms_integral_difference": 0.014635260565155774,
+        "three_outputs": {
+          "rms_log_change": 0.07665221087923599,
+          "rms_integral": 0.07854403086519887,
+          "rms_continuity_residual": 0.01830131636896088,
+          "mean_residual": 0.0010012549125304874,
+          "relative_density_gain": 3951922,
+          "physical_density_gain": 0,
+          "continuity_physical_gain": 0,
+          "peak_physical_ratio": 0.5500417701127555,
+          "opposite_fixed": 1746810
+        },
+        "two_outputs": {
+          "rms_log_change": 0.07636035487948474,
+          "rms_integral": 0.07575293580599654,
+          "rms_continuity_residual": 0.01744898859989077,
+          "mean_residual": 7.379799910763308e-05,
+          "relative_density_gain": 3937954,
+          "physical_density_gain": 0,
+          "continuity_physical_gain": 0,
+          "peak_physical_ratio": 0.5504126650847154,
+          "opposite_fixed": 1752598
+        }
+      },
+      "q": {
+        "count": 6580876,
+        "fixed_gain": 0,
+        "reversed_material_sign": 0,
+        "reversed_continuity_sign": 0,
+        "opposite_fixed_both_cadences": 0,
+        "opposite_fixed_both_cadences_and_integrals": 0,
+        "origin_shift_cells_rms": 0.8187250047327537,
+        "origin_shift_cells_p99": 0.8394494459587462,
+        "rms_log_change_difference": 2.868147950262826e-06,
+        "rms_integral_difference": 0.0008151165481154066,
+        "three_outputs": {
+          "rms_log_change": 0.00841623194653156,
+          "rms_integral": 0.008721917523442054,
+          "rms_continuity_residual": 0.0003057336328270676,
+          "mean_residual": 0.00030471111747910537,
+          "relative_density_gain": 0,
+          "physical_density_gain": 0,
+          "continuity_physical_gain": 0,
+          "peak_physical_ratio": 0.2968255687220776,
+          "opposite_fixed": 0
+        },
+        "two_outputs": {
+          "rms_log_change": 0.00841336937042123,
+          "rms_integral": 0.0095369392593859,
+          "rms_continuity_residual": 0.001123711026563851,
+          "mean_residual": 0.0011199491824667698,
+          "relative_density_gain": 0,
+          "physical_density_gain": 0,
+          "continuity_physical_gain": 0,
+          "peak_physical_ratio": 0.29682640985596853,
+          "opposite_fixed": 0
+        }
+      }
+    },
+    "inner": {
+      "l": {
+        "count": 705929,
+        "fixed_gain": 457617,
+        "reversed_material_sign": 3823,
+        "reversed_continuity_sign": 27719,
+        "opposite_fixed_both_cadences": 174612,
+        "opposite_fixed_both_cadences_and_integrals": 145179,
+        "origin_shift_cells_rms": 0.09216972748197502,
+        "origin_shift_cells_p99": 0.1769880012271592,
+        "rms_log_change_difference": 0.0024420962692005537,
+        "rms_integral_difference": 0.016788816771090776,
+        "three_outputs": {
+          "rms_log_change": 0.11130323038070963,
+          "rms_integral": 0.11270611077265127,
+          "rms_continuity_residual": 0.019154717552403576,
+          "mean_residual": 0.0009105490305239997,
+          "relative_density_gain": 576116,
+          "physical_density_gain": 0,
+          "continuity_physical_gain": 0,
+          "peak_physical_ratio": 0.5500417701127555,
+          "opposite_fixed": 176325
+        },
+        "two_outputs": {
+          "rms_log_change": 0.11086425312231762,
+          "rms_integral": 0.11073134514750564,
+          "rms_continuity_residual": 0.01895897062117693,
+          "mean_residual": -0.00029304903809948313,
+          "relative_density_gain": 575559,
+          "physical_density_gain": 0,
+          "continuity_physical_gain": 0,
+          "peak_physical_ratio": 0.5504126650847154,
+          "opposite_fixed": 176722
+        }
+      },
+      "q": {
+        "count": 705929,
+        "fixed_gain": 0,
+        "reversed_material_sign": 0,
+        "reversed_continuity_sign": 0,
+        "opposite_fixed_both_cadences": 0,
+        "opposite_fixed_both_cadences_and_integrals": 0,
+        "origin_shift_cells_rms": 0.8180654589845167,
+        "origin_shift_cells_p99": 0.8362756307255959,
+        "rms_log_change_difference": 2.824951887316086e-06,
+        "rms_integral_difference": 0.0008087792164482478,
+        "three_outputs": {
+          "rms_log_change": 0.008321665287596279,
+          "rms_integral": 0.008625125134804477,
+          "rms_continuity_residual": 0.00030348319593737804,
+          "mean_residual": 0.00030303094121226717,
+          "relative_density_gain": 0,
+          "physical_density_gain": 0,
+          "continuity_physical_gain": 0,
+          "peak_physical_ratio": 0.29673399765261216,
+          "opposite_fixed": 0
+        },
+        "two_outputs": {
+          "rms_log_change": 0.008318843504102376,
+          "rms_integral": 0.009433857971904477,
+          "rms_continuity_residual": 0.0011150829953700272,
+          "mean_residual": 0.0011134355342169147,
+          "relative_density_gain": 0,
+          "physical_density_gain": 0,
+          "continuity_physical_gain": 0,
+          "peak_physical_ratio": 0.29673482749245633,
+          "opposite_fixed": 0
+        }
+      }
+    },
+    "outer": {
+      "l": {
+        "count": 5874947,
+        "fixed_gain": 3043987,
+        "reversed_material_sign": 50169,
+        "reversed_continuity_sign": 366892,
+        "opposite_fixed_both_cadences": 1548096,
+        "opposite_fixed_both_cadences_and_integrals": 1161454,
+        "origin_shift_cells_rms": 0.07916231525215872,
+        "origin_shift_cells_p99": 0.15183939808579341,
+        "rms_log_change_difference": 0.0021077348601093488,
+        "rms_integral_difference": 0.01435476420517633,
+        "three_outputs": {
+          "rms_log_change": 0.07136513709226652,
+          "rms_integral": 0.07337645576282387,
+          "rms_continuity_residual": 0.01819607894002432,
+          "mean_residual": 0.0010121540598043194,
+          "relative_density_gain": 3375806,
+          "physical_density_gain": 0,
+          "continuity_physical_gain": 0,
+          "peak_physical_ratio": 0.44687425889231164,
+          "opposite_fixed": 1570485
+        },
+        "two_outputs": {
+          "rms_log_change": 0.07109625752930834,
+          "rms_integral": 0.07038975732323637,
+          "rms_continuity_residual": 0.01725866178989893,
+          "mean_residual": 0.00011787804989423292,
+          "relative_density_gain": 3362395,
+          "physical_density_gain": 0,
+          "continuity_physical_gain": 0,
+          "peak_physical_ratio": 0.44603823023862066,
+          "opposite_fixed": 1575876
+        }
+      },
+      "q": {
+        "count": 5874947,
+        "fixed_gain": 0,
+        "reversed_material_sign": 0,
+        "reversed_continuity_sign": 0,
+        "opposite_fixed_both_cadences": 0,
+        "opposite_fixed_both_cadences_and_integrals": 0,
+        "origin_shift_cells_rms": 0.8188042194765702,
+        "origin_shift_cells_p99": 0.8397231252429662,
+        "rms_log_change_difference": 2.873294652088322e-06,
+        "rms_integral_difference": 0.0008158747240915396,
+        "three_outputs": {
+          "rms_log_change": 0.008427523588088409,
+          "rms_integral": 0.008733475826683762,
+          "rms_continuity_residual": 0.000306002929731858,
+          "mean_residual": 0.0003049130061347601,
+          "relative_density_gain": 0,
+          "physical_density_gain": 0,
+          "continuity_physical_gain": 0,
+          "peak_physical_ratio": 0.2968255687220776,
+          "opposite_fixed": 0
+        },
+        "two_outputs": {
+          "rms_log_change": 0.008424656147681004,
+          "rms_integral": 0.009549250540509417,
+          "rms_continuity_residual": 0.0011247433097260789,
+          "mean_residual": 0.001120731857305432,
+          "relative_density_gain": 0,
+          "physical_density_gain": 0,
+          "continuity_physical_gain": 0,
+          "peak_physical_ratio": 0.29682640985596853,
+          "opposite_fixed": 0
+        }
+      }
+    }
+  }
+}
