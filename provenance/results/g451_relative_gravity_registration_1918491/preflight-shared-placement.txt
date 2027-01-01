@@ -1,0 +1,12 @@
+L12 l, 8 ranks at 20 GiB per rank
+
+sbatch: Job 1918480 to start at 2027-01-03T12:37:31 using 8 processors in partition normal
+L12 q, 16 ranks at 16 GiB per rank
+
+sbatch: Job 1918481 to start at 2027-01-03T12:37:32 using 16 processors in partition normal
+L13 l, 32 ranks at 25 GiB per rank
+
+sbatch: Job 1918482 to start at 2027-01-03T13:08:00 using 32 processors in partition normal
+L13 q, 64 ranks at 24 GiB per rank
+
+sbatch: Job 1918483 to start at 2027-01-03T13:08:48 using 64 processors in partition normal
