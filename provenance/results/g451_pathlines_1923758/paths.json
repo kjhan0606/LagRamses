@@ -1,0 +1,221 @@
+{
+  "stages": [
+    "extend",
+    "step621"
+  ],
+  "snapshots": {
+    "l": [
+      "/gpfs/kjhan/RAR_QUMOND/runs/g451_extend_l_1804770/output_00003/data_00003.h5",
+      "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_l_1804836/output_00004/data_00004.h5"
+    ],
+    "q": [
+      "/gpfs/kjhan/RAR_QUMOND/runs/g451_extend_q_1804769/output_00003/data_00003.h5",
+      "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/output_00004/data_00004.h5"
+    ]
+  },
+  "interval_ln_a": {
+    "l": 0.1798788189737591,
+    "q": 0.1798788189737587
+  },
+  "complete_parents": 2013,
+  "common_centres": 7812225,
+  "usable_paths": {
+    "l": 7300180,
+    "q": 7398526
+  },
+  "common_paths": 7271739,
+  "zones": {
+    "all": {
+      "l": {
+        "count": 7271739,
+        "fixed_mass_gain": 3816874,
+        "material_overdensity_gain": 4318956,
+        "fixed_gain_material_loss": 970164,
+        "fixed_loss_material_gain": 1472246,
+        "opposite_sign_supported_by_continuity": 2034285,
+        "opposite_sign_below_one_cell": 0,
+        "direction_agreement_both_steps": 6681607,
+        "material_proper_density_gain": 0,
+        "continuity_proper_density_gain": 0,
+        "proper_gain_both_steps_and_continuity": 0,
+        "proper_gain_mass_fraction": 0.0,
+        "max_material_proper_ratio": 0.7307455596809372,
+        "displacement_cells_p50_p99_max": [
+          3.0046145732104312,
+          3.67387333791746,
+          3.8304352582270673
+        ],
+        "paths_below_one_cell": 0,
+        "rms_displacement_length_change_cells": 0.0022040051632679467,
+        "rms_fixed_log_change": 0.07580030040150115,
+        "rms_material_log_change": 0.030388311213920525,
+        "rms_advective_difference": 0.0662271543693638,
+        "rms_log_continuity_residual": 0.006173808887375351,
+        "rms_material_step_change": 0.00010191479964434983,
+        "mean_fixed_log_change": 0.004748048683544462,
+        "mean_material_log_change": 0.008289919076163223,
+        "mean_integrated_convergence": 0.008098357392345124
+      },
+      "q": {
+        "count": 7271739,
+        "fixed_mass_gain": 0,
+        "material_overdensity_gain": 0,
+        "fixed_gain_material_loss": 0,
+        "fixed_loss_material_gain": 0,
+        "opposite_sign_supported_by_continuity": 0,
+        "opposite_sign_below_one_cell": 0,
+        "direction_agreement_both_steps": 7271739,
+        "material_proper_density_gain": 0,
+        "continuity_proper_density_gain": 0,
+        "proper_gain_both_steps_and_continuity": 0,
+        "proper_gain_mass_fraction": 0.0,
+        "max_material_proper_ratio": 0.5818623357798182,
+        "displacement_cells_p50_p99_max": [
+          2.161361120078277,
+          2.2276227829785387,
+          2.2510158804915132
+        ],
+        "paths_below_one_cell": 0,
+        "rms_displacement_length_change_cells": 2.2319459935508036e-05,
+        "rms_fixed_log_change": 0.002411403234725003,
+        "rms_material_log_change": 0.002403889191996877,
+        "rms_advective_difference": 7.529603599633611e-06,
+        "rms_log_continuity_residual": 7.284405184537054e-05,
+        "rms_material_step_change": 1.1113576916426256e-10,
+        "mean_fixed_log_change": -0.0024014616505196136,
+        "mean_material_log_change": -0.002393943759280292,
+        "mean_integrated_convergence": -0.002466519248803408
+      },
+      "material_overdensity_gain_both": 0,
+      "material_overdensity_opposite": 4318956
+    },
+    "inner": {
+      "l": {
+        "count": 711038,
+        "fixed_mass_gain": 445855,
+        "material_overdensity_gain": 588357,
+        "fixed_gain_material_loss": 39910,
+        "fixed_loss_material_gain": 182412,
+        "opposite_sign_supported_by_continuity": 197035,
+        "opposite_sign_below_one_cell": 0,
+        "direction_agreement_both_steps": 674450,
+        "material_proper_density_gain": 0,
+        "continuity_proper_density_gain": 0,
+        "proper_gain_both_steps_and_continuity": 0,
+        "proper_gain_mass_fraction": 0.0,
+        "max_material_proper_ratio": 0.7307455596809372,
+        "displacement_cells_p50_p99_max": [
+          3.023331530485155,
+          3.5733382400089506,
+          3.7258123371260545
+        ],
+        "paths_below_one_cell": 0,
+        "rms_displacement_length_change_cells": 0.002512242529887335,
+        "rms_fixed_log_change": 0.0814020046925125,
+        "rms_material_log_change": 0.04498055267749461,
+        "rms_advective_difference": 0.06611872917208593,
+        "rms_log_continuity_residual": 0.0063365891723666575,
+        "rms_material_step_change": 0.00011719417620973952,
+        "mean_fixed_log_change": 0.02486272157798139,
+        "mean_material_log_change": 0.03039739788190952,
+        "mean_integrated_convergence": 0.030262733768084568
+      },
+      "q": {
+        "count": 711038,
+        "fixed_mass_gain": 0,
+        "material_overdensity_gain": 0,
+        "fixed_gain_material_loss": 0,
+        "fixed_loss_material_gain": 0,
+        "opposite_sign_supported_by_continuity": 0,
+        "opposite_sign_below_one_cell": 0,
+        "direction_agreement_both_steps": 711038,
+        "material_proper_density_gain": 0,
+        "continuity_proper_density_gain": 0,
+        "proper_gain_both_steps_and_continuity": 0,
+        "proper_gain_mass_fraction": 0.0,
+        "max_material_proper_ratio": 0.5818123108321237,
+        "displacement_cells_p50_p99_max": [
+          2.1622000349742976,
+          2.2182159017276226,
+          2.232872250885062
+        ],
+        "paths_below_one_cell": 0,
+        "rms_displacement_length_change_cells": 1.961051399223005e-05,
+        "rms_fixed_log_change": 0.0023656883292861313,
+        "rms_material_log_change": 0.0023582824995778363,
+        "rms_advective_difference": 7.414082325708718e-06,
+        "rms_log_continuity_residual": 7.174778459206627e-05,
+        "rms_material_step_change": 9.913117674760628e-11,
+        "mean_fixed_log_change": -0.0023621840446292506,
+        "mean_material_log_change": -0.0023547737643651433,
+        "mean_integrated_convergence": -0.0024264117489399303
+      },
+      "material_overdensity_gain_both": 0,
+      "material_overdensity_opposite": 588357
+    },
+    "outer": {
+      "l": {
+        "count": 6560701,
+        "fixed_mass_gain": 3371019,
+        "material_overdensity_gain": 3730599,
+        "fixed_gain_material_loss": 930254,
+        "fixed_loss_material_gain": 1289834,
+        "opposite_sign_supported_by_continuity": 1837250,
+        "opposite_sign_below_one_cell": 0,
+        "direction_agreement_both_steps": 6007157,
+        "material_proper_density_gain": 0,
+        "continuity_proper_density_gain": 0,
+        "proper_gain_both_steps_and_continuity": 0,
+        "proper_gain_mass_fraction": 0.0,
+        "max_material_proper_ratio": 0.6842800430102,
+        "displacement_cells_p50_p99_max": [
+          3.002620454053,
+          3.67947838349986,
+          3.8304352582270673
+        ],
+        "paths_below_one_cell": 0,
+        "rms_displacement_length_change_cells": 0.002167968303502648,
+        "rms_fixed_log_change": 0.07516812801648899,
+        "rms_material_log_change": 0.02835938766938356,
+        "rms_advective_difference": 0.06623889465440981,
+        "rms_log_continuity_residual": 0.006155908502181011,
+        "rms_material_step_change": 0.00010011888961947888,
+        "mean_fixed_log_change": 0.0025680534687778315,
+        "mean_material_log_change": 0.005893946829435283,
+        "mean_integrated_convergence": 0.0056962186804219595
+      },
+      "q": {
+        "count": 6560701,
+        "fixed_mass_gain": 0,
+        "material_overdensity_gain": 0,
+        "fixed_gain_material_loss": 0,
+        "fixed_loss_material_gain": 0,
+        "opposite_sign_supported_by_continuity": 0,
+        "opposite_sign_below_one_cell": 0,
+        "direction_agreement_both_steps": 6560701,
+        "material_proper_density_gain": 0,
+        "continuity_proper_density_gain": 0,
+        "proper_gain_both_steps_and_continuity": 0,
+        "proper_gain_mass_fraction": 0.0,
+        "max_material_proper_ratio": 0.5818623357798182,
+        "displacement_cells_p50_p99_max": [
+          2.1611874321088953,
+          2.2282817923632083,
+          2.2510158804915132
+        ],
+        "paths_below_one_cell": 0,
+        "rms_displacement_length_change_cells": 2.259355128143571e-05,
+        "rms_fixed_log_change": 0.002416305794193549,
+        "rms_material_log_change": 0.002408780107626863,
+        "rms_advective_difference": 7.542017329888926e-06,
+        "rms_log_continuity_residual": 7.296187417499389e-05,
+        "rms_material_step_change": 1.1235979920289543e-10,
+        "mean_fixed_log_change": -0.002405718492941951,
+        "mean_material_log_change": -0.0023981889390018605,
+        "mean_integrated_convergence": -0.0024708660337716495
+      },
+      "material_overdensity_gain_both": 0,
+      "material_overdensity_opposite": 3730599
+    }
+  }
+}
