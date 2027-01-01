@@ -1,10 +1,11 @@
 #!/bin/bash
 #SBATCH --job-name=rar-bimond-cont
-#SBATCH --partition=normal
+#SBATCH --partition=debug,normal,normal1,normal2
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=2
 #SBATCH --mem=4G
 #SBATCH --time=00:12:00
+#SBATCH --no-requeue
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/bimond_continuum_%j.out
 #SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/bimond_continuum_%j.err
 set -Eeuo pipefail
@@ -16,7 +17,10 @@ rev=$1
 camb_rev=3b564484730b298bf259fd3a752f65b6560fd48f
 script=tests/bimond/rational_continuum.sbatch
 cmp "$0" <(git -C "$repo" show "$rev:$script")
-out=/gpfs/kjhan/RAR_QUMOND/analysis/bimond_continuum_$SLURM_JOB_ID
+base=/gpfs/kjhan/RAR_QUMOND
+grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
+[[ $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 2 ]]
+out=$base/analysis/bimond_continuum_$SLURM_JOB_ID
 mkdir "$out"
 cd "$out"
 trap 'touch FAILED' ERR
@@ -33,7 +37,13 @@ sha256sum job.sbatch revisions.txt compiler.txt bimond_history.py patch/lagRamse
 gfortran -O2 -fcheck=all -fPIC -shared -I"$fftw/include" patch/lagRamses/bimond_rational.f90 \
     -L"$fftw/lib" -Wl,-rpath,"$fftw/lib" -lfftw3 -o rational.so
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-"$fftw/bin/python" -sB tests/bimond/rational_continuum.py rational.so bimond_history.py > continuum.json
+"$fftw/bin/python" -sB tests/bimond/rational_continuum.py rational.so bimond_history.py > continuum.json &
+continuum=$!
+plane_status=0
+"$fftw/bin/python" -sB tests/bimond/rational_continuum.py rational.so bimond_history.py --weak-plane > weak_plane.json || plane_status=$?
+continuum_status=0
+wait "$continuum" || continuum_status=$?
+((plane_status == 0 && continuum_status == 0))
 sha256sum --strict --status -c inputs.sha256
-sha256sum inputs.sha256 rational.so continuum.json > artifacts.sha256
+sha256sum inputs.sha256 rational.so continuum.json weak_plane.json > artifacts.sha256
 printf 'BIMOND_RATIONAL_CONTINUUM_VERIFIED\n' > COMPLETE
