@@ -1,0 +1,8 @@
+l events 2109
+l 1 growth in solar masses 12147.56875134 CSV difference and expected value 12145 12144.82032208 bound 1
+l extra net fraction 0.0357711436
+l extra relative change 1.202551848e-15
+l mass conversion ratio 1.000226305
+q events 16872
+q 1 growth in solar masses 2248.40721432 CSV difference and expected value 2247.9 2247.89850444 bound 0.1
+q 2 growth in solar masses 2237.97969229 CSV difference and expected value 2237.5 2237.47334167 bound 0.1
