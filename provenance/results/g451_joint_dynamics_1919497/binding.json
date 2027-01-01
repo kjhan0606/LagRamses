@@ -1,0 +1,40 @@
+{
+  "old_job": "1919472",
+  "new_job": "1919497",
+  "parent": "1919470",
+  "revision": "a81d092c2f318359f245ead7499cc40252a481c0",
+  "state": "PENDING",
+  "dependency": "afterok:1919470(unfulfilled)",
+  "resources": {
+    "cpus": 1,
+    "memory_gib": 2,
+    "time_minutes": 10
+  },
+  "submission": [
+    "sbatch",
+    "--parsable",
+    "--no-requeue",
+    "--kill-on-invalid-dep=yes",
+    "--partition=normal,normal1,normal2",
+    "--ntasks=1",
+    "--cpus-per-task=1",
+    "--mem=2G",
+    "--time=00:10:00",
+    "--chdir=/gpfs/kjhan/RAR_QUMOND/analysis/g451_joint_dynamics_submit_3t4ChOGc",
+    "--job-name=rar-g451-joint-wait",
+    "--dependency=afterok:1919470",
+    "--nice=100",
+    "--qos=normal",
+    "--account=kias",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_joint_dynamics_submit_3t4ChOGc/g451_joint_rar.sbatch",
+    "a81d092c2f318359f245ead7499cc40252a481c0",
+    "wait",
+    "1919470",
+    "1919470",
+    "1919464",
+    "1919466",
+    "1919468"
+  ],
+  "script_sha256": "97489000bd0bb1854510e313c41e5968fa3f0a7ed108a02ab0401b9141713055",
+  "registered_at": "2027-01-01T19:16:12.826667+09:00"
+}
