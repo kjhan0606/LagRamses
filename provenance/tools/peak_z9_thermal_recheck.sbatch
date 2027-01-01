@@ -33,7 +33,9 @@ for unit in peak_z9_audit peak_z9_trace g434_qumond_parent_target g434_matched_d
     lcdm_g205_spatial_refinement_z49 ramses_snapshot_units analyze_qumond_spherical_reference; do
     show "provenance/tools/$unit.py" >"$unit.py"
 done
-show tests/check_qumond_cosmo_step.py >check_qumond_cosmo_step.py
+for unit in check_qumond_cosmo_step check_grafic_zoom_reader; do
+    show "tests/$unit.py" >"$unit.py"
+done
 for rank in {0..15}; do ln -s "$source_run/rank_$rank.log" .; done
 unset PYTHONPATH PYTHONHOME PYTHONOPTIMIZE LD_LIBRARY_PATH
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
