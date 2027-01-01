@@ -1,0 +1,132 @@
+{
+  "z": 48.982113162983694,
+  "models": {
+    "l": {
+      "active_stars": 0,
+      "physical_box_kpc": 741.1796406213928,
+      "frames": {
+        "tag": {
+          "centre_box": [
+            0.5045166015625,
+            0.4896240234375,
+            0.4923095703125
+          ],
+          "inner_aperture": {
+            "half_width_proper_kpc": 0.5,
+            "mass_fraction": 1.0,
+            "native_leaves": 343
+          },
+          "central_g451_gas_fraction": 1.0,
+          "central_amr_level": 12,
+          "g451_gas_aperture": {
+            "half_width_proper_kpc": 1.0,
+            "mass_fraction": 1.0,
+            "native_leaves": 2197
+          }
+        },
+        "partner_full": {
+          "centre_box": [
+            0.5037841796875,
+            0.5155029296875,
+            0.4766845703125
+          ],
+          "inner_aperture": {
+            "half_width_proper_kpc": 0.5,
+            "mass_fraction": 1.0,
+            "native_leaves": 343
+          },
+          "central_g451_gas_fraction": 1.0,
+          "central_amr_level": 12,
+          "g451_gas_aperture": {
+            "half_width_proper_kpc": 1.0,
+            "mass_fraction": 1.0,
+            "native_leaves": 2197
+          }
+        }
+      }
+    },
+    "q": {
+      "active_stars": 0,
+      "physical_box_kpc": 741.1796406213895,
+      "frames": {
+        "tag": {
+          "centre_box": [
+            0.5623779296875,
+            0.4822998046875,
+            0.4884033203125
+          ],
+          "inner_aperture": {
+            "half_width_proper_kpc": 0.5,
+            "mass_fraction": 0.6247518343216614,
+            "native_leaves": 241
+          },
+          "central_g451_gas_fraction": 0.5819687451844153,
+          "central_amr_level": 12,
+          "g451_gas_aperture": {
+            "half_width_proper_kpc": 1.0,
+            "mass_fraction": 0.5821073149020483,
+            "native_leaves": 1391
+          }
+        },
+        "full": {
+          "centre_box": [
+            0.5037841796875,
+            0.5155029296875,
+            0.4766845703125
+          ],
+          "inner_aperture": {
+            "half_width_proper_kpc": 0.5,
+            "mass_fraction": 1.0,
+            "native_leaves": 343
+          },
+          "central_g451_gas_fraction": 1.0,
+          "central_amr_level": 12,
+          "g451_gas_aperture": {
+            "half_width_proper_kpc": 1.0,
+            "mass_fraction": 1.0,
+            "native_leaves": 2197
+          }
+        },
+        "intersection": {
+          "centre_box": [
+            0.5115966796875,
+            0.5037841796875,
+            0.4805908203125
+          ],
+          "inner_aperture": {
+            "half_width_proper_kpc": 0.5,
+            "mass_fraction": 1.0,
+            "native_leaves": 343
+          },
+          "central_g451_gas_fraction": 1.0,
+          "central_amr_level": 12,
+          "g451_gas_aperture": {
+            "half_width_proper_kpc": 1.0,
+            "mass_fraction": 1.0,
+            "native_leaves": 2197
+          }
+        },
+        "partner_full": {
+          "centre_box": [
+            0.5045166015625,
+            0.4896240234375,
+            0.4923095703125
+          ],
+          "inner_aperture": {
+            "half_width_proper_kpc": 0.5,
+            "mass_fraction": 1.0,
+            "native_leaves": 343
+          },
+          "central_g451_gas_fraction": 1.0,
+          "central_amr_level": 12,
+          "g451_gas_aperture": {
+            "half_width_proper_kpc": 1.0,
+            "mass_fraction": 1.0,
+            "native_leaves": 2197
+          }
+        }
+      }
+    }
+  },
+  "scope": "Gas-peak frames in the verified paired checkpoint before stellar birth."
+}
