@@ -13,6 +13,7 @@ from g451_equal_acceleration import FINE, MODELS, difference_range, interpolate,
 from g451_l13_history import EPOCHS, projection_decision
 from g451_sky_rotation import paired_views
 from rar_zoom_matched_rar import G_DAGGER, empirical_log_g, streaming_radii_by_model
+from zoom_stellar_groups import measure as stellar_catalogue
 
 LEVELS = ("l12", "l13")
 
@@ -188,6 +189,37 @@ def verify_native(path, manifests, base):
     return path.stat()
 
 
+def stellar_spin(path, group, aexp):
+    motion = group["kinematics"]
+    if "leave_one_out_spin" not in motion:
+        # The pinned G451 profiles use a one-proper-kpc link and at least two stars.
+        catalogue = stellar_catalogue(path, 1., 2, kinematics=True)
+        current = next((row for row in catalogue["groups"]
+                        if row["first_star_id"] == group["first_star_id"]), None)
+        if (current is None or not math.isclose(catalogue["scale_factor"], aexp, rel_tol=1.e-11)
+                or any(current[k] != value for k, value in group.items() if k != "kinematics")
+                or any(current["kinematics"][k] != value for k, value in motion.items())):
+            raise ValueError("The spin measurement uses a different stellar association or frame")
+        motion = current["kinematics"]
+    return dict(first_star_id=group["first_star_id"], stars=group["stars"],
+                stellar_mass_msun=group["stellar_mass_msun"], spin_axis=motion["spin_axis"],
+                effective_stellar_count=motion["effective_stellar_count"],
+                leave_one_out_spin=motion["leave_one_out_spin"])
+
+
+def compare_stellar_spin(paths, profiles):
+    frames = {level: {model: stellar_spin(paths[level][model], profiles[level]["models"][model]["group"],
+                                         profiles[level]["aexp"])
+                      for model in MODELS} for level in LEVELS}
+    differences = {}
+    for model in MODELS:
+        coarse, fine = (np.asarray(frames[level][model]["spin_axis"]) for level in LEVELS)
+        differences[model] = float(np.degrees(np.arctan2(np.linalg.norm(np.cross(coarse, fine)), coarse @ fine)))
+    return dict(frames=frames, l12_l13_oriented_axis_angle_deg=differences,
+                scope="Omitting individual stars measures sensitivity to the particle sample. "
+                      "The angle between resolutions also includes changes in the stellar distribution.")
+
+
 def run(base, record):
     from g451_radial_purity import particle_profile
 
@@ -255,6 +287,8 @@ def run(base, record):
     if "l12" in particles:
         projections["l12"] = paired_views(paths["l12"], native["l12"])
     result = joint_intervals(resolution, projections, particles)
+    if result.get("projected_intervals"):
+        result["stellar_spin"] = compare_stellar_spin(paths, native)
     for path, before in stats.items():
         after = path.stat()
         if (before.st_ino, before.st_mtime_ns, before.st_size) != (after.st_ino, after.st_mtime_ns, after.st_size):

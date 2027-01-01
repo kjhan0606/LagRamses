@@ -10,11 +10,12 @@ import h5py
 import numpy as np
 
 from g451_equal_acceleration import compare, resolution_contrast
-from g451_joint_rar import LEVELS, digest, joint_intervals, profile_statistics, run, verify_native
+from g451_joint_rar import LEVELS, digest, joint_intervals, profile_statistics, run, stellar_spin, verify_native
 from g451_sparc import match_joint
 from test_g451_sparc import galaxy
 import test_g451_radial_purity as radial
 from test_g451_equal_acceleration import reports
+from zoom_stellar_groups import measure as stellar_catalogue
 
 
 def fixture():
@@ -234,12 +235,19 @@ class JointProjectedComparison(unittest.TestCase):
                     path.parent.mkdir(parents=True)
                     helper = radial.TestRadialPurity()
                     helper.path = path
-                    census = helper.fixture(model, int(k[1:]))
+                    axis = (0., 1., 0.) if (k, model) == ("l12", "q") else (0., 0., 1.)
+                    census = helper.fixture(model, int(k[1:]), spin_axis=axis)
                     # Preserve the 64 kpc proper test box at a=0.25.
                     with h5py.File(path, "r+") as f:
                         f["header"].attrs.update(dict(aexp=.25, boxlen_ini=.256))
                     row = resolution["profiles"][k]["models"][model]
                     row.update(census["models"][model])
+                    group, = stellar_catalogue(path, 1., 2, kinematics=True)["groups"]
+                    if (k, model) != ("l12", "q"):
+                        # The active native profiles predate the spin diagnostics.
+                        group["kinematics"].pop("effective_stellar_count")
+                        group["kinematics"].pop("leave_one_out_spin")
+                    row.update(group=group, selected=dict(group))
                     for ring in row["rings"]:
                         ring["source_window"] = "full"
                     record["snapshots"][k][model] = str(path)
@@ -261,7 +269,19 @@ class JointProjectedComparison(unittest.TestCase):
             self.assertEqual(result["status"], "coarse_cdm_inside_outer_radius")
             for k in LEVELS:
                 self.assertEqual(result["particle_profiles"][k]["l"]["apertures"][-1]["coarse_cdm_count"], 1)
+            spin = result["stellar_spin"]
+            self.assertEqual(spin["l12_l13_oriented_axis_angle_deg"], {"l": 0., "q": 90.})
+            for per_model in spin["frames"].values():
+                for frame in per_model.values():
+                    self.assertAlmostEqual(frame["effective_stellar_count"], 3.)
+                    self.assertEqual(frame["leave_one_out_spin"],
+                                     dict(defined_axes=3, undefined_axes=0, maximum_axis_change_deg=0.))
             json.dumps(result, allow_nan=False)
+
+            wrong_frame = deepcopy(high_native["models"]["q"]["group"])
+            wrong_frame["kinematics"]["spin_axis"] = [0., 1., 0.]
+            with self.assertRaisesRegex(ValueError, "different stellar association or frame"):
+                stellar_spin(Path(record["snapshots"]["l13"]["q"]), wrong_frame, .25)
 
             modified = deepcopy(high_native)
             modified["models"]["q"]["rings"][7]["g_rot"] *= 1.2
