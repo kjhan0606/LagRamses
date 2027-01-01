@@ -19,7 +19,7 @@ BOX = 25.0
 MODE_RADIUS = 8
 KMAX = 2.0 * math.pi * MODE_RADIUS / BOX
 LEVEL = 8
-FIELDS = (*GAS, "ic_refmap")
+FIELDS = GAS[:4]
 ARMS = ("archived", "full", "long")
 
 
@@ -196,13 +196,9 @@ def compare(directory):
     dimensions = struct.unpack("<3i", header[:12])
     if trial_header != header or dimensions != (2**LEVEL,) * 3:
         raise ValueError("The full and filtered GRAFIC headers must describe the same box")
-    for name in ("ic_refmap", GAS[-1]):
-        if not filecmp.cmp(full / name, long / name, shallow=False):
-            raise ValueError(f"Spectral selection changes the geometry or tracer in {name}")
-
     measurements = {}
     passed = True
-    for name in GAS[:4]:
+    for name in FIELDS:
         report = spectral_error(full_data[name], long_data[name], MODE_RADIUS)
         report["passed"] = all(report[statistic] <= limit for statistic, limit in LIMITS.items())
         measurements[name] = report

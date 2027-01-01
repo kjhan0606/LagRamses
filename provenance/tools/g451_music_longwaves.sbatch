@@ -94,10 +94,10 @@ for arm in archived full long; do
     start=$SECONDS
     (cd "$arm"; srun_music "$executable" >music.log 2>&1)
     printf '%s\t%s\n' "$arm" "$((SECONDS - start))" >>elapsed.tsv
-    grep -Fq 'Input transfer table covers the nonzero Fourier modes at levels 8--8' "$arm/music.log"
+    grep -Fq 'Input transfer table covers the nonzero Fourier modes at levels 8--8' "$arm/music.conf_log.txt"
     if [[ $arm == long ]]; then
-        grep -Fq 'G451_LONG_WAVE_CUTOFF kmax_hmpc=' "$arm/music.log"
-    elif grep -Fq 'G451_LONG_WAVE_CUTOFF' "$arm/music.log"; then
+        grep -Fq 'G451_LONG_WAVE_CUTOFF kmax_hmpc=' "$arm/music.conf_log.txt"
+    elif grep -Fq 'G451_LONG_WAVE_CUTOFF' "$arm/music.conf_log.txt"; then
         exit 1
     fi
 done
@@ -112,7 +112,7 @@ sha256sum --strict --status -c noise.sha256 parents.sha256 inputs.sha256
 sha256sum {archived,full,long}/ics/level_008/ic_* >fields.sha256
 
 printf 'bytes\tpath\n' >temporary_cleanup.tsv
-for file in {archived,full,long}/ics/level_008/{ic_deltab,ic_velbx,ic_velby,ic_velbz,ic_pvar_00001,ic_refmap} wnoise_0008.bin; do
+for file in {archived,full,long}/ics/level_008/{ic_deltab,ic_velbx,ic_velby,ic_velbz} wnoise_0008.bin; do
     printf '%s\t%s\n' "$(stat -c '%s' -- "$file")" "$file" >>temporary_cleanup.tsv
     rm -- "$file"
     test ! -e "$file"
@@ -120,5 +120,5 @@ done
 for arm in archived full long; do rm -- "$arm/wnoise_0008.bin"; done
 sha256sum job.sbatch revision.txt music_revision.txt policy.txt noise.sha256 parents.sha256 \
     inputs.sha256 tests.txt elapsed.tsv relink.log comparison.json fields.sha256 temporary_cleanup.tsv \
-    {archived,full,long,invalid}/music.log >artifacts.sha256
+    {archived,full,long,invalid}/music.log {archived,full,long}/music.conf_log.txt >artifacts.sha256
 echo G451_LONG_WAVE_UNIFORM_IC_VERIFIED >COMPLETE
