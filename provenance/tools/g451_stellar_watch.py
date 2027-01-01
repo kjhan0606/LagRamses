@@ -1,0 +1,201 @@
+"""Follow verified outputs of the original G451 zooms without steering the integrator."""
+
+from concurrent.futures import ProcessPoolExecutor
+import hashlib
+import json
+import math
+from pathlib import Path
+import re
+import sys
+
+import h5py
+
+from g451_first_rar_observer import job_id, parse_manifest, receipt, require_parent
+from g451_l13_history import EPOCHS, LATE_PREDECESSORS, LATE_SUCCESSORS, axis_depends_on_one_star
+from g451_rotation_extent import rotation_candidates, stellar_resolution, streaming_intervals
+from g451_z29_rotation import next_pair
+from peak_qpp_p3_epoch import particle_inventory
+
+
+PIN = "e7331a8325078fe6eef3141507d146ec789888ad"
+REPLAY = "fde0fee293469be4982a24d99b1214a50b88779d"
+START = {"z39": ("1923299", "1913267", "1910324"),
+         "step621": ("1890162", "1804836", "1804835")}
+
+
+def check(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def successor(stage, owner, writers, plan, jobs, children):
+    """Require an actual pair reservation in the hydro controller's receipt."""
+    target = LATE_SUCCESSORS[stage]
+    check(plan["analysis_execution"] == "paired_epoch_chain" and
+          plan["source_z"] == int(stage[1:]) and plan["mode"] == "--same-"+stage and
+          plan["paired_analysis"] == owner and plan["parents"] == writers, "wrong controller")
+    left, right, pair = (job_id(jobs[k]) for k in ("l", "q", "pair"))
+    check(len({owner, *writers.values(), left, right, pair}) == 6, "repeated child ID")
+    check(all(math.isclose(plan["models"][m]["policy"]["scheduled_aout"], EPOCHS[target],
+                           rel_tol=1.e-12) for m in "lq"), "wrong target epoch")
+    if stage == "z39":
+        check(next_pair(plan, jobs, children, owner, PIN) == pair, "unverified advance")
+    else:
+        for role in ("l", "q", "pair"):
+            row, = [r for r in children if r["role"] == role]
+            check(row["id"] == jobs[role], "job list mismatch")
+        args = next(r["argv"] for r in children if r["role"] == "pair")
+        tail = [PIN, target, owner, PIN, left, right, writers["l"], writers["q"],
+                f'{plan["models"]["q"]["policy"]["input_number"]:05d}']
+        deps = [a for a in args if a.startswith("--dependency=")]
+        check(Path(args[-10]).name == "g451_epoch_chain.sbatch" and args[-9:] == tail and
+              deps == [f"--dependency=afterok:{owner}:{left}:{right}"], "wrong pair dependency")
+    return dict(stage=target, pair=pair, l=left, q=right)
+
+
+def route(base, stage, pair, writers, evidence):
+    if stage == "step621":
+        return None
+    marker, product = receipt(base/"analysis"/f"g451_forward_{pair}", evidence)
+    check(product("revision.txt").strip() == PIN, "controller revision changed")
+    if marker != "G451_FORWARD_SUBMITTED":
+        review = json.loads(product("rotation_review.json"))
+        check(review["stage"] == stage and review["paired_analysis"] == pair, "wrong review")
+        check((marker == "G451_FORWARD_ROTATION_REVIEW" and stage != "z0" and
+               review["decision"] == "compare_stellar_frame_curves") or
+              (marker == "G451_FORWARD_PRESENT_REVIEW" and stage == "z0"), "invalid terminal state")
+        return None
+    check(stage in LATE_SUCCESSORS, "no successor at the present")
+    return successor(stage, pair, writers, json.loads(product("plan.json")),
+                     json.loads(product("jobs.json")),
+                     [json.loads(s) for s in product("children.jsonl").splitlines()])
+
+
+def audit_writer(path, model, epoch, summary, hashes):
+    """Check the pinned input and count particle types directly in each HDF5 file."""
+    source = path.parents[1]
+    info = path.with_name("info_"+path.stem[-5:]+".txt")
+    stamp = path.stat()
+    for item in (path, info):
+        check(item.resolve(strict=True) == item, "unexpected snapshot link")
+        with item.open("rb") as stream:
+            check(hashlib.file_digest(stream, "sha256").hexdigest() == hashes[str(item.relative_to(source))],
+                  "changed checkpoint")
+    with h5py.File(path, "r") as h:
+        head = h["header"].attrs
+        check(int(head["nstep_coarse"].item()) == summary["step"] and
+              math.isclose(head["aexp"].item(), epoch, rel_tol=1.e-11), "epoch or step mismatch")
+        active = head["qumond_force_enabled"].item() if "qumond_force_enabled" in head else 0
+        check(active == int(model == "q"), "wrong gravity")
+        actual = particle_inventory(h)
+        check(all(summary[k] == v for k, v in actual.items()), "particle census mismatch")
+    end = path.stat()
+    check((stamp.st_ino, stamp.st_size, stamp.st_mtime_ns) ==
+          (end.st_ino, end.st_size, end.st_mtime_ns), "checkpoint changed during inspection")
+    return actual
+
+
+def audit(base, rev, stage, pair, left, right, preceding):
+    evidence = {}
+    writers = dict(l=job_id(left), q=job_id(right))
+    pin = REPLAY if stage == "step621" else PIN
+    if stage in START:
+        check((pair, left, right) == START[stage] and preceding == "0", "wrong first pair")
+    else:
+        root = base/"analysis"/f"g451_stellar_watch_{job_id(preceding)}"
+        _, get = receipt(root, evidence, "G451_STELLAR_WATCH_VERIFIED "+LATE_PREDECESSORS[stage])
+        prior = json.loads(get("audit.json"))
+        check(get("revision.txt").strip() == rev and LATE_SUCCESSORS[prior["stage"]] == stage
+              and prior["next"] == dict(stage=stage, pair=pair, **writers), "wrong parent observer")
+    source = base/"analysis"/f"g451_pair_update_{job_id(pair)}"
+    _, product = receipt(source, evidence, "G451_PAIR_VERIFIED "+stage)
+    check(product("revision.txt").strip() == pin, "wrong paired analysis")
+    report = json.loads(product("report.json"))
+    measures = json.loads(product("measurements.json"))
+    sources = product("sources.sha256")
+    phase, lpath, qpath = product("snapshots.txt").split()
+    epoch = EPOCHS["z49" if stage == "step621" else stage]
+    check(phase == report["stage"] == stage and report["scope"] == "pair", "wrong stage")
+    data, gas = {}, {}
+    for model, path in zip("lq", map(Path, (lpath, qpath)), strict=True):
+        root = base/"runs"/f"g451_{stage}_{model}_{writers[model]}"
+        check(path.parents[1] == root and re.fullmatch(r"output_(\d{5})/data_\1\.h5",
+              str(path.relative_to(root))), "snapshot does not belong to writer")
+        _, read = receipt(root, evidence, f"G451_{stage.upper()}_VERIFIED {model}")
+        summary = json.loads(read("summary.json"))
+        hashes = parse_manifest(read("checkpoint.sha256"))
+        for name in ("COMPLETE", "artifacts.sha256", "summary.json", "checkpoint.sha256"):
+            require_parent(sources, root/name, evidence)
+        state = report["models"][model]
+        check(summary["model"] == model and summary["cumulative_births"] == state["births"] and
+              all(summary[k] == state[k] for k in ("step", "active_stars", "sinks")) and
+              all(math.isclose(s["aexp"], epoch, rel_tol=1.e-11) for s in (state, summary)), "writer mismatch")
+        frame = measures["centre_rings"][model]
+        profile = frame["profiles"][frame["selections"]["tag"]]
+        check(profile["xyz_box"] == state["peaks"]["tag"]["xyz_box"], "gas centre mismatch")
+        spheres = measures["spheres"][model]
+        check(math.isclose(spheres["epoch"], epoch, rel_tol=1.e-11), "wrong expansion epoch")
+        gas[model] = (streaming_intervals(profile["rings"], hubble_kms_per_kpc=spheres["H_kms_per_kpc"])
+                      if profile["rings"] else None)
+        data[model] = (path, model, epoch, summary, hashes)
+    follow = route(base, stage, pair, writers, evidence)
+    with ProcessPoolExecutor(2) as pool:
+        tasks = {m: pool.submit(audit_writer, *data[m]) for m in "lq"}
+        census = {m: tasks[m].result() for m in "lq"}
+    return dict(stage=stage, pair=pair, writers=writers, pair_revision=pin, census=census, next=follow,
+                triggered=any(r["active_stars"] for r in census.values()), gas_peak_motion=gas,
+                snapshots=[lpath, qpath], evidence=evidence)
+
+
+def verdict(audit, profile=None, contrasts=None, resolution=None):
+    summary = dict(stage=audit["stage"], triggered=audit["triggered"],
+                   active_stars={m: r["active_stars"] for m, r in audit["census"].items()})
+    if profile is None:
+        check(not audit["triggered"], "missing stellar analysis")
+        return dict(summary, status="no_stars", stellar_rotation=None)
+    check(profile["stage"] == contrasts["stage"] == audit["stage"] and
+          profile["proper_radii_kpc"] == [.25, .5, 1., 2., 4., 8., 12., 16., 20.87], "wrong RAR epoch or grid")
+    for m, path in zip("lq", audit["snapshots"], strict=True):
+        row = profile["models"][m]
+        check(row["snapshot"] == path and row["stars"] <= summary["active_stars"][m], "wrong stellar sample")
+        admissible = [r["radius_kpc"] for r in row["rings"] if not r["flags"]]
+        check(admissible == profile["native_streaming_radii_kpc"][m], "masked ring admitted")
+        if row["rings"]:
+            check([r["radius_kpc"] for r in row["rings"]] == profile["proper_radii_kpc"], "incomplete rings")
+            for ring, aperture in zip(row["rings"], row["particle_profile"]["apertures"], strict=True):
+                check(ring["radius_kpc"] == aperture["radius_kpc"] and
+                      bool(aperture["coarse_cdm_count"]) == ("enclosed_coarse_cdm" in ring["flags"]),
+                      "missing contamination flag")
+    candidates = rotation_candidates(profile)
+    summary.update(stellar_rotation=profile["stellar_frame_gas_rotation"], **candidates,
+                   projection=contrasts["projection_status"],
+                   coverage=contrasts["outward_low_acceleration_coverage"])
+    if not candidates["candidate_intervals_proper_kpc"]:
+        return dict(summary, status="no_common_rar_interval" if audit["triggered"] else "no_stars")
+    quality = stellar_resolution(profile, resolution)
+    unstable = []
+    for m, row in profile["models"].items():
+        chosen, group = row["selected"], row["group"]
+        check(all(chosen[k] == group[k] for k in ("first_star_id", "stars", "centre_box", "stellar_mass_msun")),
+              "different stellar group")
+        if axis_depends_on_one_star(group["stars"], group["kinematics"]["leave_one_out_spin"]):
+            unstable.append(m)
+    return dict(summary, lcdm_resolution=quality, single_star_dependent_models=unstable,
+                status="candidate" if quality["meets_target"] and not unstable else "insufficient_resolution_or_spin")
+
+
+if __name__ == "__main__":
+    command, *args = sys.argv[1:]
+    if command == "fields":
+        data = json.loads(Path("audit.json").read_text())
+        n = data["next"]
+        print(int(data["triggered"]), data["pair_revision"], *(n[k] for k in ("stage", "pair", "l", "q"))
+              if n else ("end", "0", "0", "0"))
+        sys.exit()
+    if command == "audit":
+        result = audit(Path(args[0]), *args[1:])
+    elif command == "summary":
+        result = verdict(*(json.loads(Path(p).read_text()) for p in args))
+    else:
+        raise ValueError("unknown operation")
+    print(json.dumps(result, indent=2, allow_nan=False))
