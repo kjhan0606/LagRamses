@@ -1,0 +1,415 @@
+{
+  "redshift": 48.98211316298375,
+  "step": 621,
+  "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/output_00004/data_00004.h5",
+  "active_stars": 0,
+  "parent_level": 8,
+  "parent_box_proper_kpc": 741.1796406213895,
+  "parent_gas_mass_msun": 315915391444821.75,
+  "azimuths": 64,
+  "scope": "Fixed gas sources in periodic cutouts. The parent mean is subtracted before masking the cutout; the complementary Newtonian vector at the centre enters the QUMOND source as a constant. Each signed inward force is an azimuthal median in the same gas frame after subtracting the central acceleration.",
+  "sites": {
+    "tag": {
+      "centre_box": [
+        0.5623779296875,
+        0.4822998046875,
+        0.4884033203125
+      ],
+      "layouts": {
+        "base": {
+          "cells": 128,
+          "cell_proper_kpc": 0.3619041213971628,
+          "width_proper_kpc": 46.32372753883684,
+          "parent_start": [
+            136,
+            115,
+            117
+          ],
+          "parent_width": 16,
+          "cutout_gas_mass_msun": 76855198546.35202,
+          "exterior_centre_m_s2": [
+            4.670287787622752e-13,
+            2.710210993088466e-13,
+            -6.69677193590683e-13
+          ],
+          "exterior_centre_over_a0": 0.007168778080823869,
+          "rings": [
+            {
+              "radius_proper_kpc": 1.0,
+              "native_resolved": true,
+              "distinct_native_leaves": 36,
+              "native_qumond_m_s2": -2.5136126254274114e-14,
+              "cutout_newtonian_m_s2": -3.7998264473044273e-17,
+              "cutout_qumond_zero_m_s2": -5.913084460414408e-15,
+              "cutout_qumond_external_m_s2": -3.7688552262116215e-16,
+              "qumond_change_azimuth_rms_m_s2": 1.0706125506135611e-14,
+              "exterior_max_variation_m_s2": 3.2045714420923294e-15
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "native_resolved": true,
+              "distinct_native_leaves": 49,
+              "native_qumond_m_s2": -5.0121052478429414e-14,
+              "cutout_newtonian_m_s2": -2.0619418599939985e-17,
+              "cutout_qumond_zero_m_s2": -4.053525794139499e-15,
+              "cutout_qumond_external_m_s2": -2.336650591271956e-16,
+              "qumond_change_azimuth_rms_m_s2": 1.4473586607013474e-14,
+              "exterior_max_variation_m_s2": 6.410073296105102e-15
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "native_resolved": true,
+              "distinct_native_leaves": 50,
+              "native_qumond_m_s2": -1.0050752849448895e-13,
+              "cutout_newtonian_m_s2": -7.605817339032987e-17,
+              "cutout_qumond_zero_m_s2": -1.3031196886349612e-14,
+              "cutout_qumond_external_m_s2": -7.996688608418231e-16,
+              "qumond_change_azimuth_rms_m_s2": 2.897961995201036e-14,
+              "exterior_max_variation_m_s2": 1.2857934441359974e-14
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "native_resolved": true,
+              "distinct_native_leaves": 49,
+              "native_qumond_m_s2": -1.8884530783505922e-13,
+              "cutout_newtonian_m_s2": -2.6673482708051416e-16,
+              "cutout_qumond_zero_m_s2": -4.8545996260090224e-14,
+              "cutout_qumond_external_m_s2": -3.268560617024241e-15,
+              "qumond_change_azimuth_rms_m_s2": 9.604092680501486e-14,
+              "exterior_max_variation_m_s2": 2.5798193385170467e-14
+            }
+          ]
+        },
+        "fine": {
+          "cells": 256,
+          "cell_proper_kpc": 0.1809520606985814,
+          "width_proper_kpc": 46.32372753883684,
+          "parent_start": [
+            136,
+            115,
+            117
+          ],
+          "parent_width": 16,
+          "cutout_gas_mass_msun": 76855198546.35202,
+          "exterior_centre_m_s2": [
+            4.670287787622752e-13,
+            2.710210993088466e-13,
+            -6.69677193590683e-13
+          ],
+          "exterior_centre_over_a0": 0.007168778080823869,
+          "rings": [
+            {
+              "radius_proper_kpc": 1.0,
+              "native_resolved": true,
+              "distinct_native_leaves": 36,
+              "native_qumond_m_s2": -2.5136126254274114e-14,
+              "cutout_newtonian_m_s2": -4.3292711007739135e-17,
+              "cutout_qumond_zero_m_s2": -7.551957994390411e-15,
+              "cutout_qumond_external_m_s2": -5.151622840983324e-16,
+              "qumond_change_azimuth_rms_m_s2": 1.2925748642128033e-14,
+              "exterior_max_variation_m_s2": 3.2045714420923294e-15
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "native_resolved": true,
+              "distinct_native_leaves": 49,
+              "native_qumond_m_s2": -5.0121052478429414e-14,
+              "cutout_newtonian_m_s2": -4.6501175417620925e-18,
+              "cutout_qumond_zero_m_s2": -3.2842712012316578e-15,
+              "cutout_qumond_external_m_s2": -1.1654431115256747e-16,
+              "qumond_change_azimuth_rms_m_s2": 1.6038690243709823e-14,
+              "exterior_max_variation_m_s2": 6.410073296105102e-15
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "native_resolved": true,
+              "distinct_native_leaves": 50,
+              "native_qumond_m_s2": -1.0050752849448895e-13,
+              "cutout_newtonian_m_s2": -5.707082940417724e-17,
+              "cutout_qumond_zero_m_s2": -1.2155045511395474e-14,
+              "cutout_qumond_external_m_s2": -6.642746811739368e-16,
+              "qumond_change_azimuth_rms_m_s2": 2.7934407833305867e-14,
+              "exterior_max_variation_m_s2": 1.2857934441359974e-14
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "native_resolved": true,
+              "distinct_native_leaves": 49,
+              "native_qumond_m_s2": -1.8884530783505922e-13,
+              "cutout_newtonian_m_s2": -2.5945830770502947e-16,
+              "cutout_qumond_zero_m_s2": -5.0008385003702295e-14,
+              "cutout_qumond_external_m_s2": -3.15147959583496e-15,
+              "qumond_change_azimuth_rms_m_s2": 9.350212609105907e-14,
+              "exterior_max_variation_m_s2": 2.5798193385170467e-14
+            }
+          ]
+        },
+        "wide": {
+          "cells": 256,
+          "cell_proper_kpc": 0.3619041213971628,
+          "width_proper_kpc": 92.64745507767368,
+          "parent_start": [
+            128,
+            107,
+            109
+          ],
+          "parent_width": 32,
+          "cutout_gas_mass_msun": 614864131768.7092,
+          "exterior_centre_m_s2": [
+            4.555508777970456e-13,
+            2.596878286645818e-13,
+            -6.52883893177902e-13
+          ],
+          "exterior_centre_over_a0": 0.006978248688829246,
+          "rings": [
+            {
+              "radius_proper_kpc": 1.0,
+              "native_resolved": true,
+              "distinct_native_leaves": 36,
+              "native_qumond_m_s2": -2.5136126254274114e-14,
+              "cutout_newtonian_m_s2": -6.864208349722052e-17,
+              "cutout_qumond_zero_m_s2": -5.3073414559281955e-15,
+              "cutout_qumond_external_m_s2": -7.6188585378668065e-16,
+              "qumond_change_azimuth_rms_m_s2": 6.297565420349996e-15,
+              "exterior_max_variation_m_s2": 3.128774232694437e-15
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "native_resolved": true,
+              "distinct_native_leaves": 49,
+              "native_qumond_m_s2": -5.0121052478429414e-14,
+              "cutout_newtonian_m_s2": -1.0184088043970511e-16,
+              "cutout_qumond_zero_m_s2": -8.472276965145236e-15,
+              "cutout_qumond_external_m_s2": -1.217302518201528e-15,
+              "qumond_change_azimuth_rms_m_s2": 8.005945405215197e-15,
+              "exterior_max_variation_m_s2": 6.2591664403563e-15
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "native_resolved": true,
+              "distinct_native_leaves": 50,
+              "native_qumond_m_s2": -1.0050752849448895e-13,
+              "cutout_newtonian_m_s2": -2.228311104491363e-16,
+              "cutout_qumond_zero_m_s2": -1.7701072057051726e-14,
+              "cutout_qumond_external_m_s2": -2.5767794634803034e-15,
+              "qumond_change_azimuth_rms_m_s2": 1.8878222688925105e-14,
+              "exterior_max_variation_m_s2": 1.2566555118103558e-14
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "native_resolved": true,
+              "distinct_native_leaves": 49,
+              "native_qumond_m_s2": -1.8884530783505922e-13,
+              "cutout_newtonian_m_s2": -5.79188959463963e-16,
+              "cutout_qumond_zero_m_s2": -4.3736181457914367e-14,
+              "cutout_qumond_external_m_s2": -6.4861399996271766e-15,
+              "qumond_change_azimuth_rms_m_s2": 5.412571162706504e-14,
+              "exterior_max_variation_m_s2": 2.532165085932168e-14
+            }
+          ]
+        }
+      }
+    },
+    "full": {
+      "centre_box": [
+        0.5037841796875,
+        0.5155029296875,
+        0.4766845703125
+      ],
+      "layouts": {
+        "base": {
+          "cells": 128,
+          "cell_proper_kpc": 0.3619041213971628,
+          "width_proper_kpc": 46.32372753883684,
+          "parent_start": [
+            121,
+            124,
+            114
+          ],
+          "parent_width": 16,
+          "cutout_gas_mass_msun": 76856749933.99535,
+          "exterior_centre_m_s2": [
+            5.153283316636869e-13,
+            3.755225793360603e-13,
+            -6.786177833361186e-13
+          ],
+          "exterior_centre_over_a0": 0.007759861972867323,
+          "rings": [
+            {
+              "radius_proper_kpc": 1.0,
+              "native_resolved": true,
+              "distinct_native_leaves": 38,
+              "native_qumond_m_s2": -2.4048248685901133e-14,
+              "cutout_newtonian_m_s2": 8.483789301133323e-18,
+              "cutout_qumond_zero_m_s2": 9.74082721357625e-16,
+              "cutout_qumond_external_m_s2": 7.408071870279408e-17,
+              "qumond_change_azimuth_rms_m_s2": 1.9525659600775754e-15,
+              "exterior_max_variation_m_s2": 2.181325465259754e-15
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "native_resolved": true,
+              "distinct_native_leaves": 64,
+              "native_qumond_m_s2": -5.019360774504049e-14,
+              "cutout_newtonian_m_s2": 1.53337886246564e-17,
+              "cutout_qumond_zero_m_s2": 2.033460322190278e-15,
+              "cutout_qumond_external_m_s2": 1.321061868899084e-16,
+              "qumond_change_azimuth_rms_m_s2": 6.250252831070556e-15,
+              "exterior_max_variation_m_s2": 4.383355960177678e-15
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "native_resolved": true,
+              "distinct_native_leaves": 64,
+              "native_qumond_m_s2": -1.029180695792882e-13,
+              "cutout_newtonian_m_s2": 3.009067186171114e-17,
+              "cutout_qumond_zero_m_s2": 4.177623086298733e-15,
+              "cutout_qumond_external_m_s2": 2.6765032182487377e-16,
+              "qumond_change_azimuth_rms_m_s2": 2.347078539094841e-14,
+              "exterior_max_variation_m_s2": 8.81846139693573e-15
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "native_resolved": true,
+              "distinct_native_leaves": 63,
+              "native_qumond_m_s2": -2.096137760383827e-13,
+              "cutout_newtonian_m_s2": 6.330109225424041e-17,
+              "cutout_qumond_zero_m_s2": 8.964917653370429e-15,
+              "cutout_qumond_external_m_s2": 5.676287642839486e-16,
+              "qumond_change_azimuth_rms_m_s2": 9.350354134515073e-14,
+              "exterior_max_variation_m_s2": 1.768372815760742e-14
+            }
+          ]
+        },
+        "fine": {
+          "cells": 256,
+          "cell_proper_kpc": 0.1809520606985814,
+          "width_proper_kpc": 46.32372753883684,
+          "parent_start": [
+            121,
+            124,
+            114
+          ],
+          "parent_width": 16,
+          "cutout_gas_mass_msun": 76856749933.99535,
+          "exterior_centre_m_s2": [
+            5.153283316636869e-13,
+            3.755225793360603e-13,
+            -6.786177833361186e-13
+          ],
+          "exterior_centre_over_a0": 0.007759861972867323,
+          "rings": [
+            {
+              "radius_proper_kpc": 1.0,
+              "native_resolved": true,
+              "distinct_native_leaves": 38,
+              "native_qumond_m_s2": -2.4048248685901133e-14,
+              "cutout_newtonian_m_s2": 8.166865604629221e-18,
+              "cutout_qumond_zero_m_s2": 9.607216809925107e-16,
+              "cutout_qumond_external_m_s2": 7.18857099389685e-17,
+              "qumond_change_azimuth_rms_m_s2": 1.958572974496778e-15,
+              "exterior_max_variation_m_s2": 2.181325465259754e-15
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "native_resolved": true,
+              "distinct_native_leaves": 64,
+              "native_qumond_m_s2": -5.019360774504049e-14,
+              "cutout_newtonian_m_s2": 1.5282460656090644e-17,
+              "cutout_qumond_zero_m_s2": 2.027705304358772e-15,
+              "cutout_qumond_external_m_s2": 1.3200599956842813e-16,
+              "qumond_change_azimuth_rms_m_s2": 6.262302417772126e-15,
+              "exterior_max_variation_m_s2": 4.383355960177678e-15
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "native_resolved": true,
+              "distinct_native_leaves": 64,
+              "native_qumond_m_s2": -1.029180695792882e-13,
+              "cutout_newtonian_m_s2": 3.0247101326898755e-17,
+              "cutout_qumond_zero_m_s2": 4.186139193433923e-15,
+              "cutout_qumond_external_m_s2": 2.6829944351745026e-16,
+              "qumond_change_azimuth_rms_m_s2": 2.3489372004731016e-14,
+              "exterior_max_variation_m_s2": 8.81846139693573e-15
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "native_resolved": true,
+              "distinct_native_leaves": 63,
+              "native_qumond_m_s2": -2.096137760383827e-13,
+              "cutout_newtonian_m_s2": 6.340363137617944e-17,
+              "cutout_qumond_zero_m_s2": 8.982344371322021e-15,
+              "cutout_qumond_external_m_s2": 5.689277856676321e-16,
+              "qumond_change_azimuth_rms_m_s2": 9.347249288243425e-14,
+              "exterior_max_variation_m_s2": 1.768372815760742e-14
+            }
+          ]
+        },
+        "wide": {
+          "cells": 256,
+          "cell_proper_kpc": 0.3619041213971628,
+          "width_proper_kpc": 92.64745507767368,
+          "parent_start": [
+            113,
+            116,
+            106
+          ],
+          "parent_width": 32,
+          "cutout_gas_mass_msun": 614811358287.1118,
+          "exterior_centre_m_s2": [
+            5.043322519258184e-13,
+            3.621183718879566e-13,
+            -6.633960484846111e-13
+          ],
+          "exterior_centre_over_a0": 0.0075717633933231575,
+          "rings": [
+            {
+              "radius_proper_kpc": 1.0,
+              "native_resolved": true,
+              "distinct_native_leaves": 38,
+              "native_qumond_m_s2": -2.4048248685901133e-14,
+              "cutout_newtonian_m_s2": 4.8163997178168685e-17,
+              "cutout_qumond_zero_m_s2": 2.581134592413136e-15,
+              "cutout_qumond_external_m_s2": 4.1988218985457106e-16,
+              "qumond_change_azimuth_rms_m_s2": 2.5150419352799837e-15,
+              "exterior_max_variation_m_s2": 2.162102302037121e-15
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "native_resolved": true,
+              "distinct_native_leaves": 64,
+              "native_qumond_m_s2": -5.019360774504049e-14,
+              "cutout_newtonian_m_s2": 9.446223212742403e-17,
+              "cutout_qumond_zero_m_s2": 5.2916309333278115e-15,
+              "cutout_qumond_external_m_s2": 8.600412685843105e-16,
+              "qumond_change_azimuth_rms_m_s2": 5.499828667711541e-15,
+              "exterior_max_variation_m_s2": 4.35253792010827e-15
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "native_resolved": true,
+              "distinct_native_leaves": 64,
+              "native_qumond_m_s2": -1.029180695792882e-13,
+              "cutout_newtonian_m_s2": 1.388907614720342e-16,
+              "cutout_qumond_zero_m_s2": 9.265593911406437e-15,
+              "cutout_qumond_external_m_s2": 1.278332962385534e-15,
+              "qumond_change_azimuth_rms_m_s2": 1.419985990029457e-14,
+              "exterior_max_variation_m_s2": 8.775017524352072e-15
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "native_resolved": true,
+              "distinct_native_leaves": 63,
+              "native_qumond_m_s2": -2.096137760383827e-13,
+              "cutout_newtonian_m_s2": 2.4413094775981944e-16,
+              "cutout_qumond_zero_m_s2": 1.9080514853018708e-14,
+              "cutout_qumond_external_m_s2": 2.621188073835622e-15,
+              "qumond_change_azimuth_rms_m_s2": 4.472101098307983e-14,
+              "exterior_max_variation_m_s2": 1.7786736842294812e-14
+            }
+          ]
+        }
+      }
+    }
+  }
+}
