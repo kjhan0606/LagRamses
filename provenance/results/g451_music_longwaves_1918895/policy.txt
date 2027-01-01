@@ -1,0 +1,5 @@
+G451 z=99 QUMOND gas tests on one periodic 256^3 grid. Three temporary GRAFIC sets, zero RAMSES snapshots and zero backups.
+Do not use these uniform test fields for the zoom. Effective configurations are /gpfs/kjhan/RAR_QUMOND/analysis/g451_music_longwaves_1918895/{archived,full,long,invalid}/music.conf.
+The original production normalization, transfer table and L8 phase field are shared. The sole physical intervention is a cutoff at k = 2*pi*8/25 h/Mpc.
+An opt-in writer audit stores the axial plane sums before rounding to float32.
+Temporary storage allowance 2147483648 bytes. Available bytes 42308464541696.

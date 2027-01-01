@@ -1,0 +1,7 @@
+test_cutoff_is_radial_and_inclusive (test_g451_music_longwaves.LongWaveMeasurement.test_cutoff_is_radial_and_inclusive) ... ok
+test_detects_wrong_boundary_phase_and_unfiltered_power (test_g451_music_longwaves.LongWaveMeasurement.test_detects_wrong_boundary_phase_and_unfiltered_power) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.004s
+
+OK

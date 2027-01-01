@@ -1,0 +1,81 @@
+{
+  "passed": true,
+  "box_comoving_mpc_over_h": 25.0,
+  "dimensions": [
+    256,
+    256,
+    256
+  ],
+  "zstart": 99,
+  "cutoff_in_box_modes": 8,
+  "cutoff_h_per_mpc": 2.0106192982974678,
+  "shortest_wavelength_comoving_mpc_over_h": 3.125,
+  "unfiltered_byte_identical_fields": [
+    "ic_deltab",
+    "ic_velbx",
+    "ic_velby",
+    "ic_velbz"
+  ],
+  "minimum_gas_density_over_background": {
+    "full": 0.9996065272716805,
+    "long": 0.9996065402519889
+  },
+  "limits": {
+    "passband_relative_complex_l2": 2e-06,
+    "native_cutoff_relative_complex_l2": 2e-06,
+    "dc_shift_relative_to_in_band_amplitude": 2e-06,
+    "stopband_power_over_reference_in_band_power": 1e-12,
+    "stopband_power_over_reference_stopband_power": 0.001
+  },
+  "fields": {
+    "ic_deltab": {
+      "passband_relative_complex_l2": 3.9959437912501453e-10,
+      "cutoff_relative_complex_l2": 4.19607838674903e-05,
+      "passband_max_phase_error_radians": 2.237718719504113e-06,
+      "dc_shift_relative_to_in_band_amplitude": 7.276409129904727e-12,
+      "stopband_power_over_reference_in_band_power": 6.640010310864199e-16,
+      "stopband_power_over_reference_stopband_power": 2.659682587826113e-07,
+      "reference_stopband_power_over_in_band_power": 2.4965423848908977e-09,
+      "native_cutoff_relative_complex_l2": 1.2708851138170714e-11,
+      "cutoff_rounding_difference_relative_complex_l2": 4.196078359821353e-05,
+      "passed": true
+    },
+    "ic_velbx": {
+      "passband_relative_complex_l2": 4.060579806454016e-10,
+      "cutoff_relative_complex_l2": 0.00012253970541791442,
+      "passband_max_phase_error_radians": 1.040527781101575e-06,
+      "dc_shift_relative_to_in_band_amplitude": 2.742448468054427e-12,
+      "stopband_power_over_reference_in_band_power": 6.513996414488701e-16,
+      "stopband_power_over_reference_stopband_power": 1.847455729497714e-05,
+      "reference_stopband_power_over_in_band_power": 3.5259282863896965e-11,
+      "native_cutoff_relative_complex_l2": 1.89029004514416e-10,
+      "cutoff_rounding_difference_relative_complex_l2": 0.00012254043929586472,
+      "passed": true
+    },
+    "ic_velby": {
+      "passband_relative_complex_l2": 3.622756837105739e-10,
+      "cutoff_relative_complex_l2": 0.0003520693311140362,
+      "passband_max_phase_error_radians": 8.314286922217832e-07,
+      "dc_shift_relative_to_in_band_amplitude": 9.081449839636733e-12,
+      "stopband_power_over_reference_in_band_power": 5.382521820503416e-16,
+      "stopband_power_over_reference_stopband_power": 2.2465734410061295e-05,
+      "reference_stopband_power_over_in_band_power": 2.3958806430529378e-11,
+      "native_cutoff_relative_complex_l2": 3.551876060044552e-10,
+      "cutoff_rounding_difference_relative_complex_l2": 0.00035202988607968197,
+      "passed": true
+    },
+    "ic_velbz": {
+      "passband_relative_complex_l2": 4.694580682328216e-10,
+      "cutoff_relative_complex_l2": 0.00032587630339316065,
+      "passband_max_phase_error_radians": 1.1366742553845226e-06,
+      "dc_shift_relative_to_in_band_amplitude": 1.0701662069922872e-11,
+      "stopband_power_over_reference_in_band_power": 7.743666279607227e-16,
+      "stopband_power_over_reference_stopband_power": 5.1472703073639446e-05,
+      "reference_stopband_power_over_in_band_power": 1.5044219202027817e-11,
+      "native_cutoff_relative_complex_l2": 1.9785778405152277e-10,
+      "cutoff_rounding_difference_relative_complex_l2": 0.00032591856970231356,
+      "passed": true
+    }
+  },
+  "scope": "One periodic G451 base grid; no nested refinement or time evolution."
+}
