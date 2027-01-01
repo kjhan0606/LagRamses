@@ -1,0 +1,11 @@
+JobId=1919376
+JobName=rar-g451-stellar-draws
+JobState=COMPLETED
+Reason=None
+Dependency=(null)
+TimeLimit=00:10:00
+SubmitTime=2027-01-01T18:30:43
+StartTime=2027-01-01T18:31:02
+Partition=normal
+ReqTRES=cpu=2,mem=4G,node=1,billing=2
+WorkDir=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107

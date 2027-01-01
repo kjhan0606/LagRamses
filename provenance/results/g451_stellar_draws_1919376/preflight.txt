@@ -1,0 +1,1 @@
+sbatch: Job 1919375 to start at 2027-01-02T14:50:22 using 2 processors on nodes grammar-debug in partition debug

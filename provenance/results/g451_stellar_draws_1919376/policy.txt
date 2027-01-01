@@ -1,0 +1,1 @@
+Native star sampling routine only, no time evolution or RAMSES namelist. Zero dumps and backups. Free bytes 42329301843968.

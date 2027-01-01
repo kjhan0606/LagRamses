@@ -1,0 +1,106 @@
+{
+  "legacy": {
+    "sha256": {
+      "l1": "28c64ff694ea15e8460c1cd8249f2f65a362a72b3e0e2d0b2c4c41251f64bed2",
+      "l2": "28c64ff694ea15e8460c1cd8249f2f65a362a72b3e0e2d0b2c4c41251f64bed2",
+      "q1": "28c64ff694ea15e8460c1cd8249f2f65a362a72b3e0e2d0b2c4c41251f64bed2",
+      "q2": "28c64ff694ea15e8460c1cd8249f2f65a362a72b3e0e2d0b2c4c41251f64bed2"
+    },
+    "low_mean": [
+      {
+        "poisson_mean": 0.0001,
+        "cells": 512,
+        "steps": 8192,
+        "accepted": 416,
+        "reference_expected_accepted": 419.4094291790332,
+        "never": 304,
+        "reference_expected_never": 225.68148009232615,
+        "step4096_disagreements": 0,
+        "reference_expected_disagreements": 419.3674903330926,
+        "simultaneous_face_neighbour_pairs_xyz": [
+          0,
+          0,
+          0
+        ],
+        "reference_expected_pairs_per_axis": 0.036696490198075096
+      },
+      {
+        "poisson_mean": 0.04,
+        "cells": 512,
+        "steps": 8192,
+        "accepted": 164462,
+        "reference_expected_accepted": 164461.01220565414,
+        "never": 0,
+        "reference_expected_never": 2.509886779119789e-140,
+        "step4096_disagreements": 0,
+        "reference_expected_disagreements": 158012.40367949381,
+        "simultaneous_face_neighbour_pairs_xyz": [
+          0,
+          0,
+          0
+        ],
+        "reference_expected_pairs_per_axis": 5642.532460390277
+      }
+    ],
+    "rejected_events": [
+      0,
+      3284,
+      688374,
+      2652
+    ],
+    "gaussian_branch_accepted": 65493,
+    "insufficient_mass_accepted": 0
+  },
+  "philox": {
+    "sha256": {
+      "l1": "ef3a86311bd5b46ae63601a4ead667144f6f6637dbbcf5c771a492e68914298d",
+      "l2": "ef3a86311bd5b46ae63601a4ead667144f6f6637dbbcf5c771a492e68914298d",
+      "q1": "ef3a86311bd5b46ae63601a4ead667144f6f6637dbbcf5c771a492e68914298d",
+      "q2": "ef3a86311bd5b46ae63601a4ead667144f6f6637dbbcf5c771a492e68914298d"
+    },
+    "low_mean": [
+      {
+        "poisson_mean": 0.0001,
+        "cells": 512,
+        "steps": 8192,
+        "accepted": 382,
+        "reference_expected_accepted": 419.4094291790332,
+        "never": 236,
+        "reference_expected_never": 225.68148009232615,
+        "step4096_disagreements": 382,
+        "reference_expected_disagreements": 419.3674903330926,
+        "simultaneous_face_neighbour_pairs_xyz": [
+          0,
+          0,
+          0
+        ],
+        "reference_expected_pairs_per_axis": 0.036696490198075096
+      },
+      {
+        "poisson_mean": 0.04,
+        "cells": 512,
+        "steps": 8192,
+        "accepted": 164879,
+        "reference_expected_accepted": 164461.01220565414,
+        "never": 0,
+        "reference_expected_never": 2.509886779119789e-140,
+        "step4096_disagreements": 158409,
+        "reference_expected_disagreements": 158012.40367949381,
+        "simultaneous_face_neighbour_pairs_xyz": [
+          5672,
+          5692,
+          5773
+        ],
+        "reference_expected_pairs_per_axis": 5642.532460390277
+      }
+    ],
+    "rejected_events": [
+      0,
+      3305,
+      688630,
+      2609
+    ],
+    "gaussian_branch_accepted": 65484,
+    "insufficient_mass_accepted": 0
+  }
+}
