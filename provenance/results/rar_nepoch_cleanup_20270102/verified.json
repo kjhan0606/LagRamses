@@ -1,0 +1,21 @@
+{
+  "checked": "2027-01-02T03:39:46.403444+09:00",
+  "removed": 1,
+  "allocated_bytes": 3629318144,
+  "GiB": 3.38006591796875,
+  "old_control_absent": true,
+  "half_step_present": true,
+  "ddo154_first_steps": 6,
+  "transition_snapshots": 9,
+  "checkpoints": 5,
+  "ic_files": 209,
+  "g451": {
+    "manifests": 52,
+    "distinct": 482,
+    "hashed": 324,
+    "metadata_only": 158,
+    "protected_paths": 832,
+    "missing": [],
+    "read_bytes": 105887367
+  }
+}
