@@ -1,0 +1,97 @@
+{
+  "stage": "step621",
+  "redshift": 48.982113162983694,
+  "tracer_motion_ckpc_h": {
+    "l": [
+      13.914956410982171,
+      30.170880060229162,
+      -42.70964725718507
+    ],
+    "q": [
+      12.426780099044521,
+      8.033115397134694,
+      -15.718330853436768
+    ]
+  },
+  "tracer": {
+    "l": {
+      "model": "l",
+      "aexp": 0.020007157295233988,
+      "redshift": 48.982113162983694,
+      "tracer_mass_code": 7.052136620425035e-05,
+      "centre_cMpc_h": [
+        12.54144463981777,
+        12.49082464637282,
+        12.420985740638812
+      ],
+      "rms_cMpc_h": 0.993604994902615,
+      "rms_proper_kpc": 29.51189344172622,
+      "mean_delta": 0.027765247979554444,
+      "above_mean_fraction": 0.5414438822826603,
+      "outside_half_box": 4.095736920342547e-133,
+      "negative_fraction": 0.0
+    },
+    "q": {
+      "model": "q",
+      "aexp": 0.020007157295233967,
+      "redshift": 48.98211316298375,
+      "tracer_mass_code": 0.0004496127240289743,
+      "centre_cMpc_h": [
+        12.544959390682841,
+        12.464489128435762,
+        12.446047601811298
+      ],
+      "rms_cMpc_h": 1.0105687697400703,
+      "rms_proper_kpc": 30.015748714134,
+      "mean_delta": -0.004308890232289276,
+      "above_mean_fraction": 9.452566031613339e-122,
+      "outside_half_box": 5.787226843511814e-142,
+      "negative_fraction": 0.0
+    }
+  },
+  "regions": {
+    "full": {
+      "cells": 2015,
+      "fractional_change": {
+        "l": {
+          "fixed": 0.020598790470409245,
+          "l": 0.019393482791841166,
+          "q": 0.020027650565088928
+        },
+        "q": {
+          "fixed": -0.004242247059425441,
+          "l": -0.004173507688232214,
+          "q": -0.0042146398219322645
+        }
+      },
+      "q_minus_l_common_shift": {
+        "fixed": -0.024841037529834686,
+        "l": -0.02356699048007338,
+        "q": -0.024242290387021193
+      },
+      "q_minus_l_individual_shifts": -0.02360812261377343
+    },
+    "intersection": {
+      "cells": 175,
+      "fractional_change": {
+        "l": {
+          "fixed": 0.0929049557740218,
+          "l": 0.09659332967914014,
+          "q": 0.09488131297582814
+        },
+        "q": {
+          "fixed": -0.0041500714607281,
+          "l": -0.004082917634027683,
+          "q": -0.004123054884886179
+        }
+      },
+      "q_minus_l_common_shift": {
+        "fixed": -0.0970550272347499,
+        "l": -0.10067624731316782,
+        "q": -0.09900436786071432
+      },
+      "q_minus_l_individual_shifts": -0.10071638456402632
+    }
+  },
+  "scope": "The translated apertures use the centroid of the entire buffered gas tracer. Mass includes all gas. Translation does not follow individual fluid elements."
+}

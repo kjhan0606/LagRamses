@@ -1,0 +1,10 @@
+full 2015 mass changes in per cent
+fixed        +2.059879 -0.424225 +2.484104
+LCDM shift   +1.939348 -0.417351 +2.356699
+QUMOND shift +2.002765 -0.421464 +2.424229
+own shifts   +1.939348 -0.421464 +2.360812
+intersection 175 mass changes in per cent
+fixed        +9.290496 -0.415007 +9.705503
+LCDM shift   +9.659333 -0.408292 +10.067625
+QUMOND shift +9.488131 -0.412305 +9.900437
+own shifts   +9.659333 -0.412305 +10.071638
