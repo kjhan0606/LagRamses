@@ -50,11 +50,12 @@ def solve_samples(contrast, poisson_scale, geometry):
     return result, dict(newtonian=float(err_n), qumond=float(err_q))
 
 
-def site_geometry(snapshot, box_kpc, frames, reference):
+def site_geometry(snapshot, box_kpc, frames, reference=None):
     geometry, natives = {}, {}
     for name, frame in frames.items():
         center = np.asarray(frame["xyz_box"])
-        np.testing.assert_array_equal(center, reference[name]["centre_box"])
+        if reference is not None:
+            np.testing.assert_array_equal(center, reference[name]["centre_box"])
         _, radial = ring_directions(frame["j_kpc_kms"], AZIMUTHS)
         directions = np.broadcast_to(radial, (len(RADII), AZIMUTHS, 3))
         offsets = RADII[:, None, None] * directions
@@ -99,25 +100,20 @@ def ring_table(full, inside, outside, native, spacing, previous):
     return table, closure
 
 
-def compare(snapshot, state, old, frames, refinement):
-    mass, level, box_kpc = load_parent(snapshot, state, refinement=refinement)
-    if level != old["parent_level"]+refinement:
-        raise ValueError("The parent mesh level disagrees with the earlier cutout calculation")
-    np.testing.assert_allclose(box_kpc, old["parent_box_proper_kpc"], rtol=1.e-12, atol=0)
-    np.testing.assert_allclose(mass.sum(), old["parent_gas_mass_msun"], rtol=1.e-10, atol=0)
-    samples, natives = site_geometry(snapshot, box_kpc, frames, old["sites"])
+def solve_parent(snapshot, mass, box_kpc, frames, layouts, *, reference=None):
+    """Use one periodic mesh for the complete density and each complementary split."""
+    samples, natives = site_geometry(snapshot, box_kpc, frames, reference)
     spacing = box_kpc/len(mass)
     poisson_scale = parent_poisson_scale(snapshot)
     mean = mass.mean()
     print(f"Solving the full {len(mass)}^3 parent", file=sys.stderr, flush=True)
     full, residual = solve_samples(mass-mean, poisson_scale, samples)
     sites = {}
-    for name in SITES:
-        ref = old["sites"][name]["layouts"]["base"]
-        start = np.asarray(ref["parent_start"])*2**refinement
-        width = ref["parent_width"]*2**refinement
+    for name, layout in layouts.items():
+        start, width = layout["parent_start"], layout["parent_width"]
         contrast, inside_mass = exterior_contrast(mass, start, width)
-        np.testing.assert_allclose(inside_mass, ref["cutout_gas_mass_msun"], rtol=1.e-10, atol=0)
+        if "cutout_gas_mass_msun" in layout:
+            np.testing.assert_allclose(inside_mass, layout["cutout_gas_mass_msun"], rtol=1.e-10, atol=0)
         geometry = {name: samples[name]}
         print(f"Splitting the {len(mass)}^3 parent at {name}", file=sys.stderr, flush=True)
         outside, outside_residual = solve_samples(contrast, poisson_scale, geometry)
@@ -126,14 +122,37 @@ def compare(snapshot, state, old, frames, refinement):
         del contrast
         inside, inside_residual = solve_samples(interior, poisson_scale, geometry)
         del interior
-        earlier = {r["radius_proper_kpc"]: r for r in ref["rings"]}
+        earlier = {r["radius_proper_kpc"]: r for r in layout.get("rings", ())}
         rows, closure = ring_table(full[name], inside[name], outside[name], natives[name], spacing, earlier)
         sites[name] = dict(centre_box=frames[name]["xyz_box"], cutout_width_proper_kpc=width*spacing,
                            cutout_gas_mass_msun=inside_mass, exterior_residual=outside_residual,
                            interior_residual=inside_residual, newtonian_linearity_max_m_s2=closure,
                            rings=rows)
-    return dict(cells=len(mass), cell_proper_kpc=spacing, poisson_scale=poisson_scale,
-                full_residual=residual, sites=sites)
+    result = dict(cells=len(mass), cell_proper_kpc=spacing, poisson_scale=poisson_scale,
+                  full_residual=residual, sites=sites)
+    if frames.keys() != layouts.keys():
+        result["unsplit_sites"] = {
+            name: [dict(radius_proper_kpc=float(radius), parent_resolved=bool(radius >= 2*spacing),
+                        native_qumond_m_s2=native["inward_force_median_m_s2"],
+                        full_qumond_m_s2=float(np.median(forces_on_ring)))
+                   for radius, native, forces_on_ring in zip(RADII, natives[name], full[name]["qumond"], strict=True)]
+            for name in frames if name not in layouts
+        }
+    return result
+
+
+def compare(snapshot, state, old, frames, refinement):
+    mass, level, box_kpc = load_parent(snapshot, state, refinement=refinement)
+    if level != old["parent_level"]+refinement:
+        raise ValueError("The parent mesh level disagrees with the earlier cutout calculation")
+    np.testing.assert_allclose(box_kpc, old["parent_box_proper_kpc"], rtol=1.e-12, atol=0)
+    np.testing.assert_allclose(mass.sum(), old["parent_gas_mass_msun"], rtol=1.e-10, atol=0)
+    layouts = {}
+    for name in SITES:
+        layout = old["sites"][name]["layouts"]["base"]
+        layouts[name] = dict(layout, parent_start=np.asarray(layout["parent_start"])*2**refinement,
+                             parent_width=layout["parent_width"]*2**refinement)
+    return solve_parent(snapshot, mass, box_kpc, frames, layouts, reference=old["sites"])
 
 
 def main():
