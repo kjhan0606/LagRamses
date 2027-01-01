@@ -7,6 +7,7 @@ import sys
 
 import h5py
 import numpy as np
+from numpy.lib.recfunctions import repack_fields
 
 from g451_live_header import counts
 from peak_qpp_p3_epoch import particle_inventory
@@ -78,7 +79,12 @@ def snapshot(path, expected_dm, ranks, summary=None, *, pre_stellar=False, sink_
                         'invalid pending AGN source '+key)
                 pending[key] = math.fsum(values)
         stars = np.empty(types['stars'], dtype=[('id','<i8'), ('formed','<f8'), ('initial','<f8'),
-                                                ('mass','<f8'), ('metallicity','<f8')])
+                                                ('mass','<f8'), ('metallicity','<f8'),
+                                                ('proper','<f8')])
+        if len(stars):
+            require('tpp' in p and p['tpp'].shape == (types['total'],)
+                    and p['tpp'].dtype.kind == 'f' and p['tpp'].dtype.itemsize == 8,
+                    'missing or invalid proper stellar birth clock')
         total = 0
         clouds = np.zeros(n, dtype=np.int64)
         sampled = np.zeros(n)
@@ -94,7 +100,7 @@ def snapshot(path, expected_dm, ranks, summary=None, *, pre_stellar=False, sink_
                 part = stars[total:total+number]
                 part['id'] = ids[live]
                 for key, field in [('formed','birth_epoch'),('initial','mp0'),('mass','mass'),
-                                   ('metallicity','metallicity')]:
+                                   ('metallicity','metallicity'), ('proper','tpp')]:
                     part[key] = p[field][sl][live]
                 total += number
             sample = tags == 2
@@ -113,10 +119,16 @@ def snapshot(path, expected_dm, ranks, summary=None, *, pre_stellar=False, sink_
         require(np.isfinite(stars['metallicity']).all() and (stars['metallicity'] >= 0).all(),
                 'birth metallicity')
         require((stars['mass'] <= stars['initial']*(1+1.e-12)).all(), 'star exceeds birth mass')
+        require(np.isfinite(stars['proper']).all(), 'nonfinite proper stellar birth clock')
+        # Keep the original five-column digest comparable to archived audits.
+        legacy = repack_fields(stars[['id', 'formed', 'initial', 'mass', 'metallicity']])
         report = dict(step=header['step'], aexp=epoch, ranks=ranks, species=types, inventory=inv,
-                      star_sha256=hashlib.sha256(stars).hexdigest(), sink_serial=serial,
+                      star_sha256=hashlib.sha256(legacy).hexdigest(), sink_serial=serial,
                       sink_ids=bh, sink_mass=mass, cloud_count=clouds.tolist(), cloud_mass=sampled.tolist(),
                       pending=pending)
+        if len(stars):
+            report['proper_birth_sha256'] = hashlib.sha256(repack_fields(stars[['id', 'proper']])).hexdigest()
+            report['proper_birth_range_code'] = [float(stars['proper'].min()), float(stars['proper'].max())]
         if legacy_header:
             report['legacy_text_header'] = header['header']
         return report, stars
@@ -136,7 +148,11 @@ def births(folder, n, start, end, continuous):
                 if step == end or (continuous and step < start):
                     continue
                 require(start <= step < end and identity > 0 and identity not in logged, 'unexpected birth event')
-                logged[identity] = float(fields[7].replace('D','E'))
+                # RAR_STELLAR_BIRTH_V1 writes texp as ES24.16. This is the
+                # proper clock used for feedback, distinct from birth_epoch.
+                proper, mass = (float(fields[i].replace('D','E')) for i in (5, 7))
+                require(math.isfinite(proper) and math.isfinite(mass) and mass > 0, 'invalid birth event')
+                logged[identity] = (mass, proper)
     return logged
 
 
@@ -197,14 +213,17 @@ def transition(parent, child, dm, ranks, logs, old=None, new=None, *, continuous
     require(before['step'] < after['step'] and before['aexp'] < after['aexp'], 'non-increasing time')
     index = np.searchsorted(last['id'], first['id'])
     require((index < len(last)).all() and np.array_equal(last['id'][index], first['id']), 'missing old star')
-    for name in ('formed', 'initial', 'metallicity'):
+    for name in ('formed', 'initial', 'metallicity', 'proper'):
         np.testing.assert_array_equal(first[name], last[name][index], err_msg='changed birth data '+name)
     require((last['mass'][index] <= first['mass']*(1+1.e-12)).all(), 'old star gained mass')
     fresh = np.ones(len(last), dtype=bool)
     fresh[index] = False
     logged = births(logs, ranks, before['step'], after['step'], continuous)
     require(sorted(logged) == last['id'][fresh].tolist(), 'birth ledger and new IDs disagree')
-    np.testing.assert_allclose([logged[k] for k in sorted(logged)], last['initial'][fresh], rtol=2.e-7, atol=0)
+    ids = sorted(logged)
+    np.testing.assert_allclose([logged[k][0] for k in ids], last['initial'][fresh], rtol=2.e-7, atol=0)
+    np.testing.assert_array_equal([logged[k][1] for k in ids], last['proper'][fresh],
+                                  err_msg='stellar proper time disagrees with birth ledger')
     require(after['inventory']['cumulative_births']-before['inventory']['cumulative_births'] == len(logged),
             'birth counter increment')
     require(after['sink_serial'] >= before['sink_serial'], 'black hole serial regressed')
@@ -228,7 +247,8 @@ def stellar_budget(path, audit):
         epoch, width, h0, omega = (h[key].item() for key in ('aexp','boxlen_ini','h0','omega_m'))
     require(epoch == audit['after']['aexp'], 'stellar budget epoch')
     require(path.with_name('info_'+path.stem[-5:]+'.txt').is_file(), 'no recorded physical units')
-    unit = physical_units(path, epoch, width, h0, omega).mass_msun
+    units = physical_units(path, epoch, width, h0, omega)
+    unit = units.mass_msun
     old, new = (audit[side]['inventory'] for side in ('before','after'))
     require(old['active_stars'] == audit['preserved_stars'] and
             new['active_stars'] == old['active_stars']+audit['new_stars'], 'stellar count budget')
@@ -238,12 +258,21 @@ def stellar_budget(path, audit):
     np.testing.assert_allclose([after, new['active_initial_stellar_mass_code']],
                                [before+formed-lost, old['active_initial_stellar_mass_code']+formed],
                                rtol=1.e-10, atol=1.e-14*max(formed, before))
-    return dict(scope='whole simulation volume', existing_stars=audit['preserved_stars'],
+    result = dict(scope='whole simulation volume', existing_stars=audit['preserved_stars'],
                 new_stars=audit['new_stars'], initial_stellar_mass_msun=before*unit,
                 birth_mass_msun=formed*unit, stellar_mass_loss_msun=lost*unit,
                 final_stellar_mass_msun=after*unit,
                 final_black_hole_mass_msun=math.fsum(audit['after']['sink_mass'])*unit,
                 code_mass_msun=unit)
+    # Only differences on the proper clock have a common interpretation.
+    # Old audit files lack this measurement even when star particles exist.
+    if 'proper_birth_range_code' in audit['after']:
+        first, last = audit['after']['proper_birth_range_code']
+        require(new['active_stars'] > 0 and math.isfinite(first) and math.isfinite(last)
+                and last >= first, 'invalid stellar formation interval')
+        result['active_star_birth_span_myr'] = ((last-first) * units.time_seconds /
+                                                (epoch**2 * 1.e6 * 365.25 * 86400.))
+    return result
 
 
 if __name__ == '__main__':

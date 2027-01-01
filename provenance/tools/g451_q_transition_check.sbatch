@@ -43,6 +43,7 @@ done
 sha256sum {l13,l12}/b/*/{rank_*.log,runtime.txt} fallback/b/resume/{rank_*.log,runtime.txt} >logs.sha256
 cp "$src"/*.py "$src/hilbert.f90" .
 show provenance/tools/g451_q_transition.py >g451_q_transition.py
+show provenance/tools/g451_population.py >g451_population.py
 show provenance/results/g451_live_epoch_check_1899696/b.json >reference.json
 sha256sum job.sbatch revision.txt parents.sha256 logs.sha256 *.py hilbert.f90 reference.json >inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1

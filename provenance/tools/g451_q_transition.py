@@ -16,7 +16,7 @@ def birth_comparison(box):
     """Measure new birth abundances separately from the stored stellar population."""
     _, old = snapshot(path(box/'cut'/'output_00001'), 0, 4)
     a, b = (snapshot(path(box/arm/'output_00002'), 0, 4)[1] for arm in ('through', 'resume'))
-    for field in ('id', 'formed', 'initial', 'mass'):
+    for field in ('id', 'formed', 'initial', 'mass', 'proper'):
         np.testing.assert_array_equal(a[field], b[field])
     saved = np.isin(a['id'], old['id'])
     np.testing.assert_array_equal(a['id'][saved], old['id'])
@@ -57,7 +57,7 @@ def measure(root):
         a, b = (data[arm][key] for arm in ('continuous', 'restart'))
         if key == 'before':
             assert a['star_sha256'] == b['star_sha256']
-        for field in ('step', 'sink_ids', 'cloud_count', 'sink_serial'):
+        for field in ('step', 'sink_ids', 'cloud_count', 'sink_serial', 'proper_birth_sha256'):
             assert a[field] == b[field], (key, field)
         np.testing.assert_allclose(a['sink_mass'], b['sink_mass'], rtol=1.e-9, atol=0.)
     assert report['restart']['existing_stars'] > 0 and report['restart']['new_stars'] > 0

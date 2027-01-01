@@ -266,14 +266,15 @@ def add_population(run, model, number, old_count, *, pre_stellar=False):
                 s[key] = [0.]
         p.attrs.update(dict(npart_total=total, nstar_tot=stars))
         p['npart_per_cpu'][0] = total
-        for key in ('ptypep','identity','birth_epoch','mass','mp0','metallicity'):
+        for key in ('ptypep','identity','birth_epoch','mass','mp0','metallicity','tpp'):
             dtype = '<i8' if key in ('ptypep','identity') else '<f8'
             chunks = (min(total, 8192),) if total else None
             p.create_dataset(key, (total,), dtype=dtype, chunks=chunks)
         selected = slice(dm, dm+stars)
         p['ptypep'][selected] = 1
         p['identity'][selected] = dm+1+np.arange(stars)
-        p['birth_epoch'][selected] = -1.
+        p['birth_epoch'][selected] = -22.
+        p['tpp'][selected] = -1.
         p['mass'][selected] = 2.e-9
         p['mp0'][selected] = 3.e-9
         if bh:
