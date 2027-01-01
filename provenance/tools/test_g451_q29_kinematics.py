@@ -60,6 +60,19 @@ class EarlyMeasurement(unittest.TestCase):
         with self.assertRaises(ValueError):
             motion(p, 1.)
 
+    def test_independent_snapshot_reader(self):
+        from concurrent.futures import ProcessPoolExecutor
+        import multiprocessing
+        import os
+        from g451_birth_conditions import test
+
+        with ProcessPoolExecutor(max_workers=1, mp_context=multiprocessing.get_context("spawn")) as pool:
+            pending = pool.submit(test)
+            actual = motion(rings(self.q), 1.)
+            self.assertNotEqual(pool.submit(os.getpid).result(), os.getpid())
+            self.assertIsNone(pending.result())
+            self.assertEqual(actual["proper"]["outermost_interval_sample_proper_kpc"], 4.)
+
     def test_census_with_a_star_and_sink(self):
         with h5py.File("synthetic.h5", "w", driver="core", backing_store=False) as f:
             f.create_group("header").attrs.update(qumond_force_enabled=1, qumond_source_generation=900)

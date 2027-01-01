@@ -1,5 +1,7 @@
 """Measure the original G451 QUMOND gas at z=29 before the other writer finishes."""
+from concurrent.futures import ProcessPoolExecutor
 import json
+import multiprocessing
 import math
 from pathlib import Path
 import sys
@@ -96,11 +98,15 @@ def analyse(run):
     lookup[tuple(cells.T)] = np.arange(len(ids))
     _, _, state = region.measure(path, "q", ids, masks, lookup)
     state["tagged_leaves_by_level"] = {str(k): n for k, n in state["tagged_leaves_by_level"].items()}
-    conditions = birth.measure(path, "q", state)
-    centres = {tuple(state["peaks"][k]["xyz_box"]) for k in SITES}
-    centres.update(tuple(old[k]["profile"]["xyz_box"]) for k in SITES)
-    moments = aperture_moments(path, sorted(centres), state)
-    sites = compare_sites(old, state, moments, lambda c, m: profile(path, c, m), h)
+    # Each reader opens its own HDF5 handle. The parent evaluates the rings
+    # while one worker tests the mass, temperature, density and level cuts.
+    with ProcessPoolExecutor(max_workers=1, mp_context=multiprocessing.get_context("spawn")) as pool:
+        pending = pool.submit(birth.measure, path, "q", state)
+        centres = {tuple(state["peaks"][k]["xyz_box"]) for k in SITES}
+        centres.update(tuple(old[k]["profile"]["xyz_box"]) for k in SITES)
+        moments = aperture_moments(path, sorted(centres), state)
+        sites = compare_sites(old, state, moments, lambda c, m: profile(path, c, m), h)
+        conditions = pending.result()
     after = path.stat()
     check((before.st_ino, before.st_size, before.st_mtime_ns) ==
           (after.st_ino, after.st_size, after.st_mtime_ns), "snapshot changed")

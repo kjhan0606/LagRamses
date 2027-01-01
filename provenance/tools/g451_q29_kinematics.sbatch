@@ -2,9 +2,9 @@
 #SBATCH --job-name=rar-g451-q29-kinematics
 #SBATCH --partition=normal,normal1,normal2
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=1
+#SBATCH --cpus-per-task=2
 #SBATCH --mem=4G
-#SBATCH --time=00:30:00
+#SBATCH --time=00:15:00
 #SBATCH --nice=100
 #SBATCH --no-requeue
 #SBATCH --kill-on-invalid-dep=yes
@@ -18,7 +18,7 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=${1:?revision}
 [[ $# == 1 && $rev =~ ^[0-9a-f]{40}$ && $SLURM_JOB_ID =~ ^[1-9][0-9]*$ ]]
-[[ $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 1 ]]
+[[ $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 2 ]]
 grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
 cmp "$0" <(show tools/g451_q29_kinematics.sbatch)
