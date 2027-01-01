@@ -1,0 +1,142 @@
+[
+  {
+    "old": "1919164",
+    "name": "rar-g451-l13-z71-plan",
+    "ok": true,
+    "sha": "b083564f531b1070",
+    "verdict": "accepted",
+    "info": [
+      "single_core_job"
+    ],
+    "as_of": "2027-01-01T17:45:47+09:00",
+    "options": {
+      "partition": "normal,normal1,normal2",
+      "account": "kias",
+      "qos": "normal",
+      "ntasks": "1",
+      "cpus_per_task": "1",
+      "time": "00:20:00",
+      "mem_per_cpu": "4G"
+    }
+  },
+  {
+    "old": "1919166",
+    "name": "rar-g451-ic-resolution-z71-register",
+    "ok": true,
+    "sha": "e3502a6dcb40aa7c",
+    "verdict": "accepted",
+    "info": [
+      "single_core_job"
+    ],
+    "as_of": "2027-01-01T17:45:47+09:00",
+    "options": {
+      "partition": "normal,normal1,normal2",
+      "account": "kias",
+      "qos": "normal",
+      "ntasks": "1",
+      "cpus_per_task": "1",
+      "time": "00:10:00",
+      "mem": "2G"
+    }
+  },
+  {
+    "old": "1919168",
+    "name": "rar-g451-ic-resolution-z49-register",
+    "ok": true,
+    "sha": "e3502a6dcb40aa7c",
+    "verdict": "accepted",
+    "info": [
+      "single_core_job"
+    ],
+    "as_of": "2027-01-01T17:45:47+09:00",
+    "options": {
+      "partition": "normal,normal1,normal2",
+      "account": "kias",
+      "qos": "normal",
+      "ntasks": "1",
+      "cpus_per_task": "1",
+      "time": "00:10:00",
+      "mem": "2G"
+    }
+  },
+  {
+    "old": "1919170",
+    "name": "rar-g451-ic-resolution-z39-register",
+    "ok": true,
+    "sha": "e3502a6dcb40aa7c",
+    "verdict": "accepted",
+    "info": [
+      "single_core_job"
+    ],
+    "as_of": "2027-01-01T17:45:47+09:00",
+    "options": {
+      "partition": "normal,normal1,normal2",
+      "account": "kias",
+      "qos": "normal",
+      "ntasks": "1",
+      "cpus_per_task": "1",
+      "time": "00:10:00",
+      "mem": "2G"
+    }
+  },
+  {
+    "old": "1919172",
+    "name": "rar-g451-ic-resolution-z29-register",
+    "ok": true,
+    "sha": "e3502a6dcb40aa7c",
+    "verdict": "accepted",
+    "info": [
+      "single_core_job"
+    ],
+    "as_of": "2027-01-01T17:45:47+09:00",
+    "options": {
+      "partition": "normal,normal1,normal2",
+      "account": "kias",
+      "qos": "normal",
+      "ntasks": "1",
+      "cpus_per_task": "1",
+      "time": "00:10:00",
+      "mem": "2G"
+    }
+  },
+  {
+    "old": "1919174",
+    "name": "rar-g451-ic-resolution-first-rar",
+    "ok": true,
+    "sha": "e3502a6dcb40aa7c",
+    "verdict": "accepted",
+    "info": [
+      "single_core_job"
+    ],
+    "as_of": "2027-01-01T17:45:48+09:00",
+    "options": {
+      "partition": "normal,normal1,normal2",
+      "account": "kias",
+      "qos": "normal",
+      "ntasks": "1",
+      "cpus_per_task": "1",
+      "time": "00:10:00",
+      "mem": "2G"
+    }
+  },
+  {
+    "old": "1919251",
+    "name": "rar-g451-joint-wait",
+    "ok": true,
+    "sha": "d0d69e28d78b7d16",
+    "verdict": "accepted",
+    "info": [
+      "single_core_job"
+    ],
+    "as_of": "2027-01-01T17:46:26+09:00",
+    "options": {
+      "partition": "normal,normal1,normal2",
+      "account": "kias",
+      "qos": "normal",
+      "ntasks": "1",
+      "cpus_per_task": "1",
+      "time": "00:10:00",
+      "mem": "2G"
+    }
+  }
+]

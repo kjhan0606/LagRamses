@@ -1,0 +1,23 @@
+{
+  "old_analysis": "1918662",
+  "new_analysis": "1919308",
+  "revision": "5b15169797f056ebacf0ae7c4faba0806ffef3d9",
+  "cmd": [
+    "--no-requeue",
+    "--kill-on-invalid-dep=yes",
+    "--partition=debug,normal,normal1,normal2",
+    "--ntasks=1",
+    "--cpus-per-task=2",
+    "--mem=4G",
+    "--time=00:10:00",
+    "--chdir=/gpfs/kjhan/RAR_QUMOND/analysis/g451_birth_sequence_B7oB9cja",
+    "--job-name=rar-g451-z39-birth-coverage-l",
+    "--dependency=afterok:1913267",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_birth_sequence_B7oB9cja/g451_z39_birth_coverage.sbatch",
+    "5b15169797f056ebacf0ae7c4faba0806ffef3d9",
+    "l",
+    "1913267"
+  ],
+  "unique_dependency": "afterok:1913267",
+  "verified_at": "2027-01-01T17:48:56.930159+09:00"
+}

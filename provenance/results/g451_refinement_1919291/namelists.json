@@ -1,0 +1,60 @@
+{
+  "12l": {
+    "file": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_l_1804836/effective.nml",
+    "digest": "bb35a4fcf7642dbccf8611a8fd1d33ee6951ccd23be3299bcfc0144b391ac911",
+    "input_m_refine": "100*8.0d0",
+    "admitted": [
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "12q": {
+    "file": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/effective.nml",
+    "digest": "219e383ba337c1ef9281d56ab8a398951ff34d9ed65072df30a75d3b48a17c56",
+    "input_m_refine": "32768.,4096.,512.,64.,9*8.",
+    "admitted": [
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "13l": {
+    "file": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/results/g451_l13_launch_replay_1915476_1915477/l.preview.nml",
+    "digest": "300d32e44bddc878e5fc55d3b1db4727cbfd5d55acabcef461661248352d508a",
+    "input_m_refine": "100*8.0d0",
+    "admitted": [
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "13q": {
+    "file": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/results/g451_l13_launch_replay_1915476_1915477/q.preview.nml",
+    "digest": "4aeea09ecb5d18f3e4efafb171665299c478f895bc2299565e0b4e081fe169be",
+    "input_m_refine": "262144.,32768.,4096.,512.,64.,8*8.",
+    "admitted": [
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  }
+}

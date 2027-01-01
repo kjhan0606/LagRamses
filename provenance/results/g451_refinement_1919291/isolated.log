@@ -1,0 +1,18 @@
+test_cooling_and_tagged_gas_refinement (test_g451_l13_pair.BirthMaskCoverage.test_cooling_and_tagged_gas_refinement) ... ok
+test_uses_l13_event_mass_and_partitions_dense_cool_gas (test_g451_l13_pair.BirthMaskCoverage.test_uses_l13_event_mass_and_partitions_dense_cool_gas) ... ok
+test_whole_box_and_fixed_region_count_every_level20_cell (test_g451_l13_pair.BirthMaskCoverage.test_whole_box_and_fixed_region_count_every_level20_cell) ... ok
+test_rotation_needs_adjacent_rings_and_a_resolved_stellar_centre (test_g451_l13_pair.ComparisonReadiness.test_rotation_needs_adjacent_rings_and_a_resolved_stellar_centre) ... ok
+test_level_13_mass_classes_and_identity_order (test_g451_l13_pair.InitialLedger.test_level_13_mass_classes_and_identity_order) ... ok
+test_resolution_uses_the_same_stellar_centre_as_rar (test_g451_l13_pair.InitialLedger.test_resolution_uses_the_same_stellar_centre_as_rar) ... ok
+test_first_follow_then_cycle (test_g451_first_rar_observer.ObserverTest.test_first_follow_then_cycle) ... ok
+test_late_l12_advance_follow_and_compare (test_g451_first_rar_observer.ObserverTest.test_late_l12_advance_follow_and_compare) ... ok
+test_no_epoch (test_g451_first_rar_observer.ObserverTest.test_no_epoch) ... ok
+test_pending_comparison_then_corrupt_projection (test_g451_first_rar_observer.ObserverTest.test_pending_comparison_then_corrupt_projection) ... ok
+test_pre_registered_and_late (test_g451_first_rar_observer.ObserverTest.test_pre_registered_and_late) ... ok
+test_profile_must_use_same_snapshot (test_g451_first_rar_observer.ObserverTest.test_profile_must_use_same_snapshot) ... ok
+test_reassigned_registrars_follow_only_the_new_chain (test_g451_first_rar_observer.ObserverTest.test_reassigned_registrars_follow_only_the_new_chain) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.171s
+
+OK

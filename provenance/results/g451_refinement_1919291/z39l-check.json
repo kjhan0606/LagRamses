@@ -1,0 +1,28 @@
+{
+  "cluster": "grammar",
+  "as_of": "2027-01-01T17:48:03+09:00",
+  "cache_age_s": 3464,
+  "ok": true,
+  "script": {
+    "path_untrusted": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_birth_sequence_B7oB9cja/g451_z39_birth_coverage.sbatch",
+    "sha256": "09d40ff90a1029d4",
+    "lines": 108
+  },
+  "submit_dir_untrusted": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_birth_sequence_B7oB9cja",
+  "request": {
+    "partition": "debug,normal,normal1,normal2",
+    "time": "00:10:00",
+    "cpus": 2,
+    "mem_gb": 4
+  },
+  "findings": [],
+  "scheduler": {
+    "verdict": "accepted",
+    "source": "sbatch --test-only (no job was created)",
+    "estimated_start": "2027-01-02T15:03:22",
+    "nodes": "grammar-debug",
+    "partition": "debug",
+    "note": "the start time is an estimate for the queue as it is now"
+  },
+  "next_step": "Submit from the submit directory: cd <submit_dir> && sbatch <script>. Then use wait_for_job instead of polling squeue."
+}
