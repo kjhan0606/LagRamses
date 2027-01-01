@@ -1,0 +1,133 @@
+{
+  "z": 48.98211316298375,
+  "step": 772,
+  "model": "l",
+  "reproduced_apertures": 12,
+  "scope": "The same Lambda CDM snapshot is evaluated at two gas density maxima. The QUMOND label indicates a centre coordinate only. No stellar disc is present.",
+  "peak_centres_box": {
+    "l": [
+      0.5045166015625,
+      0.4896240234375,
+      0.4923095703125
+    ],
+    "q": [
+      0.5037841796875,
+      0.5155029296875,
+      0.4766845703125
+    ]
+  },
+  "profiles": {
+    "l": [
+      {
+        "radius_kpc": 0.25,
+        "fine_cdm_count": 36,
+        "coarse_cdm_count": 0,
+        "coarse_cdm_fraction": 0.0
+      },
+      {
+        "radius_kpc": 0.5,
+        "fine_cdm_count": 216,
+        "coarse_cdm_count": 0,
+        "coarse_cdm_fraction": 0.0
+      },
+      {
+        "radius_kpc": 1.0,
+        "fine_cdm_count": 1432,
+        "coarse_cdm_count": 0,
+        "coarse_cdm_fraction": 0.0
+      },
+      {
+        "radius_kpc": 2.0,
+        "fine_cdm_count": 9888,
+        "coarse_cdm_count": 0,
+        "coarse_cdm_fraction": 0.0
+      },
+      {
+        "radius_kpc": 4.0,
+        "fine_cdm_count": 70623,
+        "coarse_cdm_count": 0,
+        "coarse_cdm_fraction": 0.0
+      },
+      {
+        "radius_kpc": 8.0,
+        "fine_cdm_count": 477060,
+        "coarse_cdm_count": 0,
+        "coarse_cdm_fraction": 0.0
+      },
+      {
+        "radius_kpc": 12.0,
+        "fine_cdm_count": 1458852,
+        "coarse_cdm_count": 0,
+        "coarse_cdm_fraction": 0.0
+      },
+      {
+        "radius_kpc": 16.0,
+        "fine_cdm_count": 3278482,
+        "coarse_cdm_count": 0,
+        "coarse_cdm_fraction": 0.0
+      },
+      {
+        "radius_kpc": 20.87,
+        "fine_cdm_count": 6835050,
+        "coarse_cdm_count": 13471,
+        "coarse_cdm_fraction": 0.015522227429840793
+      }
+    ],
+    "q": [
+      {
+        "radius_kpc": 0.25,
+        "fine_cdm_count": 11,
+        "coarse_cdm_count": 0,
+        "coarse_cdm_fraction": 0.0
+      },
+      {
+        "radius_kpc": 0.5,
+        "fine_cdm_count": 87,
+        "coarse_cdm_count": 0,
+        "coarse_cdm_fraction": 0.0
+      },
+      {
+        "radius_kpc": 1.0,
+        "fine_cdm_count": 687,
+        "coarse_cdm_count": 0,
+        "coarse_cdm_fraction": 0.0
+      },
+      {
+        "radius_kpc": 2.0,
+        "fine_cdm_count": 5672,
+        "coarse_cdm_count": 0,
+        "coarse_cdm_fraction": 0.0
+      },
+      {
+        "radius_kpc": 4.0,
+        "fine_cdm_count": 47106,
+        "coarse_cdm_count": 0,
+        "coarse_cdm_fraction": 0.0
+      },
+      {
+        "radius_kpc": 8.0,
+        "fine_cdm_count": 351907,
+        "coarse_cdm_count": 1821,
+        "coarse_cdm_fraction": 0.03975168838256193
+      },
+      {
+        "radius_kpc": 12.0,
+        "fine_cdm_count": 1073687,
+        "coarse_cdm_count": 19964,
+        "coarse_cdm_fraction": 0.15697149905738145
+      },
+      {
+        "radius_kpc": 16.0,
+        "fine_cdm_count": 2332743,
+        "coarse_cdm_count": 51283,
+        "coarse_cdm_fraction": 0.23796427478255336
+      },
+      {
+        "radius_kpc": 20.87,
+        "fine_cdm_count": 4722224,
+        "coarse_cdm_count": 104619,
+        "coarse_cdm_fraction": 0.30677374121250167
+      }
+    ]
+  }
+}

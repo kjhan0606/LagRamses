@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/gpfs/kjhan/RAR_QUMOND/analysis/g451_purity_replay_1923531/g451_purity_replay.py", line 58, in <module>
+    print(json.dumps(replay(Path("snapshots.txt").read_text().split()[1], reference), indent=2, allow_nan=False))
+                     ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/gpfs/kjhan/RAR_QUMOND/analysis/g451_purity_replay_1923531/g451_purity_replay.py", line 21, in replay
+    box = physical_units(snapshot, a, width, h0, om).box_kpc
+          ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/gpfs/kjhan/RAR_QUMOND/analysis/g451_purity_replay_1923531/ramses_snapshot_units.py", line 55, in physical_units
+    match = re.fullmatch(r"data_(\d+)\.h5", snapshot.name)
+                                            ^^^^^^^^^^^^^
+AttributeError: 'str' object has no attribute 'name'

@@ -1,0 +1,7 @@
+JobIDRaw|JobName|State|ExitCode|Submit|Start|End|Elapsed|AllocCPUS|MaxRSS|Partition|SubmitLine
+1919252|rar-g451-purity-replay|CANCELLED by 10396|0:0|2027-01-01T17:30:46|None|2027-01-02T06:03:02|00:00:00|0||normal,normal1,normal2|sbatch --parsable --chdir=/gpfs/kjhan/RAR_QUMOND/analysis/g451_joint_registration_S6Jh7lcD --nice=100 --no-requeue /gpfs/kjhan/RAR_QUMOND/analysis/g451_joint_registration_S6Jh7lcD/g451_purity_replay.sbatch abec820ccdde36e2e8f4bbcee5b6c74e9d2ebec7
+1919315|rar-g451-sparc|CANCELLED by 10396|0:0|2027-01-01T17:56:54|None|2027-01-02T06:03:02|00:00:00|0||debug,normal,normal1,normal2|sbatch --parsable --chdir=/gpfs/kjhan/RAR_QUMOND/analysis/g451_sparc_submit_VeP2Qwy8 --nice=100 --no-requeue /gpfs/kjhan/RAR_QUMOND/analysis/g451_sparc_submit_VeP2Qwy8/g451_sparc.sbatch 3e31ba6c3475a8c13026c6dafa673ff0cf5a36bf
+1923531|rar-g451-rar-inputs|FAILED|1:0|2027-01-02T05:53:04|2027-01-02T05:59:54|2027-01-02T06:00:13|00:00:19|2||normal|sbatch --hold --parsable g451_rar_inputs.sbatch 4040c94c9c04b682e358f594d615bfc5c8ea9e9e
+1923531.batch|batch|FAILED|1:0|2027-01-02T05:59:54|2027-01-02T05:59:54|2027-01-02T06:00:13|00:00:19|2|39172K||
+1923559|rar-g451-rar-inputs|COMPLETED|0:0|2027-01-02T06:01:52|2027-01-02T06:02:06|2027-01-02T06:02:33|00:00:27|2||normal|sbatch --parsable g451_rar_inputs.sbatch bb0ce25df9f1a26552b00e3e323e2ea993948aeb
+1923559.batch|batch|COMPLETED|0:0|2027-01-02T06:02:06|2027-01-02T06:02:06|2027-01-02T06:02:33|00:00:27|2|87232K||

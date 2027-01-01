@@ -1,0 +1,1 @@
+Two concurrent readers, one existing checkpoint and the local SPARC catalogue. Zero dumps or backups.
