@@ -14,6 +14,7 @@ from g451_l13_pair import EPOCH, STAGE, analyse
 from g451_rar_epoch import L13_RADII_KPC
 from g451_resolution import cdm_mass, density_factor, initial_cdm_ledger
 from g451_rotation_extent import stellar_frame_readiness
+from g451_sf_coverage import BirthCoverage, ZONES
 
 
 class InitialLedger(unittest.TestCase):
@@ -61,8 +62,11 @@ class InitialLedger(unittest.TestCase):
                    models={"l": dict(selected=centre, group=centre, rings=[], hubble_kms_per_kpc=8.),
                            "q": dict(rings=[], hubble_kms_per_kpc=3.)})
 
-        def region(path, model, ids, masks, lookup):
-            return np.ones(2), np.full(2, .5), dict(aexp=epoch, active_stars=5 if model == "l" else 0)
+        def region(path, model, ids, masks, lookup, *, coverage_ic_level):
+            self.assertEqual(coverage_ic_level, 13)
+            return np.ones(2), np.full(2, .5), dict(
+                aexp=epoch, active_stars=5 if model == "l" else 0,
+                birth_coverage=dict(cuts=dict(eligible=3 if model == "l" else 0)))
 
         with TemporaryDirectory() as folder, chdir(folder):
             paths = {}
@@ -92,6 +96,8 @@ class InitialLedger(unittest.TestCase):
             for args, options in streaming.call_args_list:
                 self.assertEqual(options["hubble_kms_per_kpc"], rar["models"][args[1]]["hubble_kms_per_kpc"])
             self.assertTrue(json.loads(Path("resolution.json").read_text())["verified_rar_report"])
+            row = json.loads(Path("report.json").read_text())["models"]
+            self.assertEqual([row[m]["birth_coverage"]["cuts"]["eligible"] for m in "lq"], [3, 0])
             review = json.loads(Path("rotation_review.json").read_text())
             self.assertEqual(review["decision"], decision)
             self.assertFalse(review["candidate_intervals_proper_kpc"])
@@ -139,6 +145,51 @@ class ComparisonReadiness(unittest.TestCase):
         self.assertAlmostEqual(density_factor(rounded, .315, .685, 0.), 200. / .315)
         with self.assertRaises(AssertionError):
             density_factor(1.001, .315, .685, 0.)
+
+
+class BirthMaskCoverage(unittest.TestCase):
+    def test_uses_l13_event_mass_and_partitions_dense_cool_gas(self):
+        om, ob = .315, .0493017
+        with TemporaryDirectory() as folder:
+            run = Path(folder)
+            out = run / "output_00001"
+            out.mkdir()
+            (run / "effective.nml").write_text(
+                "n_star=1\n del_star=200\n m_star=.1\n f_w=0\n gamma=1.666666666666667\n"
+                "rar_birth_level=20\n rar_birth_cut=.5\n eps_star=.01\n"
+                "rar_adaptive_birth=.true.\n rar_early_gas_refine=.true.\n"
+                "sf_virial=.false.\n pressure_fix=.false.\n")
+            (out / "info_00001.txt").write_text("unit_l=1e24\n unit_t=1e16\n unit_d=1e-25\n")
+            header = dict(aexp=EPOCH, omega_m=om, omega_b=ob, mass_sph=ob / om * 8.**(-13))
+            snapshot = out / "data_00001.h5"
+            with self.assertRaises(AssertionError):
+                BirthCoverage(snapshot, "l", header, 12)
+            for level in (19, 20):
+                with self.subTest(level=level):
+                    result = BirthCoverage(snapshot, "l", header, 13)
+                    threshold = result.limit / result.nunit
+                    minimum = result.minimum_gas_code * 8**level
+                    self.assertGreater(minimum, 2 * threshold)
+                    high = 2 * minimum
+                    density = np.array([high, high, high, threshold, 2 * threshold, high])
+                    tracer = np.array([.75, .5, .25, .75, .75, .25])
+                    inside = np.array([True, True, False, False, False, False])
+                    temperature = np.array([1.e4, 1.e4, 3.e4, 1.e4, 1.e4, 1.e4])
+                    gas = {f"uold_{i}": np.zeros(6) for i in (2, 3, 4)}
+                    gas["uold_5"] = density * temperature / result.tunit
+                    result.add(level, np.zeros((6, 3)), inside, density, tracer, gas,
+                               slice(None), np.arange(6))
+                    zones = {zone: row["counts"] for zone, row in zip(ZONES, result.bins, strict=True)}
+                    self.assertEqual(sum(row["dense"] for row in zones.values()), 5)
+                    self.assertEqual(sum(row["sufficient_mass"] for row in zones.values()), 3)
+                    self.assertEqual(zones["outside_tagged"]["sufficient_mass"], 0)
+                    if level == 19:
+                        self.assertEqual(zones["inside_tagged"]["only_level_veto"], 1)
+                        self.assertEqual(zones["outside_untagged"]["both_veto"], 1)
+                    else:
+                        self.assertEqual(zones["inside_tagged"]["eligible"], 1)
+                        self.assertEqual(zones["inside_untagged"]["only_tracer_veto"], 1)
+                        self.assertEqual(zones["outside_untagged"]["only_tracer_veto"], 1)
 
 
 if __name__ == "__main__":

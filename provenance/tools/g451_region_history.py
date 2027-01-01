@@ -53,7 +53,7 @@ def stats(mass, initial, last):
                 max_local_change_since_last=float(np.max(mass/last-1)))
 
 
-def measure(path, model, ids, masks, lookup):
+def measure(path, model, ids, masks, lookup, *, coverage_ic_level=None):
     number = path.stem[-5:]
     run = path.parents[1]
     info = path.with_name(f"info_{number}.txt")
@@ -68,6 +68,7 @@ def measure(path, model, ids, masks, lookup):
     peaks = {}
     nlevel = {}
     leaves = tagged = 0
+    coverage = None
     with h5py.File(path) as f:
         hdr = f["header"].attrs
         a, h0, om, ob, width = [np.asarray(hdr[k]).item() for k in
@@ -83,6 +84,10 @@ def measure(path, model, ids, masks, lookup):
             assert hdr["qumond_force_enabled"].item() == 1
             assert hdr["qumond_source_generation"].item() == summary["step"]
         box = physical_units(path, a, width, h0, om).box_kpc
+        if coverage_ic_level is not None:
+            from g451_sf_coverage import BirthCoverage
+
+            coverage = BirthCoverage(path, model, hdr, coverage_ic_level)
         for lev in range(8, int(hdr["nlevelmax"].item())+1):
             key = f"level_{lev}"
             if key not in f["amr"]:
@@ -106,7 +111,8 @@ def measure(path, model, ids, masks, lookup):
                 region = keyid >= 0
                 inside = keyid[region]
                 dens, tag, hydrogen = (gas[f"uold_{i}"][sl][idx] for i in (1,slot,7))
-                if not np.all((dens > 0) & (tag/dens >= -1.e-7) & (tag/dens <= 1.+1.e-7)
+                fraction = tag / dens
+                if not np.all((dens > 0) & (fraction >= -1.e-7) & (fraction <= 1.+1.e-7)
                               & (hydrogen >= 0) & (hydrogen <= dens*(1.+1.e-7))):
                     raise ValueError("Invalid density or tracer")
                 weight = 8.**(8-lev)
@@ -116,6 +122,8 @@ def measure(path, model, ids, masks, lookup):
                 hit = tag > .5*dens
                 tagged += int(hit.sum())
                 nlevel[lev] = nlevel.get(lev, 0)+int(hit.sum())
+                if coverage is not None:
+                    coverage.add(lev, pos, region, dens, fraction, gas, sl, idx)
                 inner = np.zeros(len(idx), dtype=bool)
                 inner[region] = masks["intersection"][inside]
                 for name, cut in (("tag", hit), ("full", region), ("intersection", inner)):
@@ -134,11 +142,14 @@ def measure(path, model, ids, masks, lookup):
     np.testing.assert_allclose(peaks["tag"]["nH_cm3"], summary["peak_tagged_hydrogen_cm3"], rtol=1.e-12)
     assert leaves == summary["leaves"] and tagged == summary["tagged_leaves"]
     age = elapsed_myr(a, h0, om, meta["omega_l"], meta["omega_k"])
-    return mass/(ob/om), marker/(ob/om), dict(step=summary["step"], aexp=a, box_kpc=box,
+    row = dict(step=summary["step"], aexp=a, box_kpc=box,
         Myr_since_z99=age, active_stars=summary["active_stars"], births=summary["cumulative_births"],
         peaks=peaks, tagged_leaves_by_level=nlevel,
         tag_to_full_kpc=float(separation_kpc(peaks["tag"]["xyz_box"], peaks["full"]["xyz_box"], box)),
         tag_to_inner_kpc=float(separation_kpc(peaks["tag"]["xyz_box"], peaks["intersection"]["xyz_box"], box)))
+    if coverage is not None:
+        row["birth_coverage"] = coverage.report(summary, ids.size)
+    return mass/(ob/om), marker/(ob/om), row
 
 
 def verify_prior(stage, model, cells, initial, mass, tag):

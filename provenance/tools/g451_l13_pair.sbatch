@@ -106,7 +106,7 @@ for name in g451_l13_pair test_g451_l13_pair g451_resolution g451_ic_resolution 
     g451_population g451_live_header peak_qpp_p3_epoch g451_repack g451_hilbert g451_rar \
     rar_zoom_matched_rar rar_zoom_force_convergence analyze_qumond_spherical_reference \
     rar_zoom_source rar_zoom_ring_forces rar_zoom_gas_rotation zoom_stellar_groups \
-    g451_region_history g451_radial_flow zoom_inner_spin zoom_paired_ages \
+    g451_region_history g451_sf_coverage g451_birth_conditions g451_radial_flow zoom_inner_spin zoom_paired_ages \
     g451_rotation_extent g451_centre_rings g451_gas_report zoom_tag_spin lcdm_g434_trace_density lcdm_g205_spatial_refinement_z49 ramses_snapshot_units \
     ngc2403_radial_contrast ngc2403_cpu512_radial_holdout lcdm_zoom_halo_particles \
     rar_zoom_birth_annuli rar_zoom_equal_gbar rar_zoom_field_split rar_zoom_spherical; do

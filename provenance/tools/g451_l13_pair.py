@@ -38,7 +38,7 @@ def analyse(paths, origin, capacity, *, stage=STAGE):
     ids, masks, lookup = registration("parent_cells.csv.gz")
     models = {}
     with ThreadPoolExecutor(max_workers=2) as pool:
-        scans = {m: pool.submit(region_measure, path, m, ids, masks, lookup)
+        scans = {m: pool.submit(region_measure, path, m, ids, masks, lookup, coverage_ic_level=hierarchy["finest"])
                  for m, path in paths.items()}
         for model, path in paths.items():
             mass, tracer, row = scans[model].result()
