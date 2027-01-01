@@ -1,0 +1,6 @@
+test_force_weighting_and_pressure_on_real_reader (test_g451_pressure_native.NativePressure.test_force_weighting_and_pressure_on_real_reader) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.336s
+
+OK

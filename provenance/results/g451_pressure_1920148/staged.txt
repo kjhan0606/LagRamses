@@ -1,0 +1,11 @@
+test_joint_and_resumed_pair (test_g451_joint_staging.JointStaging.test_joint_and_resumed_pair) ... ..........................
+----------------------------------------------------------------------
+Ran 26 tests in 0.353s
+
+OK
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 3.610s
+
+OK
