@@ -16,6 +16,7 @@ from g451_force_ordering import ordering, velocity_precision, velocity_tracks
 from g451_sky_rotation import BEAM_FWHM_KPC, paired_views
 from g451_rotation_shape import compare as rotation_shape
 from g451_selection import selection_limits
+from g451_gas_weights import weight_ordering
 from rar_zoom_matched_rar import G_DAGGER, empirical_log_g, streaming_radii_by_model
 from zoom_stellar_groups import measure as stellar_catalogue
 
@@ -256,6 +257,7 @@ def joint_intervals(resolution, projections, particles, *, beams=None):
                             gravity_frame="proper_relative" if relative_gravity else "peculiar",
                             radial_momentum=(momentum_contrast(resolution["profiles"], pair, log_points,
                                                                relative_gravity) if views else None),
+                            native_gas_weights=weight_ordering(resolution["profiles"], pair, log_points[[0,-1]]),
                             force_ordering=ordering(pair, endpoints, log_points[[0,-1]], clean),
                             outer_apertures=outer, no_coarse_cdm_enclosed=clean, views=views))
         if beam_index is not None:
@@ -360,6 +362,8 @@ def run(base, record):
         for a, b in zip(direct["rings"], repeat["rings"], strict=True):
             if any(a[key] != b[key] for key in ("flags", "source_window", "radius_kpc")):
                 raise ValueError("Different L13 native radial support")
+            if a.get("gas_tracer") != b.get("gas_tracer"):
+                raise ValueError("Different L13 gas tracer moments")
             for key in ("g_grav", "g_grav_relative_m_s2", "g_rot", "vphi_kms"):
                 first, second = a.get(key), b.get(key)
                 if first != second and (first is None or second is None
@@ -393,6 +397,14 @@ def run(base, record):
     result["rotation_shape"] = {
         k: dict(direct=rotation_shape(native[k], projections[k]),
                 matched_beams=rotation_shape(native[k], projections[k], beams[k])) for k in projections}
+    result["native_gas_weights_scope"] = (
+        "Open intervals in baryonic acceleration compare native squared mean speeds divided by "
+        "radius on both resolutions. Each source mesh can vary independently. The weights range "
+        "from total gas density to tracer density independently at each endpoint. This changes "
+        "the sampled mean of one cell velocity field at fixed stellar frame, forces and radial "
+        "selection. The tracer follows the initial mask and can be diluted by stellar ejecta. "
+        "A missing or reversed signal precludes the signed comparison. These intervals do not "
+        "establish tracer rotational support, ancestry, sky coverage or absence of coarse CDM.")
     result["velocity_precision_scope"] = (
         "The fractional error applies independently to each fitted speed at its native radius, "
         "holding radii, baryonic accelerations, sightline selection and geometry fixed. The limit "

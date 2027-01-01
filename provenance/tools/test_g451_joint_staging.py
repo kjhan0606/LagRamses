@@ -55,7 +55,7 @@ class JointStaging(unittest.TestCase):
             self.assertEqual(pair, source("provenance/tools/g451_l13_pair.sbatch"))
             self.assertEqual(stage_line(pair.decode(), "hilbert.f90"), source("patch/cuRamses/hilbert.f90"))
             run(sys.executable, "-sB", "-m", "unittest", "test_g451_radial_purity",
-                "test_g451_joint_rar", "test_g451_sparc", "test_g451_selection")
+                "test_g451_joint_rar", "test_g451_sparc", "test_g451_selection", "test_g451_gas_weights")
 
 
 if __name__ == "__main__":

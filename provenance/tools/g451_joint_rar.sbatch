@@ -100,14 +100,14 @@ assert json.load(open("observed.json"))["reason"] in {
     esac
 else
     [[ $SLURM_MEM_PER_NODE == 8192 && $status == ready && $prerequisite == "$next" ]]
-    for name in g451_joint_rar g451_selection test_g451_selection g451_rotation_shape g451_force_ordering g451_pressure g451_radial_purity g451_equal_acceleration g451_sky_rotation g451_galaxy_figure \
+    for name in g451_joint_rar g451_gas_weights test_g451_gas_weights g451_selection test_g451_selection g451_rotation_shape g451_force_ordering g451_pressure g451_radial_purity g451_equal_acceleration g451_sky_rotation g451_galaxy_figure \
         zoom_stellar_groups \
         lcdm_g205_spatial_refinement_z49 rar_zoom_gas_rotation rar_zoom_matched_rar rar_zoom_force_convergence \
         ngc2403_radial_contrast ramses_snapshot_units test_g451_equal_acceleration test_g451_joint_rar \
         test_g451_radial_purity g451_sparc test_g451_sparc g451_joint_resume g451_l13_resume_guard; do
         show "$name.py" >"$name.py"
     done
-    "$py" -sB -m unittest -v test_g451_radial_purity test_g451_joint_rar test_g451_sparc test_g451_selection >tests.log 2>&1 || { cat tests.log >&2; exit 1; }
+    "$py" -sB -m unittest -v test_g451_radial_purity test_g451_joint_rar test_g451_sparc test_g451_selection test_g451_gas_weights >tests.log 2>&1 || { cat tests.log >&2; exit 1; }
     "$py" -sB g451_joint_rar.py "$base" observed.json
     observe >verified.json
     cmp observed.json verified.json
