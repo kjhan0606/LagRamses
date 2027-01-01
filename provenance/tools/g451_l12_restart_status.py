@@ -8,7 +8,8 @@ from pathlib import Path
 import sys
 
 from g451_budget import interval
-from g451_l13_live_status import native_rows
+from g451_l13_live_status import native_rows, native_sample  # native_rows is used by the archived timing replay.
+from g451_live_mesh import summarize
 
 
 # job, Slurm name, target redshift, ranks, starting step and expansion, effective input SHA256
@@ -90,7 +91,9 @@ def status(base, model, accounting, now):
         raise ValueError("Unexpected effective deck or policy")
     result["deck_sha256"] = digest
     result["remaining_allocation_s"] = remaining
-    result.update(progress(model, native_rows(run/"rank_0.log", model), remaining, now, result["elapsed_s"]))
+    log, rows = native_sample(run/"rank_0.log", model)
+    result.update(progress(model, rows, remaining, now, result["elapsed_s"]))
+    result["mesh_census"] = summarize(log, model, rows)
     return result
 
 

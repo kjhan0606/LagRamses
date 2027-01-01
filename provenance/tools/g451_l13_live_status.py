@@ -17,7 +17,7 @@ TARGET = EPOCHS["epoch"]
 TAIL_BYTES = 16 * 1024 * 1024
 
 
-def native_rows(log_path, model):
+def native_sample(log_path, model):
     """Read a bounded log prefix ending at a newline, skipping a truncated first block."""
     with log_path.open("rb") as stream:
         size = stream.seek(0, 2)
@@ -29,14 +29,18 @@ def native_rows(log_path, model):
     if start:
         anchor = CLOCK.search(log)
         if anchor is None:
-            return []
+            return b"", []
         offset = anchor.end()
     rows = [dict(step=n, a=a, run_s=wall)
             for n, a, wall in completed_updates(log[offset:].splitlines(keepends=True), model)]
     if any(b["step"] != a["step"] + 1 or b["a"] <= a["a"] or b["run_s"] <= a["run_s"]
            for a, b in zip(rows, rows[1:])):
         raise ValueError("Nonconsecutive coarse-step records in the G451 log")
-    return rows
+    return log[offset:], rows
+
+
+def native_rows(log_path, model):
+    return native_sample(log_path, model)[1]
 
 
 def background(deck):

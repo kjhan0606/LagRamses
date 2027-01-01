@@ -1,0 +1,131 @@
+{
+  "live": {
+    "run": "g451_z39_l_1913267",
+    "input_bytes": 812739,
+    "sha256": "2b930ce35b6437471d89a51b6e6f50d436809301343422b0d1d940fba9ffd8d6",
+    "report": {
+      "status": "measured",
+      "first_step_at_finest_level_in_sample": {
+        "12": 773
+      },
+      "sampled_steps": 37,
+      "first_step": 773,
+      "latest": {
+        "step": 809,
+        "a": 0.02068473997154131,
+        "z": 47.34481851721753,
+        "finest_level": 12,
+        "finest_leaves": 34242856,
+        "birth_level_leaves": 0,
+        "leaves": 52598505,
+        "dm": 51043042,
+        "stars": 0,
+        "sinks": 0
+      },
+      "maximum_level": 12,
+      "first_in_sample": {
+        "birth_level_leaves": null,
+        "stars": null,
+        "sinks": null
+      },
+      "scope": "Whole box at printed mesh epochs in the sampled log. Level 20 is necessary for stellar births here. It does not establish dense tagged gas or a galaxy."
+    }
+  },
+  "qumond": {
+    "run": "g451_z39_q_1910324",
+    "input_bytes": 7398376,
+    "sha256": "aa48c5164d8e2d7ef9e6fbab69d740b48adf4b734d244e7086f853b7eb028031",
+    "report": {
+      "status": "measured",
+      "first_step_at_finest_level_in_sample": {
+        "12": 622
+      },
+      "sampled_steps": 158,
+      "first_step": 622,
+      "latest": {
+        "step": 779,
+        "a": 0.02500000000000004,
+        "z": 38.999999999999936,
+        "finest_level": 12,
+        "finest_leaves": 31078616,
+        "birth_level_leaves": 0,
+        "leaves": 48640530,
+        "dm": 0,
+        "stars": 0,
+        "sinks": 0
+      },
+      "maximum_level": 12,
+      "first_in_sample": {
+        "birth_level_leaves": null,
+        "stars": null,
+        "sinks": null
+      },
+      "scope": "Whole box at printed mesh epochs in the sampled log. Level 20 is necessary for stellar births here. It does not establish dense tagged gas or a galaxy."
+    }
+  },
+  "rejected_hllc_control": {
+    "run": "g451_z39_l_1804895",
+    "input_bytes": 5823583,
+    "sha256": "c2b155970e4076a05583412443b5052ab01186a18708b42dad05848925fdf1bf",
+    "report": {
+      "status": "measured",
+      "first_step_at_finest_level_in_sample": {
+        "12": 773,
+        "13": 839
+      },
+      "sampled_steps": 248,
+      "first_step": 773,
+      "latest": {
+        "step": 1020,
+        "a": 0.02500000000000001,
+        "z": 38.999999999999986,
+        "finest_level": 13,
+        "finest_leaves": 5776,
+        "birth_level_leaves": 0,
+        "leaves": 52521400,
+        "dm": 51043042,
+        "stars": 0,
+        "sinks": 0
+      },
+      "maximum_level": 13,
+      "first_in_sample": {
+        "birth_level_leaves": null,
+        "stars": null,
+        "sinks": null
+      },
+      "scope": "Whole box at printed mesh epochs in the sampled log. Level 20 is necessary for stellar births here. It does not establish dense tagged gas or a galaxy."
+    }
+  },
+  "qumond_probe": {
+    "run": "g451_z29_check_q_1913486",
+    "input_bytes": 127182,
+    "sha256": "30d2e45c09aaf4f667fc6943f53efdf6a68176e7e287cd4d8ed65d7e68c1f57e",
+    "report": {
+      "status": "measured",
+      "first_step_at_finest_level_in_sample": {
+        "12": 780
+      },
+      "sampled_steps": 2,
+      "first_step": 780,
+      "latest": {
+        "step": 781,
+        "a": 0.02507485628644108,
+        "z": 38.880587492768115,
+        "finest_level": 12,
+        "finest_leaves": 31090288,
+        "birth_level_leaves": 0,
+        "leaves": 48650561,
+        "dm": 0,
+        "stars": 0,
+        "sinks": 0
+      },
+      "maximum_level": 12,
+      "first_in_sample": {
+        "birth_level_leaves": null,
+        "stars": null,
+        "sinks": null
+      },
+      "scope": "Whole box at printed mesh epochs in the sampled log. Level 20 is necessary for stellar births here. It does not establish dense tagged gas or a galaxy."
+    }
+  }
+}
