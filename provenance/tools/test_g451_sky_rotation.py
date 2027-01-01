@@ -14,7 +14,7 @@ from g451_sky_rotation import (
 
 
 class SkyRotationTest(unittest.TestCase):
-    def recover(self, phi, width):
+    def recover(self, phi, width, second_harmonic=0.):
         radius = 2.
         frame = projection(np.array([0., 0., 1.]), .3, np.deg2rad(60))
         major, minor, normal = frame[:3]
@@ -22,14 +22,15 @@ class SkyRotationTest(unittest.TestCase):
         tangential = np.cross(normal, radial)
         position = radius*radial
         velocity = 80.*tangential + 12.*radial + 7.*normal
-        mass = 2.+np.cos(phi)
+        velocity += second_harmonic * np.cos(2.*phi)[:, None] * minor
+        mass = np.ones_like(phi) if second_harmonic else 2.+np.cos(phi)
         gram = np.zeros((1, 3, 3))
         rhs = np.zeros_like(gram)
-        quality = np.zeros((1, 3))
+        quality = np.zeros((1, 4))
         for ids in np.array_split(np.arange(len(mass)), 3):
             add_projected(gram, rhs, quality, frame, [1.5, 2.5], position[ids], velocity[ids],
                           mass[ids], width, .5)
-        return summarize_ring(gram[0], rhs[0], quality[0])
+        return summarize_ring(gram[0], rhs[0], quality[0], frame[4])
 
     def test_known_rotation_and_radial_streaming(self):
         fit = self.recover(np.arange(64)*2*np.pi/64, .05)
@@ -39,6 +40,15 @@ class SkyRotationTest(unittest.TestCase):
         self.assertAlmostEqual(fit["hubble_kms"], 0.)
         self.assertAlmostEqual(fit["projected_kms"], 80.)
         self.assertAlmostEqual(fit["sine_first_harmonic_kms"], 13.)
+
+    def test_line_of_sight_residual_traces_the_omitted_velocity_harmonic(self):
+        phi = np.arange(64)*2*np.pi/64
+        ordinary = self.recover(phi, .05)
+        self.assertLess(ordinary["los_fit_residual_rms_kms"], 1e-5)
+        fit = self.recover(phi, .05, second_harmonic=8.)
+        self.assertAlmostEqual(fit["projected_kms"], 80.)
+        self.assertAlmostEqual(fit["sine_first_harmonic_kms"], 13.)
+        self.assertAlmostEqual(fit["los_fit_residual_rms_kms"], 8. * np.sin(np.deg2rad(60)) / np.sqrt(2.))
 
     def test_inadequate_coverage_preserves_native_result(self):
         self.assertEqual(self.recover(np.zeros(48), .05)["status"], "insufficient_azimuthal_support")
@@ -82,15 +92,17 @@ class SkyRotationTest(unittest.TestCase):
         pos = 2 * major + minor + normal
         vel = 10 * minor + 3 * normal
         edges = sky_grid(4., BEAM_FWHM_KPC)
-        cube = np.zeros((4, len(edges)-1, len(edges)-1))
+        cube = np.zeros((5, len(edges)-1, len(edges)-1))
         gram, rhs = np.zeros((1, 3, 3)), np.zeros((1, 3, 3))
-        quality = np.zeros((1, 3))
+        quality = np.zeros((1, 4))
         add_projected(gram, rhs, quality, frame, [1., 4.], np.array([pos, pos]),
                       np.array([vel, vel]), np.array([2., 3.]), .05, .5, sky=(edges, cube))
         j, i = np.argwhere(cube[0] > 0)[0]
         self.assertEqual(np.searchsorted(edges, pos @ major, side="right")-1, i)
         self.assertEqual(np.searchsorted(edges, c-s, side="right")-1, j)
-        np.testing.assert_allclose(cube[:, j, i], [5., 40., 5*(10+3*c/s), 2.5*(1+c/s)])
+        peculiar = 10 + 3*c/s
+        hubble = .5*(1+c/s)
+        np.testing.assert_allclose(cube[:, j, i], [5., 40., 5*peculiar, 5*hubble, 5*(peculiar+hubble)**2])
         np.testing.assert_allclose(cube.sum(axis=(1, 2)), cube[:, j, i])
 
     def test_gaussian_blurs_flux_weighted_velocity_and_preserves_mass(self):
@@ -102,13 +114,16 @@ class SkyRotationTest(unittest.TestCase):
         sx, sy = .75, .95
         flux = np.exp(-.5*((x/sx)**2 + (y/sy)**2))
         velocity = 24 * x + 1.5
-        moments = np.stack((flux, flux*velocity, flux*velocity, flux*.4*y))
+        hubble = .4*y
+        moments = np.stack((flux, flux*velocity, flux*velocity, flux*hubble, flux*((velocity+hubble)**2+9.0)))
         use = (abs(x) < 2.5) & (abs(y) < 1.5)
         old = [dict(status="underresolved"), dict(status="ok")]
         edges = [.3, .6, 2.]
         reference = beam_rings(moments, pixels, edges, .5, 0., old)
         self.assertEqual(reference[0]["status"], "unresolved_native_projection")
         self.assertEqual(reference[1]["status"], "ok")
+        sin_inc = np.sqrt(.75)
+        self.assertAlmostEqual(reference[1]["los_bulk_dispersion_rms_kms"], sin_inc*3.)
         for fwhm in widths[1:]:
             blurred = convolve_moments(moments, step, fwhm)
             sigma = fwhm * FWHM_TO_SIGMA
@@ -120,14 +135,17 @@ class SkyRotationTest(unittest.TestCase):
             self.assertEqual(fit[1]["status"], "ok")
             self.assertLess(fit[1]["projected_kms"], reference[1]["projected_kms"])
             self.assertGreater(fit[1]["brightness_effective_beam_areas"], 0.)
+            bulk_variance = 9. + sigma**2 * (24.**2*sx**2/(sx**2+sigma**2) + .4**2*sy**2/(sy**2+sigma**2))
+            self.assertAlmostEqual(fit[1]["los_bulk_dispersion_rms_kms"],
+                                   sin_inc*np.sqrt(bulk_variance), delta=.002)
 
     def test_raster_contains_a_beam_on_the_aperture_boundary(self):
         pixels = sky_grid(16., BEAM_FWHM_KPC)
-        cube = np.zeros((4, len(pixels)-1, len(pixels)-1))
+        cube = np.zeros((5, len(pixels)-1, len(pixels)-1))
         r = np.searchsorted(pixels, 16., side="right")-1
-        cube[:, r, r] = [1., 5., 5., 2.]
+        cube[:, r, r] = [1., 5., 5., 2., 49.]
         blurred = convolve_moments(cube, pixels[1] - pixels[0], 1.)
-        np.testing.assert_allclose(blurred.sum(axis=(1, 2)), [1., 5., 5., 2.], rtol=1e-12)
+        np.testing.assert_allclose(blurred.sum(axis=(1, 2)), [1., 5., 5., 2., 49.], rtol=1e-12)
 
     def test_stellar_map_uses_only_local_live_stars_across_the_periodic_edge(self):
         with TemporaryDirectory() as temp:

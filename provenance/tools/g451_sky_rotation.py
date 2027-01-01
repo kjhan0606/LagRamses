@@ -95,12 +95,13 @@ def sky_grid(aperture, fwhm):
 
 
 def add_sky_moments(cube, pixels, x, y, mass, projected):
-    """Bin cool-hydrogen mass and mass times LOS velocity in sky coordinates."""
+    """Bin cool-hydrogen mass and velocity moments in sky coordinates."""
     ix = np.searchsorted(pixels, x, side="right") - 1
     iy = np.searchsorted(pixels, y, side="right") - 1
     if not np.all((0 <= ix) & (ix < cube.shape[2]) & (0 <= iy) & (iy < cube.shape[1])):
         raise ValueError("The emitting cells do not fit inside the sky raster")
-    weights = np.column_stack((mass, mass[:, None] * projected))
+    total_velocity = projected[:, 1] + projected[:, 2]
+    weights = np.column_stack((mass, mass[:, None] * projected, mass * total_velocity**2))
     np.add.at(cube, (slice(None), iy, ix), weights.T)
 
 
@@ -131,21 +132,34 @@ def add_projected(gram, rhs, quality, frame, edges, position, velocity, mass, wi
         gram[i] += weighted @ design
         rhs[i] += weighted @ projected[pick]
         total = w.sum()
-        quality[i] += (w@w, total if np.sqrt(3)*width/c > dr else 0., len(w))
+        deprojected_velocity = projected[pick, 1] + projected[pick, 2]
+        quality[i] += (w@w, total if np.sqrt(3)*width/c > dr else 0., len(w), w @ deprojected_velocity**2)
 
 
-def harmonic_fit(gram, rhs):
+def moment_difference(total, explained):
+    residual = total - explained
+    tolerance = 64 * np.finfo(float).eps * max(abs(total), abs(explained))
+    if not np.isfinite(residual) or residual < -tolerance:
+        raise ValueError("Inconsistent line-of-sight velocity moments")
+    return max(0., residual)
+
+
+def harmonic_fit(gram, rhs, velocity_second_moment, sin_inc):
     eig = np.linalg.eigvalsh(gram)
     if eig[0] <= .01*eig[-1]:
         return None
     total = gram[0, 0]
-    _, cosine, sine = np.linalg.solve(gram/total, rhs/total)
+    coefficients = np.linalg.solve(gram/total, rhs/total)
+    _, cosine, sine = coefficients
+    fitted_moment = (coefficients[:, 1] + coefficients[:, 2]) @ (rhs[:, 1] + rhs[:, 2])
+    residual = moment_difference(velocity_second_moment, fitted_moment) / total
     return dict(azimuthal_only_kms=float(cosine[0]), peculiar_kms=float(cosine[1]),
                 hubble_kms=float(cosine[2]), projected_kms=float(cosine[1]+cosine[2]),
-                sine_first_harmonic_kms=float(sine[1]+sine[2]))
+                sine_first_harmonic_kms=float(sine[1]+sine[2]),
+                los_fit_residual_rms_kms=float(sin_inc * np.sqrt(residual)))
 
 
-def summarize_ring(gram, rhs, quality):
+def summarize_ring(gram, rhs, quality, sin_inc):
     total = gram[0, 0]
     if total == 0:
         return dict(status="no_cool_hydrogen")
@@ -153,14 +167,14 @@ def summarize_ring(gram, rhs, quality):
     coarse = quality[1] / total
     entry = dict(cool_hydrogen_msun=float(total), effective_leaves=float(neff),
                  leaves=int(quality[2]), coarse_mass_fraction=float(coarse))
-    fit = harmonic_fit(gram, rhs)
+    fit = harmonic_fit(gram, rhs, quality[3], sin_inc)
     if fit is None:
         return dict(entry, status="insufficient_azimuthal_support")
     return dict(entry, status="ok" if neff >= 8 and coarse <= .1 else "underresolved", **fit)
 
 
 def convolve_moments(cube, pixel_width, fwhm):
-    """Convolve mass and momentum separately before taking a flux-weighted velocity."""
+    """Convolve mass and velocity moments before forming sky-pixel statistics."""
     if fwhm == 0:
         return cube
     sigma_pixels = fwhm * FWHM_TO_SIGMA / pixel_width
@@ -172,7 +186,8 @@ def convolve_moments(cube, pixel_width, fwhm):
 
 def beam_rings(cube, pixels, edges, cos_inc, fwhm, native):
     pixel_width = pixels[1] - pixels[0]
-    flux, *momenta = convolve_moments(cube, pixel_width, fwhm)
+    flux, azimuthal, peculiar, hubble, second_moment = convolve_moments(cube, pixel_width, fwhm)
+    sin_inc = np.sqrt(1. - cos_inc**2)
     centres = (pixels[1:] + pixels[:-1]) / 2
     x, y = np.meshgrid(centres, centres / cos_inc)
     radius = np.hypot(x, y)
@@ -195,8 +210,13 @@ def beam_rings(cube, pixels, edges, cos_inc, fwhm, native):
         row = dict(cool_hydrogen_msun=float(weight.sum()),
                    projected_minor_axis_ring_width_kpc=float(cos_inc * (edges[i+1] - edges[i])),
                    brightness_effective_beam_areas=float(effective_area/area_beam) if fwhm else None)
-        fit = harmonic_fit((design.T * weight) @ design,
-                           design.T @ np.column_stack([m[mask] for m in momenta]))
+        momenta = np.column_stack((azimuthal[mask], peculiar[mask], hubble[mask]))
+        total_momentum = momenta[:, 1] + momenta[:, 2]
+        centroid_second = total_momentum @ (total_momentum / weight)
+        mixture_second = second_moment[mask].sum()
+        dispersion = np.sqrt(moment_difference(mixture_second, centroid_second) / weight.sum())
+        row["los_bulk_dispersion_rms_kms"] = float(sin_inc * dispersion)
+        fit = harmonic_fit((design.T * weight) @ design, design.T @ momenta, centroid_second, sin_inc)
         status = "insufficient_azimuthal_support" if fit is None else "ok"
         rows.append(dict(row, status=status, **(fit or {})))
     return rows
@@ -216,9 +236,9 @@ def measure(snapshot, group, edges, aperture, *, map_edges=None, beam_widths=())
     nr = len(edges)-1
     gram = np.zeros((len(views), nr, 3, 3))
     rhs = np.zeros_like(gram)
-    quality = np.zeros((len(views), nr, 3))
+    quality = np.zeros((len(views), nr, 4))
     pixels = sky_grid(aperture, beam_widths) if beam_widths else None
-    cubes = np.zeros((len(views), 4, len(pixels)-1, len(pixels)-1)) if beam_widths else None
+    cubes = np.zeros((len(views), 5, len(pixels)-1, len(pixels)-1)) if beam_widths else None
     mass_maps = None
     coarse_cool_mass = 0.
     with h5py.File(snapshot, "r") as handle:
@@ -246,9 +266,11 @@ def measure(snapshot, group, edges, aperture, *, map_edges=None, beam_widths=())
                 add_projected(gram[j], rhs[j], quality[j], frame, edges, pos, vel, mass, width, hubble, sky=sky)
     rows = []
     for j, (inc, pa) in enumerate(views):
-        rings = [summarize_ring(g, b, w) for g, b, w in zip(gram[j], rhs[j], quality[j], strict=True)]
+        sin_inc = frames[j][4]
+        rings = [summarize_ring(g, b, w, sin_inc) for g, b, w in zip(gram[j], rhs[j], quality[j], strict=True)]
         rows.append(dict(inclination_deg=inc, azimuth_deg=pa, rings=rings))
-    result = dict(aperture_proper_kpc=float(aperture), hubble_kms_kpc=float(hubble), views=rows)
+    result = dict(aperture_proper_kpc=float(aperture), hubble_kms_kpc=float(hubble), views=rows,
+                  los_fit_residual_scope="Mass-weighted line-of-sight residual around the first harmonic fit.")
     if beam_widths:
         result["sky_pixel_proper_kpc"] = float(pixels[1] - pixels[0])
         result["beam_views"] = {
@@ -329,8 +351,11 @@ def paired_views(paths, report, *, maps=False, beam_widths=()):
                                common_streaming_rings=matched_rings(report, radii, models)))
         result["beam_rotation"] = dict(
             stage=report["stage"], status="evaluated", sky_pixel_proper_kpc=pixel_width,
-            scope=("Circular sky Gaussians applied to cool-hydrogen mass and first velocity moments. "
+            scope=("Circular sky Gaussians applied to cool-hydrogen mass and velocity moments. "
                    "The zero-FWHM case uses the same pixel grid. Adjacent rings can share resolution elements."),
+            los_diagnostics_scope=("Fit residuals measure departure of the velocity centroids from the fitted first "
+                                   "harmonic. Bulk dispersion measures velocity mixing inside a sky pixel after "
+                                   "applying the beam, using the mass-weighted second velocity moment."),
             series=series,
         )
     return result

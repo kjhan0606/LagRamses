@@ -15,6 +15,7 @@ from ramses_snapshot_units import M_PER_KPC
 MODELS = ("l", "q")
 MESHES = ("base", "fine", "wide")
 FINE = MESHES.index("fine")
+LOS_DIAGNOSTICS = ("los_fit_residual_rms_kms", "los_bulk_dispersion_rms_kms")
 
 
 @dataclass
@@ -26,6 +27,7 @@ class RadialSegment:
     projected: dict
     log_newtonian_baryons: np.ndarray | None = None
     log_newtonian_total: np.ndarray | None = None
+    los_diagnostics: dict | None = None
 
     def weights(self, log_gbar):
         start, end = self.log_gbar.T
@@ -44,6 +46,7 @@ def interpolate(log_values, weight):
 
 def projected_tracks(views, index, radii, native_sign):
     tracks = defaultdict(list)
+    diagnostics = defaultdict(lambda: defaultdict(list))
     for view in views:
         first, last = view["rings"][index:index+2]
         if any(row["status"] != "ok" for row in (first, last)):
@@ -53,8 +56,15 @@ def projected_tracks(views, index, radii, native_sign):
             raise ValueError("Invalid fitted rotation speed")
         if np.all(speed * native_sign > 0):
             log_g = 2 * np.log10(abs(speed) * 1000.) - np.log10(radii * M_PER_KPC)
-            tracks[view["inclination_deg"]].append(log_g)
-    return {inclination: np.asarray(values) for inclination, values in tracks.items()}
+            inclination = view["inclination_deg"]
+            tracks[inclination].append(log_g)
+            for name in LOS_DIAGNOSTICS:
+                if name in first and name in last:
+                    values = np.array([first[name], last[name]], dtype=float)
+                    if not np.isfinite(values).all() or (values < 0).any():
+                        raise ValueError("Invalid projected velocity diagnostic")
+                    diagnostics[inclination][name].append(values**2)
+    return {inclination: np.asarray(values) for inclination, values in tracks.items()}, diagnostics
 
 
 def segments(rings, radii, usable, views):
@@ -89,9 +99,10 @@ def segments(rings, radii, usable, views):
             np.log10(values, out=result, where=np.isfinite(values) & (values > 0))
             return result
 
+        tracks, diagnostics = projected_tracks(views, i, region, np.sign(native_speed[0]))
         yield RadialSegment(region, log_gbar, np.log10(native), log_track("qumond"),
-                            projected_tracks(views, i, region, np.sign(native_speed[0])),
-                            log_track("newtonian_baryon"), log_track("newtonian_total"))
+                            tracks, log_track("newtonian_baryon"), log_track("newtonian_total"),
+                            los_diagnostics=diagnostics)
 
 
 def difference_range(left, right):
@@ -163,7 +174,7 @@ def contrast(left, right, log_gbar):
     projected = []
     for inc in sorted(left.projected.keys() & right.projected.keys()):
         l, q = [interpolate(row.projected[inc], weight) for row, weight in zip(pair, weights, strict=True)]
-        projected.append(dict(
+        view = dict(
             inclination_deg=inc, usable_sightlines=dict(l=len(l), q=len(q)),
             residual_from_empirical_dex={
                 m: dict(fine_median=float(np.median(data[:, FINE]) - empirical),
@@ -172,7 +183,19 @@ def contrast(left, right, log_gbar):
                 for m, data in zip(MODELS, (l, q), strict=True)},
             projection_minus_streaming=contrast_in_views(l - v_l, q - v_q),
             **contrast_in_views(l, q),
-        ))
+        )
+        los_by_model = {}
+        for model, segment, weight in zip(MODELS, pair, weights, strict=True):
+            quantities = (segment.los_diagnostics or {}).get(inc, {})
+            if quantities:
+                diagnostics = {}
+                for key, variances in quantities.items():
+                    values = np.sqrt(interpolate(np.asarray(variances), weight[FINE])[:, 0])
+                    diagnostics[key] = dict(sightlines=len(values), median=float(np.median(values)), range=bounds(values))
+                los_by_model[model] = diagnostics
+        if los_by_model:
+            view["los_velocity_diagnostics_fine_mesh"] = los_by_model
+        projected.append(view)
     positions = [10. ** interpolate(np.log10(row.radii)[None, :], weight)[0, FINE]
                  for row, weight in zip(pair, weights, strict=True)]
     return dict(gbar_m_s2=gbar, empirical_g_m_s2=float(10. ** empirical),

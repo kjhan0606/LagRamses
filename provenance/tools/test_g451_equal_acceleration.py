@@ -167,6 +167,22 @@ class SameAcceleration(unittest.TestCase):
                 self.assertAlmostEqual(p1["projection_minus_streaming"]["fine_median"] -
                                        p0["projection_minus_streaming"]["fine_median"], 2*np.log10(.75))
 
+    def test_reports_line_of_sight_quality_only_for_accepted_velocity_tracks(self):
+        native, projected = reports()
+        for model, value in (("l", 2.), ("q", 4.)):
+            for view in projected["models"][model]["views"]:
+                for ring in view["rings"]:
+                    ring["los_fit_residual_rms_kms"] = value if view["azimuth_deg"] == 0 else 99.
+        result = compare(native, projected)
+        for match in result["comparisons"]:
+            for sample in match["samples"]:
+                view, = sample["q_minus_l_projected_dex"]
+                for model, value in (("l", 2.), ("q", 4.)):
+                    stats = view["los_velocity_diagnostics_fine_mesh"][model]
+                    self.assertEqual(stats["los_fit_residual_rms_kms"],
+                                     dict(median=value, range=[value, value], sightlines=1))
+                    self.assertNotIn("los_bulk_dispersion_rms_kms", stats)
+
     def test_a_turning_profile_keeps_both_radial_segments(self):
         result = compare(*reports(q_gbar=(-10.6, -9.1, -10.6)))
         same_inner_l = [row for row in result["comparisons"] if row["segments_proper_kpc"]["l"] == [1., 2.]]
