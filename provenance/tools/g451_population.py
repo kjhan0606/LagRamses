@@ -303,7 +303,20 @@ if __name__ == '__main__':
         old_ranks, = map(int, writer)
     def read(path):
         return json.loads(path.read_text())
+    def capacity(directory):
+        policy = directory/'policy.json'
+        if not policy.is_file():
+            return 8
+        plan = read(policy)
+        if 'sink_capacity' not in plan and 'particle_total' not in plan:
+            return 8
+        from g451_rank_epoch import apply_workspace
+        require(plan['model'] == model, 'wrong model in restart metadata')
+        apply_workspace((directory/'effective.nml').read_text(), model, plan, restore=True)
+        return plan['sink_capacity']
+
     data = transition(Path(parent), Path(child), DM[model], int(ranks), Path.cwd(),
                       read(Path(meta)/'summary.json'), read(Path('summary.json')),
-                      pre_stellar_writer=old_ranks)
+                      pre_stellar_writer=old_ranks, parent_sink_capacity=capacity(Path(meta)),
+                      sink_capacity=capacity(Path.cwd()))
     print(json.dumps(data, indent=2, allow_nan=False))

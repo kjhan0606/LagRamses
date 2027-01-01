@@ -75,14 +75,38 @@ def verify_template(text, model, transport='hllc_minmod'):
     assert hashlib.sha256(baseline.encode()).hexdigest() == TEMPLATE[model]
 
 
-def check_state(state, model, z=29, *, same_size=False):
+def workspace(model, route):
+    # The two original writers and the independent z39->29 QUMOND leg
+    # keep the archived template. Expand only on a same-layout restart.
+    if route not in FIXED_EPOCHS or FIXED_EPOCHS[route][0] > 29:
+        return {}
+    return dict(sink_capacity=2000, particle_total=67108864 if model == 'q' else 256000000)
+
+
+def apply_workspace(deck, model, policy, *, restore=False):
+    expected = workspace(model, policy.get('route'))
+    # Historical checkpoints without these fields must match the old
+    # template byte for byte. Never infer a larger capacity from counts.
+    if 'sink_capacity' not in policy and 'particle_total' not in policy:
+        return deck
+    assert expected and all(type(policy.get(k)) is int and policy[k] == v for k,v in expected.items())
+    settings = [('nsinkmax', 8, expected['sink_capacity'])]
+    if model == 'q':
+        settings.append(('nparttot', 4194304, expected['particle_total']))
+    for key, small, large in settings:
+        old, new = (large, small) if restore else (small, large)
+        deck = replace(deck, key, old, new)
+    return deck
+
+
+def check_state(state, model, z=29, *, same_size=False, sink_capacity=8):
     assert state['model'] == model and state['step'] > 621 and state['checkpoint_bytes'] > 0
     np.testing.assert_allclose(state['aexp'], 1/(1+z), rtol=1.e-11, atol=0)
     dm = 51043042 if model == 'l' else 0
     if same_size:
         assert f'same{z}' in FIXED_EPOCHS
         assert 0 <= state['active_stars'] <= state['cumulative_births']
-        assert 0 <= state['sinks'] <= 8
+        assert 0 <= state['sinks'] <= sink_capacity
         assert 0 <= state['nonzero_particle_epochs'] <= state['particles']
         assert state['particles'] >= dm + state['active_stars']
         assert (state['particles'] > dm + state['active_stars']) == (state['sinks'] > 0)
@@ -118,15 +142,16 @@ def same_parent(parent, model, number, state, route):
     """These continuations never repartition a live checkpoint."""
     from g451_population import DM, snapshot
     prev, _, writer = interval(model, number, route)
-    check_state(state, model, prev, same_size=True)
     last = json.loads((parent/'policy.json').read_text())
+    capacity = last.get('sink_capacity', 8)
+    check_state(state, model, prev, same_size=True, sink_capacity=capacity)
     assert last['route'] in FIXED_PARENTS[route] and last['reader_ranks'] == writer
     assert last['output_number'] == number
     if prev == 39:
         path = verify_l32_z39(parent) if model == 'l' else verify_recovered_q39(parent)
     else:
         path = verify_output(parent, model)
-    report, _ = snapshot(path, DM[model], writer, state)
+    report, _ = snapshot(path, DM[model], writer, state, sink_capacity=capacity)
     return report
 
 
@@ -191,7 +216,7 @@ def prepare(model, parent, partner, number, ranks, builds, route='standard', *, 
             assert f['sinks'].attrs['nsink'].item() == f['sinks'].attrs['nindsink'].item() == 0
         if model == 'q':
             assert h['qumond_source_generation'].item() == end and h['qumond_source_mode'].item() == 127
-    old = (parent/'effective.nml').read_text()
+    old = apply_workspace((parent/'effective.nml').read_text(), model, last, restore=True)
     # Recover the entire verified control deck, including every hydro switch.
     template = replace(old, 'nrestart', number-1, 4)
     template = replace(template, 'nstepmax', parent_stop, cap)
@@ -207,6 +232,8 @@ def prepare(model, parent, partner, number, ranks, builds, route='standard', *, 
         # Divide the existing totals between the new owners, as in the 8/32 tests.
         text = replace(text, 'ngridmax', 5000000, 0)
         text = replace(text, 'npartmax', 32000000, 0)
+    capacity = workspace(model, route)
+    text = apply_workspace(text, model, dict(route=route, **capacity))
     free = shutil.disk_usage('.').free
     estimated = state['checkpoint_bytes']
     if not qumond_first:
@@ -230,7 +257,7 @@ def prepare(model, parent, partner, number, ranks, builds, route='standard', *, 
                 route=route, source_record=source_record, preserve_hilbert=writer == ranks,
                 redshift=target_z, tout=1.e100, periodic_steps=10**9, fbackup=10**9, nstepmax=stop,
                 expected_new_dumps=1, expected_backups=0, estimated_dump_bytes=state['checkpoint_bytes'],
-                free_bytes=free, hydro_transport=transport,
+                free_bytes=free, hydro_transport=transport, **capacity,
                 **({'estimated_pair_bytes': estimated} if not qumond_first else {}),
                 **({'population': population} if same else {}))
 
@@ -351,7 +378,8 @@ def verify_output(run, model):
     assert policy['expected_backups'] == 0 and policy['periodic_steps'] == policy['fbackup'] == 10**9
     assert policy['tout'] == 1.e100
     # Undo only the allowed edits and recheck the whole verified z=39 template.
-    old = (run/'effective.nml').read_text()
+    old = apply_workspace((run/'effective.nml').read_text(), model, policy, restore=True)
+    assert 0 <= summary['sinks'] <= policy.get('sink_capacity', 8)
     old = replace(old, 'nrestart', number, 4)
     old = replace(old, 'nstepmax', policy['nstepmax'], cap)
     old = replace(old, 'aout', format(1/(1+target_z), '.17g'), format(1/40, '.17g'))

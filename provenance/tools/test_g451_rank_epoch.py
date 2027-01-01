@@ -249,7 +249,8 @@ def chained(model):
 def add_population(run, model, number, old_count, *, pre_stellar=False):
     """Populate only the stellar tail of a sparse synthetic checkpoint."""
     dm = 51043042 if model == 'l' else 0
-    bh = int(model == 'l' and not pre_stellar)
+    # Cross the old eight-sink boundary only after the first expansion.
+    bh = 0 if pre_stellar else (9 if number >= 7 else int(model == 'l'))
     cloud = 2109*bh
     stars = 0 if pre_stellar else old_count + 1
     total = dm+stars+cloud
@@ -260,10 +261,10 @@ def add_population(run, model, number, old_count, *, pre_stellar=False):
         p, s = f['particles'], f['sinks']
         s.attrs.update(dict(nsink=bh, nindsink=bh, agn_state_schema=2, agn_rt_enabled=0))
         if bh:
-            s['msink'] = [.03125]
-            s['idsink'] = [1]
+            s['msink'] = np.full(bh, .03125)
+            s['idsink'] = np.arange(1, bh+1)
             for key in PENDING:
-                s[key] = [0.]
+                s[key] = np.zeros(bh)
         p.attrs.update(dict(npart_total=total, nstar_tot=stars))
         p['npart_per_cpu'][0] = total
         for key in ('ptypep','identity','birth_epoch','mass','mp0','metallicity','tpp','indtab'):
@@ -280,8 +281,8 @@ def add_population(run, model, number, old_count, *, pre_stellar=False):
         p['mp0'][selected] = 3.e-9
         if bh:
             p['ptypep'][dm+stars:] = 2
-            p['identity'][dm+stars:] = -1
-            p['mass'][dm+stars:] = .03125/cloud
+            p['identity'][dm+stars:] = -np.repeat(np.arange(1, bh+1), 2109)
+            p['mass'][dm+stars:] = .03125/2109
         inv = particle_inventory(f)
     labels = ['particles', 'dark matter particles', 'star particles', 'sink particles',
               'cloud particles (including sinks)']
@@ -329,6 +330,14 @@ def paired_budget(root, parents, z):
         number_l = json.loads((parents['l']/'policy.json').read_text())['output_number']
         short_limit = budget(parents['l'], 'l', number_l, table, '501', 1/(1+plan['target_z']))
         assert short_limit['memory_headroom_ok'] and not short_limit['fits']
+    for m in ('l','q'):
+        reserve = plan['models'][m]['resources']['workspace_gib_per_rank']
+        expected = 8192*(2000-8) + (256*(2**20-65536) if m == 'q' else 0)
+        assert reserve == (expected/2**30 if z == 29 else 0.)
+    if z == 29:
+        table['502.0']['MaxRSS'] = '4900000K'
+        assert 4900000*1.25 < 6*1024**2
+        assert not budget(parents['q'], 'q', 6, table, '502', 1/25)['memory_headroom_ok']
     table['502.0']['MaxRSS'] = '6000000K'
     number = json.loads((parents['q']/'policy.json').read_text())['output_number']
     high = budget(parents['q'], 'q', number, table, '502', 1/(1+plan['target_z']))
@@ -425,8 +434,14 @@ def steady():
                         actual = Path('effective.nml').read_text().splitlines()
                         edits = [v.strip() for u,v in zip(deck,actual,strict=True) if u != v]
                         limit = 1024 if number >= 11 else 512
-                        assert sorted(edits) == sorted([f'aout={1/(1+z):.17g}', f'nrestart={number}',
-                                                       f'nstepmax={first+limit}'])
+                        expected = [f'aout={1/(1+z):.17g}', f'nrestart={number}', f'nstepmax={first+limit}']
+                        if route == 'same29':
+                            expected.append('nsinkmax=2000')
+                            if model == 'q':
+                                expected.append('nparttot=67108864')
+                        assert sorted(edits) == sorted(expected)
+                        assert policy['sink_capacity'] == 2000
+                        assert policy['particle_total'] == (67108864 if model == 'q' else 256000000)
                         assert policy['noutput'] == policy['expected_new_dumps'] == 1
                         assert policy['expected_backups'] == 0 and not list(run.glob('backup_*'))
                         assert policy['scheduled_aout'] == 1/(1+z)
@@ -440,6 +455,7 @@ def steady():
                         orig = parent/f'output_{number:05d}/data_{number:05d}.h5'
                         cmd = [sys.executable, '-sB', ROOT/'g451_population.py', model, orig, out, str(high), parent]
                         check = json.loads(subprocess.check_output(cmd))
+                        assert check['after']['sink_ids'] == list(range(1, 10))
                         assert check['before'] == state and check['preserved_stars']==number-5
                         assert check['new_stars']==1 and check['after']['species']['stars']==number-4
                         if route == 'same24':

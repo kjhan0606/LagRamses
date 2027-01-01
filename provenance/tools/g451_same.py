@@ -8,7 +8,7 @@ import sys
 
 from g451_budget import project, series
 from g451_population import require
-from g451_rank_epoch import FIXED_EPOCHS, LAYOUT, fixed_memory_gib, prepare, step_limit
+from g451_rank_epoch import FIXED_EPOCHS, LAYOUT, fixed_memory_gib, prepare, step_limit, workspace
 from g451_resources import read_accounting
 
 
@@ -18,7 +18,8 @@ def read(file):
 
 def budget(folder, model, number, table, job, target, *, maximum_steps=512):
     ranks = LAYOUT[model][3]
-    transport = read(folder/'policy.json').get('hydro_transport', 'hllc_minmod')
+    policy = read(folder/'policy.json')
+    transport = policy.get('hydro_transport', 'hllc_minmod')
     memory = fixed_memory_gib(model, transport)
     main, step = table[job], table[job+'.0']
     for item in (main, step):
@@ -30,9 +31,19 @@ def budget(folder, model, number, table, job, target, *, maximum_steps=512):
     latest = project([measured], model, target, step_limit=maximum_steps)
     peak = int(step['MaxRSS'][:-1])/1024**2
     require(peak > 0, 'missing per-rank memory')
+    # Charge only new slots, using the same allowances as the L13 restart.
+    # The measured peak already includes the existing allocation.
+    extra = 0.
+    if target >= 1/25 and 'sink_capacity' not in policy:
+        enlarged = workspace(model, 'same29')
+        extra = (enlarged['sink_capacity'] - 8)*8192
+        if model == 'q':
+            extra += (enlarged['particle_total'] - 4194304)//ranks * 256
+        extra /= 1024**3
+    fits_memory = peak*1.25 + extra <= memory
     return dict(last_job=job, ranks=ranks, previous_rank_peak_gib=peak, requested_per_rank_gib=memory,
-                memory_headroom_ok=peak*1.25 <= memory, full_window_estimate=latest,
-                last_interval=measured[0], fits=latest['below_limits'] and peak*1.25 <= memory)
+                workspace_gib_per_rank=extra, memory_headroom_ok=fits_memory, full_window_estimate=latest,
+                last_interval=measured[0], fits=latest['below_limits'] and fits_memory)
 
 
 def stage(parents, jobs, z, table, builds, runtime):

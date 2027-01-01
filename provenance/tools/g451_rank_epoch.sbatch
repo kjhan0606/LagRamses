@@ -1,16 +1,18 @@
 #!/bin/bash
 #SBATCH --job-name=rar-g451-rank-stage
-#SBATCH --partition=normal
+#SBATCH --partition=normal,normal1,normal2
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
 #SBATCH --mem-per-cpu=2G
-#SBATCH --time=00:05:00
+#SBATCH --time=00:15:00
 #SBATCH --no-requeue
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/g451_rank_epoch_%j.out
 #SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/g451_rank_epoch_%j.err
 # Check both boundaries with example data and the real G451 stellar source tables.
 set -Eeuo pipefail
 umask 077
+module purge
+module load gnu14
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1
@@ -54,7 +56,9 @@ sha256sum *.sbatch revision.txt parents.sha256 writers.json *.py *_control.nml z
 unset PYTHONPATH PYTHONHOME LD_LIBRARY_PATH PYTHONOPTIMIZE
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
 /home/kjhan/miniconda3/bin/python -sB test_g451_rank_epoch.py
-test -z "$(find . -mindepth 1 -type d -print -quit)"
+shopt -s nullglob dotglob
+folders=(*/)
+(( ${#folders[@]} == 0 ))
 sha256sum --strict --status -c inputs.sha256 parents.sha256
 sha256sum *.sbatch revision.txt parents.sha256 inputs.sha256 staging.json *_direct.nml q_split.nml *_early.nml *_follow.nml *_same*.nml >artifacts.sha256
 echo G451_RANK_STAGING_VERIFIED >COMPLETE
