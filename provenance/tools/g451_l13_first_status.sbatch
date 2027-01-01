@@ -66,12 +66,24 @@ if [[ $common == true ]]; then
     export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
     env -u PYTHONPATH -u PYTHONHOME -u PYTHONOPTIMIZE -u LD_LIBRARY_PATH \
         /home/kjhan/miniconda3/bin/python -sB g451_l13_common_status.py \
-        "$base" "$left" "$right" "$report" accounting.psv >"$product"
-    if [[ $# == 5 ]] &&
-       /usr/bin/python3 -sB -c 'import json,sys; raise SystemExit(not json.load(open(sys.argv[1])).get("recovery", {}).get("retry_read_only_report"))' "$product"; then
+        "$base" "$left" "$right" "$report" accounting.psv "${@:6}" >"$product"
+    limits=$(/usr/bin/python3 -sB - "$product" <<'PYCODE'
+import json
+import sys
+
+with open(sys.argv[1]) as stream:
+    recovery = json.load(stream).get("recovery", {})
+if recovery.get("retry_read_only_report"):
+    resources = recovery["report_retry_resources"]
+    print(resources["memory"], resources["walltime"])
+PYCODE
+    )
+    if [[ -n $limits ]]; then
+        read -r memory walltime remainder <<<"$limits"
+        [[ -z $remainder ]]
         show g451_l13_report_retry.sh >g451_l13_report_retry.sh
         source g451_l13_report_retry.sh
-        retry_first_common_report
+        retry_first_common_report "$memory" "$walltime"
         /usr/bin/python3 -sB - "$product" <<'PYCODE' >with-retry.json
 import json
 from pathlib import Path

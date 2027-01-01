@@ -1,4 +1,4 @@
-# Reuse the registered read-only analysis after a Slurm infrastructure failure.
+# Reuse the registered read-only analysis after a Slurm infrastructure or resource failure.
 create_retry_job(){
     local name=$1 script=$2 dependency=$3 memory=$4 wall=$5 partitions=$6
     shift 6
@@ -17,6 +17,11 @@ create_retry_job(){
 }
 
 retry_first_common_report(){
+    local memory=$1 walltime=$2
+    case "$memory:$walltime" in
+        12G:00:30:00|12G:01:00:00|24G:00:30:00) ;;
+        *) return 2 ;;
+    esac
     local registration=$base/analysis/g451_l13_report_register_1914873
     local recovery=$base/analysis/g451_l13_report_retry_$report
     local retry_report status_job report_rev queued
@@ -54,7 +59,7 @@ retry_first_common_report(){
         # Both writers already passed the sealed-checkpoint check. Their IDs
         # remain inputs to the report, even if Slurm has purged them from memory.
         retry_report=$(create_retry_job rar-g451-l13-first-report "$recovery/report.sbatch" \
-            "afterok:$SLURM_JOB_ID" 12G 00:30:00 normal,normal1,normal2 \
+            "afterok:$SLURM_JOB_ID" "$memory" "$walltime" normal,normal1,normal2 \
             "$report_rev" first 1914681 "$left" "$right")
         status_job=$(create_retry_job rar-g451-l13-common-status "$recovery/status.sbatch" \
             "afterany:$retry_report" 1G 00:05:00 debug,normal,normal1,normal2 \

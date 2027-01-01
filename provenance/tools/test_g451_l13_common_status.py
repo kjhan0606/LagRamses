@@ -47,6 +47,8 @@ class CommonSnapshotStatusTests(unittest.TestCase):
             record = status(base, "101", "102", "103", accounting)
             self.assertFalse(record["verified"])
             self.assertTrue(record["recovery"]["retry_read_only_report"])
+            self.assertEqual(record["recovery"]["report_retry_resources"],
+                             dict(memory="12G", walltime="00:30:00"))
             self.assertEqual(record["recovery"]["snapshots"]["l"]["step"], 160)
             self.assertNotIn(str(base), json.dumps(record))
             (left / "output_00001/data_00001.h5").write_bytes(b"changed size")
@@ -54,6 +56,25 @@ class CommonSnapshotStatusTests(unittest.TestCase):
             self.assertFalse(record["recovery"]["retry_read_only_report"])
             self.assertEqual(record["recovery"]["snapshots"]["l"]["status"], "writer_metadata_unverified")
             self.assertEqual(record["recovery"]["snapshots"]["q"]["status"], "sealed_writer_output")
+
+    def test_report_resource_retry_uses_the_matching_limit_once(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            self.sealed_writer(base, "l", 101)
+            self.sealed_writer(base, "q", 102)
+            for failure, resources in (
+                ("TIMEOUT", dict(memory="12G", walltime="01:00:00")),
+                ("OUT_OF_MEMORY", dict(memory="24G", walltime="00:30:00")),
+            ):
+                with self.subTest(failure=failure):
+                    accounting = self.recovery_accounting(base, ["COMPLETED", "COMPLETED", failure])
+                    recovery = status(base, "101", "102", "103", accounting)["recovery"]
+                    self.assertTrue(recovery["retry_read_only_report"])
+                    self.assertEqual(recovery["report_retry_resources"], resources)
+                    exhausted = status(base, "101", "102", "103", accounting, retry_used=True)["recovery"]
+                    self.assertTrue(exhausted["report_retry_exhausted"])
+                    self.assertFalse(exhausted["retry_read_only_report"])
+                    self.assertNotIn("report_retry_resources", exhausted)
 
     def test_one_writer_failure_or_report_cancellation_does_not_retry_the_report(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -65,9 +86,11 @@ class CommonSnapshotStatusTests(unittest.TestCase):
             self.assertEqual(record["recovery"]["snapshots"]["q"]["state"], "NODE_FAIL")
             self.assertFalse(record["recovery"]["retry_read_only_report"])
             self.sealed_writer(base, "q", 102)
-            self.recovery_accounting(base, ["COMPLETED", "COMPLETED", "CANCELLED"])
-            record = status(base, "101", "102", "103", accounting)
-            self.assertFalse(record["recovery"]["retry_read_only_report"])
+            for failure in ("CANCELLED", "FAILED"):
+                with self.subTest(failure=failure):
+                    self.recovery_accounting(base, ["COMPLETED", "COMPLETED", failure])
+                    record = status(base, "101", "102", "103", accounting)
+                    self.assertFalse(record["recovery"]["retry_read_only_report"])
 
     def test_read_only_replay_replaces_peculiar_radial_selection(self):
         aexp = EPOCHS["epoch"]

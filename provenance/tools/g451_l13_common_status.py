@@ -17,6 +17,13 @@ TERMINAL = {
     "COMPLETED", "CANCELLED", "FAILED", "TIMEOUT", "OUT_OF_MEMORY", "NODE_FAIL",
     "BOOT_FAIL", "DEADLINE", "PREEMPTED", "REVOKED",
 }
+REPORT_RETRY_RESOURCES = {
+    "NODE_FAIL": ("12G", "00:30:00"),
+    "BOOT_FAIL": ("12G", "00:30:00"),
+    "PREEMPTED": ("12G", "00:30:00"),
+    "TIMEOUT": ("12G", "01:00:00"),
+    "OUT_OF_MEMORY": ("24G", "00:30:00"),
+}
 
 
 def slurm_time(value):
@@ -141,7 +148,7 @@ def sealed_snapshot(base, model, job):
                 recorded_snapshot_sha256=entries["output_00001/data_00001.h5"])
 
 
-def recovery_status(base, jobs):
+def recovery_status(base, jobs, *, retry_used):
     snapshots = {}
     for model in ("l", "q"):
         job = jobs[model]
@@ -153,11 +160,17 @@ def recovery_status(base, jobs):
         except (OSError, ValueError, KeyError, TypeError):
             snapshots[model] = dict(status="writer_metadata_unverified")
     pair_sealed = all(row["status"] == "sealed_writer_output" for row in snapshots.values())
-    infrastructure_failure = jobs["analysis"]["state"] in {"NODE_FAIL", "BOOT_FAIL", "PREEMPTED"}
-    return dict(snapshots=snapshots, retry_read_only_report=pair_sealed and infrastructure_failure)
+    limits = REPORT_RETRY_RESOURCES.get(jobs["analysis"]["state"]) if pair_sealed else None
+    recovery = dict(snapshots=snapshots, retry_read_only_report=limits is not None and not retry_used)
+    if recovery["retry_read_only_report"]:
+        memory, walltime = limits
+        recovery["report_retry_resources"] = dict(memory=memory, walltime=walltime)
+    if limits is not None and retry_used:
+        recovery["report_retry_exhausted"] = True
+    return recovery
 
 
-def status(base, left, right, analysis, accounting):
+def status(base, left, right, analysis, accounting, *, retry_used=False):
     expected = {
         "l": (left, "rar-g451-l13-epoch-l"),
         "q": (right, "rar-g451-l13-epoch-q"),
@@ -167,7 +180,7 @@ def status(base, left, right, analysis, accounting):
     record = dict(group=451, initial_level=13, stage="first_common_snapshot",
                   status="terminal_without_verified_report", verified=False, jobs=jobs)
     if any(row["state"] != "COMPLETED" or row["exit_code"] != "0:0" for row in jobs.values()):
-        record["recovery"] = recovery_status(base, jobs)
+        record["recovery"] = recovery_status(base, jobs, retry_used=retry_used)
         return record
 
     source = base / "analysis" / f"g451_l13_report_first_{analysis}"
@@ -205,6 +218,8 @@ def status(base, left, right, analysis, accounting):
 
 
 if __name__ == "__main__":
-    root, l, q, report_id, accounting_file = sys.argv[1:]
-    result = status(Path(root), l, q, report_id, Path(accounting_file))
+    root, l, q, report_id, accounting_file, *attempt = sys.argv[1:]
+    if attempt not in ([], ["retry"]):
+        raise ValueError("Expected an optional retry flag")
+    result = status(Path(root), l, q, report_id, Path(accounting_file), retry_used=bool(attempt))
     print(json.dumps(result, indent=2, allow_nan=False))
