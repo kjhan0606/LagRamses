@@ -1,0 +1,11 @@
+test_both_models (__main__.Comparison.test_both_models) ... ok
+test_missing_level (__main__.Comparison.test_missing_level) ... ok
+test_partial_final_step (__main__.Comparison.test_partial_final_step) ... ok
+test_solver_residual (__main__.Comparison.test_solver_residual) ... ok
+test_tracer_slot (__main__.Comparison.test_tracer_slot) ... ok
+test_wrong_cooling_epoch (__main__.Comparison.test_wrong_cooling_epoch) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.637s
+
+OK

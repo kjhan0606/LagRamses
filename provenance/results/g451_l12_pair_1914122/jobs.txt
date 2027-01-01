@@ -1,0 +1,12 @@
+2027-01-02T04:48:00+09:00
+JobIDRaw|JobName|State|Start|ElapsedRaw|AllocCPUS|TimelimitRaw|ExitCode
+1914121|rar-g451-l12-common-l|RUNNING|2027-01-02T02:42:22|7538|8|1200|0:0
+1914122|rar-g451-l12-common-q|RUNNING|2027-01-02T04:02:21|2739|16|960|0:0
+1915476|rar-g451-l13-epoch-l|PENDING|Unknown|0|0|1680|0:0
+1915477|rar-g451-l13-epoch-q|PENDING|Unknown|0|0|2160|0:0
+1915730|rar-g451-ic-resolution-compare|PENDING|Unknown|0|0|30|0:0
+1914122|rar-g451-l12-common-q|RUNNING|45:39|2027-01-02T04:02:21|(null)|grammar063
+1914121|rar-g451-l12-common-l|RUNNING|2:05:38|2027-01-02T02:42:22|(null)|grammar090
+1915477|rar-g451-l13-epoch-q|PENDING|0:00|2027-01-02T09:44:59|(null)|(Priority)
+1915476|rar-g451-l13-epoch-l|PENDING|0:00|2027-01-02T14:56:41|(null)|(Priority)
+1915730|rar-g451-ic-resolution-compare|PENDING|0:00|N/A|afterok:1914121(unfulfilled),afterok:1914122(unfulfilled),afterok:1915476(unfulfilled),afterok:1915477(unfulfilled)|(Dependency)
