@@ -135,7 +135,7 @@ def compare(actual, archived):
         assert actual == archived
 
 
-def fixed_sites(stage, paths, lookup, models, conditions, speeds):
+def fixed_sites(stage, paths, models, speeds, all_cells):
     """Keep both original sites fixed even if the densest gas moves elsewhere."""
     coverage.test()
     expansion.check()
@@ -151,11 +151,10 @@ def fixed_sites(stage, paths, lookup, models, conditions, speeds):
     maps, box = {}, {}
     assert centres == archived["centres"]
     assert set(archived["epochs"].get(stage,{})) == set(prior.get(stage,{}))
-    all_cells, rates = {}, {}
+    rates = {}
     for m,path in paths.items():
         model = models[m]
-        row = coverage.inspect(path, m, conditions[m], model["full"]["density_over_mean"], lookup)
-        all_cells[m] = row
+        row = all_cells[m]
         if m in prior.get(stage,{}):
             compare(row,prior[stage][m])
         if m not in speeds:
@@ -204,12 +203,13 @@ def main():
     lookup = np.full((256,)*3, -1, dtype=np.int32)
     lookup[tuple(cells.T)] = np.arange(len(ids))
     models, conditions, rates = {}, {}, {}
+    all_cells, refinement = {}, {}
     sample, speeds = {}, {}
     for m, path in paths.items():
         summary = json.loads((path.parents[1]/"summary.json").read_text())
         assert summary["model"] == m and summary["checkpoint_bytes"] == path.stat().st_size
         rates[m] = timing(path, summary, stage)
-        mass, tag, data = region.measure(path, m, ids, masks, lookup)
+        mass, tag, data = region.measure(path, m, ids, masks, lookup, coverage_ic_level=12)
         sample[m] = mass
         # The archived history uses JSON object keys for integer AMR levels.
         counts = data["tagged_leaves_by_level"]
@@ -241,6 +241,9 @@ def main():
             row["fraction_tagged"] = float(tag[select].sum()/mass[select].sum())
             data[name] = row
         conditions[m] = birth.measure(path, m, data)
+        coverage.verify_region(path, m, data, conditions[m])
+        all_cells[m] = data.pop("birth_coverage")
+        refinement[m] = data.pop("gas_refinement")
         if not any(data[k] for k in ("births","active_stars","sinks")):
             speeds[m] = thermal.measure(path, thermal_lookup, m, data)
         print(stage, m, "elapsed time, gas mass and star formation checked", flush=True)
@@ -273,7 +276,8 @@ def main():
         for m in sample:
             np.testing.assert_array_equal(sample[m], registered[m+"_extend"])
     measured["prestellar_gas"] = speeds
-    measured["fixed_sites"] = fixed_sites(stage, paths, thermal_lookup, models, conditions, speeds)
+    measured["fixed_sites"] = fixed_sites(stage, paths, models, speeds, all_cells)
+    measured["gas_refinement"] = refinement
     if "q" in speeds and stage in ("extend", "step621"):
         measured["qumond_energy"] = check_energy(paths["q"], stage, speeds["q"])
     with gzip.open("sample.csv.gz", "xt", newline="") as stream:

@@ -182,6 +182,36 @@ class BirthCoverage:
                     cuts=counts, zones=dict(zip(ZONES, self.bins)))
 
 
+def verify_census(report, refinement, model, ref, expected_mean, om, ob):
+    """Check the regional census against the independent tagged-cell measurement."""
+    if report["model"] != model or report["step"] != ref["step"]:
+        raise ValueError("The stellar census is from a different model or step")
+    np.testing.assert_allclose(
+        [1 / (1 + report["redshift"]), report["nbar_cm3"], report["nism_cm3"],
+         refinement["birth_mass_floor_nh_cm3"], .1 * refinement["gas_mass_unit_msun"]],
+        [ref["aexp"], ref["nbar_cm3"], ref["nism_cm3"],
+         ref["required_mass_nh_cm3"], ref["event_msun"]], rtol=1.e-12, atol=0)
+    bins = [report["zones"][key] for key in ZONES]
+    np.testing.assert_allclose(sum(b["mass_code"] for b in bins[2:])*256**3/2015*om/ob,
+                               expected_mean, rtol=1.e-11, atol=0)
+    selected = [b for b in bins[1::2] if b["leaves"]]
+    np.testing.assert_allclose(max(b["peak"]["nh_cm3"] for b in selected),
+                               ref["peak_sf_nh_cm3"], rtol=1.e-12, atol=0)
+    assert sum(b["leaves"] for b in selected) == sum(ref["tagged_by_level"].values())
+    assert sum(b["counts"]["dense"] for b in selected) == ref["tagged_cuts"]["dense"]
+    assert report["cuts"]["eligible"] == ref["tagged_cuts"]["all_cuts"]
+
+
+def verify_region(path, model, region, ref):
+    """Reuse the region scan after birth.measure has verified the solver and stellar cuts."""
+    with h5py.File(path, "r") as f:
+        h = f["header"].attrs
+        om, ob, sph = (np.asarray(h[key]).item() for key in ("omega_m", "omega_b", "mass_sph"))
+    np.testing.assert_allclose(sph, ref["mass_sph_code"], rtol=1.e-12, atol=0)
+    verify_census(region["birth_coverage"], region["gas_refinement"], model, ref,
+                  region["full"]["density_over_mean"], om, ob)
+
+
 def inspect(path, m, ref, expected_mean, lookup):
     run = path.parents[1]
     birth.check_binary(run, m)
@@ -215,14 +245,7 @@ def inspect(path, m, ref, expected_mean, lookup):
                 assert np.all(np.isfinite(d) & (d>0) & (tag>=-1e-7) & (tag<=1+1e-7))
                 coverage.add(level, coord, inside, d, tag, gas, sl, idx)
     report = coverage.report(summary, 2015)
-    bins = coverage.bins
-    np.testing.assert_allclose(sum(b["mass_code"] for b in bins[2:])*256**3/2015*coverage.om/coverage.ob,
-                               expected_mean,rtol=1e-11,atol=0)
-    selected = [b for b in bins[1::2] if b["leaves"]]
-    np.testing.assert_allclose(max(b["peak"]["nh_cm3"] for b in selected),
-                               ref["peak_sf_nh_cm3"],rtol=1e-12,atol=0)
-    assert sum(b["counts"]["dense"] for b in selected) == ref["tagged_cuts"]["dense"]
-    assert report["cuts"]["eligible"] == ref["tagged_cuts"]["all_cuts"]
+    verify_census(report, coverage.refinement(), m, ref, expected_mean, coverage.om, coverage.ob)
     return report
 
 
