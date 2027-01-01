@@ -18,7 +18,7 @@ rev=$1 stage=$2 id=${SLURM_JOB_ID:?}
 [[ $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 2 ]]
 case "$stage" in
     z29) [[ $# == 6 ]] ;;
-    z24|z19|z14|z9|z7|z4) [[ $# == 9 ]] ;;
+    z24|z19|z14|z9|z7|z4|z3|z2|z1|z0) [[ $# == 9 ]] ;;
     *) exit 2 ;;
 esac
 [[ $4 =~ ^[0-9a-f]{40}$ ]]
@@ -75,14 +75,17 @@ diagnostic(){
 diagnostic rar_epoch 40m G451_RAR_EPOCH_VERIFIED "$id" "$rev"
 diagnostic resolution 20m G451_RESOLUTION_VERIFIED "$stage" "$id" "$6" "$rev" "$id"
 sha256sum --strict --status -c inputs.sha256 results.sha256
-if [[ $stage != z4 ]]; then
-    args=("$rev" "${stage#z}" "$5" "$6" "$id" "$rev")
-    case "$stage" in z19|z14|z9|z7) args+=("$id" "$id") ;; esac
-    /bin/bash "$root/scripts/g451_forward.sbatch" "${args[@]}" >forward.log 2>&1
-    grep -Exq 'G451_FORWARD_(SUBMITTED|ROTATION_REVIEW)' "$base/analysis/g451_forward_$id/COMPLETE"
-    record forward
-    echo 'forward|0' >>steps.psv
+args=("$rev" "${stage#z}" "$5" "$6" "$id" "$rev")
+case "$stage" in z29|z24) ;; *) args+=("$id" "$id") ;; esac
+/bin/bash "$root/scripts/g451_forward.sbatch" "${args[@]}" >forward.log 2>&1
+marker=$base/analysis/g451_forward_$id/COMPLETE
+if [[ $stage == z0 ]]; then
+    grep -Fxq 'G451_FORWARD_PRESENT_REVIEW' "$marker"
+else
+    grep -Exq 'G451_FORWARD_(SUBMITTED|ROTATION_REVIEW)' "$marker"
 fi
+record forward
+echo 'forward|0' >>steps.psv
 sha256sum --strict --status -c inputs.sha256 results.sha256
 sha256sum job.sbatch revision.txt binding.txt inputs.sha256 results.sha256 steps.psv ./*.log >artifacts.sha256
 echo "G451_EPOCH_CHAIN_VERIFIED $stage" >COMPLETE

@@ -562,17 +562,18 @@ def test():
                               target, root/'after_z7', submit_z4)
         assert restart.interval('l', 11, 'same7') == (7, 4, 32)
         assert restart.interval('q', 12, 'same7') == (7, 4, 64)
-        assert z4 == dict(l='600', q='601', pair='602', rar='603', resolution='604')
+        assert z4 == dict(l='600', q='601', pair='602', rar='603', resolution='604', forward='605')
         assert all('--same-z7' in cmd and '--dependency=afterok:505' in cmd for cmd in z4_commands[:2])
         assert z4_commands[2][-8:] == ['z4', '502', 'a'*40, '600', '601', '500', '501', '00012']
         assert '--job-name=rar-g451-rar-z4' in z4_commands[3]
         assert z4_commands[4][-5:] == ['z4', '602', '601', 'a'*40, '603']
+        assert z4_commands[5][-7:] == ['4', '600', '601', '602', 'a'*40, '603', '604']
         reviews = {}
         for z in forward.ROTATION_REVIEW_EPOCHS:
             fixture = root / f'review_at_z{z}'
             fixture.mkdir()
             reviews[str(z)] = check_rotation_review(fixture, z)
-        print('PASS recovery decks, population checks and rotation-dependent continuation to z4')
+        print('PASS recovery decks, population checks and rotation-dependent continuation through z0')
         save(ROOT/'test.json',dict(verified_qumond_reuse=True,z39_deck=True,recovered_writer=64,writer_check=True,
                                   staged_after_z39=True,z29_output_headers=True,llf_recovery_template=True,
                                   example_commands=commands,analysis_failure_logged=True,

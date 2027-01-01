@@ -302,35 +302,36 @@ def paired_budget(root, parents, z):
         state = json.loads((folder/'summary.json').read_text())
         idx = format(p['output_number'], '05d')
         ranks, first = p['reader_ranks'], p['start_step']
-        assert state['step']-first == 190
+        count = state['step']-first
+        assert count == (524 if z == 4 and m == 'l' else 190)
         info = folder/f'output_{idx}'/f'info_{idx}.txt'
         info.write_text(f"ncpu = {ranks}\nnstep_coarse = {state['step']}\naexp = {state['aexp']}\n"
                         "omega_m = 0.0493017\nomega_l = 0.9506983\nomega_k = 0\n")
         key = 'after_cooling' if m=='l' else 'after_native_birth'
-        epochs = np.linspace(p['start_aexp'], state['aexp'], 191)
-        if z == 7 and m == 'l':
+        epochs = np.linspace(p['start_aexp'], state['aexp'], count+1)
+        if z in (7,1) and m == 'l':
             # Use the early measured LLF log(a) advance in the last 14 steps.
             tail = state['aexp'] * np.exp(-np.arange(14, -1, -1) * 0.0008986116)
-            epochs = np.concatenate((np.linspace(p['start_aexp'], tail[0], 177)[:-1], tail))
+            epochs = np.concatenate((np.linspace(p['start_aexp'], tail[0], count-13)[:-1], tail))
         with (folder/'rank_0.log').open('w') as f:
             for i,a in enumerate(epochs[1:],1):
                 print(f'RAR_GLOBAL_INVENTORY_V1{key} {first+i-1} {a:.17g}',file=f)
                 print(f'Total running time: {100*i}.0 s',file=f)
-        row = dict(State='COMPLETED', ExitCode='0:0', AllocCPUS=ranks, ElapsedRaw=19100, JobIDRaw=jobs[m])
+        row = dict(State='COMPLETED', ExitCode='0:0', AllocCPUS=ranks, ElapsedRaw=100*(count+1), JobIDRaw=jobs[m])
         table[jobs[m]] = row
         table[jobs[m]+'.0'] = dict(row, NTasks=ranks, MaxRSS='4000000K')
     with chdir(out):
         plan = stage_pair(parents, jobs, z, table, BUILDS, ROOT/'zoom_hydro_runtime.sh')
     assert plan['fits'] and plan['submitted'] is False and plan['target_z'] == FIXED_EPOCHS[f'same{z}'][1]
-    if z == 7:
+    if z in (7,1):
         estimate = plan['models']['l']['resources']['full_window_estimate']
-        assert max(window['steps'] for window in estimate['windows'].values()) == 524
+        assert max(window['steps'] for window in estimate['windows'].values()) == {7:524, 1:772}[z]
         number_l = json.loads((parents['l']/'policy.json').read_text())['output_number']
-        short_limit = budget(parents['l'], 'l', number_l, table, '501', 1/5)
+        short_limit = budget(parents['l'], 'l', number_l, table, '501', 1/(1+plan['target_z']))
         assert short_limit['memory_headroom_ok'] and not short_limit['fits']
     table['502.0']['MaxRSS'] = '6000000K'
     number = json.loads((parents['q']/'policy.json').read_text())['output_number']
-    high = budget(parents['q'], 'q', number, table, '502', 1/(z-4))
+    high = budget(parents['q'], 'q', number, table, '502', 1/(1+plan['target_z']))
     assert not high['fits'] and not high['memory_headroom_ok']
     return plan
 
@@ -354,7 +355,9 @@ def steady():
             parents[model] = p
         intervals = (('early', 5, 1/40, 29), ('same29', 6, 1/30, 24),
                      ('same24', 7, 1/25, 19), ('same19', 8, 1/20, 14),
-                     ('same14', 9, 1/15, 9), ('same9', 10, 1/10, 7), ('same7', 11, 1/8, 4))
+                     ('same14', 9, 1/15, 9), ('same9', 10, 1/10, 7), ('same7', 11, 1/8, 4),
+                     ('same4', 12, 1/5, 3), ('same3', 13, 1/4, 2),
+                     ('same2', 14, 1/3, 1), ('same1', 15, 1/2, 0))
         for route, number, a, z in intervals:
             new = {}
             plan = paired_budget(name, parents, FIXED_EPOCHS[route][0]) if route != 'early' else None
@@ -413,7 +416,7 @@ def steady():
                     save(Path('policy.json'),policy)
                     save(Path('overlap.json'),dict(writer_ranks=rank, reader_ranks=high, model=model,
                                                    step=first, saved_aexp=a))
-                    steps = 524 if route == 'same7' and model == 'l' else 190
+                    steps = {'same7':524, 'same1':772}.get(route,190) if model == 'l' else 190
                     mock_output(run, number+1, model, first+steps, 1/(1+z), high)
                     out = add_population(run, model, number+1, number-5)
                     assert check_binary(run, model) == out
@@ -421,7 +424,7 @@ def steady():
                         deck = (parent/'effective.nml').read_text().splitlines()
                         actual = Path('effective.nml').read_text().splitlines()
                         edits = [v.strip() for u,v in zip(deck,actual,strict=True) if u != v]
-                        limit = 1024 if route == 'same7' else 512
+                        limit = 1024 if number >= 11 else 512
                         assert sorted(edits) == sorted([f'aout={1/(1+z):.17g}', f'nrestart={number}',
                                                        f'nstepmax={first+limit}'])
                         assert policy['noutput'] == policy['expected_new_dumps'] == 1

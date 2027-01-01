@@ -65,16 +65,27 @@ def measure(path, stage, m, centres, region, *, own_only=False):
     fields, samples = {}, []
     angular = {n: quadrature(n) for n in (12,24)}
     sources = (m,) if own_only else ("l","q")
+    unavailable = {}
     for source in sources:
         role = "full" if m == source else "partner_full"
         lookup = centres[stage][m]
         control = lookup["profiles"][lookup["selections"][role]]
         x = np.asarray(control["xyz_box"])
         np.testing.assert_array_equal(x, region[stage]["models"][source]["peaks"]["full"]["xyz_box"])
+        if control["bulk_kms"] is None:
+            assert control["status"] == "unresolved_spin" and control["local_gas_cells"] == 0
+            unavailable[source] = "no_local_gas_velocity"
+            continue
         for n,(u,w) in angular.items():
             offsets = RADII[:,None,None]*u[None,:,:]
             samples.append((x+offsets.reshape(-1,3)/units.box_kpc) % 1.)
             fields[source,n] = (u,w,np.asarray(control["bulk_kms"]))
+    report = {"H_kms_per_kpc":float(hubble), "epoch":a, "box_cmpc_h":box,
+              "velocity_unit_kms":velocity_unit, **{s:{} for s in sources}}
+    if unavailable:
+        report["unavailable"] = unavailable
+    if not samples:
+        return report
     with h5py.File(path) as f:
         h = f["header"].attrs
         assert h["nstep_coarse"].item() == r["step"] and h["levelmin"].item() == 8
@@ -82,8 +93,6 @@ def measure(path, stage, m, centres, region, *, own_only=False):
                                       [a,h0,om,box])
         levels, rows, _ = leaf_forces(f, np.concatenate(samples), 8, h["nlevelmax"].item())
         density, velocity, _, _ = read_gas(f, levels, rows, take_cells)
-    report = {"H_kms_per_kpc":float(hubble), "epoch":a, "box_cmpc_h":box,
-              "velocity_unit_kms":velocity_unit, **{s:{} for s in sources}}
     start = 0
     for (source,n),(u,w,bulk) in fields.items():
         shape = (len(RADII),len(u))

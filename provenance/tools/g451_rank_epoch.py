@@ -28,16 +28,19 @@ RUNTIME = '141de52797318a506881ed8ff755f5c1b97d3d15814b6ca6a18c95ea968ca334'
 # can be one checkpoint ahead after the earlier split at z=34.
 FIXED_EPOCHS = {'same39': (39, 29, 5), 'same29': (29, 24, 6), 'same24': (24, 19, 7),
                 'same19': (19, 14, 8), 'same14': (14, 9, 9), 'same9': (9, 7, 10),
-                'same7': (7, 4, 11), 'qfirst39': (39, 29, 5)}
+                'same7': (7, 4, 11), 'same4': (4, 3, 12), 'same3': (3, 2, 13),
+                'same2': (2, 1, 14), 'same1': (1, 0, 15), 'qfirst39': (39, 29, 5)}
 FIXED_PARENTS = {'same39': ('llf32', 'recover64'), 'qfirst39': ('recover64',),
                  'same29': ('early', 'early64', 'same39', 'qfirst39'),
                  'same24': ('standard', 'follow', 'same29'),
-                 'same19': ('same24',), 'same14': ('same19',), 'same9': ('same14',), 'same7': ('same9',)}
+                 'same19': ('same24',), 'same14': ('same19',), 'same9': ('same14',), 'same7': ('same9',),
+                 'same4': ('same7',), 'same3': ('same4',), 'same2': ('same3',), 'same1': ('same2',)}
 
 
 def step_limit(route):
-    # The z=7 to z=4 scale factor interval can exceed 512 coarse steps.
-    return 1024 if route == 'same7' else 512
+    # The intervals 7 to 4 and 1 to 0 span more than 512 updates at the
+    # early measured expansion rate. Every leg still has a wall-time guard.
+    return 1024 if route in ('same7', 'same4', 'same3', 'same2', 'same1') else 512
 
 
 def fixed_memory_gib(model, transport):

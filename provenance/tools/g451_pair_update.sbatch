@@ -15,7 +15,7 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=${1:?source revision}
-stage=${2:?extend for replay, step621, step621_q, z39, z29, z24, z19, z14, z9, z7 or z4}
+stage=${2:?extend for replay, step621, step621_q, z39, z29, z24, z19, z14, z9, z7, z4, z3, z2, z1 or z0}
 mid=
 pqnum=
 models=(l q)
@@ -42,7 +42,7 @@ case "$stage" in
         marker=Z29; l=$5; q=$6; num=00006; mid=${7:-}
         [[ $l =~ ^[0-9]+$ && $q =~ ^[0-9]+$ && $l != "$q" ]] || exit 2
         if [[ $# == 7 ]]; then [[ $mid =~ ^[0-9]+$ && $mid != "$q" && $mid != "$l" ]] || exit 2; fi ;;
-    z24|z19|z14|z9|z7|z4)
+    z24|z19|z14|z9|z7|z4|z3|z2|z1|z0)
         # stage PRIOR_PAIR PRIOR_REV L Q PRIOR_L PRIOR_Q PRIOR_Q_OUTPUT_NUMBER
         [[ $# == 9 ]] || exit 2
         case $stage in
@@ -52,6 +52,10 @@ case "$stage" in
             z9)  pair_previous=z14; prior_number=9 ;;
             z7)  pair_previous=z9; prior_number=10 ;;
             z4)  pair_previous=z7; prior_number=11 ;;
+            z3)  pair_previous=z4; prior_number=12 ;;
+            z2)  pair_previous=z3; prior_number=13 ;;
+            z1)  pair_previous=z2; prior_number=14 ;;
+            z0)  pair_previous=z1; prior_number=15 ;;
         esac
         marker=${stage^^}
         printf -v pair_number '%05d' "$prior_number"
@@ -223,7 +227,7 @@ PY
     fi
     path=$dir/output_$num/data_$num.h5
     test -f "$path" && test ! -L "$path" || exit 1
-    if [[ $stage == z19 || $stage == z14 || $stage == z9 || $stage == z7 || $stage == z4 || -e $dir/population.json ]];then
+    if [[ $stage =~ ^z(19|14|9|7|4|3|2|1|0)$ || -e $dir/population.json ]];then
         (cd "$dir";grep -Fxq "$(sha256sum population.json)" artifacts.sha256)
         sha256sum "$dir/population.json" >>sources.sha256
     fi

@@ -79,10 +79,12 @@ artifacts=(job.sbatch revision.txt inputs.sha256 parents.sha256)
 if [[ -s rotation_review.json ]]; then artifacts+=(rotation_review.json); fi
 if [[ -s jobs.json ]]; then
     artifacts+=(rss.psv plan.json jobs.json children.jsonl {l,q}/effective.nml)
+    [[ $2 != 0 ]]
     marker=G451_FORWARD_SUBMITTED
 else
     test -s rotation_review.json
     marker=G451_FORWARD_ROTATION_REVIEW
+    if [[ $2 == 0 ]]; then marker=G451_FORWARD_PRESENT_REVIEW; fi
 fi
 sha256sum "${artifacts[@]}" >artifacts.sha256
 echo "$marker" >COMPLETE

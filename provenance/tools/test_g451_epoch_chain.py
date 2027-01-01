@@ -36,7 +36,7 @@ class TestSeries(unittest.TestCase):
                 by_model(paths, visit)
 
     def test_schedule(self):
-        for i, z in enumerate((39,29,24,19,14,9,7)):
+        for i, z in enumerate((39,29,24,19,14,9,7,4,3,2,1)):
             with self.subTest(z=z), TemporaryDirectory() as d, redirect_stdout(io.StringIO()):
                 owner = "101"
                 parents = {"l":"1913267","q":"1910324"}
@@ -94,7 +94,7 @@ class TestSeries(unittest.TestCase):
     def test_controller(self):
         """Run main through its job-ID and manifest checks with a fake backend."""
         from contextlib import chdir
-        for source in (29,24,19,14,9,7):
+        for source in (29,24,19,14,9,7,4,3,2,1):
             with self.subTest(source=source), TemporaryDirectory() as d, chdir(d), \
                  patch.object(forward,"ANALYSIS",Path(d)), patch.object(forward,"RUNS",Path(d)), \
                  patch.dict(os.environ, SLURM_JOB_ID="47", USER="test"), redirect_stdout(io.StringIO()):
@@ -102,7 +102,7 @@ class TestSeries(unittest.TestCase):
                 root.mkdir()
                 (root/"binding.txt").write_text(f"{REV} z{source} 47 21 22\n")
                 (root/"job.sbatch").write_bytes((HERE/"g451_epoch_chain.sbatch").read_bytes())
-                review = ("47","47") if source in (19,14,9,7) else ()
+                review = ("47","47") if source in (19,14,9,7,4,3,2,1) else ()
                 stages = {}
                 def submit(cmd, **kw):
                     if cmd[0]=="squeue":
@@ -155,7 +155,8 @@ case $name in
     pair_update) test "$G451_PAIR_WORKERS" = 2; echo "G451_PAIR_VERIFIED $2" ;;
     rar_epoch) echo "G451_RAR_EPOCH_VERIFIED $STAGE" ;;
     resolution) echo "G451_RESOLUTION_VERIFIED $2" ;;
-    forward) echo G451_FORWARD_SUBMITTED ;;
+    forward) if [[ $STAGE == z0 ]]; then echo G451_FORWARD_PRESENT_REVIEW
+             else echo G451_FORWARD_SUBMITTED; fi ;;
 esac >COMPLETE
 sha256sum job.sbatch revision.txt >artifacts.sha256
 if [[ $name == "$CORRUPT" ]]; then echo edit >>revision.txt; fi
@@ -175,16 +176,127 @@ if [[ $name == "$CORRUPT" ]]; then echo edit >>revision.txt; fi
             return proc.returncode,visited
 
     def test_phases(self):
-        for stage in ("z29","z24","z19","z14","z9","z7","z4"):
+        for stage in ("z29","z24","z19","z14","z9","z7","z4","z3","z2","z1","z0"):
             code, visited = self.run_shell(stage)
             self.assertEqual(code,0)
             self.assertEqual(visited[1], f"rar_epoch {REV} 47 {REV}")
             self.assertEqual(visited[2], f"resolution {REV} {stage} 47 22 {REV} 47")
-            if stage=="z4":
-                self.assertEqual(len(visited),3)
-            else:
-                suffix = "" if stage in ("z29","z24") else " 47 47"
-                self.assertEqual(visited[3], f"forward {REV} {stage[1:]} 21 22 47 {REV}"+suffix)
+            self.assertEqual(len(visited),4)
+            suffix = "" if stage in ("z29","z24") else " 47 47"
+            self.assertEqual(visited[3], f"forward {REV} {stage[1:]} 21 22 47 {REV}"+suffix)
+
+    def test_present_age(self):
+        from zoom_paired_ages import elapsed_myr
+        args = (67.36, .0493017, .9506983, 0.)
+        self.assertAlmostEqual(elapsed_myr(1+2.e-15,*args),elapsed_myr(1.,*args),places=8)
+        with self.assertRaises(AssertionError):
+            elapsed_myr(1.001,*args)
+
+    def test_late_bash_arguments(self):
+        """Parse the actual Slurm scripts up to their first input or output access."""
+        with TemporaryDirectory() as d:
+            root = Path(d)
+            def prefix(role, end, fields):
+                p = root/role
+                code, sep, _ = (HERE/("g451_"+role+".sbatch")).read_text().partition(end)
+                self.assertTrue(sep)
+                code = code.replace("base=/gpfs/kjhan/RAR_QUMOND","base="+d)
+                code = code.replace("module purge","true")
+                p.write_text(code+'\necho '+fields+'\n')
+                return p
+            resume = prefix("resume","remap=false","$previous $phase $readout $writeout $fixed_epoch")
+            pair = prefix("pair_update","show(){","$pair_previous $stage $pair_number $pqnum $num")
+            for z in (4,3,2,1):
+                index = 16-z
+                for branch,add in (("l",0),("q",0),("q",1)):
+                    prev = format(index+add,"05d")
+                    dst = format(index+add+1,"05d")
+                    if add:
+                        out = root/f"runs/g451_z{z}_q_12/output_{prev}"
+                        out.mkdir(parents=True)
+                        (out/f"data_{prev}.h5").touch()
+                    raw = subprocess.check_output(["/bin/bash",resume,REV,"g451",f"--same-z{z}",
+                                                   "12",branch,"13","b"*64],text=True).split()
+                    self.assertEqual(raw[:-1],[f"z{z}",f"z{z-1}",prev,dst])
+                    self.assertEqual(float(raw[-1]),1/z)
+                    vals = subprocess.check_output(["/bin/bash",pair,REV,f"z{z-1}","10",REV,
+                                                    "11","12","13","14",prev],text=True).split()
+                    self.assertEqual(vals,[f"z{z}",f"z{z-1}",f"{index:05d}",prev,f"{index+1:05d}"])
+
+    def test_empty_sphere(self):
+        import g451_radial_flow as flow
+        from types import SimpleNamespace
+        import numpy as np
+        from unittest.mock import MagicMock
+        pos = [0.3,0.6,0.4]
+        state = dict(aexp=1., box_kpc=37110., peaks=dict(full=dict(xyz_box=pos)))
+        model = dict(z0=dict(models=dict(l=state,q=state)))
+        g = dict(xyz_box=pos,bulk_kms=None,local_gas_cells=0,status="unresolved_spin")
+        frame = dict(profiles=dict(a=g),selections=dict(full="a",partner_full="a"))
+        h = MagicMock()
+        h.__enter__.return_value.__getitem__.return_value.attrs = {
+            k:np.array(v) for k,v in dict(aexp=1.,h0=67.,omega_m=.3,boxlen_ini=25.).items()}
+        meta = dict(aexp=1.,H0=67.,omega_m=.3,omega_l=.7,omega_k=0.)
+        units = SimpleNamespace(box_kpc=37110.,time_seconds=1.e16)
+        with patch.object(flow.h5py,"File",return_value=h), patch.object(flow,"read_info",return_value=meta), \
+             patch.object(flow,"physical_units",return_value=units), patch.object(flow,"leaf_forces",side_effect=AssertionError):
+            result = flow.measure(Path("data_00016.h5"),"z0","q",dict(z0=dict(q=frame)),model)
+        self.assertEqual(set(result["unavailable"]),set("lq"))
+        self.assertEqual((result["l"],result["q"]),({},{}))
+
+    def test_terminal_review(self):
+        from contextlib import chdir
+        incomplete = dict(decision="continue_hydro", lcdm_resolution=None)
+        no_interval = dict(incomplete, candidate_intervals_proper_kpc=[],
+                           candidate_intervals_by_model_proper_kpc=dict(l=[],q=[]))
+        need_resolution = dict(no_interval, candidate_intervals_proper_kpc=[[1,2]])
+        cases = ((incomplete,"missing_rar_measurement"),
+                 (no_interval,"no_shared_rotation_interval"),
+                 (need_resolution,"missing_resolution_measurement"),
+                 (dict(need_resolution, lcdm_resolution=dict(meets_target=False)),
+                  "insufficient_cdm_resolution"),
+                 (dict(need_resolution, lcdm_resolution=dict(meets_target=True),
+                       single_star_dependent_models=["q"]), "stellar_axis_depends_on_one_star"),
+                 (dict(decision="compare_stellar_frame_curves"),None))
+        for row,reason in cases:
+            with self.subTest(reason=reason), TemporaryDirectory() as d, chdir(d), \
+                 patch.object(forward,"ANALYSIS",Path(d)), patch.dict(os.environ,SLURM_JOB_ID="47"), \
+                 patch.object(forward,"pair_paths",return_value={}), redirect_stdout(io.StringIO()), \
+                 patch.object(forward,"review_rotation",return_value=dict(row)), \
+                 patch.object(forward.scheduler,"accounting",side_effect=AssertionError), \
+                 patch.object(forward,"dispatch",side_effect=AssertionError):
+                root = Path(d)/"g451_epoch_chain_47"
+                root.mkdir()
+                (root/"binding.txt").write_text(f"{REV} z0 47 21 22\n")
+                (root/"job.sbatch").write_bytes((HERE/"g451_epoch_chain.sbatch").read_bytes())
+                forward.main(REV,"0","21","22","47",REV,"47","47")
+                answer = json.loads(Path("rotation_review.json").read_text())
+                self.assertEqual(answer["decision"],"stop_at_present" if reason else row["decision"])
+                self.assertEqual(answer.get("reason"),reason)
+                self.assertFalse(Path("jobs.json").exists())
+
+    def test_late_gas_apertures(self):
+        import g451_centre_rings as rings
+        import numpy as np
+        from zoom_tag_spin import GasMoment
+        position = (0.1,0.2,0.3)
+        peaks = {key:dict(xyz_box=position) for key in ("tag","full","intersection")}
+        models = {key:dict(peaks=peaks) for key in "lq"}
+        m = GasMoment()
+        with patch.object(rings,"aperture_moments",return_value={position:m}):
+            with self.assertRaises(rings.UnresolvedSpin):
+                rings.centred_profiles(None,"l",models)
+            def sample():
+                result = rings.centred_profiles(None,"l",models,allow_unresolved=True)
+                return result["profiles"][result["selections"]["tag"]]
+            self.assertIsNone(sample()["bulk_kms"])
+            self.assertEqual(sample()["rings"],[])
+            m.add(np.ones(3),np.zeros((3,3)),np.ones((3,3)))
+            self.assertEqual(sample()["bulk_kms"],[1.,1.,1.])
+            self.assertEqual(sample()["status"],"unresolved_spin")
+            m.angular[0] = np.nan
+            with self.assertRaisesRegex(ValueError,"Nonfinite"):
+                sample()
 
     def test_stop_on_bad_pair(self):
         for case in (dict(fail="pair_update"),dict(corrupt="pair_update")):

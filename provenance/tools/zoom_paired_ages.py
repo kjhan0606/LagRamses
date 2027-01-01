@@ -21,7 +21,9 @@ def read_info(path):
 
 def elapsed_myr(a, h0, matter, vacuum, curvature):
     """Integral of da/(a H) from z=99 in the model used by the zoom."""
-    assert .01 <= a <= 1 and h0>0 and matter>0 and vacuum>0
+    # An output aligned to a=1 can differ by roundoff from the requested
+    # expansion factor. Keep the measured clock and the native aout tolerance.
+    assert .01 <= a <= 1+1.e-11 and h0>0 and matter>0 and vacuum>0
     assert abs(matter+vacuum+curvature-1)<1e-6
     integral=quad(lambda x: math.sqrt(x/(matter+curvature*x+vacuum*x**3)),
                   .01,a,epsabs=1e-14,epsrel=1e-12)[0]

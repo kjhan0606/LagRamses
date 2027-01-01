@@ -25,7 +25,7 @@ RUNS = BASE/'runs'
 ANALYSIS = BASE/'analysis'
 TOOLS = Path(__file__).resolve().parent
 TARGETS = {39: 29, **{source: target for source, target, _ in restart.FIXED_EPOCHS.values()}}
-ROTATION_REVIEW_EPOCHS = (19, 14, 9, 7)
+ROTATION_REVIEW_EPOCHS = (19, 14, 9, 7, 4, 3, 2, 1, 0)
 
 
 def load(path):
@@ -349,7 +349,7 @@ def local_epoch(owner, revision, z, left, right, pair, pair_revision, evidence):
     require(re.fullmatch('[1-9][0-9]*', owner), 'invalid allocation')
     root = ANALYSIS/f'g451_epoch_chain_{owner}'
     expected = (owner, owner) if z in ROTATION_REVIEW_EPOCHS else ()
-    require(z in TARGETS and pair_revision == revision and evidence == expected
+    require((z in TARGETS or z == 0) and pair_revision == revision and evidence == expected
             and (root/'job.sbatch').read_bytes() == (TOOLS/'g451_epoch_chain.sbatch').read_bytes()
             and (root/'binding.txt').read_text().split() ==
                 [revision, f'z{z}', owner, left, right]
@@ -375,16 +375,29 @@ def main(revision,z,left,right,pair,pair_revision,*evidence):
     if advanced_q is not None:
         job_ids += (advanced_q,)
     expected_evidence = 2 if reviewing else int(z == 39)
-    require(z in TARGETS and all(re.fullmatch('[1-9][0-9]*',i) for i in job_ids)
+    require((z in TARGETS or z == 0) and all(re.fullmatch('[1-9][0-9]*',i) for i in job_ids)
             and len(set(job_ids)) == len(job_ids) and len(evidence) == expected_evidence
             and all(re.fullmatch('[a-f0-9]{40}',v) for v in (revision,pair_revision)),'invalid job binding')
     jobs = dict(l=left,q=right)
     paths = pair_paths(z,jobs,pair,pair_revision,evidence[0] if z==39 else None)
     if reviewing:
         review = review_rotation(revision,z,pair,*evidence)
+        if z == 0 and review['decision'] == 'continue_hydro':
+            if 'candidate_intervals_by_model_proper_kpc' not in review:
+                reason = 'missing_rar_measurement'
+            elif not review['candidate_intervals_proper_kpc']:
+                reason = 'no_shared_rotation_interval'
+            elif review['lcdm_resolution'] is None:
+                reason = 'missing_resolution_measurement'
+            elif not review['lcdm_resolution']['meets_target']:
+                reason = 'insufficient_cdm_resolution'
+            else:
+                require(review['single_star_dependent_models'], 'unexpected terminal review')
+                reason = 'stellar_axis_depends_on_one_star'
+            review.update(decision='stop_at_present', reason=reason)
         save('rotation_review.json',review)
         print(json.dumps(review),flush=True)
-        if review['decision']=='compare_stellar_frame_curves':
+        if z == 0 or review['decision']=='compare_stellar_frame_curves':
             return
     accounting_jobs = [left, right]
     if advanced_q is not None:

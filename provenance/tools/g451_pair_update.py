@@ -30,7 +30,8 @@ def previous_mass(stage, ids, cells, masks, initial):
     for model in ("l", "q"):
         np.testing.assert_array_equal(ref[model+"_initial"], initial[model])
     prior = {"extend": "resume", "step621": "extend", "z39": "step621",
-             "z29": "z39", "z24": "z29", "z19": "z24", "z14": "z19", "z9": "z14", "z7": "z9", "z4": "z7"}[stage]
+             "z29": "z39", "z24": "z29", "z19": "z24", "z14": "z19", "z9": "z14", "z7": "z9", "z4": "z7",
+             "z3": "z4", "z2": "z3", "z1": "z2", "z0": "z1"}[stage]
     if stage.startswith("z"):
         ref = np.genfromtxt("preceding.csv.gz", delimiter=",", names=True)
         np.testing.assert_array_equal(ref["parent_id"], ids)
@@ -92,7 +93,8 @@ def timing(path, summary, stage):
     windows = {}
     # Report only the two planned outputs following the current pair.
     next_z = {"extend": (49, 39), "step621": (39, 29), "z39": (29,), "z29": (24,),
-              "z24": (19,), "z19": (), "z14": (9,), "z9": (), "z7": (), "z4": ()}[stage]
+              "z24": (19,), "z19": (), "z14": (9,), "z9": (), "z7": (), "z4": (),
+              "z3": (), "z2": (), "z1": (0,), "z0": ()}[stage]
     for n in (4, 12):
         seq = np.array([records[k] for k in range(stop-n-1, stop+1)])
         if not np.all(np.diff(seq, axis=0) > 0):
@@ -229,7 +231,7 @@ def main():
         data["tagged_leaves_by_level"] = {str(level): n for level, n in counts.items()}
         data["sinks"] = summary["sinks"]
         evidence = path.parents[1]/"population.json"
-        if evidence.exists() or stage in ('z19', 'z14', 'z9', 'z7', 'z4'):
+        if evidence.exists() or stage in ('z19', 'z14', 'z9', 'z7', 'z4', 'z3', 'z2', 'z1', 'z0'):
             from g451_population import stellar_budget
             audit = json.loads(evidence.read_text())
             policy = json.loads((path.parents[1]/"policy.json").read_text())
@@ -273,7 +275,8 @@ def main():
         np.testing.assert_allclose(models["q"]["aexp"], 1/(1+int(stage[1:])), rtol=1.e-11, atol=0)
     else:
         assert models["q"]["step"] == {"extend": 480, "step621": 621}[stage]
-    centres = by_model(paths, lambda m,path: rings.centred_profiles(path, m, models, own_only=single))
+    centres = by_model(paths, lambda m,path: rings.centred_profiles(
+        path, m, models, own_only=single, allow_unresolved=stage in ("z4","z3","z2","z1","z0")))
     spheres = by_model(paths, lambda m,path: flow.measure(
         path, stage, m, {stage:centres}, {stage:{"models":models}}, own_only=single))
     measured = dict(conditions=conditions, centre_rings=centres, spheres=spheres)

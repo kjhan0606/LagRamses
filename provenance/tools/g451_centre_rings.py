@@ -50,7 +50,9 @@ def profile(path, centre, moment):
         raise UnresolvedSpin("Fewer than three leaves in the gas aperture")
     j = moment.specific()
     norm = np.linalg.norm(j)
-    if not np.isfinite(norm) or norm <= 0:
+    if not np.isfinite(norm):
+        raise ValueError("Nonfinite local spin")
+    if norm <= 0:
         raise UnresolvedSpin("Unresolved local spin")
     rings = measure(path, RADII, [0.], np.array(centre), j/norm, 64,
                     ideal_gas_systemic_kms=moment.bulk)["rings"]
@@ -70,7 +72,7 @@ def profile(path, centre, moment):
                 bulk_kms=moment.bulk.tolist(), rings=records)
 
 
-def centred_profiles(path, branch, models, *, own_only=False):
+def centred_profiles(path, branch, models, *, own_only=False, allow_unresolved=False):
     own = models[branch]
     keys = {k: tuple(own["peaks"][k]["xyz_box"]) for k in ("tag", "full", "intersection")}
     if not own_only:
@@ -81,7 +83,19 @@ def centred_profiles(path, branch, models, *, own_only=False):
     for name, centre in keys.items():
         by_location.setdefault(centre, name)
     moments = aperture_moments(path, by_location, own)
-    results = {name:profile(path, centre, moments[centre]) for centre, name in by_location.items()}
+    results = {}
+    for centre, name in by_location.items():
+        moment = moments[centre]
+        try:
+            results[name] = profile(path, centre, moment)
+        except UnresolvedSpin as err:
+            if not allow_unresolved:
+                raise
+            # A 2 kpc aperture can sample fewer than three cells at late
+            # times. No ring or spin can be inferred in that frame.
+            results[name] = dict(status="unresolved_spin", reason=str(err), xyz_box=centre,
+                                 local_gas_cells=moment.count, j_kpc_kms=None, rings=[],
+                                 bulk_kms=moment.bulk.tolist() if moment.count else None)
     return dict(selections={k:by_location[v] for k,v in keys.items()}, profiles=results)
 
 

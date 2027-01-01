@@ -39,7 +39,7 @@ if [[ ${1:-} == --qumond-z39 || ${1:-} == --check-qumond-z39 ]]; then
     route=qfirst39; previous=z39; marker=Z39; end_marker=Z29; same=true
     readout=00005; writeout=00006; fixed_epoch=0.033333333333333333
     shift 2
-elif [[ ${1:-} =~ ^--same-z(39|29|24|19|14|9|7)$ ]]; then
+elif [[ ${1:-} =~ ^--same-z(39|29|24|19|14|9|7|4|3|2|1)$ ]]; then
     # Fixed-size, high-rank continuation only. Recreate the preflight deck
     # from both immutable parent outputs, including live stars and sinks.
     [[ $target == g451 && $# == 5 && $2 =~ ^[1-9][0-9]*$ && $4 =~ ^[1-9][0-9]*$ && $2 != "$4" ]]
@@ -55,6 +55,10 @@ elif [[ ${1:-} =~ ^--same-z(39|29|24|19|14|9|7)$ ]]; then
         --same-z14) route=same14; previous=z14; phase=z9; fixed_epoch=0.1; number=9 ;;
         --same-z9)  route=same9; previous=z9; phase=z7; fixed_epoch=0.125; number=10 ;;
         --same-z7)  route=same7; previous=z7; phase=z4; fixed_epoch=0.2; number=11 ;;
+        --same-z4)  route=same4; previous=z4; phase=z3; fixed_epoch=0.25; number=12 ;;
+        --same-z3)  route=same3; previous=z3; phase=z2; fixed_epoch=0.33333333333333331; number=13 ;;
+        --same-z2)  route=same2; previous=z2; phase=z1; fixed_epoch=0.5; number=14 ;;
+        --same-z1)  route=same1; previous=z1; phase=z0; fixed_epoch=1; number=15 ;;
     esac
     marker=${previous^^}; end_marker=${phase^^}
     printf -v alternate '%05d' "$((number+1))"
