@@ -2,9 +2,9 @@
 #SBATCH --job-name=rar-g451-sf-coverage-replay
 #SBATCH --partition=debug,normal,normal1,normal2
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=1
+#SBATCH --cpus-per-task=2
 #SBATCH --mem=4G
-#SBATCH --time=00:15:00
+#SBATCH --time=00:10:00
 #SBATCH --no-requeue
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/g451_sf_coverage_replay_%j.out
 #SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/g451_sf_coverage_replay_%j.err
@@ -16,7 +16,7 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1
-[[ $# == 1 && $rev =~ ^[a-f0-9]{40}$ && $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 1 ]]
+[[ $# == 1 && $rev =~ ^[a-f0-9]{40}$ && $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 2 ]]
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
 cmp "$0" <(show tools/g451_sf_coverage_replay.sbatch)
 grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
@@ -57,6 +57,7 @@ done <snapshots.txt
 sha256sum job.sbatch revision.txt *.py origins.csv.gz membership.csv history.csv \
     coverage.json snapshots.txt parents.sha256 >inputs.sha256
 /home/kjhan/miniconda3/bin/python -sB - <<'PY'
+from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 
@@ -80,17 +81,24 @@ ids, xyz, masks, _ = registration()
 lookup = np.full((256,) * 3, -1, dtype=np.int32)
 lookup[tuple(xyz.T)] = np.arange(len(ids))
 expected = json.loads(Path("coverage.json").read_text())
-actual = {}
+
+
+def scan(case):
+    epoch, model, path = case
+    _, _, row = measure(Path(path), model, ids, masks, lookup, coverage_ic_level=12)
+    result = row["birth_coverage"]
+    compare(result, expected[epoch][model])
+    return epoch, model, result
+
+
+cases = []
 for line in Path("snapshots.txt").read_text().splitlines():
     epoch, left, right = line.split()
-    actual[epoch] = {}
-    for model, path in (("l", left), ("q", right)):
-        if path == "q_only":
-            continue
-        _, _, row = measure(Path(path), model, ids, masks, lookup, coverage_ic_level=12)
-        result = row["birth_coverage"]
-        compare(result, expected[epoch][model])
-        actual[epoch][model] = result
+    cases.extend((epoch, model, path) for model, path in (("l", left), ("q", right)) if path != "q_only")
+actual = {}
+with ThreadPoolExecutor(max_workers=2) as pool:
+    for epoch, model, result in pool.map(scan, cases):
+        actual.setdefault(epoch, {})[model] = result
         print(epoch, model, result["leaves"], result["cuts"], flush=True)
 assert sum(map(len, actual.values())) == 7
 assert actual.keys() == expected.keys()
