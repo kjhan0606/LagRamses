@@ -1,0 +1,10 @@
+test_difference_precedes_reduction (test_g451_azimuth.DirectionTest.test_difference_precedes_reduction) ... ok
+test_grid_and_child_bits (test_g451_azimuth.DirectionTest.test_grid_and_child_bits) ... ok
+test_nonpositive_and_missing_angles (test_g451_azimuth.DirectionTest.test_nonpositive_and_missing_angles) ... ok
+test_rank_sign_tie (test_g451_azimuth.DirectionTest.test_rank_sign_tie) ... ok
+test_symmetric_field_with_arbitrary_reference_cell (test_g451_azimuth.DirectionTest.test_symmetric_field_with_arbitrary_reference_cell) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.031s
+
+OK
