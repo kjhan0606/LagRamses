@@ -72,6 +72,48 @@ def change_transfer(source):
 """)
 
 
+def change_grafic(source):
+    """Record the axial plane sums before the GRAFIC writer rounds to float32."""
+    anchor = "\n\tvoid write_gas_velocity( int coord, const grid_hierarchy& gh )"
+    source = replace_once(source, anchor, """
+  void audit_axis_modes(const char *path, unsigned level, const grid_hierarchy &gh, float factor) {
+    if (!cf_.getValueSafe<bool>("output", "audit_g451_axis_modes", false))
+      return;
+    const auto *grid = gh.get_grid(level);
+    const auto n = grid->size(0);
+    if (gh.levelmin() != gh.levelmax() || n != 256 || grid->size(1) != n || grid->size(2) != n)
+      throw std::runtime_error("G451 axial-mode audit requires one periodic 256-cubed grid");
+    std::vector<long double> sx(n, 0.0L), sy(n, 0.0L), sz(n, 0.0L);
+    for (unsigned z = 0; z < n; ++z)
+      for (unsigned y = 0; y < n; ++y)
+        for (unsigned x = 0; x < n; ++x) {
+          const long double value = static_cast<long double>((*grid)(x, y, z) * factor);
+          sx[x] += value;
+          sy[y] += value;
+          sz[z] += value;
+        }
+    const std::string filename(path);
+    std::ofstream audit(filename.substr(filename.find_last_of('/') + 1) + "_axis.tsv");
+    audit << std::scientific << std::setprecision(21);
+    for (unsigned i = 0; i < n; ++i)
+      audit << i << '\\t' << sx[i] << '\\t' << sy[i] << '\\t' << sz[i] << '\\n';
+    audit.close();
+    if (!audit)
+      throw std::runtime_error("Could not write G451 axial plane sums");
+  }
+""" + anchor)
+    velocity_start = source.index(anchor)
+    density_start = source.index("\n\tvoid write_gas_density(", velocity_start)
+    density_end = source.index("\n\tvoid write_dm_density(", density_start)
+    velocity = source[velocity_start:density_start]
+    density = source[density_start:density_end]
+    for block, factor, statement in ((velocity, "boxlength", "write_sliced_array( ofs, ilevel, gh, boxlength );"),
+                                     (density, "1.0f", "write_sliced_array( ofs, ilevel, gh );")):
+        audited = replace_once(block, statement, statement + f"\n\t\t\taudit_axis_modes(ff, ilevel, gh, {factor});")
+        source = replace_once(source, block, audited)
+    return source
+
+
 def build(parent, serial):
     poisson = serial / "poisson.o"
     reference = Path("MUSIC_archive")
@@ -79,16 +121,19 @@ def build(parent, serial):
     subprocess.run(["cmp", str(serial / "MUSIC_serial_poisson"), str(reference)], check=True)
     reference.unlink()
 
-    source = parent / "source/src/plugins/transfer_camb.cc"
-    original = source.read_text()
-    modified = change_transfer(original)
-    trial = Path("transfer_camb.cc")
-    trial.write_text(modified)
-    path = "src/plugins/transfer_camb.cc"
-    diff = difflib.unified_diff(original.splitlines(True), modified.splitlines(True),
-                                f"a/{path}", f"b/{path}")
-    Path("transfer_cutoff.diff").write_text("".join(diff))
-    relink(parent, Path("MUSIC_longwaves"), {"poisson": poisson, "plugins/transfer_camb": trial})
+    objects = {"poisson": poisson}
+    for plugin, edit, diff_name in (("transfer_camb", change_transfer, "transfer_cutoff.diff"),
+                                    ("output_grafic2", change_grafic, "grafic_axis_modes.diff")):
+        path = f"src/plugins/{plugin}.cc"
+        original = (parent / "source" / path).read_text()
+        modified = edit(original)
+        trial = Path(f"{plugin}.cc")
+        trial.write_text(modified)
+        diff = difflib.unified_diff(original.splitlines(True), modified.splitlines(True),
+                                    f"a/{path}", f"b/{path}")
+        Path(diff_name).write_text("".join(diff))
+        objects[f"plugins/{plugin}"] = trial
+    relink(parent, Path("MUSIC_longwaves"), objects)
 
 
 def prepare(native_config, output):
@@ -117,6 +162,7 @@ def prepare(native_config, output):
         cfg = config(native_config)
         cfg["setup"]["levelmax"] = str(LEVEL)
         cfg["setup"]["region"] = "box"
+        cfg["output"]["audit_g451_axis_modes"] = "yes"
         if arm in ("long", "invalid"):
             cfg["setup"]["transfer_kmax_hmpc"] = format(KMAX, ".17g") if arm == "long" else "0"
         with (directory / "music.conf").open("x") as stream:
@@ -125,7 +171,7 @@ def prepare(native_config, output):
         raise ValueError("The two unfiltered cases do not have identical configurations")
 
 
-def spectral_error(reference, trial, radius):
+def spectral_error(reference, trial, radius, native_axes=None):
     """Compare complex Fourier coefficients in integer box modes."""
     if reference.shape != trial.shape or reference.ndim != 3 or len(set(reference.shape)) != 1:
         raise ValueError("Expected equal cubic grids")
@@ -163,7 +209,7 @@ def spectral_error(reference, trial, radius):
     leakage = power(long[above], above_weights)
     phase_selection = np.abs(reference_below) > np.max(np.abs(reference_below)) * 1.e-5
     phase = np.angle(long_below[phase_selection] * reference_below[phase_selection].conj())
-    return {
+    result = {
         "passband_relative_complex_l2": math.sqrt(power(long_below - reference_below, below_weights) / keep_power),
         "cutoff_relative_complex_l2": math.sqrt(power(long[boundary] - full[boundary], boundary_weights) / boundary_power),
         "passband_max_phase_error_radians": float(np.max(np.abs(phase))),
@@ -172,11 +218,35 @@ def spectral_error(reference, trial, radius):
         "stopband_power_over_reference_stopband_power": leakage / remove_power,
         "reference_stopband_power_over_in_band_power": remove_power / keep_power,
     }
+    if native_axes is not None:
+        if boundary_weights.sum() != 6 or radius != MODE_RADIUS:
+            raise ValueError("The native audit measures the six axial modes at |j| = 8")
+        native_full, native_long = native_axes
+        native_size = np.linalg.norm(native_full)
+        if not np.isfinite(native_size) or native_size <= 0.0:
+            raise ValueError("Native cutoff modes have zero or invalid reference amplitude")
+        stored_full = np.array([full[0, 0, radius], full[0, radius, 0], full[radius, 0, 0]])
+        stored_long = np.array([long[0, 0, radius], long[0, radius, 0], long[radius, 0, 0]])
+        rounding_full = stored_full - native_full
+        rounding_long = stored_long - native_long
+        result.update({
+            "native_cutoff_relative_complex_l2": float(np.linalg.norm(native_long - native_full) / native_size),
+            "cutoff_rounding_difference_relative_complex_l2": float(np.linalg.norm(rounding_long - rounding_full) / native_size),
+        })
+    return result
+
+
+def axis_modes(path, n):
+    planes = np.loadtxt(path)
+    if (planes.shape != (n, 4) or not np.array_equal(planes[:, 0], np.arange(n)) or
+            not np.isfinite(planes).all()):
+        raise ValueError(f"Invalid native axial plane sums in {path}")
+    return np.fft.rfft(planes[:, 1:], axis=0)[MODE_RADIUS]
 
 
 LIMITS = {
     "passband_relative_complex_l2": 2.e-6,
-    "cutoff_relative_complex_l2": 2.e-4,
+    "native_cutoff_relative_complex_l2": 2.e-6,
     "dc_shift_relative_to_in_band_amplitude": 2.e-6,
     "stopband_power_over_reference_in_band_power": 1.e-12,
     "stopband_power_over_reference_stopband_power": 1.e-3,
@@ -199,7 +269,8 @@ def compare(directory):
     measurements = {}
     passed = True
     for name in FIELDS:
-        report = spectral_error(full_data[name], long_data[name], MODE_RADIUS)
+        native = [axis_modes(directory / arm / f"{name}_axis.tsv", dimensions[0]) for arm in ("full", "long")]
+        report = spectral_error(full_data[name], long_data[name], MODE_RADIUS, native_axes=native)
         report["passed"] = all(report[statistic] <= limit for statistic, limit in LIMITS.items())
         measurements[name] = report
         passed &= report["passed"]

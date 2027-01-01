@@ -33,6 +33,7 @@ cmp "$seed/q/music.conf" <(show results/g451_l13_ic_pair_1912083/q/music.conf.gz
 cmp "$seed/noise.sha256" <(show results/g451_l13_ic_pair_1912083/noise.sha256)
 sha256sum --strict --status -c <(cat <<END
 b5035553ee63cadaa409ad1861084d236ee3d06f2c2b2a8fb5f13ab364b120b4  $parent/source/src/plugins/transfer_camb.cc
+f393625be2e424b6e2c8331969032f6fdc647ff9577d16b8fa094e2e60f1409b  $parent/source/src/plugins/output_grafic2.cc
 bcf142446f0618b9470a266f2bd85c8bc3467834c61223a15e793339d4f686e5  $serial/MUSIC_serial_poisson
 568e0e44d2032de69fa7d2c8222d97dbfec1c30cfa9589018fc0d3d0dd88f260  $serial/poisson.o
 ecceec6d57c77b86ac8cbcdfd92218435b3d011b823dcfdaad9f3bad57323114  $transfer
@@ -52,6 +53,7 @@ printf '%s\n' "$music_rev" >music_revision.txt
 printf '%s\n' "G451 z=99 QUMOND gas tests on one periodic 256^3 grid. Three temporary GRAFIC sets, zero RAMSES snapshots and zero backups." \
     "Do not use these uniform test fields for the zoom. Effective configurations are $out/{archived,full,long,invalid}/music.conf." \
     "The original production normalization, transfer table and L8 phase field are shared. The sole physical intervention is a cutoff at k = 2*pi*8/25 h/Mpc." \
+    "An opt-in writer audit stores the axial plane sums before rounding to float32." \
     "Temporary storage allowance $budget bytes. Available bytes $free." >policy.txt
 cat policy.txt
 for name in g451_music_longwaves test_g451_music_longwaves g451_grafic_cutoff lcdm_g434_music_replay \
@@ -81,10 +83,11 @@ cp -- "$seed/l/wnoise_0008.bin" ./
 chmod 0400 wnoise_0008.bin
 sha256sum --strict --status -c noise.sha256
 sha256sum "$seed/q/music.conf" "$seed/noise.sha256" "$seed/l/wnoise_0008.bin" \
-    "$transfer" "$parent/source/src/plugins/transfer_camb.cc" "$serial/poisson.o" \
+    "$transfer" "$parent/source/src/plugins/transfer_camb.cc" "$parent/source/src/plugins/output_grafic2.cc" "$serial/poisson.o" \
     "$serial/MUSIC_serial_poisson" >parents.sha256
 sha256sum *.py job.sbatch revision.txt music_revision.txt policy.txt noise.sha256 parents.sha256 \
-    {archived,full,long,invalid}/music.conf transfer_camb.cc transfer_cutoff.diff MUSIC_longwaves >inputs.sha256
+    {archived,full,long,invalid}/music.conf transfer_camb.cc transfer_cutoff.diff \
+    output_grafic2.cc grafic_axis_modes.diff MUSIC_longwaves >inputs.sha256
 
 srun_music(){ srun --mpi=pmi2 --cpu-bind=cores --cpus-per-task="$SLURM_CPUS_PER_TASK" "$1" music.conf; }
 for arm in archived full long; do
@@ -120,5 +123,6 @@ done
 for arm in archived full long; do rm -- "$arm/wnoise_0008.bin"; done
 sha256sum job.sbatch revision.txt music_revision.txt policy.txt noise.sha256 parents.sha256 \
     inputs.sha256 tests.txt elapsed.tsv relink.log comparison.json fields.sha256 temporary_cleanup.tsv \
-    {archived,full,long,invalid}/music.log {archived,full,long}/music.conf_log.txt >artifacts.sha256
+    {archived,full,long,invalid}/music.log {archived,full,long}/music.conf_log.txt \
+    {full,long}/ic_*_axis.tsv >artifacts.sha256
 echo G451_LONG_WAVE_UNIFORM_IC_VERIFIED >COMPLETE
