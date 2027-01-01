@@ -13,3 +13,24 @@ report=$(mktemp -d)
 /home/kjhan/miniconda3/bin/python -IsB verify.py "$report"
 cmp ledgers.tsv "$report/ledgers.tsv"
 ```
+
+## Reconciliation at 20:08 KST
+
+The 17 receipts above and two later ledgers cover 136 distinct paths.
+Together they account for **421,774,231,552 bytes (392.81 GiB)** of
+released storage. The table counts each regular file once and deducts
+the space occupied by the 30 replacement links.
+
+| Ledger | Change | Released bytes |
+| --- | --- | ---: |
+| [First 17 receipts](ledgers.tsv) | Removed 94 files and 9 links | 404,046,561,280 |
+| [G451 compact mask](../g451_compact_duplicates_1802602/replaced.tsv) | Linked 30 duplicate inputs to their originals | 2,826,012,672 |
+| [Time step tests](../rar_timestep_cleanup_20270101_1914/removed.tsv) | Removed 3 snapshots | 14,901,657,600 |
+
+We reran the check above and recovered the original ledger byte for byte.
+All 106 deleted paths were absent. Each of the 30 replacement links
+resolved to its recorded original with the expected size. The five
+G451 checkpoints and 209 initial condition files passed the metadata
+checks. The [nine restart test snapshots](../g451_q_transition_1919507/snapshots.sha256)
+were present and excluded from this total because [job 1919627](../g451_q_transition_check_1919627/)
+still needed them.
