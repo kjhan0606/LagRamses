@@ -68,3 +68,19 @@ manifests. It verified 324 digests and confirmed the presence of 158
 larger inputs. The generated list contains 832 named paths and resolved
 targets, including all nine test snapshots and the CAMB binary. The
 validation jobs verify their full inputs when they run.
+
+## Reconciliation at 21:27 KST
+
+The [failed restart tests and duplicate G973 inputs](../rar_failed_trials_20270101/removed.tsv)
+account for another 11,432,394,752 bytes. Across all 20 receipts, the net
+reduction in allocated space was **433,206,626,304 bytes (403.46 GiB)**.
+This includes the 30 replacements counted above. We checked all 163 paths
+for duplicates. All 124 deleted files (96 HDF5) and nine deleted links
+were absent. The 30 replacement links resolved to the expected originals
+with the recorded sizes.
+
+We confirmed that none of the deleted paths appeared in the list of 832
+protected paths. All five G451 checkpoints and 209 initial condition files
+were present with nonzero sizes. The 52 manifests still referenced 482
+distinct files. We verified 324 digests and checked the other 158 files
+by metadata only.
