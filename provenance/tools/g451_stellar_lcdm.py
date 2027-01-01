@@ -36,15 +36,15 @@ def audit(arm, first, last):
                 agn_events=len(events), bh_msun=[s["mass_msun"] for s in bh]), born[born[:,3].argsort()]
 
 
-def main():
-    dirs = [Path("continuous/output_00001"), Path("continuous/output_00002"), Path("resume/output_00002")]
+def main(root, report, diagnostic=False):
+    dirs = [root/"continuous/output_00001", root/"continuous/output_00002", root/"resume/output_00002"]
     states = list(map(counts, dirs))
-    assert [s["step"] for s in states] == [2,4,4] and states[1] == states[2]
+    assert [s["step"] for s in states] == [2,4,4] and states[1]["hdf5"] == states[2]["hdf5"]
     for s in states:
         assert s["ranks"] == 8 and s["hdf5"]["dm"] == 960 and s["hdf5"]["sinks"] == 1
         assert s["hdf5"]["clouds"] == 2109 and s["hdf5"]["stars"] > 0
-    full,b = audit("continuous",0,4)
-    split,t = audit("resume",2,4)
+    full,b = audit(root/"continuous",0,4)
+    split,t = audit(root/"resume",2,4)
     np.testing.assert_array_equal(b[b[:,0]>=2][:,[0,1,3,6]], t[:,[0,1,3,6]])
     np.testing.assert_allclose(full["bh_msun"][-2:],split["bh_msun"],rtol=1e-8)
     with h5py.File(dirs[0]/"data_00001.h5") as c, h5py.File(dirs[1]/"data_00002.h5") as a, \
@@ -71,12 +71,18 @@ def main():
             errors["sink_"+k] = metric(a["sinks"][k][:],z["sinks"][k][:])["scaled"]
         result = dict(states=states,continuous=full,resume=split,matched_births=len(t),
                       aexp=[s["header"].attrs["aexp"].item() for s in (c,a,z)],errors=errors)
-    Path("result.json").write_text(json.dumps(result,indent=2,allow_nan=False)+"\n")
-    assert all(s["match"] for s in states)
+    Path(report).write_text(json.dumps(result,indent=2,allow_nan=False)+"\n")
+    if diagnostic:
+        assert [s["match"] for s in states] == [True,True,False]
+        assert states[2]["header"] == dict(states[2]["hdf5"], dm=0, clouds=3069)
+    else:
+        assert all(s["match"] for s in states)
     for k,err in errors.items():
         assert err <= (1e-6 if k in ("phi","f_1","f_2","f_3") else 5e-8), (k,err)
 
 
 if __name__ == "__main__":
     assert __debug__
-    main()
+    main(Path("."), "result.json")
+    if len(sys.argv) == 2:
+        main(Path(sys.argv[1]), "rejected_reader.json", diagnostic=True)
