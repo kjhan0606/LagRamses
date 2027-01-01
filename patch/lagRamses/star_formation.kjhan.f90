@@ -1,3 +1,9 @@
+#ifdef RAR_SF_PHILOX
+#if !defined(LONGINT) || NDIM != 3
+#error "RAR_SF_PHILOX requires 3D LONGINT CPU stellar births"
+#endif
+#include "rar_stellar_seed.inc"
+#endif
 !################################################################
 !################################################################
 !################################################################
@@ -670,6 +676,9 @@ subroutine sub1_star_formation(ilevel, igrid,ngrid)
 end subroutine sub1_star_formation
 
 subroutine sub2_star_formation(ilevel, igrid,ngrid,ntot,imstar_lost,imstar_tot)
+#ifdef RAR_SF_PHILOX
+  use rar_stellar_seed, only: rar_cell_seed
+#endif
   use cosmic_ray_physics, only: cr_enabled,cr_sf_support,cr_support_speed2
   use amr_commons
   use pm_commons
@@ -1009,12 +1018,18 @@ subroutine sub2_star_formation(ilevel, igrid,ngrid,ntot,imstar_lost,imstar_tot)
            icx = int(xcell * scale_cell, i8b)
            icy = int(ycell * scale_cell, i8b)
            icz = int(zcell * scale_cell, i8b)
+#ifdef RAR_SF_PHILOX
+           if(nstep<0.or.min(icx,icy,icz)<0_i8b.or.max(icx,icy,icz)>4294967295_i8b) &
+                error stop "RAR stellar sampling index outside 32-bit domain"
+           cell_seed = rar_cell_seed([icx,icy,icz],nstep,ilevel)
+#else
            khash1 = icx*2654435761_i8b + icy*340573321_i8b + icz*4290933_i8b
            khash2 = int(nstep,i8b)*1103515245_i8b + int(ilevel,i8b)*12345_i8b
            cell_seed(1) = int(IAND(khash1, 4095_i8b))
            cell_seed(2) = int(IAND(ISHFT(khash1,-12), 4095_i8b))
            cell_seed(3) = int(IAND(khash2, 4095_i8b))
            cell_seed(4) = int(IAND(khash1+khash2, 4095_i8b))
+#endif
            IGauss = 0
            ! Compute Poisson realisation
            call poissdev(cell_seed,PoissMean,nstar(i))
