@@ -31,6 +31,7 @@ def output(base, n, ids, clocks):
         p["ptypep"] = np.ones(len(ids), dtype=int)
         p["birth_epoch"] = np.full(len(ids), -31.)
         p["tpp"] = np.array(clocks, dtype="<f8")
+        p["indtab"] = np.zeros(len(ids), dtype="<f8")
         p["mass"] = p["mp0"] = np.full(len(ids), .01)
         p["metallicity"] = np.zeros(len(ids))
     t = a**2 * 365.25 * 86400. * 1.e6
@@ -62,6 +63,60 @@ class ProperBirthClock(unittest.TestCase):
         self.assertAlmostEqual(budget["active_star_birth_span_myr"], .5)
         del audit["after"]["proper_birth_range_code"]
         self.assertNotIn("active_star_birth_span_myr", stellar_budget(self.new, audit))
+
+    def test_feedback_follows_identity_across_permutation(self):
+        with h5py.File(self.old, "r+") as f:
+            f["particles/indtab"][0] = .1
+        with h5py.File(self.new, "r+") as f:
+            f["particles/indtab"][:] = [.2, .0, .1]
+        with self.assertRaisesRegex(ValueError, "feedback age regressed"):
+            self.audit()
+        with h5py.File(self.new, "r+") as f:
+            f["particles/indtab"][1] = .1
+        a = self.audit()
+        self.assertEqual((a["advanced_old_stars"], a["advanced_new_stars"]), (0, 2))
+        with h5py.File(self.new, "r+") as f:
+            f["particles/indtab"][1] = .2
+        b = self.audit()
+        self.assertEqual(b["advanced_old_stars"], 1)
+        for key in ("star_sha256", "proper_birth_sha256"):
+            self.assertEqual(a["after"][key], b["after"][key])
+        self.assertNotEqual(a["after"]["feedback_age_sha256"], b["after"]["feedback_age_sha256"])
+
+    def test_no_loss_in_unprocessed_feedback_interval(self):
+        for index in (1, 2):
+            with h5py.File(self.new, "r+") as f:
+                f["particles/mass"][index] = .008
+            with self.assertRaisesRegex(ValueError, "mass loss without advancing"):
+                self.audit()
+            with h5py.File(self.new, "r+") as f:
+                f["particles/indtab"][index] = .01
+            self.audit()
+
+    def test_feedback_cannot_lead_proper_age(self):
+        with h5py.File(self.new, "r+") as f:
+            f["header"].attrs["qumond_proper_time"] = -1.
+            f["particles/indtab"][:] = [0., .5, .2]
+        self.audit()
+        with h5py.File(self.new, "r+") as f:
+            f["particles/indtab"][2] = .26
+        with self.assertRaisesRegex(ValueError, "beyond the proper stellar age"):
+            self.audit()
+
+    def test_feedback_age_storage(self):
+        for age in (-1., np.nan, np.inf):
+            with h5py.File(self.old, "r+") as f:
+                f["particles/indtab"][0] = age
+            with self.assertRaisesRegex(ValueError, "feedback age"):
+                self.audit()
+        for replacement in (None, np.zeros(1, dtype=np.float32), np.zeros(2)):
+            with h5py.File(self.old, "r+") as f:
+                if "indtab" in f["particles"]:
+                    del f["particles/indtab"]
+                if replacement is not None:
+                    f["particles/indtab"] = replacement
+            with self.assertRaisesRegex(ValueError, "feedback age"):
+                self.audit()
 
     def test_old_star_must_keep_proper_birth(self):
         with h5py.File(self.new, "r+") as f:

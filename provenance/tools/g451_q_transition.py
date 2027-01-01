@@ -16,7 +16,7 @@ def birth_comparison(box):
     """Measure new birth abundances separately from the stored stellar population."""
     _, old = snapshot(path(box/'cut'/'output_00001'), 0, 4)
     a, b = (snapshot(path(box/arm/'output_00002'), 0, 4)[1] for arm in ('through', 'resume'))
-    for field in ('id', 'formed', 'initial', 'mass', 'proper'):
+    for field in ('id', 'formed', 'initial', 'mass', 'proper', 'feedback_age'):
         np.testing.assert_array_equal(a[field], b[field])
     saved = np.isin(a['id'], old['id'])
     np.testing.assert_array_equal(a['id'][saved], old['id'])
@@ -30,10 +30,21 @@ def birth_comparison(box):
                 changed_ids=a['id'][~saved][delta != 0].tolist())
 
 
+def reference_metrics(text):
+    """Restore only the two integer cloud keys that JSON encodes as strings."""
+    original = json.loads(text)
+    for epoch in ("mid", "end"):
+        clouds = original[epoch]["clouds"]
+        if set(clouds) != {"-1", "-2"}:
+            raise ValueError("Expected two sink cloud groups in the reference calculation")
+        original[epoch]["clouds"] = {int(key): value for key, value in clouds.items()}
+    return original
+
+
 def measure(root):
     data = analyse(root, 'b', None)
     report = digest(data)
-    legacy = json.loads(Path('reference.json').read_text())
+    legacy = reference_metrics(Path('reference.json').read_text())
     report['matches_original_metrics'] = data == legacy
     box = root/'b'
     for key, writer, reader in [('continuous', 'through', 'through'), ('restart', 'cut', 'resume')]:
@@ -57,9 +68,12 @@ def measure(root):
         a, b = (data[arm][key] for arm in ('continuous', 'restart'))
         if key == 'before':
             assert a['star_sha256'] == b['star_sha256']
-        for field in ('step', 'sink_ids', 'cloud_count', 'sink_serial', 'proper_birth_sha256'):
+        for field in ('step', 'sink_ids', 'cloud_count', 'sink_serial', 'proper_birth_sha256', 'feedback_age_sha256'):
             assert a[field] == b[field], (key, field)
         np.testing.assert_allclose(a['sink_mass'], b['sink_mass'], rtol=1.e-9, atol=0.)
+    for key in ('advanced_old_stars', 'advanced_new_stars'):
+        assert data['continuous'][key] == data['restart'][key], key
+        report[key] = data['restart'][key]
     assert report['restart']['existing_stars'] > 0 and report['restart']['new_stars'] > 0
     assert report['restart']['stellar_mass_loss_msun'] > 0
     assert report['full']['agn_deposited'] > 0 and report['full']['total_returned_msun'] > 0

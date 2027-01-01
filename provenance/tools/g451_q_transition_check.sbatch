@@ -41,14 +41,25 @@ for arm in l13 l12 fallback; do
     ln -s "$src/$arm/b" "$arm/b"
 done
 sha256sum {l13,l12}/b/*/{rank_*.log,runtime.txt} fallback/b/resume/{rank_*.log,runtime.txt} >logs.sha256
+while read -r hash data; do
+    dir="$src/${data%/*}"
+    num=${dir##*_}
+    sha256sum "$dir"/{COMPLETE,info_"$num".txt,header_"$num".txt} >>logs.sha256
+done <"$src/snapshots.sha256"
 cp "$src"/*.py "$src/hilbert.f90" .
 show provenance/tools/g451_q_transition.py >g451_q_transition.py
-show provenance/tools/g451_population.py >g451_population.py
+for name in g451_population g451_birth_clock test_g451_birth_clock; do
+    show "provenance/tools/$name.py" >"$name.py"
+done
 show provenance/results/g451_live_epoch_check_1899696/b.json >reference.json
 sha256sum job.sbatch revision.txt parents.sha256 logs.sha256 *.py hilbert.f90 reference.json >inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
-env -u LD_LIBRARY_PATH -u PYTHONHOME -u PYTHONPATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -IsB g451_q_transition.py --parallel
+unset LD_LIBRARY_PATH PYTHONHOME PYTHONPATH PYTHONOPTIMIZE
+py=/home/kjhan/miniconda3/bin/python
+"$py" -sB -m unittest -v test_g451_birth_clock >tests.log 2>&1
+"$py" -IsB g451_q_transition.py --parallel
+"$py" -sB g451_birth_clock.py "$src"
 sha256sum --strict --status -c inputs.sha256 logs.sha256 parents.sha256
 (cd "$src"; sha256sum --strict --status -c snapshots.sha256)
-sha256sum inputs.sha256 logs.sha256 parents.sha256 summary.json */comparison.json */diagnostic.json >artifacts.sha256
+sha256sum inputs.sha256 logs.sha256 parents.sha256 summary.json clocks.json tests.log */comparison.json */diagnostic.json >artifacts.sha256
 echo G451_Q_TRANSITION_MEASURED >COMPLETE

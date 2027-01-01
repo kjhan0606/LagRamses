@@ -80,11 +80,12 @@ def snapshot(path, expected_dm, ranks, summary=None, *, pre_stellar=False, sink_
                 pending[key] = math.fsum(values)
         stars = np.empty(types['stars'], dtype=[('id','<i8'), ('formed','<f8'), ('initial','<f8'),
                                                 ('mass','<f8'), ('metallicity','<f8'),
-                                                ('proper','<f8')])
+                                                ('proper','<f8'), ('feedback_age','<f8')])
         if len(stars):
-            require('tpp' in p and p['tpp'].shape == (types['total'],)
-                    and p['tpp'].dtype.kind == 'f' and p['tpp'].dtype.itemsize == 8,
-                    'missing or invalid proper stellar birth clock')
+            for field, name in [('tpp', 'proper stellar birth clock'), ('indtab', 'stellar feedback age')]:
+                require(field in p and p[field].shape == (types['total'],)
+                        and p[field].dtype.kind == 'f' and p[field].dtype.itemsize == 8,
+                        'missing or invalid '+name)
         total = 0
         clouds = np.zeros(n, dtype=np.int64)
         sampled = np.zeros(n)
@@ -100,7 +101,8 @@ def snapshot(path, expected_dm, ranks, summary=None, *, pre_stellar=False, sink_
                 part = stars[total:total+number]
                 part['id'] = ids[live]
                 for key, field in [('formed','birth_epoch'),('initial','mp0'),('mass','mass'),
-                                   ('metallicity','metallicity'), ('proper','tpp')]:
+                                   ('metallicity','metallicity'), ('proper','tpp'),
+                                   ('feedback_age','indtab')]:
                     part[key] = p[field][sl][live]
                 total += number
             sample = tags == 2
@@ -120,6 +122,14 @@ def snapshot(path, expected_dm, ranks, summary=None, *, pre_stellar=False, sink_
                 'birth metallicity')
         require((stars['mass'] <= stars['initial']*(1+1.e-12)).all(), 'star exceeds birth mass')
         require(np.isfinite(stars['proper']).all(), 'nonfinite proper stellar birth clock')
+        # The source driver advances indtab only after committing a feedback interval.
+        # A newly formed star can still have zero age at the next output.
+        age = stars['feedback_age']
+        require(np.isfinite(age).all() and (age >= 0.).all(), 'invalid stellar feedback age')
+        if len(stars) and 'qumond_proper_time' in f['header'].attrs:
+            now = float(f['header'].attrs['qumond_proper_time'].item())
+            require(math.isfinite(now) and (age <= now-stars['proper']).all(),
+                    'feedback extends beyond the proper stellar age')
         # Keep the original five-column digest comparable to archived audits.
         legacy = repack_fields(stars[['id', 'formed', 'initial', 'mass', 'metallicity']])
         report = dict(step=header['step'], aexp=epoch, ranks=ranks, species=types, inventory=inv,
@@ -127,6 +137,7 @@ def snapshot(path, expected_dm, ranks, summary=None, *, pre_stellar=False, sink_
                       sink_ids=bh, sink_mass=mass, cloud_count=clouds.tolist(), cloud_mass=sampled.tolist(),
                       pending=pending)
         if len(stars):
+            report['feedback_age_sha256'] = hashlib.sha256(repack_fields(stars[['id', 'feedback_age']])).hexdigest()
             report['proper_birth_sha256'] = hashlib.sha256(repack_fields(stars[['id', 'proper']])).hexdigest()
             report['proper_birth_range_code'] = [float(stars['proper'].min()), float(stars['proper'].max())]
         if legacy_header:
@@ -216,8 +227,15 @@ def transition(parent, child, dm, ranks, logs, old=None, new=None, *, continuous
     for name in ('formed', 'initial', 'metallicity', 'proper'):
         np.testing.assert_array_equal(first[name], last[name][index], err_msg='changed birth data '+name)
     require((last['mass'][index] <= first['mass']*(1+1.e-12)).all(), 'old star gained mass')
+    advanced = last['feedback_age'][index] > first['feedback_age']
+    require((last['feedback_age'][index] >= first['feedback_age']).all(),
+            'stellar feedback age regressed')
+    require((advanced | (last['mass'][index] >= first['mass'])).all(),
+            'stellar mass loss without advancing feedback age')
     fresh = np.ones(len(last), dtype=bool)
     fresh[index] = False
+    require(((last['feedback_age'][fresh] > 0.) | (last['mass'][fresh] >= last['initial'][fresh])).all(),
+            'new stellar mass loss without advancing feedback age')
     logged = births(logs, ranks, before['step'], after['step'], continuous)
     require(sorted(logged) == last['id'][fresh].tolist(), 'birth ledger and new IDs disagree')
     ids = sorted(logged)
@@ -233,6 +251,8 @@ def transition(parent, child, dm, ranks, logs, old=None, new=None, *, continuous
     else:
         capture_report['sink_captures'] = sink_captures(before, after, capture_ledger, continuous=continuous)
     return dict(before=before, after=after, preserved_stars=len(first), new_stars=len(logged),
+                advanced_old_stars=int(advanced.sum()),
+                advanced_new_stars=int((last['feedback_age'][fresh] > 0.).sum()),
                 new_initial_mass=math.fsum(last['initial'][fresh]),
                 old_stellar_mass_returned=math.fsum(first['mass']-last['mass'][index]),
                 new_stellar_mass_returned=math.fsum(last['initial'][fresh]-last['mass'][fresh]),

@@ -24,7 +24,11 @@ def ages(path, stars):
     factor = units.time_seconds / (a**2 * 365.25 * 86400. * 1.e6)
     values = (now - stars['proper']) * factor
     assert len(values) and np.isfinite(values).all() and (values >= 0.).all()
+    remaining = values - stars['feedback_age'] * factor
+    assert np.isfinite(remaining).all() and (remaining >= 0.).all()
     return dict(stars=len(values), proper_time_code=now, myr_per_unit=factor,
+                maximum_unprocessed_age_myr=float(remaining.max()),
+                positive_feedback_ages=int((stars['feedback_age'] > 0.).sum()),
                 youngest_myr=float(values.min()), oldest_myr=float(values.max()),
                 birth_mass_weighted_age_myr=float(np.average(values, weights=stars['initial'])))
 
@@ -55,6 +59,9 @@ def check(spec):
         span = stellar_budget(last, audit)['active_star_birth_span_myr']
         np.testing.assert_allclose(span, end['oldest_myr'] - end['youngest_myr'], rtol=1.e-12, atol=1.e-12)
         results[mode] = dict(first=start, last=end, new_stars=audit['new_stars'], span_myr=span,
+                             advanced_old=audit['advanced_old_stars'], advanced_new=audit['advanced_new_stars'],
+                             first_feedback_digest=before['feedback_age_sha256'],
+                             last_feedback_digest=after['feedback_age_sha256'],
                              first_digest=before['proper_birth_sha256'], last_digest=after['proper_birth_sha256'])
     assert results['continuous'] == results['restart'], results
     return arm, results
