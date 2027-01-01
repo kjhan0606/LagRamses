@@ -1,0 +1,1 @@
+{"as_of":"2027-01-01T16:08:50+09:00","sha256":"c08294c5ec112afc","cac_ok":true,"verdict":"accepted","request":{"partition":"normal,normal1,normal2","time":"00:15:00","cpus":1,"mem_gb":12},"warnings":["single_core_job"]}

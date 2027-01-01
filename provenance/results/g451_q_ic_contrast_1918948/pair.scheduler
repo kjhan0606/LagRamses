@@ -1,0 +1,15 @@
+JobId=1918948
+JobName=rar-g451-q-ic-contrast
+Nice=10000
+JobState=PENDING
+Reason=Dependency
+Dependency=afterok:1918945(unfulfilled),afterok:1918915(unfulfilled)
+TimeLimit=00:15:00
+SubmitTime=2027-01-01T16:09:18
+StartTime=Unknown
+Partition=normal,normal1,normal2
+NumCPUs=1
+NumTasks=1
+CPUs/Task=1
+MinMemoryNode=12G
+KillOInInvalidDependent=Yes
