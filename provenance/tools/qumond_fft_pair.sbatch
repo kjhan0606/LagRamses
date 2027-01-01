@@ -33,7 +33,7 @@ echo "$rev" >revision.txt
 printf 'Frozen 290816-leaf AMR solver comparison. No integration, snapshots or backups. Temporary budget 2 GiB. Free bytes %s.\n' "$available" >storage.txt
 git -C "$repo" archive "$rev" -- patch/lagRamses/{qumond_composite.f90,amr_index.h} \
     amr/mpi_mod.f90 tests/{qumond_mpi_fixture,qumond_mpi_stub}.f90 \
-    provenance/tools/{qumond_mpi,paired_composite}.py | tar xf -
+    provenance/tools/{qumond_mpi,paired_composite,check_qumond_fft_pair}.py | tar xf -
 mkdir native
 ln -s "$input/full/run/entropy.bin" native/entropy.bin
 cp "$input/full/audit.json" native/
@@ -76,43 +76,7 @@ for layout in serial distributed sparse; do
         done
     done
 done
-"$python" -Bs - <<'PY' >result.json
-import json
-from pathlib import Path
-import re
-
-result = {}
-for layout, ranks in (("serial", 1), ("distributed", 4), ("sparse", 4)):
-    rows = []
-    for repeat in (1, 2):
-        timings = {}
-        for method, wanted in (("separate", 2), ("shared", 1)):
-            directory = Path(f"{layout}-{repeat}-{method}")
-            values = []
-            setups = []
-            for rank in range(ranks):
-                metrics = json.loads((directory / f"gas64.{ranks}.{rank}.metrics").read_text())
-                assert all(0. <= metrics[key] <= 1.e-9 for key in ("residual_newton", "residual_qumond")), metrics
-                values.append(metrics)
-                text = (directory / f"rank_{rank}.log").read_text()
-                records = re.findall(r"^RAR_QUMOND_FFT_SETUP_V1\s+\d+\s+(\S+)$", text, re.MULTILINE)
-                assert len(records) == wanted, (layout, method, records)
-                setups.append(sum(map(float, records)))
-            timings[method] = dict(seconds=max(row["seconds"] for row in values),
-                                   fft_setup_seconds=max(setups), fft_setups_per_rank=wanted)
-        baseline, optimized = (Path(f"{layout}-{repeat}-{m}") for m in ("separate", "shared"))
-        for rank in range(ranks):
-            filename = f"gas64.{ranks}.{rank}.out"
-            if (baseline / filename).read_bytes() != (optimized / filename).read_bytes():
-                raise ValueError(f"Native fields changed on {layout} rank {rank}")
-        for marker in ("True residual and iterations",):
-            observed = [[line.split()[-2:] for line in (arm / "rank_0.log").read_text().splitlines()
-                         if marker in line] for arm in (baseline, optimized)]
-            assert observed[0] == observed[1] and len(observed[0]) == 2, observed
-        rows.append(dict(timings=timings, residuals_and_iterations=observed[0], bitwise_fields=True))
-    result[layout] = dict(ranks=ranks, repeats=rows)
-print(json.dumps(result, indent=2, allow_nan=False))
-PY
+"$python" -Bs provenance/tools/check_qumond_fft_pair.py . >result.json
 sha256sum --strict --status -c inputs.sha256 parents.sha256
 # These frozen maps and field dumps are generated anew in this job directory.
 # Keep their identities and compact measurements after the comparison passes.
