@@ -239,22 +239,25 @@ def hydro_args(revision, owner, z, jobs, model, plan):
             'g451',plan['mode'],jobs[model],model,jobs[other],data['effective_sha256']]
 
 
-def pair_args(revision,owner,z,jobs,children,pair,pair_revision,number,*,verified_q=False):
+def pair_args(revision,owner,z,jobs,children,pair,pair_revision,number,*,verified_q=False,chain=False):
     # Slurm can discard finished job IDs after MinJobAge. A reused, fully
     # verified QUMOND checkpoint is still an input to the paired measurement.
     waiting = [owner, children['l']]
     if not verified_q:
         waiting.append(children['q'])
     end = 'z'+str(TARGETS[z])
-    args = ['--job-name=rar-g451-'+end+'-kin','--time=00:30:00','--mem=8G',
-            '--dependency=afterok:'+':'.join(waiting),
-            str(TOOLS/'g451_pair_update.sbatch'),revision,end,pair,pair_revision,children['l'],children['q']]
+    args = ['--job-name=rar-g451-'+end+'-kin']
+    if not chain:
+        args.extend(['--time=00:30:00','--mem=8G'])
+    script = 'g451_epoch_chain.sbatch' if chain else 'g451_pair_update.sbatch'
+    args.extend(['--dependency=afterok:'+':'.join(waiting), str(TOOLS/script),
+                 revision,end,pair,pair_revision,children['l'],children['q']])
     if z!=39:
         args.extend([jobs['l'],jobs['q'],f'{number:05d}'])
     return args
 
 
-def dispatch(revision,owner,z,jobs,pair,pair_revision,plan,claim,submit,*,reused_q=None):
+def dispatch(revision,owner,z,jobs,pair,pair_revision,plan,claim,submit,*,reused_q=None,chain=False):
     # Children require the successful end of this controller. An incomplete
     # graph cannot start either integration or reserve a later restart.
     advance = plan.get('qumond_advance', {})
@@ -279,12 +282,14 @@ def dispatch(revision,owner,z,jobs,pair,pair_revision,plan,claim,submit,*,reused
             row['checkpoint_manifest_sha256'] = receipt
         (claim/'children.jsonl').write_text(json.dumps(row)+'\n')
         print(json.dumps(row), flush=True)
+    opts = [('--partition=normal,normal1,normal2' if chain and x == '--partition=normal' else x)
+            for x in scheduler.OPTS]
     def add(role, args):
-        job = submit(scheduler.OPTS+args)
+        job = submit(opts+args)
         require(re.fullmatch('[1-9][0-9]*',job) and
                 job not in (*children.values(),*jobs.values(),pair,owner),'invalid new Slurm job')
         children[role] = job
-        row = dict(role=role,id=job,argv=scheduler.OPTS+args)
+        row = dict(role=role,id=job,argv=opts+args)
         if role in jobs:
             row['namelist'] = str(RUNS/f'g451_z{TARGETS[z]}_{role}_{job}'/'effective.nml')
         with (claim/'children.jsonl').open('a') as stream:
@@ -294,7 +299,10 @@ def dispatch(revision,owner,z,jobs,pair,pair_revision,plan,claim,submit,*,reused
         if model not in children:
             add(model,hydro_args(revision,owner,z,jobs,model,plan))
     number = plan['models']['q']['policy']['input_number']
-    add('pair',pair_args(revision,owner,z,jobs,children,pair,pair_revision,number,verified_q=verified_q))
+    add('pair',pair_args(revision,owner,z,jobs,children,pair,pair_revision,number,
+                         verified_q=verified_q,chain=chain))
+    if chain:
+        return children
     end = TARGETS[z]
     dependency = '--dependency=afterok:'+owner+':'+children['pair']
     followup = ['--job-name=rar-g451-forward-z'+str(end), dependency,
@@ -334,6 +342,21 @@ def dispatch(revision,owner,z,jobs,pair,pair_revision,plan,claim,submit,*,reused
     return children
 
 
+def local_epoch(owner, revision, z, left, right, pair, pair_revision, evidence):
+    """Allow the same allocation ID only for the staged, verified epoch chain."""
+    if z == 39 or pair != owner:
+        return False
+    require(re.fullmatch('[1-9][0-9]*', owner), 'invalid allocation')
+    root = ANALYSIS/f'g451_epoch_chain_{owner}'
+    expected = (owner, owner) if z in ROTATION_REVIEW_EPOCHS else ()
+    require(z in TARGETS and pair_revision == revision and evidence == expected
+            and (root/'job.sbatch').read_bytes() == (TOOLS/'g451_epoch_chain.sbatch').read_bytes()
+            and (root/'binding.txt').read_text().split() ==
+                [revision, f'z{z}', owner, left, right]
+            and not (root/'FAILED').exists(), 'unverified paired epoch ownership')
+    return True
+
+
 def main(revision,z,left,right,pair,pair_revision,*evidence):
     owner = os.environ['SLURM_JOB_ID']
     z = int(z)
@@ -344,9 +367,10 @@ def main(revision,z,left,right,pair,pair_revision,*evidence):
         evidence = (mass,)
     joint_analysis = z == 39 and evidence == (pair,)
     job_ids = (owner, left, right)
-    if not (joint_analysis and pair == owner and revision == pair_revision):
+    shared = local_epoch(owner,revision,z,left,right,pair,pair_revision,evidence)
+    if not (shared or (joint_analysis and pair == owner and revision == pair_revision)):
         job_ids += (pair,)
-    if not joint_analysis:
+    if not (shared or joint_analysis):
         job_ids += tuple(i for i in evidence if not reviewing or i != '0')
     if advanced_q is not None:
         job_ids += (advanced_q,)
@@ -382,6 +406,7 @@ def main(revision,z,left,right,pair,pair_revision,*evidence):
         require(plan['mode'] == '--same-z39', 'QUMOND advance requires the 32-rank LCDM route')
         bill = table[advanced_q]
         reused_q, plan['qumond_advance'] = checked_advance(advanced_q, paths['q'], plan['models']['q'], bill)
+    plan['analysis_execution'] = 'paired_epoch_chain'
     save('plan.json',plan)
     print(json.dumps(plan),flush=True)
     queue = subprocess.check_output(['squeue','-u',os.environ['USER'],'-h','-o','%i|%j|%o'],text=True)
@@ -395,7 +420,7 @@ def main(revision,z,left,right,pair,pair_revision,*evidence):
     env = {key:value for key,value in os.environ.items()
            if not key.startswith(('SLURM_','SLURMD_','SBATCH_'))}
     scripts = {name:TOOLS/(f'g451_{name}.sbatch')
-               for name in ('resume','pair_update','forward','rar_epoch','resolution')}
+               for name in ('resume','pair_update','forward','rar_epoch','resolution','epoch_chain')}
     def submit(argv):
         script, = [p for p in scripts.values() if str(p) in argv]
         # The next controller stages new copies in its own directory.
@@ -406,7 +431,7 @@ def main(revision,z,left,right,pair,pair_revision,*evidence):
         stored = subprocess.check_output(['scontrol','write','batch_script',job,'-'])
         require(stored==script.read_bytes(),'Slurm stored different job content')
         return job
-    ids = dispatch(revision,owner,z,jobs,pair,pair_revision,plan,claim,submit,reused_q=reused_q)
+    ids = dispatch(revision,owner,z,jobs,pair,pair_revision,plan,claim,submit,reused_q=reused_q,chain=True)
     shutil.copyfile(claim/'children.jsonl','children.jsonl')
     save('jobs.json',ids)
 

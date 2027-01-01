@@ -30,7 +30,7 @@ for name in g451_forward g451_l13_history g451_rank_epoch g451_writer g451_live_
     peak_qpp_p3_epoch zoom_checkpoint_outlook zoom_resume g451_rotation_extent ramses_snapshot_units;do
     show "tools/$name.py" >"tools/$name.py"
 done
-for f in g451_forward.sbatch g451_resume.sbatch g451_pair_update.sbatch g451_rar_epoch.sbatch \
+for f in g451_forward.sbatch g451_epoch_chain.sbatch g451_resume.sbatch g451_pair_update.sbatch g451_rar_epoch.sbatch \
     g451_resolution.sbatch zoom_hydro_runtime.sh;do
     show "tools/$f" >"tools/$f"
 done

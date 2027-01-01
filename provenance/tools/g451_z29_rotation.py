@@ -35,7 +35,8 @@ def next_pair(plan, jobs, children, owner, revision):
           or not re.fullmatch("[a-f0-9]{64}", receipt)):
         raise ValueError("Inconsistent QUMOND checkpoint receipt")
     args, = [row["argv"] for row in children if row["role"] == "pair"]
-    if (Path(args[-7]).name != "g451_pair_update.sbatch"
+    script = {"paired_epoch_chain": "g451_epoch_chain.sbatch", None: "g451_pair_update.sbatch"}
+    if (Path(args[-7]).name != script.get(plan.get("analysis_execution"))
             or args[-6:] != [revision, "z29", owner, revision, left, right]
             or [s for s in args if s.startswith("--dependency=")] != [dependency]):
         raise ValueError("The analysis does not follow both writers")

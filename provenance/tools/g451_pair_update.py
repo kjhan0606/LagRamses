@@ -1,4 +1,6 @@
 """Analyse new G451 outputs without rereading older HDF5 data."""
+from concurrent.futures import ThreadPoolExecutor
+import os
 import csv
 import gzip
 import hashlib
@@ -189,6 +191,17 @@ def fixed_sites(stage, paths, models, speeds, all_cells):
                             centres=census["centres"],anchor_xyz=anchors,results=box))
 
 
+def by_model(paths, measure):
+    """Use exactly two independent readers only in the dedicated epoch allocation."""
+    if os.environ.get("G451_PAIR_WORKERS") == "2":
+        if os.environ.get("SLURM_CPUS_PER_TASK") != "2" or set(paths) != {"l","q"}:
+            raise ValueError("Two-model reader requires both inputs and two CPUs")
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            calls = {m: pool.submit(measure, m, path) for m, path in paths.items()}
+            return {m: job.result() for m,job in calls.items()}
+    return {m: measure(m, path) for m,path in paths.items()}
+
+
 def main():
     birth.test()
     flow.test_integral()
@@ -205,17 +218,15 @@ def main():
     models, conditions, rates = {}, {}, {}
     all_cells, refinement = {}, {}
     sample, speeds = {}, {}
-    for m, path in paths.items():
+    def scan(m, path):
         summary = json.loads((path.parents[1]/"summary.json").read_text())
         assert summary["model"] == m and summary["checkpoint_bytes"] == path.stat().st_size
-        rates[m] = timing(path, summary, stage)
+        rate = timing(path, summary, stage)
         mass, tag, data = region.measure(path, m, ids, masks, lookup, coverage_ic_level=12)
-        sample[m] = mass
         # The archived history uses JSON object keys for integer AMR levels.
         counts = data["tagged_leaves_by_level"]
         assert all(isinstance(level, int) for level in counts)
         data["tagged_leaves_by_level"] = {str(level): n for level, n in counts.items()}
-        models[m] = data
         data["sinks"] = summary["sinks"]
         evidence = path.parents[1]/"population.json"
         if evidence.exists() or stage in ('z19', 'z14', 'z9', 'z7', 'z4'):
@@ -240,12 +251,19 @@ def main():
             row = region.stats(mass[select], initial[m][select], last[m][select])
             row["fraction_tagged"] = float(tag[select].sum()/mass[select].sum())
             data[name] = row
-        conditions[m] = birth.measure(path, m, data)
-        coverage.verify_region(path, m, data, conditions[m])
-        all_cells[m] = data.pop("birth_coverage")
-        refinement[m] = data.pop("gas_refinement")
+        condition = birth.measure(path, m, data)
+        coverage.verify_region(path, m, data, condition)
+        census = data.pop("birth_coverage")
+        refined = data.pop("gas_refinement")
+        speed = None
         if not any(data[k] for k in ("births","active_stars","sinks")):
-            speeds[m] = thermal.measure(path, thermal_lookup, m, data)
+            speed = thermal.measure(path, thermal_lookup, m, data)
+        return rate, mass, data, condition, census, refined, speed
+
+    for m, result in by_model(paths, scan).items():
+        rates[m], sample[m], models[m], conditions[m], all_cells[m], refinement[m], speed = result
+        if speed is not None:
+            speeds[m] = speed
         print(stage, m, "elapsed time, gas mass and star formation checked", flush=True)
     if not single:
         np.testing.assert_allclose(models["l"]["aexp"], models["q"]["aexp"], rtol=1.e-11, atol=0)
@@ -255,9 +273,9 @@ def main():
         np.testing.assert_allclose(models["q"]["aexp"], 1/(1+int(stage[1:])), rtol=1.e-11, atol=0)
     else:
         assert models["q"]["step"] == {"extend": 480, "step621": 621}[stage]
-    centres = {m:rings.centred_profiles(path, m, models, own_only=single) for m,path in paths.items()}
-    spheres = {m:flow.measure(path, stage, m, {stage:centres}, {stage:{"models":models}}, own_only=single)
-               for m, path in paths.items()}
+    centres = by_model(paths, lambda m,path: rings.centred_profiles(path, m, models, own_only=single))
+    spheres = by_model(paths, lambda m,path: flow.measure(
+        path, stage, m, {stage:centres}, {stage:{"models":models}}, own_only=single))
     measured = dict(conditions=conditions, centre_rings=centres, spheres=spheres)
     if stage == "extend":
         # Replay the last completed pair through independent archived checks.
