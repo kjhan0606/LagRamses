@@ -1,0 +1,61 @@
+{
+  "pinned_planner": "a8b2c8b5e23a6ebf009917a714e1a4469605e9c0",
+  "estimated_only": true,
+  "stress_test": {
+    "synthetic_first_qumond_hours": 35,
+    "intermediate_a": 0.013349582227614853,
+    "final_a": 0.01387312356273937,
+    "request_hours_by_leg": [
+      {
+        "l": 25,
+        "q": 46
+      },
+      {
+        "l": 8,
+        "q": 15
+      }
+    ]
+  },
+  "required_free_bytes": 310889709954,
+  "models": {
+    "l": {
+      "parent_job": "1915476",
+      "scheduled_aout": 0.01387312356273937,
+      "estimated_dump_bytes": 91847401565,
+      "estimated_steps": 190,
+      "estimated_hours": 18.57253782797926,
+      "requested_hours": 28,
+      "nstepmax": 460,
+      "rank_gib": 25,
+      "ranks": 32,
+      "expected_cdm": 275124942,
+      "sink_capacity": 2000,
+      "particle_extra_gib_per_rank": 0.0,
+      "sink_extra_gib_per_rank": 0.01519775390625,
+      "first_output_max_rss_KiB": 20958771
+    },
+    "q": {
+      "parent_job": "1915477",
+      "scheduled_aout": 0.01387312356273937,
+      "estimated_dump_bytes": 59302486116,
+      "estimated_steps": 160,
+      "estimated_hours": 23.92561391051695,
+      "requested_hours": 36,
+      "nstepmax": 400,
+      "rank_gib": 24,
+      "ranks": 64,
+      "expected_cdm": 0,
+      "sink_capacity": 2000,
+      "particle_extra_gib_per_rank": 0.234375,
+      "sink_extra_gib_per_rank": 0.01519775390625,
+      "first_output_max_rss_KiB": 19923302
+    }
+  },
+  "capacity_sha256": "8248dbbc86cf597664c859b80e2e80a555d3128699a8c4d59cbba049db7c4b7a",
+  "summaries": {
+    "runs/g451_epoch_l_1801900/summary.json": "5ca5ecb1a278d15b22f0f1e8d939e687c6961260250767635060169b01454a11",
+    "runs/g451_resume_l_1802556/summary.json": "d03db1329face3abf661c8ac1562e0f425f17e1d76c421db7f0d361ca9be106e",
+    "runs/g451_epoch_q_1801899/summary.json": "40a835d19a8e768eb916c7e311c56bbb077374f040a29acd6300d6a68a26af91",
+    "runs/g451_resume_q_1802555/summary.json": "47ec95a248b812ba0f3ce16df43f80e6ad50955d40cf7a5956aa10f369b8bcf5"
+  }
+}
