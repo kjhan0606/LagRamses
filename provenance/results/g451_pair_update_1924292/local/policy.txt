@@ -1,0 +1,3 @@
+G451 z=29. Read both sealed outputs. Compare density peaks on identical L12 coverage.
+Read-only analysis. No simulation, new snapshots, backups or restart.
+available_bytes=63395445342208 budget_bytes=1073741824

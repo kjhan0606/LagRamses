@@ -1,0 +1,704 @@
+{
+  "stage": "z29",
+  "z": 28.999999999999975,
+  "radii_proper_kpc": [
+    0.25,
+    0.5,
+    1.0,
+    2.0,
+    4.0,
+    8.0
+  ],
+  "models": {
+    "l": {
+      "active_star_records": 0,
+      "cumulative_stellar_births": 0,
+      "sinks": 0,
+      "elapsed_myr": 87.69015201918029,
+      "frames": {
+        "tag": "tag",
+        "full": "tag",
+        "intersection": "tag",
+        "partner_full": "partner_full"
+      },
+      "radial_velocity_frame": "proper",
+      "hubble_kms_per_kpc": 6.212361624494812,
+      "profiles": {
+        "tag": {
+          "centre_box": [
+            0.503692626953125,
+            0.491851806640625,
+            0.487091064453125
+          ],
+          "specific_gas_angular_momentum_kpc_kms": [
+            -0.0078368527543578,
+            0.006742854986147009,
+            -0.004898271800490385
+          ],
+          "samples": [
+            {
+              "radius_proper_kpc": 0.25,
+              "vphi_kms": 0.12186377098346858,
+              "vr_rms_kms": 1.9123005093962553,
+              "sigma_phi_kms": 0.7261904018540507,
+              "largest_cell_proper_kpc": 0.1507394395818603,
+              "direction": 0,
+              "flags": [
+                "radial_resolution",
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": -3.3867229179052982,
+              "vr_rms_peculiar_kms": 3.429952940295198,
+              "hubble_speed_kms": 1.553090406123703,
+              "vr_mean_proper_kms": -1.8336325117815953
+            },
+            {
+              "radius_proper_kpc": 0.5,
+              "vphi_kms": 0.030917341148764644,
+              "vr_rms_kms": 1.659918486884981,
+              "sigma_phi_kms": 0.97770586127732,
+              "largest_cell_proper_kpc": 0.1507394395818603,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": -4.635928213823531,
+              "vr_rms_peculiar_kms": 4.680494917655467,
+              "hubble_speed_kms": 3.106180812247406,
+              "vr_mean_proper_kms": -1.5297474015761252
+            },
+            {
+              "radius_proper_kpc": 1.0,
+              "vphi_kms": -0.020768209234786377,
+              "vr_rms_kms": 1.1383092708637221,
+              "sigma_phi_kms": 1.4413592322581128,
+              "largest_cell_proper_kpc": 0.1507394395818603,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": -6.103040747675864,
+              "vr_rms_peculiar_kms": 6.207326583144938,
+              "hubble_speed_kms": 6.212361624494812,
+              "vr_mean_proper_kms": 0.10932087681894753
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "vphi_kms": 0.12449294446015109,
+              "vr_rms_kms": 3.6104214942316495,
+              "sigma_phi_kms": 1.7132351355481872,
+              "largest_cell_proper_kpc": 0.3014788791637206,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": -9.03598252304386,
+              "vr_rms_peculiar_kms": 9.121434087635592,
+              "hubble_speed_kms": 12.424723248989624,
+              "vr_mean_proper_kms": 3.3887407259457643
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "vphi_kms": -0.01802728868490962,
+              "vr_rms_kms": 11.054989304272285,
+              "sigma_phi_kms": 2.874280068944137,
+              "largest_cell_proper_kpc": 0.3014788791637206,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": -14.67850049971481,
+              "vr_rms_peculiar_kms": 15.304346537441289,
+              "hubble_speed_kms": 24.849446497979248,
+              "vr_mean_proper_kms": 10.170945998264438
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "vphi_kms": -0.4231822015679487,
+              "vr_rms_kms": 32.67067276453787,
+              "sigma_phi_kms": 4.524679135601785,
+              "largest_cell_proper_kpc": 0.3014788791637206,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": -17.519368209922426,
+              "vr_rms_peculiar_kms": 18.405958434899482,
+              "hubble_speed_kms": 49.698892995958495,
+              "vr_mean_proper_kms": 32.17952478603607
+            }
+          ],
+          "intervals": [],
+          "isolated_samples": [],
+          "outermost_interval_sample_proper_kpc": null
+        },
+        "partner_full": {
+          "centre_box": [
+            0.5037841796875,
+            0.5194091796875,
+            0.4805908203125
+          ],
+          "specific_gas_angular_momentum_kpc_kms": [
+            0.0023359850446441973,
+            -0.007748226804094869,
+            0.0003123719940958639
+          ],
+          "samples": [
+            {
+              "radius_proper_kpc": 0.25,
+              "vphi_kms": 0.040954988044688306,
+              "vr_rms_kms": 1.7596989698609917,
+              "sigma_phi_kms": 0.32081788770247044,
+              "largest_cell_proper_kpc": 0.3014788791637206,
+              "direction": 0,
+              "flags": [
+                "radial_resolution",
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": 0.186362912472846,
+              "vr_rms_peculiar_kms": 0.32492114750912976,
+              "hubble_speed_kms": 1.553090406123703,
+              "vr_mean_proper_kms": 1.739453318596549
+            },
+            {
+              "radius_proper_kpc": 0.5,
+              "vphi_kms": 0.047995583258431354,
+              "vr_rms_kms": 3.424250893402121,
+              "sigma_phi_kms": 0.3410140229133614,
+              "largest_cell_proper_kpc": 0.3014788791637206,
+              "direction": 0,
+              "flags": [
+                "radial_resolution",
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": 0.3093019572535602,
+              "vr_rms_peculiar_kms": 0.39451151183218935,
+              "hubble_speed_kms": 3.106180812247406,
+              "vr_mean_proper_kms": 3.415482769500966
+            },
+            {
+              "radius_proper_kpc": 1.0,
+              "vphi_kms": -0.0035233109866022157,
+              "vr_rms_kms": 6.707747150397871,
+              "sigma_phi_kms": 0.30992466401672514,
+              "largest_cell_proper_kpc": 0.3014788791637206,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": 0.49078349899244267,
+              "vr_rms_peculiar_kms": 0.5500779308634987,
+              "hubble_speed_kms": 6.212361624494812,
+              "vr_mean_proper_kms": 6.703145123487254
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "vphi_kms": -0.006760499378117863,
+              "vr_rms_kms": 13.02995207120794,
+              "sigma_phi_kms": 0.39210012552541335,
+              "largest_cell_proper_kpc": 0.3014788791637206,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": 0.5958952071610786,
+              "vr_rms_peculiar_kms": 0.7734578820086695,
+              "hubble_speed_kms": 12.424723248989624,
+              "vr_mean_proper_kms": 13.020618456150702
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "vphi_kms": 0.035697658365311066,
+              "vr_rms_kms": 24.832495125583254,
+              "sigma_phi_kms": 0.7571442119887285,
+              "largest_cell_proper_kpc": 0.3014788791637206,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": -0.05085927807496688,
+              "vr_rms_peculiar_kms": 1.2982575727037045,
+              "hubble_speed_kms": 24.849446497979248,
+              "vr_mean_proper_kms": 24.79858721990428
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "vphi_kms": -0.010648298986775006,
+              "vr_rms_kms": 48.60219098631359,
+              "sigma_phi_kms": 1.7264825447838843,
+              "largest_cell_proper_kpc": 0.3014788791637206,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": -1.1673010659269452,
+              "vr_rms_peculiar_kms": 2.867079556885696,
+              "hubble_speed_kms": 49.698892995958495,
+              "vr_mean_proper_kms": 48.53159193003155
+            }
+          ],
+          "intervals": [],
+          "isolated_samples": [],
+          "outermost_interval_sample_proper_kpc": null
+        }
+      }
+    },
+    "q": {
+      "active_star_records": 0,
+      "cumulative_stellar_births": 0,
+      "sinks": 0,
+      "elapsed_myr": 221.62591042483137,
+      "frames": {
+        "tag": "tag",
+        "full": "full",
+        "intersection": "intersection",
+        "partner_full": "partner_full"
+      },
+      "radial_velocity_frame": "proper",
+      "hubble_kms_per_kpc": 2.458498426196959,
+      "profiles": {
+        "tag": {
+          "centre_box": [
+            0.5389404296875,
+            0.5128173828125,
+            0.4708251953125
+          ],
+          "specific_gas_angular_momentum_kpc_kms": [
+            -0.002317286549796668,
+            -0.0022061914577837806,
+            0.0005705707855972402
+          ],
+          "samples": [
+            {
+              "radius_proper_kpc": 0.25,
+              "vphi_kms": 0.0016592182785099717,
+              "vr_rms_kms": 0.6275828765489203,
+              "sigma_phi_kms": 0.013200720091821083,
+              "largest_cell_proper_kpc": 0.6029577583274413,
+              "direction": 0,
+              "flags": [
+                "radial_resolution",
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": 0.012845193968215957,
+              "vr_rms_peculiar_kms": 0.017519000658793627,
+              "hubble_speed_kms": 0.6146246065492398,
+              "vr_mean_proper_kms": 0.6274698005174557
+            },
+            {
+              "radius_proper_kpc": 0.5,
+              "vphi_kms": 0.002959721020439295,
+              "vr_rms_kms": 1.2516631681791044,
+              "sigma_phi_kms": 0.01644010290626811,
+              "largest_cell_proper_kpc": 0.6029577583274413,
+              "direction": 0,
+              "flags": [
+                "radial_resolution",
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": 0.022307774563851884,
+              "vr_rms_peculiar_kms": 0.027630237344898965,
+              "hubble_speed_kms": 1.2292492130984796,
+              "vr_mean_proper_kms": 1.2515569876623314
+            },
+            {
+              "radius_proper_kpc": 1.0,
+              "vphi_kms": 0.003473279528427354,
+              "vr_rms_kms": 2.505282527277462,
+              "sigma_phi_kms": 0.02946944211622616,
+              "largest_cell_proper_kpc": 0.6029577583274413,
+              "direction": 0,
+              "flags": [
+                "radial_resolution",
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": 0.04664861334115315,
+              "vr_rms_peculiar_kms": 0.05343168443752249,
+              "hubble_speed_kms": 2.458498426196959,
+              "vr_mean_proper_kms": 2.5051470395381124
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "vphi_kms": -0.00024234875978628063,
+              "vr_rms_kms": 5.015877384364764,
+              "sigma_phi_kms": 0.04953210665928151,
+              "largest_cell_proper_kpc": 0.6029577583274413,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": 0.0986588910530048,
+              "vr_rms_peculiar_kms": 0.10934795376963218,
+              "hubble_speed_kms": 4.916996852393918,
+              "vr_mean_proper_kms": 5.015655743446923
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "vphi_kms": -0.0017949345032501752,
+              "vr_rms_kms": 10.040935049491852,
+              "sigma_phi_kms": 0.09373141533931566,
+              "largest_cell_proper_kpc": 0.6029577583274413,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": 0.20654854848481838,
+              "vr_rms_peculiar_kms": 0.22483378580990276,
+              "hubble_speed_kms": 9.833993704787837,
+              "vr_mean_proper_kms": 10.040542253272655
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "vphi_kms": 0.0014168173533570137,
+              "vr_rms_kms": 20.07115005101436,
+              "sigma_phi_kms": 0.18245875134371545,
+              "largest_cell_proper_kpc": 1.2059155166548825,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": 0.40232752176236514,
+              "vr_rms_peculiar_kms": 0.4420298202728941,
+              "hubble_speed_kms": 19.667987409575673,
+              "vr_mean_proper_kms": 20.07031493133804
+            }
+          ],
+          "intervals": [],
+          "isolated_samples": [],
+          "outermost_interval_sample_proper_kpc": null
+        },
+        "full": {
+          "centre_box": [
+            0.5037841796875,
+            0.5194091796875,
+            0.4805908203125
+          ],
+          "specific_gas_angular_momentum_kpc_kms": [
+            8.121843713368201e-08,
+            1.81730593891204e-08,
+            7.95586812536355e-09
+          ],
+          "samples": [
+            {
+              "radius_proper_kpc": 0.25,
+              "vphi_kms": -0.00028647227956709383,
+              "vr_rms_kms": 0.6444890347227807,
+              "sigma_phi_kms": 0.01448882614402433,
+              "largest_cell_proper_kpc": 0.3014788791637206,
+              "direction": 0,
+              "flags": [
+                "radial_resolution",
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": 0.029709831081348916,
+              "vr_rms_peculiar_kms": 0.03289258919660995,
+              "hubble_speed_kms": 0.6146246065492398,
+              "vr_mean_proper_kms": 0.6443344376305887
+            },
+            {
+              "radius_proper_kpc": 0.5,
+              "vphi_kms": 0.0012442764302361157,
+              "vr_rms_kms": 1.2790029799736462,
+              "sigma_phi_kms": 0.020397871501735988,
+              "largest_cell_proper_kpc": 0.3014788791637206,
+              "direction": 0,
+              "flags": [
+                "radial_resolution",
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": 0.049565788920464496,
+              "vr_rms_peculiar_kms": 0.05419945409377629,
+              "hubble_speed_kms": 1.2292492130984796,
+              "vr_mean_proper_kms": 1.2788150020189442
+            },
+            {
+              "radius_proper_kpc": 1.0,
+              "vphi_kms": 0.00046123625033172287,
+              "vr_rms_kms": 2.5510670923417056,
+              "sigma_phi_kms": 0.035969717437592454,
+              "largest_cell_proper_kpc": 0.3014788791637206,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": 0.0923282354175387,
+              "vr_rms_peculiar_kms": 0.0987479370960161,
+              "hubble_speed_kms": 2.458498426196959,
+              "vr_mean_proper_kms": 2.5508266616144977
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "vphi_kms": 0.0012644215330819381,
+              "vr_rms_kms": 5.1007085274695845,
+              "sigma_phi_kms": 0.06846849964473767,
+              "largest_cell_proper_kpc": 0.3014788791637206,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": 0.18326802010976817,
+              "vr_rms_peculiar_kms": 0.195225202524797,
+              "hubble_speed_kms": 4.916996852393918,
+              "vr_mean_proper_kms": 5.100264872503686
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "vphi_kms": -0.0011853379606008678,
+              "vr_rms_kms": 10.209731601008015,
+              "sigma_phi_kms": 0.1398439197562689,
+              "largest_cell_proper_kpc": 0.3014788791637206,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": 0.3747423828409797,
+              "vr_rms_peculiar_kms": 0.400947267435639,
+              "hubble_speed_kms": 9.833993704787837,
+              "vr_mean_proper_kms": 10.208736087628816
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "vphi_kms": 0.000748193382515376,
+              "vr_rms_kms": 20.42273054095942,
+              "sigma_phi_kms": 0.2827851237187336,
+              "largest_cell_proper_kpc": 0.3014788791637206,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": 0.7527411066206515,
+              "vr_rms_peculiar_kms": 0.8052259248431293,
+              "hubble_speed_kms": 19.667987409575673,
+              "vr_mean_proper_kms": 20.420728516196323
+            }
+          ],
+          "intervals": [],
+          "isolated_samples": [],
+          "outermost_interval_sample_proper_kpc": null
+        },
+        "intersection": {
+          "centre_box": [
+            0.5076904296875,
+            0.5115966796875,
+            0.4844970703125
+          ],
+          "specific_gas_angular_momentum_kpc_kms": [
+            3.834284254171521e-08,
+            1.744589341326328e-08,
+            1.8337588725724144e-08
+          ],
+          "samples": [
+            {
+              "radius_proper_kpc": 0.25,
+              "vphi_kms": 0.00014873566321803203,
+              "vr_rms_kms": 0.6413830567240894,
+              "sigma_phi_kms": 0.013267136868478798,
+              "largest_cell_proper_kpc": 0.3014788791637206,
+              "direction": 0,
+              "flags": [
+                "centre_cell",
+                "radial_resolution",
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": 0.026591807593929474,
+              "vr_rms_peculiar_kms": 0.030345673781029987,
+              "hubble_speed_kms": 0.6146246065492398,
+              "vr_mean_proper_kms": 0.6412164141431692
+            },
+            {
+              "radius_proper_kpc": 0.5,
+              "vphi_kms": 0.00015302349111886038,
+              "vr_rms_kms": 1.268668698193737,
+              "sigma_phi_kms": 0.019012947937051314,
+              "largest_cell_proper_kpc": 0.3014788791637206,
+              "direction": 0,
+              "flags": [
+                "radial_resolution",
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": 0.039223362401178095,
+              "vr_rms_peculiar_kms": 0.045122756342120734,
+              "hubble_speed_kms": 1.2292492130984796,
+              "vr_mean_proper_kms": 1.2684725754996578
+            },
+            {
+              "radius_proper_kpc": 1.0,
+              "vphi_kms": -0.000547112477140414,
+              "vr_rms_kms": 2.541721012204834,
+              "sigma_phi_kms": 0.03538611989427538,
+              "largest_cell_proper_kpc": 0.3014788791637206,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": 0.08297078500200916,
+              "vr_rms_peculiar_kms": 0.0903554291401967,
+              "hubble_speed_kms": 2.458498426196959,
+              "vr_mean_proper_kms": 2.5414692111989683
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "vphi_kms": -0.0005273188261874476,
+              "vr_rms_kms": 5.080204216681531,
+              "sigma_phi_kms": 0.06734124454135897,
+              "largest_cell_proper_kpc": 0.3014788791637206,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": 0.16274081740767898,
+              "vr_rms_peculiar_kms": 0.17670501644821301,
+              "hubble_speed_kms": 4.916996852393918,
+              "vr_mean_proper_kms": 5.079737669801597
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "vphi_kms": 0.00019449619560039152,
+              "vr_rms_kms": 10.163516716977316,
+              "sigma_phi_kms": 0.13860010350558385,
+              "largest_cell_proper_kpc": 0.3014788791637206,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": 0.32862984359841263,
+              "vr_rms_peculiar_kms": 0.35517917192058446,
+              "hubble_speed_kms": 9.833993704787837,
+              "vr_mean_proper_kms": 10.162623548386248
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "vphi_kms": -0.00010409792531867546,
+              "vr_rms_kms": 20.325849898476143,
+              "sigma_phi_kms": 0.27513426412770015,
+              "largest_cell_proper_kpc": 0.3014788791637206,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": 0.6560301295362432,
+              "vr_rms_peculiar_kms": 0.7105354995446146,
+              "hubble_speed_kms": 19.667987409575673,
+              "vr_mean_proper_kms": 20.324017539111917
+            }
+          ],
+          "intervals": [],
+          "isolated_samples": [],
+          "outermost_interval_sample_proper_kpc": null
+        },
+        "partner_full": {
+          "centre_box": [
+            0.503692626953125,
+            0.491851806640625,
+            0.487091064453125
+          ],
+          "specific_gas_angular_momentum_kpc_kms": [
+            0.000846408028746738,
+            0.00018428302118380407,
+            -0.0009365758548397945
+          ],
+          "samples": [
+            {
+              "radius_proper_kpc": 0.25,
+              "vphi_kms": 0.00013860544790885213,
+              "vr_rms_kms": 0.6455167065923818,
+              "sigma_phi_kms": 0.021241651826709573,
+              "largest_cell_proper_kpc": 0.3014788791637206,
+              "direction": 0,
+              "flags": [
+                "centre_cell",
+                "radial_resolution",
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": 0.030422949257742082,
+              "vr_rms_peculiar_kms": 0.03912831556370386,
+              "hubble_speed_kms": 0.6146246065492398,
+              "vr_mean_proper_kms": 0.6450475558069819
+            },
+            {
+              "radius_proper_kpc": 0.5,
+              "vphi_kms": 0.0001648511432617585,
+              "vr_rms_kms": 1.2787148080683897,
+              "sigma_phi_kms": 0.034611352026817886,
+              "largest_cell_proper_kpc": 0.3014788791637206,
+              "direction": 0,
+              "flags": [
+                "radial_resolution",
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": 0.04892322771570073,
+              "vr_rms_peculiar_kms": 0.061483771245928846,
+              "hubble_speed_kms": 1.2292492130984796,
+              "vr_mean_proper_kms": 1.2781724408141804
+            },
+            {
+              "radius_proper_kpc": 1.0,
+              "vphi_kms": -0.0004544966078101142,
+              "vr_rms_kms": 2.5564768800365227,
+              "sigma_phi_kms": 0.0666264058218207,
+              "largest_cell_proper_kpc": 0.3014788791637206,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": 0.09718449381305876,
+              "vr_rms_peculiar_kms": 0.11620531987839981,
+              "hubble_speed_kms": 2.458498426196959,
+              "vr_mean_proper_kms": 2.555682920010018
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "vphi_kms": -2.2320929072742936e-05,
+              "vr_rms_kms": 5.118167750460875,
+              "sigma_phi_kms": 0.13451285570526886,
+              "largest_cell_proper_kpc": 0.3014788791637206,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": 0.19947859342587212,
+              "vr_rms_peculiar_kms": 0.23898084319894972,
+              "hubble_speed_kms": 4.916996852393918,
+              "vr_mean_proper_kms": 5.11647544581979
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "vphi_kms": 1.920805597987671e-05,
+              "vr_rms_kms": 10.231631755843903,
+              "sigma_phi_kms": 0.26019551063560453,
+              "largest_cell_proper_kpc": 0.3014788791637206,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": 0.39421471573730094,
+              "vr_rms_peculiar_kms": 0.4748116843506533,
+              "hubble_speed_kms": 9.833993704787837,
+              "vr_mean_proper_kms": 10.228208420525137
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "vphi_kms": -0.0006215666490384584,
+              "vr_rms_kms": 20.46849170360116,
+              "sigma_phi_kms": 0.5281272186089416,
+              "largest_cell_proper_kpc": 0.3014788791637206,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ],
+              "vr_mean_peculiar_kms": 0.7936935570830033,
+              "vr_rms_peculiar_kms": 0.9532649692623022,
+              "hubble_speed_kms": 19.667987409575673,
+              "vr_mean_proper_kms": 20.461680966658676
+            }
+          ],
+          "intervals": [],
+          "isolated_samples": [],
+          "outermost_interval_sample_proper_kpc": null
+        }
+      }
+    }
+  },
+  "common_tagged_streaming_samples_proper_kpc": [],
+  "scope": "Instantaneous density-weighted gas velocities in each gas-peak angular-momentum frame."
+}

@@ -1,0 +1,310 @@
+{
+  "source_z": 29,
+  "target_z": 24,
+  "mode": "--same-z29",
+  "models": {
+    "l": {
+      "policy": {
+        "namelist": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_forward_1924292/l/effective.nml",
+        "model": "l",
+        "start_step": 1340,
+        "start_aexp": 0.033333333333333354,
+        "input_number": 6,
+        "output_number": 7,
+        "writer_ranks": 32,
+        "reader_ranks": 32,
+        "read_with": "/gpfs/kjhan/RAR_QUMOND/builds/g451_live_reader_l_1897471/source/bin/ramses_final3d",
+        "binary_sha256": "96ec3089fe8640418a4833e77914f3137cdb9fa36be64aa2f3d9d6e2260d0892",
+        "noutput": 1,
+        "scheduled_aout": 0.04,
+        "route": "same29",
+        "source_record": {
+          "model": "l",
+          "writer": 32,
+          "stellar_writer": 32,
+          "step": 1340,
+          "source_sha256": "4a16f431ba78db63b575aad9ff3ed244c9cf1a536ab46e79d34ed82a1e59acd3",
+          "table_sha256": "a69c395b338ae24fa852f9646a75d4bf3dbb42ecca6e0c997e7d15ba0c36c4a4"
+        },
+        "preserve_hilbert": true,
+        "redshift": 24,
+        "tout": 1e+100,
+        "periodic_steps": 1000000000,
+        "fbackup": 1000000000,
+        "nstepmax": 1852,
+        "expected_new_dumps": 1,
+        "expected_backups": 0,
+        "estimated_dump_bytes": 16996247312,
+        "free_bytes": 63348771127296,
+        "hydro_transport": "llf_sonic_minmod",
+        "sink_capacity": 2000,
+        "particle_total": 256000000,
+        "estimated_pair_bytes": 27986147320,
+        "population": {
+          "l": {
+            "step": 1340,
+            "aexp": 0.033333333333333354,
+            "ranks": 32,
+            "species": {
+              "total": 51043042,
+              "dm": 51043042,
+              "stars": 0,
+              "sinks": 0,
+              "clouds": 0
+            },
+            "inventory": {
+              "particles": 51043042,
+              "active_stars": 0,
+              "cumulative_births": 0,
+              "sinks": 0,
+              "nonzero_particle_epochs": 0,
+              "active_stellar_mass_code": 0.0,
+              "active_initial_stellar_mass_code": 0.0
+            },
+            "star_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sink_serial": 0,
+            "sink_ids": [],
+            "sink_mass": [],
+            "cloud_count": [],
+            "cloud_mass": [],
+            "pending": {}
+          },
+          "q": {
+            "step": 959,
+            "aexp": 0.03333333333333336,
+            "ranks": 64,
+            "species": {
+              "total": 0,
+              "dm": 0,
+              "stars": 0,
+              "sinks": 0,
+              "clouds": 0
+            },
+            "inventory": {
+              "particles": 0,
+              "active_stars": 0,
+              "cumulative_births": 0,
+              "sinks": 0,
+              "nonzero_particle_epochs": 0,
+              "active_stellar_mass_code": 0.0,
+              "active_initial_stellar_mass_code": 0.0
+            },
+            "star_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sink_serial": 0,
+            "sink_ids": [],
+            "sink_mass": [],
+            "cloud_count": [],
+            "cloud_mass": [],
+            "pending": {}
+          }
+        }
+      },
+      "effective_sha256": "0aea6e72a94197c0c1ace88bcb31dd803ecd60efba18ba9288a7d92ce4196737",
+      "resources": {
+        "last_job": "1923828",
+        "ranks": 32,
+        "previous_rank_peak_gib": 2.4432754516601562,
+        "requested_per_rank_gib": 10,
+        "workspace_gib_per_rank": 0.01519775390625,
+        "memory_headroom_ok": true,
+        "full_window_estimate": {
+          "target_a": 0.04,
+          "startup_and_tail_s": 236.42999999999913,
+          "windows": {
+            "4": {
+              "step_s": 75.90999999999985,
+              "advance": 0.0009000434441969541,
+              "equivalent_steps": 202.56972923860027,
+              "steps": 203,
+              "hours": 4.325069444444436
+            },
+            "12": {
+              "step_s": 76.58083333333343,
+              "advance": 0.0009004212418369503,
+              "equivalent_steps": 202.48473528012272,
+              "steps": 203,
+              "hours": 4.362710648148153
+            }
+          },
+          "longest_hours": 4.362710648148153,
+          "previous_max_ratio": 1.0,
+          "stress_hours": 4.362710648148153,
+          "below_limits": true
+        },
+        "last_interval": {
+          "job": 1923828,
+          "start_step": 1020,
+          "end_step": 1340,
+          "start_a": 0.02500000000000001,
+          "a": 0.03333333333333335,
+          "elapsed_s": 24349,
+          "first_s": 103.72,
+          "after_endpoint_s": 132.70999999999913,
+          "bytes": 16996247312,
+          "stars": 0,
+          "sinks": 0
+        },
+        "fits": true,
+        "expected_hours": 4.362710648148153,
+        "stress_hours": 4.362710648148153
+      }
+    },
+    "q": {
+      "policy": {
+        "namelist": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_forward_1924292/q/effective.nml",
+        "model": "q",
+        "start_step": 959,
+        "start_aexp": 0.03333333333333336,
+        "input_number": 6,
+        "output_number": 7,
+        "writer_ranks": 64,
+        "reader_ranks": 64,
+        "read_with": "/gpfs/kjhan/RAR_QUMOND/builds/g451_qdirect_reader_1897171/source/bin/ramses_final3d",
+        "binary_sha256": "7b5be2fc8587bf7f1a873bdee80d1b50cbb95bc4cc46848e850815ac03186f78",
+        "noutput": 1,
+        "scheduled_aout": 0.04,
+        "route": "same29",
+        "source_record": {
+          "model": "q",
+          "writer": 64,
+          "stellar_writer": null,
+          "step": 959,
+          "source_sha256": "b03ebd23180431f29e1e68d8e4a3572f7913b43c03844f8c6abc767bb4e525c4",
+          "table_sha256": "a69c395b338ae24fa852f9646a75d4bf3dbb42ecca6e0c997e7d15ba0c36c4a4"
+        },
+        "preserve_hilbert": true,
+        "redshift": 24,
+        "tout": 1e+100,
+        "periodic_steps": 1000000000,
+        "fbackup": 1000000000,
+        "nstepmax": 1471,
+        "expected_new_dumps": 1,
+        "expected_backups": 0,
+        "estimated_dump_bytes": 10989900008,
+        "free_bytes": 63348737572864,
+        "hydro_transport": "llf_sonic_minmod",
+        "sink_capacity": 2000,
+        "particle_total": 67108864,
+        "estimated_pair_bytes": 27986147320,
+        "population": {
+          "q": {
+            "step": 959,
+            "aexp": 0.03333333333333336,
+            "ranks": 64,
+            "species": {
+              "total": 0,
+              "dm": 0,
+              "stars": 0,
+              "sinks": 0,
+              "clouds": 0
+            },
+            "inventory": {
+              "particles": 0,
+              "active_stars": 0,
+              "cumulative_births": 0,
+              "sinks": 0,
+              "nonzero_particle_epochs": 0,
+              "active_stellar_mass_code": 0.0,
+              "active_initial_stellar_mass_code": 0.0
+            },
+            "star_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sink_serial": 0,
+            "sink_ids": [],
+            "sink_mass": [],
+            "cloud_count": [],
+            "cloud_mass": [],
+            "pending": {}
+          },
+          "l": {
+            "step": 1340,
+            "aexp": 0.033333333333333354,
+            "ranks": 32,
+            "species": {
+              "total": 51043042,
+              "dm": 51043042,
+              "stars": 0,
+              "sinks": 0,
+              "clouds": 0
+            },
+            "inventory": {
+              "particles": 51043042,
+              "active_stars": 0,
+              "cumulative_births": 0,
+              "sinks": 0,
+              "nonzero_particle_epochs": 0,
+              "active_stellar_mass_code": 0.0,
+              "active_initial_stellar_mass_code": 0.0
+            },
+            "star_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sink_serial": 0,
+            "sink_ids": [],
+            "sink_mass": [],
+            "cloud_count": [],
+            "cloud_mass": [],
+            "pending": {}
+          }
+        }
+      },
+      "effective_sha256": "c0d1afb876e99e72681bef7e4d1bc3789c982b5cd31cebb877e7edbe95ac6e48",
+      "resources": {
+        "last_job": "1913546",
+        "ranks": 64,
+        "previous_rank_peak_gib": 2.4669036865234375,
+        "requested_per_rank_gib": 6,
+        "workspace_gib_per_rank": 0.24957275390625,
+        "memory_headroom_ok": true,
+        "full_window_estimate": {
+          "target_a": 0.04,
+          "startup_and_tail_s": 314.23000000000127,
+          "windows": {
+            "4": {
+              "step_s": 131.08500000000004,
+              "advance": 0.04249626602832213,
+              "equivalent_steps": 101.10357939234353,
+              "steps": 102,
+              "hours": 3.7649486111111123
+            },
+            "12": {
+              "step_s": 130.17583333333337,
+              "advance": 0.0424991314459355,
+              "equivalent_steps": 101.09676268886491,
+              "steps": 102,
+              "hours": 3.739441435185187
+            }
+          },
+          "longest_hours": 3.7649486111111123,
+          "previous_max_ratio": 1.0,
+          "stress_hours": 3.7649486111111123,
+          "below_limits": true
+        },
+        "last_interval": {
+          "job": 1913546,
+          "start_step": 779,
+          "end_step": 959,
+          "start_a": 0.02500000000000004,
+          "a": 0.03333333333333336,
+          "elapsed_s": 23092,
+          "first_s": 246.92,
+          "after_endpoint_s": 67.31000000000131,
+          "bytes": 10989900008,
+          "stars": 0,
+          "sinks": 0
+        },
+        "fits": true,
+        "expected_hours": 3.7649486111111123,
+        "stress_hours": 3.7649486111111123
+      }
+    }
+  },
+  "submitted": false,
+  "fits": true,
+  "note": "Based on the last four and twelve full steps. Queue time and future refinement are unknown.",
+  "expected_pair_bytes": 27986147320,
+  "free_bytes": 63348704018432,
+  "parents": {
+    "l": "1923828",
+    "q": "1913546"
+  },
+  "paired_analysis": "1924292",
+  "analysis_execution": "paired_epoch_chain"
+}

@@ -1,0 +1,215 @@
+{
+  "traced": 8253440,
+  "common": 8226318,
+  "models": {
+    "l": {
+      "meta": {
+        "model": "l",
+        "synchronized": false,
+        "aexp": 0.02500000000000001,
+        "redshift": 38.999999999999986,
+        "h0": 67.36000061035156,
+        "omega_m": 0.3149999976158142,
+        "omega_b": 0.04930169880390167,
+        "omega_l": 0.685000002384186,
+        "omega_k": 0.0,
+        "step": 1020,
+        "Myr_since_z99": 50.91381947215717,
+        "box_kpc": 926.1431167909514,
+        "H_kms_kpc": 9.564333756178884,
+        "background_inward_m_s2_kpc": 1.4821243226041396e-12,
+        "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_z39_l_1913267/output_00005/data_00005.h5",
+        "velocity_unit_kms": 99999.9993436039,
+        "active_stars": 0,
+        "births": 0,
+        "sinks": 0,
+        "native_leaf_counts": {
+          "12": 30146406,
+          "13": 5648
+        }
+      },
+      "baseline": {
+        "traced_cells": 8253440,
+        "covered_cells": 8250944,
+        "searchable_cells": 8226322,
+        "above_mean": 4598868,
+        "tied": 0,
+        "strict_maxima": 1740
+      },
+      "original": {
+        "all": {
+          "maxima": 1864,
+          "contracting_r2": 0,
+          "contracting_r4": 0,
+          "contracting_both": 0,
+          "slower_than_hubble_both": 1620,
+          "min_rate_r2": 0.2663149347045968,
+          "min_rate_r4": 0.4294088693995899,
+          "min_peak_gap": 1.4606585603260669e-06
+        },
+        "above_mean": {
+          "maxima": 1740,
+          "contracting_r2": 0,
+          "contracting_r4": 0,
+          "contracting_both": 0,
+          "slower_than_hubble_both": 1618,
+          "min_rate_r2": 0.2663149347045968,
+          "min_rate_r4": 0.4294088693995899,
+          "min_peak_gap": 1.6413446393137576e-06
+        },
+        "at_or_below_mean": {
+          "maxima": 124,
+          "contracting_r2": 0,
+          "contracting_r4": 0,
+          "contracting_both": 0,
+          "slower_than_hubble_both": 2,
+          "min_rate_r2": 0.9137362376695775,
+          "min_rate_r4": 0.9586822804500872,
+          "min_peak_gap": 1.4606585603260669e-06
+        }
+      },
+      "common": {
+        "all": {
+          "maxima": 1864,
+          "contracting_r2": 0,
+          "contracting_r4": 0,
+          "contracting_both": 0,
+          "slower_than_hubble_both": 1620,
+          "min_rate_r2": 0.2663149347045968,
+          "min_rate_r4": 0.4294088693995899,
+          "min_peak_gap": 1.4606585603260669e-06
+        },
+        "above_mean": {
+          "maxima": 1740,
+          "contracting_r2": 0,
+          "contracting_r4": 0,
+          "contracting_both": 0,
+          "slower_than_hubble_both": 1618,
+          "min_rate_r2": 0.2663149347045968,
+          "min_rate_r4": 0.4294088693995899,
+          "min_peak_gap": 1.6413446393137576e-06
+        },
+        "at_or_below_mean": {
+          "maxima": 124,
+          "contracting_r2": 0,
+          "contracting_r4": 0,
+          "contracting_both": 0,
+          "slower_than_hubble_both": 2,
+          "min_rate_r2": 0.9137362376695775,
+          "min_rate_r4": 0.9586822804500872,
+          "min_peak_gap": 1.4606585603260669e-06
+        }
+      },
+      "common_above_mean": 4598864,
+      "common_max_density": 2.8417019659007146,
+      "common_min_density": 0.4262444138715689
+    },
+    "q": {
+      "meta": {
+        "model": "q",
+        "synchronized": true,
+        "aexp": 0.02500000000000004,
+        "redshift": 38.999999999999936,
+        "h0": 67.36000061035156,
+        "omega_m": 0.04930169880390167,
+        "omega_b": 0.0493017,
+        "omega_l": 0.95069831609726,
+        "omega_k": -1.49011611938477e-08,
+        "step": 779,
+        "Myr_since_z99": 128.6869573792926,
+        "box_kpc": 926.1431167909514,
+        "H_kms_kpc": 3.784324999439492,
+        "background_inward_m_s2_kpc": 2.318481828146382e-13,
+        "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_z39_q_1910324/output_00005/data_00005.h5",
+        "velocity_unit_kms": 99999.99934360356,
+        "active_stars": 0,
+        "births": 0,
+        "sinks": 0,
+        "native_leaf_counts": {
+          "12": 28588200
+        }
+      },
+      "baseline": {
+        "traced_cells": 8253440,
+        "covered_cells": 8253432,
+        "searchable_cells": 8248389,
+        "above_mean": 0,
+        "tied": 0,
+        "strict_maxima": 0
+      },
+      "original": {
+        "all": {
+          "maxima": 0,
+          "contracting_r2": 0,
+          "contracting_r4": 0,
+          "contracting_both": 0,
+          "slower_than_hubble_both": 0,
+          "min_rate_r2": null,
+          "min_rate_r4": null,
+          "min_peak_gap": null
+        },
+        "above_mean": {
+          "maxima": 0,
+          "contracting_r2": 0,
+          "contracting_r4": 0,
+          "contracting_both": 0,
+          "slower_than_hubble_both": 0,
+          "min_rate_r2": null,
+          "min_rate_r4": null,
+          "min_peak_gap": null
+        },
+        "at_or_below_mean": {
+          "maxima": 0,
+          "contracting_r2": 0,
+          "contracting_r4": 0,
+          "contracting_both": 0,
+          "slower_than_hubble_both": 0,
+          "min_rate_r2": null,
+          "min_rate_r4": null,
+          "min_peak_gap": null
+        }
+      },
+      "common": {
+        "all": {
+          "maxima": 0,
+          "contracting_r2": 0,
+          "contracting_r4": 0,
+          "contracting_both": 0,
+          "slower_than_hubble_both": 0,
+          "min_rate_r2": null,
+          "min_rate_r4": null,
+          "min_peak_gap": null
+        },
+        "above_mean": {
+          "maxima": 0,
+          "contracting_r2": 0,
+          "contracting_r4": 0,
+          "contracting_both": 0,
+          "slower_than_hubble_both": 0,
+          "min_rate_r2": null,
+          "min_rate_r4": null,
+          "min_peak_gap": null
+        },
+        "at_or_below_mean": {
+          "maxima": 0,
+          "contracting_r2": 0,
+          "contracting_r4": 0,
+          "contracting_both": 0,
+          "slower_than_hubble_both": 0,
+          "min_rate_r2": null,
+          "min_rate_r4": null,
+          "min_peak_gap": null
+        }
+      },
+      "common_above_mean": 0,
+      "common_max_density": 0.9917961811423034,
+      "common_min_density": 0.9869301560037584
+    }
+  },
+  "redshift": 39,
+  "radii_cells": [
+    2,
+    4
+  ],
+  "scope": "Fixed comoving volume. Negative proper rates measure instantaneous contraction only."
+}
