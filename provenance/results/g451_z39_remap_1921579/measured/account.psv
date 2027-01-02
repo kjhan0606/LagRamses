@@ -1,0 +1,2 @@
+JobIDRaw|JobName|State|Submit|Start|End|Elapsed|ExitCode|AllocCPUS|ReqMem|Timelimit
+1921579|rar-g451-z39-remap|COMPLETED|2027-01-02T00:34:39|2027-01-02T08:41:44|2027-01-02T09:09:47|00:28:03|0:0|64|384G|01:10:00

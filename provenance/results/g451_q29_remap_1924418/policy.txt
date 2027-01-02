@@ -1,0 +1,7 @@
+G451 z=29 QUMOND restart from 1913546. Test the initial guess on the production reader.
+Reference, remap, remap, reference. After validation set nstepmax to saved step + 3.
+Skip if particles, stellar births or sinks are present. No production files are changed.
+namelist=/gpfs/kjhan/RAR_QUMOND/analysis/g451_q29_remap_chFAZcS2/effective.nml
+noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000
+candidate=e4532378abb3bf406c91f917555967034d1e86bf:patch/lagRamses/qumond_composite_runtime.f90
+available_bytes=68531018268672 budget_bytes=4294967296 snapshots=0 backups=0

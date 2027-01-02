@@ -1,0 +1,18 @@
+2027-01-02T09:41:29+09:00
+No earlier Q29 remap job in queue or accounting since 09:00 KST
+1913546|rar-g451-z29-q|(null)
+1923828|rar-g451-z29-l|(null)
+1924292|rar-g451-z29-kin|afterok:1923828(unfulfilled),afterok:1913546(unfulfilled)
+1924009|rar-g451-q29-kinematics|afterok:1913546(unfulfilled)
+1913546|rar-g451-z29-q|RUNNING
+sbatch: Job 1924417 to start at 2027-01-06T09:58:27 using 64 processors on nodes grammar[005,012,015,046,063,084-086,096] in partition normal
+submitted 1924418
+spool matches job.sbatch
+1924418|rar-g451-q29-remap|PENDING|64|6G|1:10:00|Dependency|afterok:1913546(unfulfilled)
+JobName=rar-g451-q29-remap
+Nice=1000
+Dependency=afterok:1913546(unfulfilled)
+ReqTRES=cpu=64,mem=384G,node=1,billing=64
+Command=/gpfs/kjhan/RAR_QUMOND/analysis/g451_q29_remap_chFAZcS2/job.sbatch
+WorkDir=/gpfs/kjhan/RAR_QUMOND/analysis/g451_q29_remap_chFAZcS2
+2027-01-02T09:41:30+09:00

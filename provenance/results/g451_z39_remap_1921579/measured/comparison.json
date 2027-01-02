@@ -1,0 +1,1551 @@
+{
+  "variant": "remap",
+  "checkpoint_redshift": 39,
+  "ranks": 64,
+  "status": "verified",
+  "completed_steps": [
+    779,
+    780,
+    781
+  ],
+  "final_scale_factor": 0.02511230836471383,
+  "arms": {
+    "reference_first": {
+      "wall_seconds": 457.774,
+      "step_seconds": [
+        179.0,
+        122.84,
+        124.18
+      ],
+      "warm_step_seconds": 123.51,
+      "max_relative_residual": 7.952847851426085e-10,
+      "publications": 10,
+      "linear_iterations": 263,
+      "max_rank_fft_setup_seconds": 0.0,
+      "max_rank_gmres_seconds": 332.9492619999999,
+      "max_rank_preconditioner_seconds": 289.75991999999997,
+      "rank_placement": [
+        [
+          "grammar004",
+          "35"
+        ],
+        [
+          "grammar004",
+          "37"
+        ],
+        [
+          "grammar004",
+          "38"
+        ],
+        [
+          "grammar005",
+          "56"
+        ],
+        [
+          "grammar005",
+          "57"
+        ],
+        [
+          "grammar005",
+          "58"
+        ],
+        [
+          "grammar005",
+          "59"
+        ],
+        [
+          "grammar005",
+          "61"
+        ],
+        [
+          "grammar017",
+          "48"
+        ],
+        [
+          "grammar017",
+          "49"
+        ],
+        [
+          "grammar017",
+          "50"
+        ],
+        [
+          "grammar017",
+          "51"
+        ],
+        [
+          "grammar017",
+          "52"
+        ],
+        [
+          "grammar017",
+          "53"
+        ],
+        [
+          "grammar017",
+          "54"
+        ],
+        [
+          "grammar017",
+          "55"
+        ],
+        [
+          "grammar026",
+          "0"
+        ],
+        [
+          "grammar026",
+          "1"
+        ],
+        [
+          "grammar026",
+          "2"
+        ],
+        [
+          "grammar026",
+          "3"
+        ],
+        [
+          "grammar026",
+          "4"
+        ],
+        [
+          "grammar026",
+          "5"
+        ],
+        [
+          "grammar026",
+          "6"
+        ],
+        [
+          "grammar026",
+          "7"
+        ],
+        [
+          "grammar034",
+          "41"
+        ],
+        [
+          "grammar034",
+          "42"
+        ],
+        [
+          "grammar034",
+          "45"
+        ],
+        [
+          "grammar034",
+          "46"
+        ],
+        [
+          "grammar034",
+          "51"
+        ],
+        [
+          "grammar034",
+          "52"
+        ],
+        [
+          "grammar034",
+          "53"
+        ],
+        [
+          "grammar034",
+          "54"
+        ],
+        [
+          "grammar068",
+          "28"
+        ],
+        [
+          "grammar068",
+          "31"
+        ],
+        [
+          "grammar068",
+          "42"
+        ],
+        [
+          "grammar068",
+          "43"
+        ],
+        [
+          "grammar068",
+          "46"
+        ],
+        [
+          "grammar068",
+          "47"
+        ],
+        [
+          "grammar068",
+          "51"
+        ],
+        [
+          "grammar068",
+          "55"
+        ],
+        [
+          "grammar068",
+          "56"
+        ],
+        [
+          "grammar068",
+          "58"
+        ],
+        [
+          "grammar068",
+          "62"
+        ],
+        [
+          "grammar068",
+          "63"
+        ],
+        [
+          "grammar075",
+          "16"
+        ],
+        [
+          "grammar075",
+          "17"
+        ],
+        [
+          "grammar075",
+          "18"
+        ],
+        [
+          "grammar075",
+          "19"
+        ],
+        [
+          "grammar075",
+          "28"
+        ],
+        [
+          "grammar075",
+          "29"
+        ],
+        [
+          "grammar076",
+          "40"
+        ],
+        [
+          "grammar076",
+          "41"
+        ],
+        [
+          "grammar076",
+          "42"
+        ],
+        [
+          "grammar076",
+          "43"
+        ],
+        [
+          "grammar076",
+          "44"
+        ],
+        [
+          "grammar076",
+          "45"
+        ],
+        [
+          "grammar076",
+          "46"
+        ],
+        [
+          "grammar076",
+          "47"
+        ],
+        [
+          "grammar089",
+          "62"
+        ],
+        [
+          "grammar089",
+          "63"
+        ],
+        [
+          "grammar090",
+          "40"
+        ],
+        [
+          "grammar090",
+          "41"
+        ],
+        [
+          "grammar090",
+          "50"
+        ],
+        [
+          "grammar090",
+          "51"
+        ]
+      ],
+      "remaps": 0,
+      "saved_increments": 0,
+      "used_increments": 0,
+      "max_phantom_imbalance": 3.498964697495976e-15
+    },
+    "remap_first": {
+      "wall_seconds": 367.739,
+      "step_seconds": [
+        159.47,
+        86.74,
+        90.69
+      ],
+      "warm_step_seconds": 88.715,
+      "max_relative_residual": 9.628526795641254e-10,
+      "publications": 10,
+      "linear_iterations": 184,
+      "max_rank_fft_setup_seconds": 0.0,
+      "max_rank_gmres_seconds": 240.46662000000003,
+      "max_rank_preconditioner_seconds": 209.65690099999995,
+      "rank_placement": [
+        [
+          "grammar004",
+          "35"
+        ],
+        [
+          "grammar004",
+          "37"
+        ],
+        [
+          "grammar004",
+          "38"
+        ],
+        [
+          "grammar005",
+          "56"
+        ],
+        [
+          "grammar005",
+          "57"
+        ],
+        [
+          "grammar005",
+          "58"
+        ],
+        [
+          "grammar005",
+          "59"
+        ],
+        [
+          "grammar005",
+          "61"
+        ],
+        [
+          "grammar017",
+          "48"
+        ],
+        [
+          "grammar017",
+          "49"
+        ],
+        [
+          "grammar017",
+          "50"
+        ],
+        [
+          "grammar017",
+          "51"
+        ],
+        [
+          "grammar017",
+          "52"
+        ],
+        [
+          "grammar017",
+          "53"
+        ],
+        [
+          "grammar017",
+          "54"
+        ],
+        [
+          "grammar017",
+          "55"
+        ],
+        [
+          "grammar026",
+          "0"
+        ],
+        [
+          "grammar026",
+          "1"
+        ],
+        [
+          "grammar026",
+          "2"
+        ],
+        [
+          "grammar026",
+          "3"
+        ],
+        [
+          "grammar026",
+          "4"
+        ],
+        [
+          "grammar026",
+          "5"
+        ],
+        [
+          "grammar026",
+          "6"
+        ],
+        [
+          "grammar026",
+          "7"
+        ],
+        [
+          "grammar034",
+          "41"
+        ],
+        [
+          "grammar034",
+          "42"
+        ],
+        [
+          "grammar034",
+          "45"
+        ],
+        [
+          "grammar034",
+          "46"
+        ],
+        [
+          "grammar034",
+          "51"
+        ],
+        [
+          "grammar034",
+          "52"
+        ],
+        [
+          "grammar034",
+          "53"
+        ],
+        [
+          "grammar034",
+          "54"
+        ],
+        [
+          "grammar068",
+          "28"
+        ],
+        [
+          "grammar068",
+          "31"
+        ],
+        [
+          "grammar068",
+          "42"
+        ],
+        [
+          "grammar068",
+          "43"
+        ],
+        [
+          "grammar068",
+          "46"
+        ],
+        [
+          "grammar068",
+          "47"
+        ],
+        [
+          "grammar068",
+          "51"
+        ],
+        [
+          "grammar068",
+          "55"
+        ],
+        [
+          "grammar068",
+          "56"
+        ],
+        [
+          "grammar068",
+          "58"
+        ],
+        [
+          "grammar068",
+          "62"
+        ],
+        [
+          "grammar068",
+          "63"
+        ],
+        [
+          "grammar075",
+          "16"
+        ],
+        [
+          "grammar075",
+          "17"
+        ],
+        [
+          "grammar075",
+          "18"
+        ],
+        [
+          "grammar075",
+          "19"
+        ],
+        [
+          "grammar075",
+          "28"
+        ],
+        [
+          "grammar075",
+          "29"
+        ],
+        [
+          "grammar076",
+          "40"
+        ],
+        [
+          "grammar076",
+          "41"
+        ],
+        [
+          "grammar076",
+          "42"
+        ],
+        [
+          "grammar076",
+          "43"
+        ],
+        [
+          "grammar076",
+          "44"
+        ],
+        [
+          "grammar076",
+          "45"
+        ],
+        [
+          "grammar076",
+          "46"
+        ],
+        [
+          "grammar076",
+          "47"
+        ],
+        [
+          "grammar089",
+          "62"
+        ],
+        [
+          "grammar089",
+          "63"
+        ],
+        [
+          "grammar090",
+          "40"
+        ],
+        [
+          "grammar090",
+          "41"
+        ],
+        [
+          "grammar090",
+          "50"
+        ],
+        [
+          "grammar090",
+          "51"
+        ]
+      ],
+      "remaps": 3,
+      "saved_increments": 3,
+      "used_increments": 2,
+      "max_phantom_imbalance": 3.498964697495976e-15
+    },
+    "remap_second": {
+      "wall_seconds": 368.486,
+      "step_seconds": [
+        157.11,
+        90.34,
+        88.34
+      ],
+      "warm_step_seconds": 89.34,
+      "max_relative_residual": 9.628526795641254e-10,
+      "publications": 10,
+      "linear_iterations": 184,
+      "max_rank_fft_setup_seconds": 0.0,
+      "max_rank_gmres_seconds": 241.44818499999994,
+      "max_rank_preconditioner_seconds": 210.48430199999999,
+      "rank_placement": [
+        [
+          "grammar004",
+          "35"
+        ],
+        [
+          "grammar004",
+          "37"
+        ],
+        [
+          "grammar004",
+          "38"
+        ],
+        [
+          "grammar005",
+          "56"
+        ],
+        [
+          "grammar005",
+          "57"
+        ],
+        [
+          "grammar005",
+          "58"
+        ],
+        [
+          "grammar005",
+          "59"
+        ],
+        [
+          "grammar005",
+          "61"
+        ],
+        [
+          "grammar017",
+          "48"
+        ],
+        [
+          "grammar017",
+          "49"
+        ],
+        [
+          "grammar017",
+          "50"
+        ],
+        [
+          "grammar017",
+          "51"
+        ],
+        [
+          "grammar017",
+          "52"
+        ],
+        [
+          "grammar017",
+          "53"
+        ],
+        [
+          "grammar017",
+          "54"
+        ],
+        [
+          "grammar017",
+          "55"
+        ],
+        [
+          "grammar026",
+          "0"
+        ],
+        [
+          "grammar026",
+          "1"
+        ],
+        [
+          "grammar026",
+          "2"
+        ],
+        [
+          "grammar026",
+          "3"
+        ],
+        [
+          "grammar026",
+          "4"
+        ],
+        [
+          "grammar026",
+          "5"
+        ],
+        [
+          "grammar026",
+          "6"
+        ],
+        [
+          "grammar026",
+          "7"
+        ],
+        [
+          "grammar034",
+          "41"
+        ],
+        [
+          "grammar034",
+          "42"
+        ],
+        [
+          "grammar034",
+          "45"
+        ],
+        [
+          "grammar034",
+          "46"
+        ],
+        [
+          "grammar034",
+          "51"
+        ],
+        [
+          "grammar034",
+          "52"
+        ],
+        [
+          "grammar034",
+          "53"
+        ],
+        [
+          "grammar034",
+          "54"
+        ],
+        [
+          "grammar068",
+          "28"
+        ],
+        [
+          "grammar068",
+          "31"
+        ],
+        [
+          "grammar068",
+          "42"
+        ],
+        [
+          "grammar068",
+          "43"
+        ],
+        [
+          "grammar068",
+          "46"
+        ],
+        [
+          "grammar068",
+          "47"
+        ],
+        [
+          "grammar068",
+          "51"
+        ],
+        [
+          "grammar068",
+          "55"
+        ],
+        [
+          "grammar068",
+          "56"
+        ],
+        [
+          "grammar068",
+          "58"
+        ],
+        [
+          "grammar068",
+          "62"
+        ],
+        [
+          "grammar068",
+          "63"
+        ],
+        [
+          "grammar075",
+          "16"
+        ],
+        [
+          "grammar075",
+          "17"
+        ],
+        [
+          "grammar075",
+          "18"
+        ],
+        [
+          "grammar075",
+          "19"
+        ],
+        [
+          "grammar075",
+          "28"
+        ],
+        [
+          "grammar075",
+          "29"
+        ],
+        [
+          "grammar076",
+          "40"
+        ],
+        [
+          "grammar076",
+          "41"
+        ],
+        [
+          "grammar076",
+          "42"
+        ],
+        [
+          "grammar076",
+          "43"
+        ],
+        [
+          "grammar076",
+          "44"
+        ],
+        [
+          "grammar076",
+          "45"
+        ],
+        [
+          "grammar076",
+          "46"
+        ],
+        [
+          "grammar076",
+          "47"
+        ],
+        [
+          "grammar089",
+          "62"
+        ],
+        [
+          "grammar089",
+          "63"
+        ],
+        [
+          "grammar090",
+          "40"
+        ],
+        [
+          "grammar090",
+          "41"
+        ],
+        [
+          "grammar090",
+          "50"
+        ],
+        [
+          "grammar090",
+          "51"
+        ]
+      ],
+      "remaps": 3,
+      "saved_increments": 3,
+      "used_increments": 2,
+      "max_phantom_imbalance": 3.498964697495976e-15
+    },
+    "reference_second": {
+      "wall_seconds": 453.753,
+      "step_seconds": [
+        179.9,
+        121.34,
+        121.52
+      ],
+      "warm_step_seconds": 121.43,
+      "max_relative_residual": 7.952847851426085e-10,
+      "publications": 10,
+      "linear_iterations": 263,
+      "max_rank_fft_setup_seconds": 0.0,
+      "max_rank_gmres_seconds": 329.08252999999996,
+      "max_rank_preconditioner_seconds": 287.00139699999994,
+      "rank_placement": [
+        [
+          "grammar004",
+          "35"
+        ],
+        [
+          "grammar004",
+          "37"
+        ],
+        [
+          "grammar004",
+          "38"
+        ],
+        [
+          "grammar005",
+          "56"
+        ],
+        [
+          "grammar005",
+          "57"
+        ],
+        [
+          "grammar005",
+          "58"
+        ],
+        [
+          "grammar005",
+          "59"
+        ],
+        [
+          "grammar005",
+          "61"
+        ],
+        [
+          "grammar017",
+          "48"
+        ],
+        [
+          "grammar017",
+          "49"
+        ],
+        [
+          "grammar017",
+          "50"
+        ],
+        [
+          "grammar017",
+          "51"
+        ],
+        [
+          "grammar017",
+          "52"
+        ],
+        [
+          "grammar017",
+          "53"
+        ],
+        [
+          "grammar017",
+          "54"
+        ],
+        [
+          "grammar017",
+          "55"
+        ],
+        [
+          "grammar026",
+          "0"
+        ],
+        [
+          "grammar026",
+          "1"
+        ],
+        [
+          "grammar026",
+          "2"
+        ],
+        [
+          "grammar026",
+          "3"
+        ],
+        [
+          "grammar026",
+          "4"
+        ],
+        [
+          "grammar026",
+          "5"
+        ],
+        [
+          "grammar026",
+          "6"
+        ],
+        [
+          "grammar026",
+          "7"
+        ],
+        [
+          "grammar034",
+          "41"
+        ],
+        [
+          "grammar034",
+          "42"
+        ],
+        [
+          "grammar034",
+          "45"
+        ],
+        [
+          "grammar034",
+          "46"
+        ],
+        [
+          "grammar034",
+          "51"
+        ],
+        [
+          "grammar034",
+          "52"
+        ],
+        [
+          "grammar034",
+          "53"
+        ],
+        [
+          "grammar034",
+          "54"
+        ],
+        [
+          "grammar068",
+          "28"
+        ],
+        [
+          "grammar068",
+          "31"
+        ],
+        [
+          "grammar068",
+          "42"
+        ],
+        [
+          "grammar068",
+          "43"
+        ],
+        [
+          "grammar068",
+          "46"
+        ],
+        [
+          "grammar068",
+          "47"
+        ],
+        [
+          "grammar068",
+          "51"
+        ],
+        [
+          "grammar068",
+          "55"
+        ],
+        [
+          "grammar068",
+          "56"
+        ],
+        [
+          "grammar068",
+          "58"
+        ],
+        [
+          "grammar068",
+          "62"
+        ],
+        [
+          "grammar068",
+          "63"
+        ],
+        [
+          "grammar075",
+          "16"
+        ],
+        [
+          "grammar075",
+          "17"
+        ],
+        [
+          "grammar075",
+          "18"
+        ],
+        [
+          "grammar075",
+          "19"
+        ],
+        [
+          "grammar075",
+          "28"
+        ],
+        [
+          "grammar075",
+          "29"
+        ],
+        [
+          "grammar076",
+          "40"
+        ],
+        [
+          "grammar076",
+          "41"
+        ],
+        [
+          "grammar076",
+          "42"
+        ],
+        [
+          "grammar076",
+          "43"
+        ],
+        [
+          "grammar076",
+          "44"
+        ],
+        [
+          "grammar076",
+          "45"
+        ],
+        [
+          "grammar076",
+          "46"
+        ],
+        [
+          "grammar076",
+          "47"
+        ],
+        [
+          "grammar089",
+          "62"
+        ],
+        [
+          "grammar089",
+          "63"
+        ],
+        [
+          "grammar090",
+          "40"
+        ],
+        [
+          "grammar090",
+          "41"
+        ],
+        [
+          "grammar090",
+          "50"
+        ],
+        [
+          "grammar090",
+          "51"
+        ]
+      ],
+      "remaps": 0,
+      "saved_increments": 0,
+      "used_increments": 0,
+      "max_phantom_imbalance": 3.498964697495976e-15
+    }
+  },
+  "force_agreement_against_first_reference": {
+    "remap_first": {
+      "volume": {
+        "samples": 163840,
+        "relative_rms_force": 4.035938443456672e-10,
+        "max_force_difference_over_rms": 6.912998802468808e-09,
+        "relative_rms_density": 2.7241043813668764e-14
+      },
+      "zoom": {
+        "samples": 28266,
+        "relative_rms_force": 4.755680218597213e-10,
+        "max_force_difference_over_rms": 4.123149664300057e-09,
+        "relative_rms_density": 3.449411115112633e-14
+      },
+      "max_relative_mass_energy_tracer_change": [
+        0.0,
+        2.2315482794965646e-14,
+        0.0
+      ],
+      "by_epoch": [
+        {
+          "step": 779,
+          "generation": 779,
+          "time": -43.7418147893027,
+          "volume": {
+            "samples": 16384,
+            "relative_rms_force": 0.0,
+            "max_force_difference_over_rms": 0.0,
+            "relative_rms_density": 0.0
+          },
+          "zoom": {
+            "samples": 2806,
+            "relative_rms_force": 0.0,
+            "max_force_difference_over_rms": 0.0,
+            "relative_rms_density": 0.0
+          }
+        },
+        {
+          "step": 779,
+          "generation": 779,
+          "time": -43.699314789302704,
+          "volume": {
+            "samples": 32768,
+            "relative_rms_force": 3.577891744736155e-10,
+            "max_force_difference_over_rms": 5.0721792682367185e-09,
+            "relative_rms_density": 0.0
+          },
+          "zoom": {
+            "samples": 5648,
+            "relative_rms_force": 4.436502030173784e-10,
+            "max_force_difference_over_rms": 4.094998323101328e-09,
+            "relative_rms_density": 0.0
+          }
+        },
+        {
+          "step": 779,
+          "generation": 780,
+          "time": -43.699314789302704,
+          "volume": {
+            "samples": 16384,
+            "relative_rms_force": 5.060108534432228e-10,
+            "max_force_difference_over_rms": 5.072385271150239e-09,
+            "relative_rms_density": 0.0
+          },
+          "zoom": {
+            "samples": 2842,
+            "relative_rms_force": 6.255217351270822e-10,
+            "max_force_difference_over_rms": 4.095624584522575e-09,
+            "relative_rms_density": 0.0
+          }
+        },
+        {
+          "step": 780,
+          "generation": 780,
+          "time": -43.65681478930271,
+          "volume": {
+            "samples": 32768,
+            "relative_rms_force": 4.1883017570284533e-10,
+            "max_force_difference_over_rms": 5.937819065860132e-09,
+            "relative_rms_density": 1.7525909875616587e-14
+          },
+          "zoom": {
+            "samples": 5674,
+            "relative_rms_force": 4.796736261040693e-10,
+            "max_force_difference_over_rms": 4.1186768417271036e-09,
+            "relative_rms_density": 2.154629085788096e-14
+          }
+        },
+        {
+          "step": 780,
+          "generation": 781,
+          "time": -43.65681478930271,
+          "volume": {
+            "samples": 16384,
+            "relative_rms_force": 4.6391573990754404e-10,
+            "max_force_difference_over_rms": 5.937386989251199e-09,
+            "relative_rms_density": 1.7765359818735114e-14
+          },
+          "zoom": {
+            "samples": 2832,
+            "relative_rms_force": 5.416203092058518e-10,
+            "max_force_difference_over_rms": 4.118524149464942e-09,
+            "relative_rms_density": 2.16180719852066e-14
+          }
+        },
+        {
+          "step": 781,
+          "generation": 781,
+          "time": -43.61431478930271,
+          "volume": {
+            "samples": 32768,
+            "relative_rms_force": 4.169878456418135e-10,
+            "max_force_difference_over_rms": 6.8636213118416235e-09,
+            "relative_rms_density": 4.6523099586341685e-14
+          },
+          "zoom": {
+            "samples": 5648,
+            "relative_rms_force": 4.730649304400795e-10,
+            "max_force_difference_over_rms": 4.019862175556707e-09,
+            "relative_rms_density": 5.929498483763935e-14
+          }
+        },
+        {
+          "step": 781,
+          "generation": 782,
+          "time": -43.61431478930271,
+          "volume": {
+            "samples": 16384,
+            "relative_rms_force": 4.4580921348791095e-10,
+            "max_force_difference_over_rms": 6.86327851206639e-09,
+            "relative_rms_density": 4.650559608079458e-14
+          },
+          "zoom": {
+            "samples": 2816,
+            "relative_rms_force": 5.18370401277429e-10,
+            "max_force_difference_over_rms": 4.019836425596596e-09,
+            "relative_rms_density": 5.905431141445781e-14
+          }
+        }
+      ]
+    },
+    "remap_second": {
+      "volume": {
+        "samples": 163840,
+        "relative_rms_force": 4.035938443456672e-10,
+        "max_force_difference_over_rms": 6.912998802468808e-09,
+        "relative_rms_density": 2.7241043813668764e-14
+      },
+      "zoom": {
+        "samples": 28266,
+        "relative_rms_force": 4.755680218597213e-10,
+        "max_force_difference_over_rms": 4.123149664300057e-09,
+        "relative_rms_density": 3.449411115112633e-14
+      },
+      "max_relative_mass_energy_tracer_change": [
+        0.0,
+        2.2315482794965646e-14,
+        0.0
+      ],
+      "by_epoch": [
+        {
+          "step": 779,
+          "generation": 779,
+          "time": -43.7418147893027,
+          "volume": {
+            "samples": 16384,
+            "relative_rms_force": 0.0,
+            "max_force_difference_over_rms": 0.0,
+            "relative_rms_density": 0.0
+          },
+          "zoom": {
+            "samples": 2806,
+            "relative_rms_force": 0.0,
+            "max_force_difference_over_rms": 0.0,
+            "relative_rms_density": 0.0
+          }
+        },
+        {
+          "step": 779,
+          "generation": 779,
+          "time": -43.699314789302704,
+          "volume": {
+            "samples": 32768,
+            "relative_rms_force": 3.577891744736155e-10,
+            "max_force_difference_over_rms": 5.0721792682367185e-09,
+            "relative_rms_density": 0.0
+          },
+          "zoom": {
+            "samples": 5648,
+            "relative_rms_force": 4.436502030173784e-10,
+            "max_force_difference_over_rms": 4.094998323101328e-09,
+            "relative_rms_density": 0.0
+          }
+        },
+        {
+          "step": 779,
+          "generation": 780,
+          "time": -43.699314789302704,
+          "volume": {
+            "samples": 16384,
+            "relative_rms_force": 5.060108534432228e-10,
+            "max_force_difference_over_rms": 5.072385271150239e-09,
+            "relative_rms_density": 0.0
+          },
+          "zoom": {
+            "samples": 2842,
+            "relative_rms_force": 6.255217351270822e-10,
+            "max_force_difference_over_rms": 4.095624584522575e-09,
+            "relative_rms_density": 0.0
+          }
+        },
+        {
+          "step": 780,
+          "generation": 780,
+          "time": -43.65681478930271,
+          "volume": {
+            "samples": 32768,
+            "relative_rms_force": 4.1883017570284533e-10,
+            "max_force_difference_over_rms": 5.937819065860132e-09,
+            "relative_rms_density": 1.7525909875616587e-14
+          },
+          "zoom": {
+            "samples": 5674,
+            "relative_rms_force": 4.796736261040693e-10,
+            "max_force_difference_over_rms": 4.1186768417271036e-09,
+            "relative_rms_density": 2.154629085788096e-14
+          }
+        },
+        {
+          "step": 780,
+          "generation": 781,
+          "time": -43.65681478930271,
+          "volume": {
+            "samples": 16384,
+            "relative_rms_force": 4.6391573990754404e-10,
+            "max_force_difference_over_rms": 5.937386989251199e-09,
+            "relative_rms_density": 1.7765359818735114e-14
+          },
+          "zoom": {
+            "samples": 2832,
+            "relative_rms_force": 5.416203092058518e-10,
+            "max_force_difference_over_rms": 4.118524149464942e-09,
+            "relative_rms_density": 2.16180719852066e-14
+          }
+        },
+        {
+          "step": 781,
+          "generation": 781,
+          "time": -43.61431478930271,
+          "volume": {
+            "samples": 32768,
+            "relative_rms_force": 4.169878456418135e-10,
+            "max_force_difference_over_rms": 6.8636213118416235e-09,
+            "relative_rms_density": 4.6523099586341685e-14
+          },
+          "zoom": {
+            "samples": 5648,
+            "relative_rms_force": 4.730649304400795e-10,
+            "max_force_difference_over_rms": 4.019862175556707e-09,
+            "relative_rms_density": 5.929498483763935e-14
+          }
+        },
+        {
+          "step": 781,
+          "generation": 782,
+          "time": -43.61431478930271,
+          "volume": {
+            "samples": 16384,
+            "relative_rms_force": 4.4580921348791095e-10,
+            "max_force_difference_over_rms": 6.86327851206639e-09,
+            "relative_rms_density": 4.650559608079458e-14
+          },
+          "zoom": {
+            "samples": 2816,
+            "relative_rms_force": 5.18370401277429e-10,
+            "max_force_difference_over_rms": 4.019836425596596e-09,
+            "relative_rms_density": 5.905431141445781e-14
+          }
+        }
+      ]
+    },
+    "reference_second": {
+      "volume": {
+        "samples": 163840,
+        "relative_rms_force": 0.0,
+        "max_force_difference_over_rms": 0.0,
+        "relative_rms_density": 0.0
+      },
+      "zoom": {
+        "samples": 28266,
+        "relative_rms_force": 0.0,
+        "max_force_difference_over_rms": 0.0,
+        "relative_rms_density": 0.0
+      },
+      "max_relative_mass_energy_tracer_change": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "by_epoch": [
+        {
+          "step": 779,
+          "generation": 779,
+          "time": -43.7418147893027,
+          "volume": {
+            "samples": 16384,
+            "relative_rms_force": 0.0,
+            "max_force_difference_over_rms": 0.0,
+            "relative_rms_density": 0.0
+          },
+          "zoom": {
+            "samples": 2806,
+            "relative_rms_force": 0.0,
+            "max_force_difference_over_rms": 0.0,
+            "relative_rms_density": 0.0
+          }
+        },
+        {
+          "step": 779,
+          "generation": 779,
+          "time": -43.699314789302704,
+          "volume": {
+            "samples": 32768,
+            "relative_rms_force": 0.0,
+            "max_force_difference_over_rms": 0.0,
+            "relative_rms_density": 0.0
+          },
+          "zoom": {
+            "samples": 5648,
+            "relative_rms_force": 0.0,
+            "max_force_difference_over_rms": 0.0,
+            "relative_rms_density": 0.0
+          }
+        },
+        {
+          "step": 779,
+          "generation": 780,
+          "time": -43.699314789302704,
+          "volume": {
+            "samples": 16384,
+            "relative_rms_force": 0.0,
+            "max_force_difference_over_rms": 0.0,
+            "relative_rms_density": 0.0
+          },
+          "zoom": {
+            "samples": 2842,
+            "relative_rms_force": 0.0,
+            "max_force_difference_over_rms": 0.0,
+            "relative_rms_density": 0.0
+          }
+        },
+        {
+          "step": 780,
+          "generation": 780,
+          "time": -43.65681478930271,
+          "volume": {
+            "samples": 32768,
+            "relative_rms_force": 0.0,
+            "max_force_difference_over_rms": 0.0,
+            "relative_rms_density": 0.0
+          },
+          "zoom": {
+            "samples": 5674,
+            "relative_rms_force": 0.0,
+            "max_force_difference_over_rms": 0.0,
+            "relative_rms_density": 0.0
+          }
+        },
+        {
+          "step": 780,
+          "generation": 781,
+          "time": -43.65681478930271,
+          "volume": {
+            "samples": 16384,
+            "relative_rms_force": 0.0,
+            "max_force_difference_over_rms": 0.0,
+            "relative_rms_density": 0.0
+          },
+          "zoom": {
+            "samples": 2832,
+            "relative_rms_force": 0.0,
+            "max_force_difference_over_rms": 0.0,
+            "relative_rms_density": 0.0
+          }
+        },
+        {
+          "step": 781,
+          "generation": 781,
+          "time": -43.61431478930271,
+          "volume": {
+            "samples": 32768,
+            "relative_rms_force": 0.0,
+            "max_force_difference_over_rms": 0.0,
+            "relative_rms_density": 0.0
+          },
+          "zoom": {
+            "samples": 5648,
+            "relative_rms_force": 0.0,
+            "max_force_difference_over_rms": 0.0,
+            "relative_rms_density": 0.0
+          }
+        },
+        {
+          "step": 781,
+          "generation": 782,
+          "time": -43.61431478930271,
+          "volume": {
+            "samples": 16384,
+            "relative_rms_force": 0.0,
+            "max_force_difference_over_rms": 0.0,
+            "relative_rms_density": 0.0
+          },
+          "zoom": {
+            "samples": 2816,
+            "relative_rms_force": 0.0,
+            "max_force_difference_over_rms": 0.0,
+            "relative_rms_density": 0.0
+          }
+        }
+      ]
+    }
+  },
+  "warm_step_speedup_per_order": [
+    1.392211012793778,
+    1.359189612715469
+  ],
+  "warm_step_median_speedup": 1.3757003127546235,
+  "new_snapshots": 0,
+  "new_backups": 0
+}
