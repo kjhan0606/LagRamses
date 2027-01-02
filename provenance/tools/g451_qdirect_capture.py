@@ -31,10 +31,19 @@ def identities(f):
     return ids, set(map(int, stars))
 
 
+def group_checks(log, arm):
+    groups = records(log, "RAR_QUMOND_CAPTURE_GROUPS_V1", 3)
+    expected = {"original": [], "guarded": [], "promoted": [[i, 2, 2] for i in range(4, 8)],
+                "forced": [[4, 2, 1]]}
+    np.testing.assert_array_equal(groups, np.array(expected[arm]).reshape(-1, 3))
+    return groups.astype(int).tolist()
+
+
 def inspect(folder, inherited):
     promoted = folder.name == "promoted"
     read_arm(folder, False, 2)
     log = (folder / "rank_0.log").read_text()
+    groups = group_checks(log, folder.name)
     changes = records(log, "RAR_QUMOND_CAPTURE_RESTART_V1", 3)
     expected = [[4, 127, 255]] if promoted else np.empty((0, 3))
     np.testing.assert_array_equal(changes, expected)
@@ -57,7 +66,7 @@ def inspect(folder, inherited):
         np.testing.assert_array_equal(f["sinks/idsink"][:], [1, 2])
         np.testing.assert_array_equal(np.unique(ids[f["particles/ptypep"][:] == 2], return_counts=True),
                                       ([-2, -1], [2109, 2109]))
-        return dict(mode=mode, aexp=h["aexp"].item(), mesh=mesh, census=census, births=births, history=history)
+        return dict(groups=groups, mode=mode, aexp=h["aexp"].item(), mesh=mesh, census=census, births=births, history=history)
 
 
 def verify():
@@ -79,12 +88,13 @@ def verify():
                 raise ValueError(f"Different {key} in {arm}")
         result[arm.name]["comparison"] = raw
     forced = Path("forced")
+    groups = group_checks((forced / "rank_0.log").read_text(), "forced")
     event = check_seeded(forced)
     with h5py.File(output(forced, 2)) as f:
         _, stars = identities(f)
         if not inherited <= stars or event["final_sinks"] != 1 or event["stars"] != 41 or event["survivor"] != 1:
             raise ValueError("Forced capture changed the expected remnant or stellar census")
-        result["forced"] = dict(event=event, mesh=header(f), aexp=f["header"].attrs["aexp"].item())
+        result["forced"] = dict(event=event, groups=groups, mesh=header(f), aexp=f["header"].attrs["aexp"].item())
     return result
 
 

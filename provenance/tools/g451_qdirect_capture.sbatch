@@ -21,7 +21,7 @@ seed_checkpoint=$seed_test/l13/b/cut/output_00001
 py=/home/kjhan/miniconda3/bin/python
 rev=$1
 root=$2
-capture_rev=7d0473ed4d5c2fc72e9531afba9e21e8f9fed551
+capture_rev=$rev
 capture_base=cb937149282e3b72dd8fd0fa4abd480b9fdba1c2
 [[ $# == 2 && $rev =~ ^[0-9a-f]{40}$ ]]
 show(){ git -C "$repo" show "$rev:$1"; }

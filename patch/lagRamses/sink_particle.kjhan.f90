@@ -24,7 +24,7 @@ subroutine create_sink
   ! local constants
   integer::ilevel,ivar,info,icpu,igrid,npartbound,isink,nelvelmax_loc
   integer::tree_mode,tree_min,tree_max,tree_status
-  integer::sink_count_before_merge
+  integer::sink_count_before_merge,capture_groups,capture_min,capture_max
   logical::tree_append_experiment,sample_bondi
   character(len=32)::tree_env
   real(dp)::dx_min,vol_min,dx,dx_temp
@@ -32,6 +32,27 @@ subroutine create_sink
   real(dp)::t_stage,t_kill_tree,t_rho_star,t_make_sink,t_kill_cloud
   real(dp)::t_update_pos,t_merge_sink,t_create_cloud,t_tree_rebuild
   real(dp)::t_hydro_sync,t_final_bondi
+
+  ! A capture-only pass must not rebuild clouds for separated bodies.
+  ! Use the same FoF implementation as the commit, before touching any tree.
+  if(qh_capture_window)then
+     call rar_merge_sink_groups(1,.true.,capture_groups)
+#ifndef WITHOUTMPI
+     call MPI_ALLREDUCE(capture_groups,capture_min,1,MPI_INTEGER,MPI_MIN,MPI_COMM_WORLD,info)
+     if(info/=MPI_SUCCESS)call clean_stop
+     call MPI_ALLREDUCE(capture_groups,capture_max,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+     if(info/=MPI_SUCCESS)call clean_stop
+#else
+     capture_min=capture_groups
+     capture_max=capture_groups
+#endif
+     if(capture_min/=capture_max.or.capture_min<1.or.capture_max>nsink)then
+        if(myid==1)write(*,*) 'ERROR: inconsistent QUMOND capture groups'
+        call clean_stop
+     endif
+     if(myid==1)write(*,*) 'RAR_QUMOND_CAPTURE_GROUPS_V1',nstep_coarse,nsink,capture_groups
+     if(capture_groups==nsink)return
+  endif
 
   t_kill_tree=0d0
   t_rho_star=0d0
@@ -140,6 +161,12 @@ subroutine create_sink
   t_stage=omp_get_wtime()
   sink_count_before_merge=nsink
   if(.not.qh_sink_capture.or.qh_capture_window)call merge_sink(1)
+  if(qh_capture_window)then
+     if(nsink/=capture_groups)then
+        if(myid==1)write(*,*) 'ERROR: QUMOND capture group count changed during cloud rebuild'
+        call clean_stop
+     endif
+  endif
   t_merge_sink=t_merge_sink+omp_get_wtime()-t_stage
 
   ! Create new particle clouds
@@ -1273,6 +1300,12 @@ end subroutine kjhan_make_sink
 !################################################################
 !################################################################
 subroutine merge_sink(ilevel)
+  implicit none
+  integer::ilevel,group_count
+  call rar_merge_sink_groups(ilevel,.false.,group_count)
+end subroutine merge_sink
+
+subroutine rar_merge_sink_groups(ilevel,probe_only,group_count)
   use poisson_commons, only: qh_sink_sources,qumond_history_abort,qh_sequential_seed,qh_seed_window
   use poisson_commons, only: qh_capture_window
   use agn_feedback_deposition, only: agn_merge_pending
@@ -1284,9 +1317,11 @@ subroutine merge_sink(ilevel)
   include 'mpif.h'
 #endif
   integer::ilevel,ilun
+  logical,intent(in)::probe_only
+  integer,intent(out)::group_count
   !------------------------------------------------------------------------
-  ! This routine merges sink usink the FOF algorithm.
-  ! It keeps only the group centre of mass and remove other sinks.
+  ! Identify the groups first. Only the committing call may merge sinks.
+  ! Each group leaves one sink at its centre of mass.
   !------------------------------------------------------------------------
   real(dp), allocatable :: pending_new(:)
   integer :: pending_error,pending_error_all,pending_channel,channel_error
@@ -1350,6 +1385,7 @@ subroutine merge_sink(ilevel)
   ! Conversion factor from user units to cgs units
   call units(scale_l,scale_t,scale_d,scale_v,scale_nH,scale_T2)
 
+  group_count=nsink
   if(numbtot(1,ilevel)==0)return
   if(nsink==0)return
   if(verbose)write(*,111)ilevel
@@ -1553,6 +1589,8 @@ subroutine merge_sink(ilevel)
 ! call MPI_Bcast(psink, nsink, MPI_INTEGER, 0, MPI_COMM_WORLD, info)
 ! call MPI_Bcast(gsink, nsink, MPI_INTEGER, 0, MPI_COMM_WORLD, info)
 #endif
+  group_count=igrp
+  if(probe_only)return
   new_sink=igrp
   if(qh_capture_window.and.new_sink==nsink)return
   if(qh_sink_sources.and..not.qh_capture_window.and.new_sink/=nsink)then
@@ -1941,7 +1979,7 @@ subroutine merge_sink(ilevel)
 
 111 format('  +Entering merge_sink for level ',I2)
 
-end subroutine merge_sink
+end subroutine rar_merge_sink_groups
 !################################################################
 !################################################################
 !################################################################
