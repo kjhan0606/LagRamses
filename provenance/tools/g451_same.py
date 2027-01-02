@@ -56,7 +56,7 @@ def stage(parents, jobs, z, table, builds, runtime):
         parent, peer = parents[model], parents[other]
         number = read(parent/'policy.json')['output_number']
         estimate = budget(parent, model, number, table, jobs[model], target,
-                          maximum_steps=step_limit(route))
+                          maximum_steps=step_limit(route, model))
         Path(model).mkdir()
         with chdir(model):
             shutil.copyfile(runtime, 'zoom_hydro_runtime.sh')

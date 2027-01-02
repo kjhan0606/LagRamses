@@ -19,7 +19,7 @@ def future(rate, model, z):
     steps = math.ceil(gap/rate['clock_per_update'])
     wall = steps*rate['seconds_per_update']
     return dict(from_z=z, to_z=target, steps=steps, solver_hours=wall/3600,
-                margin_to_step_limit=step_limit(route)-steps,
+                margin_to_step_limit=step_limit(route, model)-steps,
                 margin_to_wall_ceiling_hours=(LIMIT-wall)/3600)
 
 

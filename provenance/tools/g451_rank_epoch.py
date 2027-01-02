@@ -89,10 +89,23 @@ def capture_log(path, start, policy):
         raise ValueError('Unexpected capture transition in restart log')
 
 
-def step_limit(route):
-    # The intervals 7 to 4 and 1 to 0 span more than 512 updates at the
-    # early measured expansion rate. Every leg still has a wall-time guard.
+def step_limit(route, model=None):
+    # A 20 per cent contraction of the measured LCDM log(a) increment
+    # takes z14 to z9 beyond 512 updates. The QUMOND clock still fits.
+    if route == 'same14' and model == 'l':
+        return 1024
     return 1024 if route in ('same7', 'same4', 'same3', 'same2', 'same1') else 512
+
+
+def saved_step_limit(policy, model):
+    """Read both generations of the z14 deck without relaxing any other cap."""
+    route = policy.get('route')
+    if 'coarse_step_limit' not in policy:
+        return step_limit(route)  # legacy input, including the 512-step LCDM leg
+    if (route != 'same14' or model != 'l' or type(policy['coarse_step_limit']) is not int
+            or policy['coarse_step_limit'] != step_limit(route, model)):
+        raise ValueError('Unexpected restart step allowance')
+    return policy['coarse_step_limit']
 
 
 def fixed_memory_gib(model, transport):
@@ -238,8 +251,8 @@ def prepare(model, parent, partner, number, ranks, builds, route='standard', *, 
     if capture:
         identity = CAPTURE_BINARY
     start, end = last['start_step'], state['step']
-    parent_stop = start + step_limit(last.get('route'))
-    stop = end + step_limit(route)
+    parent_stop = start + saved_step_limit(last, model)
+    stop = end + step_limit(route, model)
     assert start < end <= parent_stop and last['scheduled_aout'] == a
     if prev == 39:
         assert (start == 621 if model == 'q' else start > 621)
@@ -315,6 +328,7 @@ def prepare(model, parent, partner, number, ranks, builds, route='standard', *, 
                 expected_new_dumps=1, expected_backups=0, estimated_dump_bytes=state['checkpoint_bytes'],
                 free_bytes=free, hydro_transport=transport, **capacity,
                 **({'estimated_pair_bytes': estimated} if not qumond_first else {}),
+                **({'coarse_step_limit': stop-end} if stop-end != step_limit(route) else {}),
                 **({'capture': capture} if capture else {}),
                 **({'population': population} if same else {}))
 
@@ -435,7 +449,7 @@ def verify_output(run, model):
     assert saved['writer_ranks'] == policy['writer_ranks'] == writer
     assert saved['reader_ranks'] == policy['reader_ranks'] == reader
     assert saved['step'] == policy['start_step'] < summary['step'] <= policy['nstepmax']
-    assert policy['nstepmax'] == saved['step'] + step_limit(policy.get('route'))
+    assert policy['nstepmax'] == saved['step'] + saved_step_limit(policy, model)
     np.testing.assert_allclose([saved['saved_aexp'], policy['start_aexp']], 1/(1+prev), rtol=1e-11, atol=0)
     np.testing.assert_allclose(summary['aexp'], 1/(1+target_z), rtol=1e-11, atol=0)
     assert policy['output_number'] == number+1 and policy['scheduled_aout'] == 1/(1+target_z)

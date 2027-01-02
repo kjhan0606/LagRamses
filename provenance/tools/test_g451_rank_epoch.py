@@ -304,15 +304,16 @@ def paired_budget(root, parents, z):
         idx = format(p['output_number'], '05d')
         ranks, first = p['reader_ranks'], p['start_step']
         count = state['step']-first
-        assert count == (524 if z == 4 and m == 'l' else 190)
+        assert count == ({9:564, 4:524}.get(z, 190) if m == 'l' else 190)
         info = folder/f'output_{idx}'/f'info_{idx}.txt'
         info.write_text(f"ncpu = {ranks}\nnstep_coarse = {state['step']}\naexp = {state['aexp']}\n"
                         "omega_m = 0.0493017\nomega_l = 0.9506983\nomega_k = 0\n")
         key = 'after_cooling' if m=='l' else 'after_native_birth'
         epochs = np.linspace(p['start_aexp'], state['aexp'], count+1)
-        if z in (7,1) and m == 'l':
-            # Use the early measured LLF log(a) advance in the last 14 steps.
-            tail = state['aexp'] * np.exp(-np.arange(14, -1, -1) * 0.0008986116)
+        if z in (14,7,1) and m == 'l':
+            # At z14 test 80 per cent of the 12-step LLF increment at z39.
+            advance = .8 * .000900044079214889 if z == 14 else .0008986116
+            tail = state['aexp'] * np.exp(-np.arange(14, -1, -1) * advance)
             epochs = np.concatenate((np.linspace(p['start_aexp'], tail[0], count-13)[:-1], tail))
         with (folder/'rank_0.log').open('w') as f:
             for i,a in enumerate(epochs[1:],1):
@@ -324,9 +325,9 @@ def paired_budget(root, parents, z):
     with chdir(out):
         plan = stage_pair(parents, jobs, z, table, BUILDS, ROOT/'zoom_hydro_runtime.sh')
     assert plan['fits'] and plan['submitted'] is False and plan['target_z'] == FIXED_EPOCHS[f'same{z}'][1]
-    if z in (7,1):
+    if z in (14,7,1):
         estimate = plan['models']['l']['resources']['full_window_estimate']
-        assert max(window['steps'] for window in estimate['windows'].values()) == {7:524, 1:772}[z]
+        assert max(window['steps'] for window in estimate['windows'].values()) == {14:564, 7:524, 1:772}[z]
         number_l = json.loads((parents['l']/'policy.json').read_text())['output_number']
         short_limit = budget(parents['l'], 'l', number_l, table, '501', 1/(1+plan['target_z']))
         assert short_limit['memory_headroom_ok'] and not short_limit['fits']
@@ -425,7 +426,7 @@ def steady():
                     save(Path('policy.json'),policy)
                     save(Path('overlap.json'),dict(writer_ranks=rank, reader_ranks=high, model=model,
                                                    step=first, saved_aexp=a))
-                    steps = {'same7':524, 'same1':772}.get(route,190) if model == 'l' else 190
+                    steps = {'same14':564, 'same7':524, 'same1':772}.get(route,190) if model == 'l' else 190
                     mock_output(run, number+1, model, first+steps, 1/(1+z), high)
                     out = add_population(run, model, number+1, number-5)
                     assert check_binary(run, model) == out
@@ -433,7 +434,9 @@ def steady():
                         deck = (parent/'effective.nml').read_text().splitlines()
                         actual = Path('effective.nml').read_text().splitlines()
                         edits = [v.strip() for u,v in zip(deck,actual,strict=True) if u != v]
-                        limit = 1024 if number >= 11 else 512
+                        extended = route == 'same14' and model == 'l'
+                        limit = 1024 if number >= 11 or extended else 512
+                        assert policy.get('coarse_step_limit') == (1024 if extended else None)
                         expected = [f'aout={1/(1+z):.17g}', f'nrestart={number}', f'nstepmax={first+limit}']
                         if route == 'same29':
                             expected.append('nsinkmax=2000')
@@ -463,7 +466,8 @@ def steady():
                             result = subprocess.run(cmd, capture_output=True)
                             assert result.returncode and b'birth ledger and new IDs disagree' in result.stderr
                             rejections.append(model+' missing birth')
-                        tested.append(dict(model=model, ranks=high, z=z, changes=edits, before=state['species'],
+                        tested.append(dict(model=model, ranks=high, z=z, coarse_steps=steps, step_cap=limit,
+                                           changes=edits, before=state['species'],
                                            after=check['after']['species'], preserved=check['preserved_stars'],
                                            hydro_transport=policy['hydro_transport']))
                 new[model] = run
