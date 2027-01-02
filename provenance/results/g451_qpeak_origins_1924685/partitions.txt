@@ -1,0 +1,17 @@
+2027-01-02T11:17:18+09:00
+1924685|rar-g451-qpeak-origins|kjhan|PENDING|normal,normal1,normal2|20:00|2|8G|(null)
+JobId=1924685
+Nice=100
+JobState=PENDING
+Dependency=(null)
+TimeLimit=00:20:00
+Partition=normal,normal1,normal2
+ReqTRES=cpu=2,mem=8G,node=1,billing=2
+JobId=1924685
+Nice=100
+JobState=PENDING
+Dependency=(null)
+TimeLimit=00:20:00
+Partition=debug,normal,normal1,normal2
+ReqTRES=cpu=2,mem=8G,node=1,billing=2
+2027-01-02T11:17:18+09:00

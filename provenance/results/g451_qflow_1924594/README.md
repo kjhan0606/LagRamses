@@ -88,3 +88,10 @@ A second check uses the [earlier measurements](../g451_pair_update_1923299/)
 at redshift 39. The [tests](isolated.txt) cover non-uniform masses,
 rotation, uniform boosts, constant gravity, expansion, contraction and
 the strict sign cuts.
+
+## Scheduling
+
+On 2 January 2027 we [added the debug partition](partitions.txt)
+to the eligible Grammar partitions for this 20-minute analysis.
+Slurm kept the original job ID, resources, time limit and nice value.
+The script reads existing data and writes no simulation snapshots.

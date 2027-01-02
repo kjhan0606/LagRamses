@@ -73,3 +73,10 @@ of uniform and converging flows. From this directory, run
 `sha256sum --strict -c bundle.sha256` to check the archived files.
 With GPFS access, `bash audit.sh | cmp - verified.txt` also verifies
 the original initial conditions and the early checkpoint.
+
+## Scheduling
+
+On 2 January 2027 we [added the debug partition](partitions.txt)
+to the eligible Grammar partitions for this 20-minute analysis.
+Slurm kept the original job ID, resources, time limit and nice value.
+The script reads existing data and writes no simulation snapshots.
