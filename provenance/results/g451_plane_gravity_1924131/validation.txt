@@ -1,0 +1,12 @@
+test_background_sign_and_order (test_g451_plane_gravity.JointTests.test_background_sign_and_order) ... ok
+test_bad_data (test_g451_plane_gravity.JointTests.test_bad_data) ... ok
+test_different_planes_fail_different_radii (test_g451_plane_gravity.JointTests.test_different_planes_fail_different_radii) ... ok
+test_homogeneous_matter (test_g451_plane_gravity.JointTests.test_homogeneous_matter) ... ok
+test_no_joint_resolution (test_g451_plane_gravity.JointTests.test_no_joint_resolution) ... ok
+test_weight_normalization (test_g451_plane_gravity.JointTests.test_weight_normalization) ... ok
+test_zero_unresolved_and_offset (test_g451_plane_gravity.JointTests.test_zero_unresolved_and_offset) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.004s
+
+OK
