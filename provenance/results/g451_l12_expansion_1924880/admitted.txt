@@ -1,0 +1,8 @@
+2027-01-02T12:04:48+09:00
+1924880|rar-g451-l12-expansion|debug,normal,normal1,normal2|PENDING|2|8G|10:00|N/A|Dependency|afterok:1914121(unfulfilled),afterok:1914122(unfulfilled)
+1914122|rar-g451-l12-common-q|normal|RUNNING|16|16G|16:00:00|2027-01-02T04:02:21|None|(null)
+1914121|rar-g451-l12-common-l|normal|RUNNING|8|20G|20:00:00|2027-01-02T02:42:22|None|(null)
+1923828|rar-g451-z29-l|normal,normal1,normal2|PENDING|32|10G|10:00:00|N/A|Priority|(null)
+1924292|rar-g451-z29-kin|normal,normal1,normal2|PENDING|2|12G|2:10:00|N/A|Dependency|afterok:1923828(unfulfilled)
+JobIDRaw|JobName|State|Start|ExitCode|SubmitLine
+1924880|rar-g451-l12-expansion|PENDING|Unknown|0:0|sbatch --parsable --nice=100 --dependency=afterok:1914121:1914122 --chdir=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools /home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_l12_expansion.sbatch fd4fd0034ee2353868e5eeac2e1bc8e4cff0718b

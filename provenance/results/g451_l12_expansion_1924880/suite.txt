@@ -1,0 +1,17 @@
+test_kinematics (test_g451_l12_expansion.TestHierarchy.test_kinematics) ... ok
+test_mass_limits (test_g451_l12_expansion.TestHierarchy.test_mass_limits) ... ok
+test_mismatched_apertures_and_clocks (test_g451_l12_expansion.TestHierarchy.test_mismatched_apertures_and_clocks) ... ok
+test_registration (test_g451_l12_expansion.TestHierarchy.test_registration) ... ok
+test_resolved_and_box_scale_terms (test_g451_l12_expansion.TestHierarchy.test_resolved_and_box_scale_terms) ... ok
+test_ties_and_rank_changes (test_g451_l12_expansion.TestHierarchy.test_ties_and_rank_changes) ... ok
+test_two_hubble_rates (test_g451_l12_expansion.TestHierarchy.test_two_hubble_rates) ... ok
+test_weight_and_cell_membership (test_g451_l12_expansion.TestHierarchy.test_weight_and_cell_membership) ... ok
+test_invalid_units (test_g451_qflow.TestFlow.test_invalid_units) ... ok
+test_joint_signs_and_boundaries (test_g451_qflow.TestFlow.test_joint_signs_and_boundaries) ... ok
+test_periodic_moments (test_g451_qflow.TestFlow.test_periodic_moments) ... ok
+test_translation_rotation_and_homogeneous_limit (test_g451_qflow.TestFlow.test_translation_rotation_and_homogeneous_limit) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.780s
+
+OK

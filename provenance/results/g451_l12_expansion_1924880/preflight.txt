@@ -1,0 +1,20 @@
+2027-01-02T12:04:27+09:00
+         Avail
+67898785660928
+b0ab26a5ee2503848154bd94e8bad27fec2c0c6a740b615e9be782a15d665f9f  /gpfs/kjhan/RAR_QUMOND/runs/g451_l12_epoch_l_1914121/inputs.sha256
+d18eac622c18632ae09733c4f6146a0ea15f733b7d861b5f97ffe972b4fcae81  /gpfs/kjhan/RAR_QUMOND/runs/g451_l12_epoch_q_1914122/inputs.sha256
+JobIDRaw|State|Start|End|ExitCode
+1914121|RUNNING|2027-01-02T02:42:22|Unknown|0:0
+1914122|RUNNING|2027-01-02T04:02:21|Unknown|0:0
+1923828|PENDING|Unknown|Unknown|0:0
+1924594|PENDING|Unknown|Unknown|0:0
+1924685|PENDING|Unknown|Unknown|0:0
+1924796|PENDING|Unknown|Unknown|0:0
+1914122|rar-g451-l12-common-q|RUNNING|2027-01-02T04:02:21|None|(null)
+1914121|rar-g451-l12-common-l|RUNNING|2027-01-02T02:42:22|None|(null)
+1923828|rar-g451-z29-l|PENDING|N/A|Priority|(null)
+1924292|rar-g451-z29-kin|PENDING|N/A|Dependency|afterok:1923828(unfulfilled)
+1924440|rar-g451-local-gas-z29|PENDING|N/A|Dependency|afterok:1923828(unfulfilled)
+1915730|rar-g451-ic-resolution-compare|PENDING|N/A|Dependency|afterok:1914121(unfulfilled),afterok:1914122(unfulfilled),afterok:1915476(unfulfilled),afterok:1915477(unfulfilled)
+JobIDRaw|State|JobName
+sbatch: Job 1924876 to start at 2027-01-02T12:04:28 using 2 processors on nodes grammar-debug in partition debug
