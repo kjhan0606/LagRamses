@@ -251,8 +251,8 @@ def verdict(audit, profile=None, contrasts=None, resolution=None):
                 rar_inclinations_deg=views)
 
 
-def review(directory, watch):
-    """Reassess a completed observer from its small files, including pinned older runs."""
+def review_inputs(directory, watch):
+    """Return verified verdict inputs and a reader for the same RAR receipt."""
     evidence = {}
     marker, get = receipt(directory/f"g451_stellar_watch_{job_id(watch)}", evidence)
     record = json.loads(get("audit.json"))
@@ -265,7 +265,7 @@ def review(directory, watch):
     manifest = get("products.sha256")
     if not record["triggered"] and stage != "step621":
         check(not manifest.strip(), "unexpected stellar products")
-        return verdict(record)
+        return (record,), None
 
     def verified(name, expected):
         path = directory/f"g451_{name}_{watch}"
@@ -278,8 +278,14 @@ def review(directory, watch):
     rar = verified("rar_epoch", "G451_RAR_EPOCH_VERIFIED")
     resolution = verified("resolution", "G451_RESOLUTION_VERIFIED")
     check(rar("pair.json") == resolution("stellar_rar.json"), "different resolution profile")
-    return verdict(record, json.loads(rar("pair.json")), json.loads(rar("epoch_contrasts.json")),
-                   json.loads(resolution("resolution.json")))
+    return (record, json.loads(rar("pair.json")), json.loads(rar("epoch_contrasts.json")),
+            json.loads(resolution("resolution.json"))), rar
+
+
+def review(directory, watch):
+    """Reassess a completed observer from its small files, including pinned older runs."""
+    inputs, _ = review_inputs(directory, watch)
+    return verdict(*inputs)
 
 
 if __name__ == "__main__":

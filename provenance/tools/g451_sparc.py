@@ -200,21 +200,26 @@ def reference_grid(points, sources):
                                                    for lo, hi in pairwise(GRID)])
 
 
-def offsets(profiles, observed):
-    """Compare absolute residuals with a single local sample at all three points."""
+def model_offsets(profiles, observed):
+    """Use one observed sample for both models and the full radial change."""
+    if not observed["galaxies"]:
+        return None
     centre = np.asarray(observed["residual_dex"][1])
     shift = observed["outer_minus_inner_dex"][1]
     result = {}
-    for level in ("l12", "l13"):
-        result[level] = {}
-        for model in ("l", "q"):
-            curve = profiles[level][model]
-            result[level][model] = dict(
-                fine_dex=(np.array(curve["fine_median_dex"]) - centre).tolist(),
-                all_views_and_meshes_dex=(np.array(curve["view_and_mesh_range_dex"]) - centre).tolist(),
-                outer_minus_inner_fine_dex=curve["outer_minus_inner_fine_median_dex"] - shift,
-                outer_minus_inner_range_dex=(np.array(curve["outer_minus_inner_range_dex"]) - shift).tolist())
+    for model in ("l", "q"):
+        curve = profiles[model]
+        result[model] = dict(
+            fine_dex=(np.array(curve["fine_median_dex"]) - centre).tolist(),
+            all_views_and_meshes_dex=(np.array(curve["view_and_mesh_range_dex"]) - centre).tolist(),
+            outer_minus_inner_fine_dex=curve["outer_minus_inner_fine_median_dex"] - shift,
+            outer_minus_inner_range_dex=(np.array(curve["outer_minus_inner_range_dex"]) - shift).tolist())
     return result
+
+
+def offsets(profiles, observed):
+    """Compare absolute residuals with a single local sample at all three points."""
+    return {level: model_offsets(profiles[level], observed) for level in ("l12", "l13")}
 
 
 def match_joint(joint, points, sources):
