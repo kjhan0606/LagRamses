@@ -1,0 +1,16 @@
+test_batched_cells_preserve_order_and_repeated_rays (test_g451_plane_scan.PlaneTests.test_batched_cells_preserve_order_and_repeated_rays) ... ok
+test_central_subtraction_and_quadrupole (test_g451_plane_scan.PlaneTests.test_central_subtraction_and_quadrupole) ... ok
+test_fixed_field_or_peak (test_g451_plane_scan.PlaneTests.test_fixed_field_or_peak) ... ok
+test_hemisphere (test_g451_plane_scan.PlaneTests.test_hemisphere) ... ok
+test_manifest_path_with_real_leaf_reader (test_g451_plane_scan.PlaneTests.test_manifest_path_with_real_leaf_reader) ... ok
+test_resolution_and_angular_instability (test_g451_plane_scan.PlaneTests.test_resolution_and_angular_instability) ... ok
+test_crossed_mask_never_drops_difficult_orientations_silently (test_g451_crossed_sites.Sites.test_crossed_mask_never_drops_difficult_orientations_silently) ... ok
+test_exclude_luminous_pair (test_g451_crossed_sites.Sites.test_exclude_luminous_pair) ... ok
+test_shared_uniform_shift_and_common_offset (test_g451_crossed_sites.Sites.test_shared_uniform_shift_and_common_offset) ... ok
+test_symmetric_paths_and_interaction (test_g451_crossed_sites.Sites.test_symmetric_paths_and_interaction) ... ok
+test_time_and_location_indices (test_g451_crossed_sites.Sites.test_time_and_location_indices) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.101s
+
+OK

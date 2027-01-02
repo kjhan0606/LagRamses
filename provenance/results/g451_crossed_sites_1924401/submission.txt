@@ -1,0 +1,2 @@
+cd /home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools
+sbatch --parsable --dependency=afterok:1924292 --kill-on-invalid-dep=yes g451_crossed_sites.sbatch 1a5d931bc49d0e648ab2df31b4d010adac3e1505
