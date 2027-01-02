@@ -61,3 +61,32 @@ requires the L13 outputs from jobs 1915476 and 1915477.
 Check the records with `sha256sum --strict -c bundle.sha256` and run
 `OPENBLAS_NUM_THREADS=1 /home/kjhan/miniconda3/bin/python -IsB verify.py`
 from this directory at the recorded code revision.
+
+## Restart checks on 2 January
+
+[Grammar job 1924750](measured/accounting.psv) passed in 65 seconds.
+Its [trial records](measured/staging.json) cover ten intervals per
+model with synthetic populations, clocks and checkpoint headers.
+The test rejected excess memory requests. It did not evolve the gas
+or alter the active controller. The larger step allowance applies to
+the tested ΛCDM interval from redshift 14 to 9 only.
+
+For the next interval, we compared the two trial namelists with the
+actual redshift 29 inputs from [ΛCDM](measured/l_policy.json) and
+[QUMOND](measured/q_policy.json). The only changes are the restart
+number, stopping step, scale factor and storage capacities for sinks
+and QUMOND particles. Each trial requests one output at a = 0.04,
+with both periodic intervals set to a billion steps. Both preserve
+the cooling, UV background, metal enrichment and stellar and AGN
+feedback settings. Dust and radiation transport remain off.
+These comparisons check configuration only.
+
+Run `python3 -IsB measured/audit.py` to repeat the comparison. Once
+both production runs have staged their inputs, append the two redshift
+24 job IDs in ΛCDM and QUMOND order. The [check](measured/audit.py)
+then compares the actual inputs with their predecessors and derives
+the expected step limits from the completed redshift 29 summaries.
+The trial stopping steps use synthetic clocks and cannot serve as
+production limits. The [isolated test](measured/test_audit.py)
+accepts an example pair and rejects changes to cooling, backup
+frequency, the stopping step and sink capacity.

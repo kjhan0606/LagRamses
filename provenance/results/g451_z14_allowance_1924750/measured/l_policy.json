@@ -1,0 +1,93 @@
+{
+  "namelist": "/gpfs/kjhan/RAR_QUMOND/runs/g451_z29_l_1923828/effective.nml",
+  "model": "l",
+  "start_step": 1020,
+  "start_aexp": 0.02500000000000001,
+  "input_number": 5,
+  "output_number": 6,
+  "writer_ranks": 32,
+  "reader_ranks": 32,
+  "read_with": "/gpfs/kjhan/RAR_QUMOND/builds/g451_live_reader_l_1897471/source/bin/ramses_final3d",
+  "binary_sha256": "96ec3089fe8640418a4833e77914f3137cdb9fa36be64aa2f3d9d6e2260d0892",
+  "noutput": 1,
+  "scheduled_aout": 0.03333333333333333,
+  "route": "same39",
+  "source_record": {
+    "model": "l",
+    "writer": 32,
+    "stellar_writer": 32,
+    "step": 1020,
+    "source_sha256": "4a16f431ba78db63b575aad9ff3ed244c9cf1a536ab46e79d34ed82a1e59acd3",
+    "table_sha256": "a69c395b338ae24fa852f9646a75d4bf3dbb42ecca6e0c997e7d15ba0c36c4a4"
+  },
+  "preserve_hilbert": true,
+  "redshift": 29,
+  "tout": 1e+100,
+  "periodic_steps": 1000000000,
+  "fbackup": 1000000000,
+  "nstepmax": 1532,
+  "expected_new_dumps": 1,
+  "expected_backups": 0,
+  "estimated_dump_bytes": 16985244536,
+  "free_bytes": 64870733053952,
+  "hydro_transport": "llf_sonic_minmod",
+  "estimated_pair_bytes": 27868992784,
+  "population": {
+    "l": {
+      "step": 1020,
+      "aexp": 0.02500000000000001,
+      "ranks": 32,
+      "species": {
+        "total": 51043042,
+        "dm": 51043042,
+        "stars": 0,
+        "sinks": 0,
+        "clouds": 0
+      },
+      "inventory": {
+        "particles": 51043042,
+        "active_stars": 0,
+        "cumulative_births": 0,
+        "sinks": 0,
+        "nonzero_particle_epochs": 0,
+        "active_stellar_mass_code": 0.0,
+        "active_initial_stellar_mass_code": 0.0
+      },
+      "star_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sink_serial": 0,
+      "sink_ids": [],
+      "sink_mass": [],
+      "cloud_count": [],
+      "cloud_mass": [],
+      "pending": {}
+    },
+    "q": {
+      "step": 779,
+      "aexp": 0.02500000000000004,
+      "ranks": 64,
+      "species": {
+        "total": 0,
+        "dm": 0,
+        "stars": 0,
+        "sinks": 0,
+        "clouds": 0
+      },
+      "inventory": {
+        "particles": 0,
+        "active_stars": 0,
+        "cumulative_births": 0,
+        "sinks": 0,
+        "nonzero_particle_epochs": 0,
+        "active_stellar_mass_code": 0.0,
+        "active_initial_stellar_mass_code": 0.0
+      },
+      "star_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sink_serial": 0,
+      "sink_ids": [],
+      "sink_mass": [],
+      "cloud_count": [],
+      "cloud_mass": [],
+      "pending": {}
+    }
+  }
+}
