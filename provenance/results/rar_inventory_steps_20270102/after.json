@@ -1,0 +1,29 @@
+{
+  "g451": {
+    "manifests": 52,
+    "distinct": 482,
+    "hashed": 324,
+    "metadata_only": 158,
+    "protected_paths": 832,
+    "missing": [],
+    "read_bytes": 105887367
+  },
+  "ic_files": {
+    "g451_l13_ic_pair_1912083": 114,
+    "g451_seed_pair_1801685": 95
+  },
+  "checkpoint_bytes": {
+    "runs/g451_step621_l_1804836/output_00004/data_00004.h5": 17004660696,
+    "runs/g451_step621_q_1804835/output_00004/data_00004.h5": 10865654568,
+    "runs/g451_z39_q_1910324/output_00005/data_00005.h5": 10883748248,
+    "runs/g451_extend_l_1804770/output_00003/data_00003.h5": 17016522480,
+    "runs/g451_extend_q_1804769/output_00003/data_00003.h5": 10852315008
+  },
+  "z39_pair_bytes": {
+    "g451_z39_l_1913267": 16985244536,
+    "g451_z39_q_1910324": 10883748248
+  },
+  "z29_qumond_bytes": 10989900008,
+  "shared_restart_sha256": "409b149e7157bdf02777f480768947c809f2d67755d9a732df254b2a948632ce",
+  "net_bytes": 705940971520
+}

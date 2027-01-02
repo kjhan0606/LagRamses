@@ -1,0 +1,46 @@
+{
+  "files": [
+    {
+      "path": "runs/zoom_mass_1269469/output_00001/data_00001.h5",
+      "sha256": "0126a505acf65e413883eef1f4444896e8c6bf26ecbe7acb2bbe699bc17c7a7f",
+      "stat": [
+        620460009,
+        2063511360,
+        2063515648,
+        1793810273760193380,
+        1793810273760193380,
+        420,
+        45
+      ]
+    },
+    {
+      "path": "runs/g205_l11_inv_1273720/output_00001/data_00001.h5",
+      "sha256": "4460649fe71739b99a3a3565b88aaacfc27c4b12cb28c2eea41a9ab6b4d5368a",
+      "stat": [
+        621121858,
+        2834936040,
+        2834939904,
+        1793974757527778956,
+        1793974757527778956,
+        420,
+        45
+      ]
+    }
+  ],
+  "evidence": {
+    "runs/zoom_mass_1269469/audit.json": "c267303910c407b3288bbb771f482f1d19747138b5691912c44e1f383ff2b55e",
+    "runs/zoom_mass_1269469/effective.nml": "3b14f9f04b96c4477f2f40e2b6c61f6d8a2ca529f9e7b0ff7afb5561fbd5577f",
+    "runs/zoom_mass_1269469/inputs.sha256": "3183d6fdf7051f76d24f7618b9a38960e867def64410a12900d8050a2c20191b",
+    "runs/zoom_mass_1269469/job.sbatch": "688d3dbcb379cc8c781f8f930a0b95e1c30dc051961eeb766084110157cdeae1",
+    "runs/zoom_mass_1269469/output_policy.txt": "2bc0900186a593c2d7b83c8fb4f233a813c49241d1bd3c3985469aec18112b0d",
+    "runs/zoom_mass_1269469/run.log": "22ee0b13a69fdf8b17a0561496a908ef4614a49f1318dbe5435eb78fe97accb6",
+    "runs/zoom_mass_1269469/audit.log": "c267303910c407b3288bbb771f482f1d19747138b5691912c44e1f383ff2b55e",
+    "runs/g205_l11_inv_1273720/particle_inventory.json": "4a05b34af648f4a242faf93ff7e5041539183ed3c6771a12d4d2b0596de0fa58",
+    "runs/g205_l11_inv_1273720/effective.nml": "3c2496b59d75d415232b10f4fab9e84dfbb82c62b89dd3c36fde39787d98b652",
+    "runs/g205_l11_inv_1273720/inputs.sha256": "5d7bb724d22f1400788f18ce82ade31868d348ee41477b04ff2de507ae74a6ea",
+    "runs/g205_l11_inv_1273720/job.sbatch": "c08004c0b1a6638ebb0f6730ca72cfcfc4592d27b709d373bbe49cfc1c5e0105",
+    "runs/g205_l11_inv_1273720/output_policy.txt": "9a5310c2c9a87c58091f5d379e60e5051beff6ba87ce46653800d4c40ce048a9",
+    "runs/g205_l11_inv_1273720/run.log": "cafec729a049a137a9fe9054cd7e97fe2a3d56de5448732abc5cb9b7cdd00ed1",
+    "runs/g205_l11_inv_1273720/output_files.sha256": "4e12fc481235041f7bd542a278a107695bcbe586b7816a8c2125ddd9433cf14d"
+  }
+}
