@@ -1,0 +1,3 @@
+G451 z=39. Compare gas velocities at common centres in the original local peak masks.
+Read-only analysis. No simulation, new snapshots, backups or restart.
+available_bytes=68516690526208 budget_bytes=1073741824
