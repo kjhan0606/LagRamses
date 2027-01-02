@@ -130,6 +130,25 @@ class FeedbackReplay(unittest.TestCase):
                 else:
                     self.assertNotIn("stellar_age_range_myr", report["feedback"])
 
+    def test_original_zoom_authenticates_capture_evidence(self):
+        self.prepare()
+        ledger = self.child / "smbh_capture_ledger_v1.jsonl"
+        ledger.write_text("unverified")
+        with self.assertRaisesRegex(ValueError, "unverified capture ledger"):
+            self.check()
+        ledger.unlink()
+        saved = self.child / "population.json"
+        record = json.loads(saved.read_text())
+        record["sink_captures"] = dict(ledger_sha256=None, events=[], new_sink_ids=[])
+        saved.write_text(json.dumps(record))
+        self.sign()
+        self.assertEqual(self.check()["population"]["sink_captures"], record["sink_captures"])
+        record["sink_captures"]["events"].append({"survivor": 2})
+        saved.write_text(json.dumps(record))
+        self.sign()
+        with self.assertRaisesRegex(ValueError, "changed sink capture history"):
+            self.check()
+
     def test_expansion_interval(self):
         value = expansion_interval(.025, 1/30, (1., 0., 0., 67.36))
         self.assertAlmostEqual(value, 2/3*((1/30)**1.5-.025**1.5), places=16)

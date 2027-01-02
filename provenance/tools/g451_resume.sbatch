@@ -289,6 +289,8 @@ if [[ -n $route ]];then
     route_args=("$route")
     if [[ $audit_population == true ]];then
         show g451_population.py >g451_population.py
+        git -C "$repo" show "$rev:patch/lagRamses/aux/validate_smbh_capture_ledger.py" \
+            >validate_smbh_capture_ledger.py
         resource_files+=("$prior/output_$readout/header_$readout.txt")
     fi
     if [[ $same == true && $route != qfirst39 ]];then
@@ -555,6 +557,16 @@ if [[ $audit_population == true ]];then
     py g451_population.py "$model" "$prior/output_$readout/data_$readout.h5" \
         "output_$writeout/data_$writeout.h5" "$ranks" "$prior" "${writer[@]}" >population.json
     extra+=(population.json "output_$writeout/header_$writeout.txt")
+    # Pin the same bytes the inventory audit used, including events after the output.
+    ledger=smbh_capture_ledger_v1.jsonl
+    ledger_sha=$(py -c 'import json; print(json.load(open("population.json"))["sink_captures"]["ledger_sha256"] or "")')
+    if [[ -n $ledger_sha ]]; then
+        [[ -f $ledger && ! -L $ledger ]]
+        echo "$ledger_sha  $ledger" | sha256sum --strict --status -c -
+        extra+=("$ledger")
+    else
+        [[ ! -e $ledger && ! -L $ledger ]]
+    fi
 fi
 py -c 'import json; a,b=[json.load(open(p)) for p in ("overlap.json","summary.json")]; assert a["saved_aexp"]<b["aexp"] and a["step"]<b["step"]'
 (cd "$prior"; sha256sum --strict --status -c checkpoint.sha256)

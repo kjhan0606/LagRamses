@@ -171,10 +171,11 @@ def sink_captures(before, after, ledger, *, continuous=False):
     """Reconcile numerical capture events with the two live sink catalogues."""
     captures = []
     ledger_digest = None
+    require(not ledger.is_symlink(), 'invalid sink capture ledger path')
     if ledger.exists():
         from validate_smbh_capture_ledger import validate_ledger
 
-        require(ledger.is_file() and not ledger.is_symlink(), 'invalid sink capture ledger path')
+        require(ledger.is_file(), 'invalid sink capture ledger path')
         ledger_digest = hashlib.sha256(ledger.read_bytes()).hexdigest()
         report = validate_ledger(ledger, captures=captures)
         require(report.valid, 'invalid sink capture ledger: ' + '; '.join(report.errors))
@@ -295,9 +296,18 @@ def stellar_budget(path, audit):
     return result
 
 
-if __name__ == '__main__':
-    assert not sys.flags.optimize
-    model, parent, child, ranks, meta, *writer = sys.argv[1:]
+def check_capture_mode(child, model, audit):
+    # The original QUMOND reader stops before merging. A ledger cannot
+    # excuse missing IDs in a checkpoint from that executable.
+    if model == 'q' and audit['sink_captures']['events']:
+        with h5py.File(child, 'r') as f:
+            require(f['header'].attrs.get('qumond_source_mode') == 255,
+                    'unexpected QUMOND sink capture mode')
+
+
+def production(model, parent, child, ranks, meta, *writer):
+    """Audit one interval in the fixed-layout production run directory."""
+
     old_ranks = None
     if writer:
         old_ranks, = map(int, writer)
@@ -318,5 +328,11 @@ if __name__ == '__main__':
     data = transition(Path(parent), Path(child), DM[model], int(ranks), Path.cwd(),
                       read(Path(meta)/'summary.json'), read(Path('summary.json')),
                       pre_stellar_writer=old_ranks, parent_sink_capacity=capacity(Path(meta)),
-                      sink_capacity=capacity(Path.cwd()))
-    print(json.dumps(data, indent=2, allow_nan=False))
+                      sink_capacity=capacity(Path.cwd()), capture_ledger=Path.cwd()/DEFAULT_CAPTURE_LEDGER)
+    check_capture_mode(child, model, data)
+    return data
+
+
+if __name__ == '__main__':
+    assert not sys.flags.optimize
+    print(json.dumps(production(*sys.argv[1:]), indent=2, allow_nan=False))

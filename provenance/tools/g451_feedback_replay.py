@@ -14,7 +14,8 @@ from ramses_snapshot_units import physical_units
 from g451_birth_mass import measure as donor_measurement
 from g451_first_rar_observer import parse_manifest, read_small, receipt, require_parent
 from g451_l13_history import EPOCHS, LATE_PREDECESSORS, PARTIAL_OUTPUTS, at_epoch, checkpoint_parents
-from g451_population import DEFAULT_CAPTURE_LEDGER, DM, require, snapshot, stellar_budget, transition
+from g451_population import (DEFAULT_CAPTURE_LEDGER, DM, check_capture_mode, require, snapshot,
+                             stellar_budget, transition)
 
 
 RUN = re.compile(r"g451_(?:(l1[23])_)?([a-z0-9-]+)_([lq])_([1-9][0-9]*)")
@@ -191,7 +192,8 @@ def replay(base, parent, child):
         verify(run / key, digest, evidence, stamps)
     ledger = run / DEFAULT_CAPTURE_LEDGER
     if ledger.exists() or ledger.is_symlink() or ledger.name in artifacts:
-        require(level and ledger.name in artifacts, "unverified capture ledger")
+        require(ledger.name in artifacts and (level or "sink_captures" in reference),
+                "unverified capture ledger")
         verify(ledger, artifacts[ledger.name], evidence, stamps)
     # The writers occupy disjoint directories. Hash the two large files in parallel.
     with ThreadPoolExecutor(max_workers=2) as pool:
@@ -200,7 +202,11 @@ def replay(base, parent, child):
     audit = transition(first, last, dm, ranks, run, before, after,
                        pre_stellar_writer=ranks if early else None,
                        parent_sink_capacity=old_policy.get("sink_capacity", 8),
-                       sink_capacity=policy.get("sink_capacity", 8), capture_ledger=ledger if level else None)
+                       sink_capacity=policy.get("sink_capacity", 8), capture_ledger=ledger)
+    if not level:
+        check_capture_mode(last, model, audit)
+    if "sink_captures" in reference:
+        require(reference["sink_captures"] == audit["sink_captures"], "changed sink capture history")
     compare(reference, audit, "population")
     budget = stellar_budget(last, audit)
     if level:

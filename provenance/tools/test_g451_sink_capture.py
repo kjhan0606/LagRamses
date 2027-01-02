@@ -1,5 +1,7 @@
 """Check the capture ledger against the G451 restart populations."""
 
+from contextlib import chdir
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -10,7 +12,7 @@ from unittest.mock import patch
 import h5py
 
 from g451_l13_restart import audit
-from g451_population import sink_captures
+from g451_population import production, sink_captures
 from test_g451_sink_capacity import write_output
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "patch" / "lagRamses" / "aux"))
@@ -80,6 +82,49 @@ class SinkCapture(unittest.TestCase):
         self.write(event(11, 0.026))
         with self.assertRaisesRegex(ValueError, "outside the checkpoint interval"):
             sink_captures(self.before, self.after, self.ledger)
+
+    def test_fixed_layout_capture_and_mode(self):
+        child = self.ledger.parent
+        parent = child / "parent"
+        first = write_output(parent, 1, 8, 2)
+        last = write_output(child, 2, 8, 1)
+        (child / "rank_0.log").touch()
+        with h5py.File(last, "r+") as f:
+            f["sinks"].attrs["nindsink"] = 2
+            f["sinks/idsink"][0] = 2
+            f["header"].attrs["qumond_source_mode"] = 127
+        with chdir(child):
+            with self.assertRaisesRegex(ValueError, "live black hole IDs"):
+                production("q", first, last, "1", parent)
+            self.write(event(1, .01, retired=1, survivor=2))
+            with self.assertRaisesRegex(ValueError, "unexpected QUMOND"):
+                production("q", first, last, "1", parent)
+            with h5py.File(last, "r+") as f:
+                f["header"].attrs["qumond_source_mode"] = 255
+            report = production("q", first, last, "1", parent)
+            self.assertEqual(report["after"]["sink_ids"], [2])
+            self.assertEqual(report["sink_captures"]["events"][0]["members"], [1, 2])
+            self.assertEqual(report["sink_captures"]["ledger_sha256"],
+                             hashlib.sha256(self.ledger.read_bytes()).hexdigest())
+
+    def test_no_capture_requires_complete_birth_inventory(self):
+        child = self.ledger.parent
+        parent = child / "parent"
+        first = write_output(parent, 1, 8, 1)
+        last = write_output(child, 2, 8, 2)
+        (child / "rank_0.log").touch()
+        with chdir(child):
+            report = production("q", first, last, "1", parent)
+            self.assertEqual(report["sink_captures"], dict(ledger_sha256=None, new_sink_ids=[2], events=[]))
+            with h5py.File(last, "r+") as f:
+                f["sinks"].attrs["nindsink"] = 3
+            with self.assertRaisesRegex(ValueError, "serial and observed births"):
+                production("q", first, last, "1", parent)
+
+    def test_dangling_link_is_not_an_empty_interval(self):
+        self.ledger.symlink_to("missing-ledger")
+        with self.assertRaisesRegex(ValueError, "invalid sink capture ledger path"):
+            sink_captures(self.before, self.before, self.ledger)
 
     def test_l13_audit_requires_evidence_for_the_missing_checkpoint_id(self):
         child = self.ledger.parent
