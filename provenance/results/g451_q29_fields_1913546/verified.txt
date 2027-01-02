@@ -1,0 +1,6 @@
+intervals 180 field records 541
+initial and final leaf cells 48640530 49116852
+max absolute relative residuals 8.311215073812531e-10 9.934833912690747e-10
+max absolute relative phantom imbalance 5.908513399256444e-15
+min and max gradient norm 3.746211194010746e-05 0.0001139426003146824
+final code time -36.1114596156158
