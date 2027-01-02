@@ -1,0 +1,45 @@
+{
+  "stage": "step621",
+  "triggered": false,
+  "active_stars": {
+    "l": 0,
+    "q": 0
+  },
+  "stellar_rotation": {
+    "stage": "step621",
+    "aexp": 0.020007157295233988,
+    "models": {
+      "l": {
+        "status": "no_stars",
+        "stars_in_box": 0,
+        "rotation": null
+      },
+      "q": {
+        "status": "no_stars",
+        "stars_in_box": 0,
+        "rotation": null
+      }
+    },
+    "common_adjacent_radii_proper_kpc": null,
+    "scope": "Gas rotation about each stellar spin axis at the sampled proper radii. An interval requires consecutive resolved rings of one sign with mean azimuthal speed above both the proper radial rms and the azimuthal dispersion. The outermost sample does not locate a disc edge. Force and RAR cuts apply separately."
+  },
+  "common_radii_proper_kpc": [],
+  "candidate_intervals_proper_kpc": [],
+  "candidate_intervals_by_model_proper_kpc": {
+    "l": [],
+    "q": []
+  },
+  "projection": "no_common_stellar_streaming",
+  "coverage": {
+    "reference_gbar_m_s2": 1.2e-10,
+    "native": {
+      "bounds_m_s2": [],
+      "width_dex": 0.0
+    },
+    "projected": []
+  },
+  "status": "no_stars",
+  "fixed_radius_status": "no_stars",
+  "native_rar_status": "no_stars",
+  "projected_rar_status": "no_stars"
+}

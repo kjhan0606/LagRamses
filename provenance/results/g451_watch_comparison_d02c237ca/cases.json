@@ -1,0 +1,54 @@
+[
+  {
+    "case": "shared acceleration only",
+    "original_summary": "no_common_rar_interval",
+    "fixed_radius_status": "no_common_rotation_interval",
+    "native_rar_status": "candidate",
+    "projected_rar_status": "candidate",
+    "rar_inclinations_deg": [
+      60
+    ]
+  },
+  {
+    "case": "shared radius only",
+    "original_summary": "candidate",
+    "fixed_radius_status": "candidate",
+    "native_rar_status": "no_shared_low_acceleration",
+    "projected_rar_status": "no_shared_low_acceleration",
+    "rar_inclinations_deg": []
+  },
+  {
+    "case": "both",
+    "original_summary": "candidate",
+    "fixed_radius_status": "candidate",
+    "native_rar_status": "candidate",
+    "projected_rar_status": "candidate",
+    "rar_inclinations_deg": [
+      60
+    ]
+  },
+  {
+    "case": "neither",
+    "original_summary": "no_common_rar_interval",
+    "fixed_radius_status": "no_common_rotation_interval",
+    "native_rar_status": "no_shared_low_acceleration",
+    "projected_rar_status": "no_shared_low_acceleration",
+    "rar_inclinations_deg": []
+  },
+  {
+    "case": "different inclinations",
+    "original_summary": "no_common_rar_interval",
+    "fixed_radius_status": "no_common_rotation_interval",
+    "native_rar_status": "candidate",
+    "projected_rar_status": "no_shared_projected_inclination",
+    "rar_inclinations_deg": []
+  },
+  {
+    "case": "failed projection",
+    "original_summary": "no_common_rar_interval",
+    "fixed_radius_status": "no_common_rotation_interval",
+    "native_rar_status": "candidate",
+    "projected_rar_status": "projection_failed",
+    "rar_inclinations_deg": []
+  }
+]

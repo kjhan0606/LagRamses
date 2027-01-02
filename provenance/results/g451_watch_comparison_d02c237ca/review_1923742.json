@@ -1,0 +1,13 @@
+{
+  "stage": "z39",
+  "triggered": false,
+  "active_stars": {
+    "l": 0,
+    "q": 0
+  },
+  "status": "no_stars",
+  "stellar_rotation": null,
+  "fixed_radius_status": "no_stars",
+  "native_rar_status": "no_stars",
+  "projected_rar_status": "no_stars"
+}

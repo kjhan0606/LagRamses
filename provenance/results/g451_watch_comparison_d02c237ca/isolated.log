@@ -1,0 +1,13 @@
+test_coarse_particle_blocks_the_only_interval (test_g451_stellar_watch.Stars.test_coarse_particle_blocks_the_only_interval) ... ok
+test_one_star_controls_axis (test_g451_stellar_watch.Stars.test_one_star_controls_axis) ... ok
+test_outer_candidate_and_resolution (test_g451_stellar_watch.Stars.test_outer_candidate_and_resolution) ... ok
+test_all_successors (test_g451_stellar_watch.WatchTests.test_all_successors) ... ok
+test_bad_source_and_dependency (test_g451_stellar_watch.WatchTests.test_bad_source_and_dependency) ... ok
+test_reused_q_checkpoint (test_g451_stellar_watch.WatchTests.test_reused_q_checkpoint) ... ok
+test_starless (test_g451_stellar_watch.WatchTests.test_starless) ... ok
+test_wrong_start (test_g451_stellar_watch.WatchTests.test_wrong_start) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.002s
+
+OK
