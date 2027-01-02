@@ -1,0 +1,2447 @@
+{
+  "controller": "2666abff7912249693b7edc988eb4acca9787401",
+  "as_of": "2027-01-02T10:28:02+09:00",
+  "scope": "Conditional solver hours from the start of 1923828, excluding queues and analysis. Use 10 hours for 1923828 and the 46-hour scheduling ceiling thereafter. No galaxy formation time inferred.",
+  "unchanged": {
+    "candidate": false,
+    "advance_factor": 1.0,
+    "cost_factor": 1.0,
+    "first_controller_limit": null,
+    "legs": [
+      {
+        "from_z": 39,
+        "to_z": 29,
+        "models": {
+          "l": {
+            "to_z": 29,
+            "step_cap": 512,
+            "wall_hours": 10.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 320,
+                "hours": 6.578127083333262,
+                "spare_steps": 192,
+                "spare_hours": 3.4218729166667377,
+                "minimum_advance_fraction": 0.6239711713509536,
+                "step_cost_factor_at_limit": 1.5258092745876575
+              },
+              "12": {
+                "steps": 320,
+                "hours": 6.5957016203703605,
+                "spare_steps": 192,
+                "spare_hours": 3.4042983796296395,
+                "minimum_advance_fraction": 0.6242794777868137,
+                "step_cost_factor_at_limit": 1.5216998854653057
+              }
+            }
+          }
+        },
+        "elapsed_hours": {
+          "4": 6.578127083333262,
+          "12": 6.5957016203703605
+        }
+      },
+      {
+        "from_z": 29,
+        "to_z": 24,
+        "models": {
+          "l": {
+            "to_z": 24,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 203,
+                "hours": 4.191245833333288,
+                "spare_steps": 309,
+                "spare_hours": 41.80875416666671,
+                "minimum_advance_fraction": 0.395448330810817,
+                "step_cost_factor_at_limit": 11.145440445259883
+              },
+              "12": {
+                "steps": 203,
+                "hours": 4.20237453703703,
+                "spare_steps": 309,
+                "spare_hours": 41.79762546296297,
+                "minimum_advance_fraction": 0.3956437232761053,
+                "step_cost_factor_at_limit": 11.115422963722455
+              }
+            }
+          },
+          "q": {
+            "to_z": 24,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 102,
+                "hours": 3.764948611111112,
+                "spare_steps": 410,
+                "spare_hours": 42.23505138888889,
+                "minimum_advance_fraction": 0.19746792840272276,
+                "step_cost_factor_at_limit": 12.484210796637505
+              },
+              "12": {
+                "steps": 102,
+                "hours": 3.739441435185186,
+                "spare_steps": 410,
+                "spare_hours": 42.260558564814815,
+                "minimum_advance_fraction": 0.19745461452207,
+                "step_cost_factor_at_limit": 12.571402313106455
+              }
+            }
+          }
+        },
+        "elapsed_hours": {
+          "4": 10.769372916666551,
+          "12": 10.79807615740739
+        }
+      },
+      {
+        "from_z": 24,
+        "to_z": 19,
+        "models": {
+          "l": {
+            "to_z": 19,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 248,
+                "hours": 5.109277083333279,
+                "spare_steps": 264,
+                "spare_hours": 40.89072291666672,
+                "minimum_advance_fraction": 0.4839896414340405,
+                "step_cost_factor_at_limit": 9.114894615151806
+              },
+              "12": {
+                "steps": 248,
+                "hours": 5.122884953703696,
+                "spare_steps": 264,
+                "spare_hours": 40.8771150462963,
+                "minimum_advance_fraction": 0.4842287824844526,
+                "step_cost_factor_at_limit": 9.090345905554395
+              }
+            }
+          },
+          "q": {
+            "to_z": 19,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 112,
+                "hours": 4.129073611111112,
+                "spare_steps": 400,
+                "spare_hours": 41.87092638888889,
+                "minimum_advance_fraction": 0.2183340899403729,
+                "step_cost_factor_at_limit": 11.359507121264755
+              },
+              "12": {
+                "steps": 112,
+                "hours": 4.101040972222223,
+                "spare_steps": 400,
+                "spare_hours": 41.89895902777778,
+                "minimum_advance_fraction": 0.21831936920045625,
+                "step_cost_factor_at_limit": 11.438843546159928
+              }
+            }
+          }
+        },
+        "elapsed_hours": {
+          "4": 15.87864999999983,
+          "12": 15.920961111111087
+        }
+      },
+      {
+        "from_z": 19,
+        "to_z": 14,
+        "models": {
+          "l": {
+            "to_z": 14,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 320,
+                "hours": 6.578127083333262,
+                "spare_steps": 192,
+                "spare_hours": 39.421872916666736,
+                "minimum_advance_fraction": 0.6239711713509536,
+                "step_cost_factor_at_limit": 7.057614325838546
+              },
+              "12": {
+                "steps": 320,
+                "hours": 6.5957016203703605,
+                "spare_steps": 192,
+                "spare_hours": 39.40429837962964,
+                "minimum_advance_fraction": 0.6242794777868137,
+                "step_cost_factor_at_limit": 7.038606390821116
+              }
+            }
+          },
+          "q": {
+            "to_z": 14,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 127,
+                "hours": 4.675261111111113,
+                "spare_steps": 385,
+                "spare_hours": 41.32473888888889,
+                "minimum_advance_fraction": 0.24756819824702084,
+                "step_cost_factor_at_limit": 10.007184844923712
+              },
+              "12": {
+                "steps": 127,
+                "hours": 4.6434402777777795,
+                "spare_steps": 385,
+                "spare_hours": 41.35655972222222,
+                "minimum_advance_fraction": 0.24755150645574342,
+                "step_cost_factor_at_limit": 10.077076457331364
+              }
+            }
+          }
+        },
+        "elapsed_hours": {
+          "4": 22.456777083333094,
+          "12": 22.516662731481446
+        }
+      },
+      {
+        "from_z": 14,
+        "to_z": 9,
+        "models": {
+          "l": {
+            "to_z": 9,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 451,
+                "hours": 9.250618055555455,
+                "spare_steps": 61,
+                "spare_hours": 36.74938194444454,
+                "minimum_advance_fraction": 0.8794379722448575,
+                "step_cost_factor_at_limit": 5.003064377649992
+              },
+              "12": {
+                "steps": 451,
+                "hours": 9.275409722222207,
+                "spare_steps": 61,
+                "spare_hours": 36.72459027777779,
+                "minimum_advance_fraction": 0.879872505760558,
+                "step_cost_factor_at_limit": 4.989589863715413
+              }
+            }
+          },
+          "q": {
+            "to_z": 9,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 150,
+                "hours": 5.512748611111112,
+                "spare_steps": 362,
+                "spare_hours": 40.487251388888886,
+                "minimum_advance_fraction": 0.29262355208035684,
+                "step_cost_factor_at_limit": 8.462451613828106
+              },
+              "12": {
+                "steps": 150,
+                "hours": 5.475119212962965,
+                "spare_steps": 362,
+                "spare_hours": 40.524880787037034,
+                "minimum_advance_fraction": 0.2926038225218402,
+                "step_cost_factor_at_limit": 8.521554588078873
+              }
+            }
+          }
+        },
+        "elapsed_hours": {
+          "4": 31.70739513888855,
+          "12": 31.792072453703653
+        }
+      },
+      {
+        "from_z": 9,
+        "to_z": 7,
+        "models": {
+          "l": {
+            "to_z": 7,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 248,
+                "hours": 5.109277083333279,
+                "spare_steps": 264,
+                "spare_hours": 40.89072291666672,
+                "minimum_advance_fraction": 0.4839896414340405,
+                "step_cost_factor_at_limit": 9.114894615151806
+              },
+              "12": {
+                "steps": 248,
+                "hours": 5.122884953703696,
+                "spare_steps": 264,
+                "spare_hours": 40.8771150462963,
+                "minimum_advance_fraction": 0.4842287824844526,
+                "step_cost_factor_at_limit": 9.090345905554395
+              }
+            }
+          },
+          "q": {
+            "to_z": 7,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 70,
+                "hours": 2.5997486111111114,
+                "spare_steps": 442,
+                "spare_hours": 43.40025138888889,
+                "minimum_advance_fraction": 0.13636063950796495,
+                "step_cost_factor_at_limit": 18.273989716817216
+              },
+              "12": {
+                "steps": 70,
+                "hours": 2.5823229166666675,
+                "spare_steps": 442,
+                "spare_hours": 43.41767708333333,
+                "minimum_advance_fraction": 0.13635144566421104,
+                "step_cost_factor_at_limit": 18.4016178786051
+              }
+            }
+          }
+        },
+        "elapsed_hours": {
+          "4": 36.816672222221825,
+          "12": 36.91495740740735
+        }
+      },
+      {
+        "from_z": 7,
+        "to_z": 4,
+        "models": {
+          "l": {
+            "to_z": 4,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 522,
+                "hours": 10.699067361110995,
+                "spare_steps": 502,
+                "spare_hours": 35.30093263888901,
+                "minimum_advance_fraction": 0.5097097510808855,
+                "step_cost_factor_at_limit": 4.321264817547978
+              },
+              "12": {
+                "steps": 523,
+                "hours": 10.748226388888872,
+                "spare_steps": 501,
+                "spare_hours": 35.251773611111126,
+                "minimum_advance_fraction": 0.5099616005314597,
+                "step_cost_factor_at_limit": 4.30137057216846
+              }
+            }
+          },
+          "q": {
+            "to_z": 4,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 121,
+                "hours": 4.4567861111111124,
+                "spare_steps": 903,
+                "spare_hours": 41.543213888888886,
+                "minimum_advance_fraction": 0.11799633430675277,
+                "step_cost_factor_at_limit": 10.507544087169899
+              },
+              "12": {
+                "steps": 121,
+                "hours": 4.426480555555557,
+                "spare_steps": 903,
+                "spare_hours": 41.57351944444444,
+                "minimum_advance_fraction": 0.11798837863959642,
+                "step_cost_factor_at_limit": 10.580930280197935
+              }
+            }
+          }
+        },
+        "elapsed_hours": {
+          "4": 47.51573958333282,
+          "12": 47.663183796296224
+        }
+      },
+      {
+        "from_z": 4,
+        "to_z": 3,
+        "models": {
+          "l": {
+            "to_z": 3,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 248,
+                "hours": 5.109277083333279,
+                "spare_steps": 776,
+                "spare_hours": 40.89072291666672,
+                "minimum_advance_fraction": 0.24199482071702025,
+                "step_cost_factor_at_limit": 9.114894615151806
+              },
+              "12": {
+                "steps": 248,
+                "hours": 5.122884953703696,
+                "spare_steps": 776,
+                "spare_hours": 40.8771150462963,
+                "minimum_advance_fraction": 0.2421143912422263,
+                "step_cost_factor_at_limit": 9.090345905554395
+              }
+            }
+          },
+          "q": {
+            "to_z": 3,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 46,
+                "hours": 1.7258486111111115,
+                "spare_steps": 978,
+                "spare_hours": 44.27415138888889,
+                "minimum_advance_fraction": 0.04428988130043041,
+                "step_cost_factor_at_limit": 28.020117565786396
+              },
+              "12": {
+                "steps": 46,
+                "hours": 1.7144840277777782,
+                "spare_steps": 978,
+                "spare_hours": 44.28551597222222,
+                "minimum_advance_fraction": 0.04428689514364774,
+                "step_cost_factor_at_limit": 28.21581408052782
+              }
+            }
+          }
+        },
+        "elapsed_hours": {
+          "4": 52.6250166666661,
+          "12": 52.78606874999992
+        }
+      },
+      {
+        "from_z": 3,
+        "to_z": 2,
+        "models": {
+          "l": {
+            "to_z": 2,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 320,
+                "hours": 6.578127083333262,
+                "spare_steps": 704,
+                "spare_hours": 39.421872916666736,
+                "minimum_advance_fraction": 0.3119855856754768,
+                "step_cost_factor_at_limit": 7.057614325838546
+              },
+              "12": {
+                "steps": 320,
+                "hours": 6.5957016203703605,
+                "spare_steps": 704,
+                "spare_hours": 39.40429837962964,
+                "minimum_advance_fraction": 0.31213973889340685,
+                "step_cost_factor_at_limit": 7.038606390821116
+              }
+            }
+          },
+          "q": {
+            "to_z": 2,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 47,
+                "hours": 1.7622611111111115,
+                "spare_steps": 977,
+                "spare_hours": 44.23773888888889,
+                "minimum_advance_fraction": 0.045798009484790424,
+                "step_cost_factor_at_limit": 27.41098457522582
+              },
+              "12": {
+                "steps": 47,
+                "hours": 1.7506439814814818,
+                "spare_steps": 977,
+                "spare_hours": 44.24935601851852,
+                "minimum_advance_fraction": 0.045794921645477236,
+                "step_cost_factor_at_limit": 27.602426817907652
+              }
+            }
+          }
+        },
+        "elapsed_hours": {
+          "4": 59.20314374999936,
+          "12": 59.38177037037028
+        }
+      },
+      {
+        "from_z": 2,
+        "to_z": 1,
+        "models": {
+          "l": {
+            "to_z": 1,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 451,
+                "hours": 9.250618055555455,
+                "spare_steps": 573,
+                "spare_hours": 36.74938194444454,
+                "minimum_advance_fraction": 0.43971898612242877,
+                "step_cost_factor_at_limit": 5.003064377649992
+              },
+              "12": {
+                "steps": 451,
+                "hours": 9.275409722222207,
+                "spare_steps": 573,
+                "spare_hours": 36.72459027777779,
+                "minimum_advance_fraction": 0.439936252880279,
+                "step_cost_factor_at_limit": 4.989589863715413
+              }
+            }
+          },
+          "q": {
+            "to_z": 1,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 45,
+                "hours": 1.6894361111111114,
+                "spare_steps": 979,
+                "spare_hours": 44.310563888888886,
+                "minimum_advance_fraction": 0.04340441563981892,
+                "step_cost_factor_at_limit": 28.65693841955427
+              },
+              "12": {
+                "steps": 45,
+                "hours": 1.6783240740740744,
+                "spare_steps": 979,
+                "spare_hours": 44.32167592592592,
+                "minimum_advance_fraction": 0.043401489183789804,
+                "step_cost_factor_at_limit": 28.857082582358
+              }
+            }
+          }
+        },
+        "elapsed_hours": {
+          "4": 68.45376180555482,
+          "12": 68.65718009259248
+        }
+      },
+      {
+        "from_z": 1,
+        "to_z": 0,
+        "models": {
+          "l": {
+            "to_z": 0,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 770,
+                "hours": 15.758439583333162,
+                "spare_steps": 254,
+                "spare_hours": 30.241560416666836,
+                "minimum_advance_fraction": 0.7517045717979056,
+                "step_cost_factor_at_limit": 2.92767096221391
+              },
+              "12": {
+                "steps": 771,
+                "hours": 15.821261574074049,
+                "spare_steps": 253,
+                "spare_hours": 30.17873842592595,
+                "minimum_advance_fraction": 0.7520759917736859,
+                "step_cost_factor_at_limit": 2.9159940761973195
+              }
+            }
+          },
+          "q": {
+            "to_z": 0,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 33,
+                "hours": 1.2524861111111114,
+                "spare_steps": 991,
+                "spare_hours": 44.74751388888889,
+                "minimum_advance_fraction": 0.03217186817615648,
+                "step_cost_factor_at_limit": 39.403290326887124
+              },
+              "12": {
+                "steps": 33,
+                "hours": 1.2444046296296298,
+                "spare_steps": 991,
+                "spare_hours": 44.75559537037037,
+                "minimum_advance_fraction": 0.032169699052204355,
+                "step_cost_factor_at_limit": 39.67848855074225
+              }
+            }
+          }
+        },
+        "elapsed_hours": {
+          "4": 84.21220138888798,
+          "12": 84.47844166666653
+        }
+      }
+    ]
+  },
+  "shorter_steps": {
+    "candidate": false,
+    "advance_factor": 0.8,
+    "cost_factor": 1.0,
+    "first_controller_limit": {
+      "source": 14,
+      "target": 9,
+      "model": "l"
+    },
+    "legs": [
+      {
+        "from_z": 39,
+        "to_z": 29,
+        "models": {
+          "l": {
+            "to_z": 29,
+            "step_cap": 512,
+            "wall_hours": 10.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 400,
+                "hours": 8.210182638888801,
+                "spare_steps": 112,
+                "spare_hours": 1.789817361111199,
+                "minimum_advance_fraction": 0.779963964188692,
+                "step_cost_factor_at_limit": 1.2198826029911347
+              },
+              "12": {
+                "steps": 400,
+                "hours": 8.23216458333332,
+                "spare_steps": 112,
+                "spare_hours": 1.7678354166666796,
+                "minimum_advance_fraction": 0.780349347233517,
+                "step_cost_factor_at_limit": 1.216597151537425
+              }
+            }
+          }
+        },
+        "elapsed_hours": {
+          "4": 8.210182638888801,
+          "12": 8.23216458333332
+        }
+      },
+      {
+        "from_z": 29,
+        "to_z": 24,
+        "models": {
+          "l": {
+            "to_z": 24,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 254,
+                "hours": 5.2316812499999426,
+                "spare_steps": 258,
+                "spare_hours": 40.768318750000056,
+                "minimum_advance_fraction": 0.49431041351352123,
+                "step_cost_factor_at_limit": 8.898731106492082
+              },
+              "12": {
+                "steps": 254,
+                "hours": 5.2456196759259175,
+                "spare_steps": 258,
+                "spare_hours": 40.754380324074084,
+                "minimum_advance_fraction": 0.4945546540951316,
+                "step_cost_factor_at_limit": 8.874764579730972
+              }
+            }
+          },
+          "q": {
+            "to_z": 24,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 127,
+                "hours": 4.675261111111113,
+                "spare_steps": 385,
+                "spare_hours": 41.32473888888889,
+                "minimum_advance_fraction": 0.24683491050340342,
+                "step_cost_factor_at_limit": 10.007184844923712
+              },
+              "12": {
+                "steps": 127,
+                "hours": 4.6434402777777795,
+                "spare_steps": 385,
+                "spare_hours": 41.35655972222222,
+                "minimum_advance_fraction": 0.2468182681525875,
+                "step_cost_factor_at_limit": 10.077076457331364
+              }
+            }
+          }
+        },
+        "elapsed_hours": {
+          "4": 13.441863888888744,
+          "12": 13.477784259259238
+        }
+      },
+      {
+        "from_z": 24,
+        "to_z": 19,
+        "models": {
+          "l": {
+            "to_z": 19,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 310,
+                "hours": 6.374120138888819,
+                "spare_steps": 202,
+                "spare_hours": 39.62587986111118,
+                "minimum_advance_fraction": 0.6049870517925506,
+                "step_cost_factor_at_limit": 7.2860160839563
+              },
+              "12": {
+                "steps": 310,
+                "hours": 6.39114374999999,
+                "spare_steps": 202,
+                "spare_hours": 39.60885625000001,
+                "minimum_advance_fraction": 0.6052859781055657,
+                "step_cost_factor_at_limit": 7.266393005410795
+              }
+            }
+          },
+          "q": {
+            "to_z": 19,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 140,
+                "hours": 5.1486236111111126,
+                "spare_steps": 372,
+                "spare_hours": 40.85137638888889,
+                "minimum_advance_fraction": 0.2729176124254661,
+                "step_cost_factor_at_limit": 9.071261082448833
+              },
+              "12": {
+                "steps": 140,
+                "hours": 5.113519675925927,
+                "spare_steps": 372,
+                "spare_hours": 40.88648032407407,
+                "minimum_advance_fraction": 0.27289921150057034,
+                "step_cost_factor_at_limit": 9.134616069235626
+              }
+            }
+          }
+        },
+        "elapsed_hours": {
+          "4": 19.815984027777564,
+          "12": 19.86892800925923
+        }
+      },
+      {
+        "from_z": 19,
+        "to_z": 14,
+        "models": {
+          "l": {
+            "to_z": 14,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 400,
+                "hours": 8.210182638888801,
+                "spare_steps": 112,
+                "spare_hours": 37.7898173611112,
+                "minimum_advance_fraction": 0.779963964188692,
+                "step_cost_factor_at_limit": 5.64255380937969
+              },
+              "12": {
+                "steps": 400,
+                "hours": 8.23216458333332,
+                "spare_steps": 112,
+                "spare_hours": 37.76783541666668,
+                "minimum_advance_fraction": 0.780349347233517,
+                "step_cost_factor_at_limit": 5.627356989152721
+              }
+            }
+          },
+          "q": {
+            "to_z": 14,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 159,
+                "hours": 5.840461111111113,
+                "spare_steps": 353,
+                "spare_hours": 40.15953888888889,
+                "minimum_advance_fraction": 0.309460247808776,
+                "step_cost_factor_at_limit": 7.980413230761948
+              },
+              "12": {
+                "steps": 159,
+                "hours": 5.800558796296298,
+                "spare_steps": 353,
+                "spare_hours": 40.1994412037037,
+                "minimum_advance_fraction": 0.3094393830696793,
+                "step_cost_factor_at_limit": 8.036149579897165
+              }
+            }
+          }
+        },
+        "elapsed_hours": {
+          "4": 28.026166666666363,
+          "12": 28.10109259259255
+        }
+      },
+      {
+        "from_z": 14,
+        "to_z": 9,
+        "models": {
+          "l": {
+            "to_z": 9,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": false,
+            "windows": {
+              "4": {
+                "steps": 563,
+                "hours": 11.535495833333208,
+                "spare_steps": -51,
+                "spare_hours": 34.46450416666679,
+                "minimum_advance_fraction": 1.0992974653060719,
+                "step_cost_factor_at_limit": 4.006012402032912
+              },
+              "12": {
+                "steps": 564,
+                "hours": 11.58691365740739,
+                "spare_steps": -52,
+                "spare_hours": 34.41308634259261,
+                "minimum_advance_fraction": 1.0998406322006975,
+                "step_cost_factor_at_limit": 3.9881268892929587
+              }
+            }
+          },
+          "q": {
+            "to_z": 9,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 188,
+                "hours": 6.896423611111113,
+                "spare_steps": 324,
+                "spare_hours": 39.10357638888889,
+                "minimum_advance_fraction": 0.36577944010044605,
+                "step_cost_factor_at_limit": 6.742809039895122
+              },
+              "12": {
+                "steps": 188,
+                "hours": 6.849197453703705,
+                "spare_steps": 324,
+                "spare_hours": 39.1508025462963,
+                "minimum_advance_fraction": 0.36575477815230023,
+                "step_cost_factor_at_limit": 6.789901784084235
+              }
+            }
+          }
+        },
+        "elapsed_hours": null
+      },
+      {
+        "from_z": 9,
+        "to_z": 7,
+        "models": {
+          "l": {
+            "to_z": 7,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 310,
+                "hours": 6.374120138888819,
+                "spare_steps": 202,
+                "spare_hours": 39.62587986111118,
+                "minimum_advance_fraction": 0.6049870517925506,
+                "step_cost_factor_at_limit": 7.2860160839563
+              },
+              "12": {
+                "steps": 310,
+                "hours": 6.39114374999999,
+                "spare_steps": 202,
+                "spare_hours": 39.60885625000001,
+                "minimum_advance_fraction": 0.6052859781055657,
+                "step_cost_factor_at_limit": 7.266393005410795
+              }
+            }
+          },
+          "q": {
+            "to_z": 7,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 88,
+                "hours": 3.255173611111112,
+                "spare_steps": 424,
+                "spare_hours": 42.74482638888889,
+                "minimum_advance_fraction": 0.17045079938495616,
+                "step_cost_factor_at_limit": 14.493164258165377
+              },
+              "12": {
+                "steps": 88,
+                "hours": 3.2332020833333344,
+                "spare_steps": 424,
+                "spare_hours": 42.76679791666667,
+                "minimum_advance_fraction": 0.17043930708026378,
+                "step_cost_factor_at_limit": 14.59438659337646
+              }
+            }
+          }
+        },
+        "elapsed_hours": null
+      },
+      {
+        "from_z": 7,
+        "to_z": 4,
+        "models": {
+          "l": {
+            "to_z": 4,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 653,
+                "hours": 13.371558333333187,
+                "spare_steps": 371,
+                "spare_hours": 32.628441666666816,
+                "minimum_advance_fraction": 0.6371371888511068,
+                "step_cost_factor_at_limit": 3.453035229973154
+              },
+              "12": {
+                "steps": 653,
+                "hours": 13.407478703703683,
+                "spare_steps": 371,
+                "spare_hours": 32.59252129629632,
+                "minimum_advance_fraction": 0.6374520006643246,
+                "step_cost_factor_at_limit": 3.4437353353864046
+              }
+            }
+          },
+          "q": {
+            "to_z": 4,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 152,
+                "hours": 5.585573611111113,
+                "spare_steps": 872,
+                "spare_hours": 40.414426388888884,
+                "minimum_advance_fraction": 0.14749541788344095,
+                "step_cost_factor_at_limit": 8.350366161989323
+              },
+              "12": {
+                "steps": 152,
+                "hours": 5.547439120370371,
+                "spare_steps": 872,
+                "spare_hours": 40.45256087962963,
+                "minimum_advance_fraction": 0.14748547329949555,
+                "step_cost_factor_at_limit": 8.408686315389087
+              }
+            }
+          }
+        },
+        "elapsed_hours": null
+      },
+      {
+        "from_z": 4,
+        "to_z": 3,
+        "models": {
+          "l": {
+            "to_z": 3,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 310,
+                "hours": 6.374120138888819,
+                "spare_steps": 714,
+                "spare_hours": 39.62587986111118,
+                "minimum_advance_fraction": 0.3024935258962753,
+                "step_cost_factor_at_limit": 7.2860160839563
+              },
+              "12": {
+                "steps": 310,
+                "hours": 6.39114374999999,
+                "spare_steps": 714,
+                "spare_hours": 39.60885625000001,
+                "minimum_advance_fraction": 0.30264298905278286,
+                "step_cost_factor_at_limit": 7.266393005410795
+              }
+            }
+          },
+          "q": {
+            "to_z": 3,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 57,
+                "hours": 2.1263861111111115,
+                "spare_steps": 967,
+                "spare_hours": 43.87361388888889,
+                "minimum_advance_fraction": 0.05536235162553801,
+                "step_cost_factor_at_limit": 22.516165901078356
+              },
+              "12": {
+                "steps": 57,
+                "hours": 2.112243518518519,
+                "spare_steps": 967,
+                "spare_hours": 43.88775648148148,
+                "minimum_advance_fraction": 0.05535861892955968,
+                "step_cost_factor_at_limit": 22.67342202899557
+              }
+            }
+          }
+        },
+        "elapsed_hours": null
+      },
+      {
+        "from_z": 3,
+        "to_z": 2,
+        "models": {
+          "l": {
+            "to_z": 2,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 400,
+                "hours": 8.210182638888801,
+                "spare_steps": 624,
+                "spare_hours": 37.7898173611112,
+                "minimum_advance_fraction": 0.389981982094346,
+                "step_cost_factor_at_limit": 5.64255380937969
+              },
+              "12": {
+                "steps": 400,
+                "hours": 8.23216458333332,
+                "spare_steps": 624,
+                "spare_hours": 37.76783541666668,
+                "minimum_advance_fraction": 0.3901746736167585,
+                "step_cost_factor_at_limit": 5.627356989152721
+              }
+            }
+          },
+          "q": {
+            "to_z": 2,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 59,
+                "hours": 2.1992111111111114,
+                "spare_steps": 965,
+                "spare_hours": 43.80078888888889,
+                "minimum_advance_fraction": 0.057247511855988024,
+                "step_cost_factor_at_limit": 21.739746387248065
+              },
+              "12": {
+                "steps": 59,
+                "hours": 2.1845634259259263,
+                "spare_steps": 965,
+                "spare_hours": 43.81543657407407,
+                "minimum_advance_fraction": 0.05724365205684655,
+                "step_cost_factor_at_limit": 21.89157989006469
+              }
+            }
+          }
+        },
+        "elapsed_hours": null
+      },
+      {
+        "from_z": 2,
+        "to_z": 1,
+        "models": {
+          "l": {
+            "to_z": 1,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 563,
+                "hours": 11.535495833333208,
+                "spare_steps": 461,
+                "spare_hours": 34.46450416666679,
+                "minimum_advance_fraction": 0.5496487326530359,
+                "step_cost_factor_at_limit": 4.006012402032912
+              },
+              "12": {
+                "steps": 564,
+                "hours": 11.58691365740739,
+                "spare_steps": 460,
+                "spare_hours": 34.41308634259261,
+                "minimum_advance_fraction": 0.5499203161003487,
+                "step_cost_factor_at_limit": 3.9881268892929587
+              }
+            }
+          },
+          "q": {
+            "to_z": 1,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 56,
+                "hours": 2.0899736111111116,
+                "spare_steps": 968,
+                "spare_hours": 43.91002638888889,
+                "minimum_advance_fraction": 0.05425551954977365,
+                "step_cost_factor_at_limit": 22.925550735643416
+              },
+              "12": {
+                "steps": 56,
+                "hours": 2.0760835648148155,
+                "spare_steps": 968,
+                "spare_hours": 43.923916435185184,
+                "minimum_advance_fraction": 0.05425186147973726,
+                "step_cost_factor_at_limit": 23.0856660658864
+              }
+            }
+          }
+        },
+        "elapsed_hours": null
+      },
+      {
+        "from_z": 1,
+        "to_z": 0,
+        "models": {
+          "l": {
+            "to_z": 0,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 963,
+                "hours": 19.695773611110898,
+                "spare_steps": 61,
+                "spare_hours": 26.304226388889102,
+                "minimum_advance_fraction": 0.939630714747382,
+                "step_cost_factor_at_limit": 2.3403107795660048
+              },
+              "12": {
+                "steps": 963,
+                "hours": 19.748772685185155,
+                "spare_steps": 61,
+                "spare_hours": 26.251227314814845,
+                "minimum_advance_fraction": 0.9400949897171074,
+                "step_cost_factor_at_limit": 2.3340077325072097
+              }
+            }
+          },
+          "q": {
+            "to_z": 0,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 42,
+                "hours": 1.5801986111111115,
+                "spare_steps": 982,
+                "spare_hours": 44.419801388888885,
+                "minimum_advance_fraction": 0.040214835220195595,
+                "step_cost_factor_at_limit": 30.753787572204583
+              },
+              "12": {
+                "steps": 42,
+                "hours": 1.5698442129629633,
+                "spare_steps": 982,
+                "spare_hours": 44.43015578703704,
+                "minimum_advance_fraction": 0.04021212381525545,
+                "step_cost_factor_at_limit": 30.96857642984761
+              }
+            }
+          }
+        },
+        "elapsed_hours": null
+      }
+    ]
+  },
+  "revised_shorter_steps": {
+    "candidate": true,
+    "advance_factor": 0.8,
+    "cost_factor": 1.0,
+    "first_controller_limit": null,
+    "legs": [
+      {
+        "from_z": 39,
+        "to_z": 29,
+        "models": {
+          "l": {
+            "to_z": 29,
+            "step_cap": 512,
+            "wall_hours": 10.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 400,
+                "hours": 8.210182638888801,
+                "spare_steps": 112,
+                "spare_hours": 1.789817361111199,
+                "minimum_advance_fraction": 0.779963964188692,
+                "step_cost_factor_at_limit": 1.2198826029911347
+              },
+              "12": {
+                "steps": 400,
+                "hours": 8.23216458333332,
+                "spare_steps": 112,
+                "spare_hours": 1.7678354166666796,
+                "minimum_advance_fraction": 0.780349347233517,
+                "step_cost_factor_at_limit": 1.216597151537425
+              }
+            }
+          }
+        },
+        "elapsed_hours": {
+          "4": 8.210182638888801,
+          "12": 8.23216458333332
+        }
+      },
+      {
+        "from_z": 29,
+        "to_z": 24,
+        "models": {
+          "l": {
+            "to_z": 24,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 254,
+                "hours": 5.2316812499999426,
+                "spare_steps": 258,
+                "spare_hours": 40.768318750000056,
+                "minimum_advance_fraction": 0.49431041351352123,
+                "step_cost_factor_at_limit": 8.898731106492082
+              },
+              "12": {
+                "steps": 254,
+                "hours": 5.2456196759259175,
+                "spare_steps": 258,
+                "spare_hours": 40.754380324074084,
+                "minimum_advance_fraction": 0.4945546540951316,
+                "step_cost_factor_at_limit": 8.874764579730972
+              }
+            }
+          },
+          "q": {
+            "to_z": 24,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 127,
+                "hours": 4.675261111111113,
+                "spare_steps": 385,
+                "spare_hours": 41.32473888888889,
+                "minimum_advance_fraction": 0.24683491050340342,
+                "step_cost_factor_at_limit": 10.007184844923712
+              },
+              "12": {
+                "steps": 127,
+                "hours": 4.6434402777777795,
+                "spare_steps": 385,
+                "spare_hours": 41.35655972222222,
+                "minimum_advance_fraction": 0.2468182681525875,
+                "step_cost_factor_at_limit": 10.077076457331364
+              }
+            }
+          }
+        },
+        "elapsed_hours": {
+          "4": 13.441863888888744,
+          "12": 13.477784259259238
+        }
+      },
+      {
+        "from_z": 24,
+        "to_z": 19,
+        "models": {
+          "l": {
+            "to_z": 19,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 310,
+                "hours": 6.374120138888819,
+                "spare_steps": 202,
+                "spare_hours": 39.62587986111118,
+                "minimum_advance_fraction": 0.6049870517925506,
+                "step_cost_factor_at_limit": 7.2860160839563
+              },
+              "12": {
+                "steps": 310,
+                "hours": 6.39114374999999,
+                "spare_steps": 202,
+                "spare_hours": 39.60885625000001,
+                "minimum_advance_fraction": 0.6052859781055657,
+                "step_cost_factor_at_limit": 7.266393005410795
+              }
+            }
+          },
+          "q": {
+            "to_z": 19,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 140,
+                "hours": 5.1486236111111126,
+                "spare_steps": 372,
+                "spare_hours": 40.85137638888889,
+                "minimum_advance_fraction": 0.2729176124254661,
+                "step_cost_factor_at_limit": 9.071261082448833
+              },
+              "12": {
+                "steps": 140,
+                "hours": 5.113519675925927,
+                "spare_steps": 372,
+                "spare_hours": 40.88648032407407,
+                "minimum_advance_fraction": 0.27289921150057034,
+                "step_cost_factor_at_limit": 9.134616069235626
+              }
+            }
+          }
+        },
+        "elapsed_hours": {
+          "4": 19.815984027777564,
+          "12": 19.86892800925923
+        }
+      },
+      {
+        "from_z": 19,
+        "to_z": 14,
+        "models": {
+          "l": {
+            "to_z": 14,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 400,
+                "hours": 8.210182638888801,
+                "spare_steps": 112,
+                "spare_hours": 37.7898173611112,
+                "minimum_advance_fraction": 0.779963964188692,
+                "step_cost_factor_at_limit": 5.64255380937969
+              },
+              "12": {
+                "steps": 400,
+                "hours": 8.23216458333332,
+                "spare_steps": 112,
+                "spare_hours": 37.76783541666668,
+                "minimum_advance_fraction": 0.780349347233517,
+                "step_cost_factor_at_limit": 5.627356989152721
+              }
+            }
+          },
+          "q": {
+            "to_z": 14,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 159,
+                "hours": 5.840461111111113,
+                "spare_steps": 353,
+                "spare_hours": 40.15953888888889,
+                "minimum_advance_fraction": 0.309460247808776,
+                "step_cost_factor_at_limit": 7.980413230761948
+              },
+              "12": {
+                "steps": 159,
+                "hours": 5.800558796296298,
+                "spare_steps": 353,
+                "spare_hours": 40.1994412037037,
+                "minimum_advance_fraction": 0.3094393830696793,
+                "step_cost_factor_at_limit": 8.036149579897165
+              }
+            }
+          }
+        },
+        "elapsed_hours": {
+          "4": 28.026166666666363,
+          "12": 28.10109259259255
+        }
+      },
+      {
+        "from_z": 14,
+        "to_z": 9,
+        "models": {
+          "l": {
+            "to_z": 9,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 563,
+                "hours": 11.535495833333208,
+                "spare_steps": 461,
+                "spare_hours": 34.46450416666679,
+                "minimum_advance_fraction": 0.5496487326530359,
+                "step_cost_factor_at_limit": 4.006012402032912
+              },
+              "12": {
+                "steps": 564,
+                "hours": 11.58691365740739,
+                "spare_steps": 460,
+                "spare_hours": 34.41308634259261,
+                "minimum_advance_fraction": 0.5499203161003487,
+                "step_cost_factor_at_limit": 3.9881268892929587
+              }
+            }
+          },
+          "q": {
+            "to_z": 9,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 188,
+                "hours": 6.896423611111113,
+                "spare_steps": 324,
+                "spare_hours": 39.10357638888889,
+                "minimum_advance_fraction": 0.36577944010044605,
+                "step_cost_factor_at_limit": 6.742809039895122
+              },
+              "12": {
+                "steps": 188,
+                "hours": 6.849197453703705,
+                "spare_steps": 324,
+                "spare_hours": 39.1508025462963,
+                "minimum_advance_fraction": 0.36575477815230023,
+                "step_cost_factor_at_limit": 6.789901784084235
+              }
+            }
+          }
+        },
+        "elapsed_hours": {
+          "4": 39.56166249999957,
+          "12": 39.688006249999944
+        }
+      },
+      {
+        "from_z": 9,
+        "to_z": 7,
+        "models": {
+          "l": {
+            "to_z": 7,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 310,
+                "hours": 6.374120138888819,
+                "spare_steps": 202,
+                "spare_hours": 39.62587986111118,
+                "minimum_advance_fraction": 0.6049870517925506,
+                "step_cost_factor_at_limit": 7.2860160839563
+              },
+              "12": {
+                "steps": 310,
+                "hours": 6.39114374999999,
+                "spare_steps": 202,
+                "spare_hours": 39.60885625000001,
+                "minimum_advance_fraction": 0.6052859781055657,
+                "step_cost_factor_at_limit": 7.266393005410795
+              }
+            }
+          },
+          "q": {
+            "to_z": 7,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 88,
+                "hours": 3.255173611111112,
+                "spare_steps": 424,
+                "spare_hours": 42.74482638888889,
+                "minimum_advance_fraction": 0.17045079938495616,
+                "step_cost_factor_at_limit": 14.493164258165377
+              },
+              "12": {
+                "steps": 88,
+                "hours": 3.2332020833333344,
+                "spare_steps": 424,
+                "spare_hours": 42.76679791666667,
+                "minimum_advance_fraction": 0.17043930708026378,
+                "step_cost_factor_at_limit": 14.59438659337646
+              }
+            }
+          }
+        },
+        "elapsed_hours": {
+          "4": 45.93578263888839,
+          "12": 46.079149999999935
+        }
+      },
+      {
+        "from_z": 7,
+        "to_z": 4,
+        "models": {
+          "l": {
+            "to_z": 4,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 653,
+                "hours": 13.371558333333187,
+                "spare_steps": 371,
+                "spare_hours": 32.628441666666816,
+                "minimum_advance_fraction": 0.6371371888511068,
+                "step_cost_factor_at_limit": 3.453035229973154
+              },
+              "12": {
+                "steps": 653,
+                "hours": 13.407478703703683,
+                "spare_steps": 371,
+                "spare_hours": 32.59252129629632,
+                "minimum_advance_fraction": 0.6374520006643246,
+                "step_cost_factor_at_limit": 3.4437353353864046
+              }
+            }
+          },
+          "q": {
+            "to_z": 4,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 152,
+                "hours": 5.585573611111113,
+                "spare_steps": 872,
+                "spare_hours": 40.414426388888884,
+                "minimum_advance_fraction": 0.14749541788344095,
+                "step_cost_factor_at_limit": 8.350366161989323
+              },
+              "12": {
+                "steps": 152,
+                "hours": 5.547439120370371,
+                "spare_steps": 872,
+                "spare_hours": 40.45256087962963,
+                "minimum_advance_fraction": 0.14748547329949555,
+                "step_cost_factor_at_limit": 8.408686315389087
+              }
+            }
+          }
+        },
+        "elapsed_hours": {
+          "4": 59.30734097222158,
+          "12": 59.486628703703616
+        }
+      },
+      {
+        "from_z": 4,
+        "to_z": 3,
+        "models": {
+          "l": {
+            "to_z": 3,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 310,
+                "hours": 6.374120138888819,
+                "spare_steps": 714,
+                "spare_hours": 39.62587986111118,
+                "minimum_advance_fraction": 0.3024935258962753,
+                "step_cost_factor_at_limit": 7.2860160839563
+              },
+              "12": {
+                "steps": 310,
+                "hours": 6.39114374999999,
+                "spare_steps": 714,
+                "spare_hours": 39.60885625000001,
+                "minimum_advance_fraction": 0.30264298905278286,
+                "step_cost_factor_at_limit": 7.266393005410795
+              }
+            }
+          },
+          "q": {
+            "to_z": 3,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 57,
+                "hours": 2.1263861111111115,
+                "spare_steps": 967,
+                "spare_hours": 43.87361388888889,
+                "minimum_advance_fraction": 0.05536235162553801,
+                "step_cost_factor_at_limit": 22.516165901078356
+              },
+              "12": {
+                "steps": 57,
+                "hours": 2.112243518518519,
+                "spare_steps": 967,
+                "spare_hours": 43.88775648148148,
+                "minimum_advance_fraction": 0.05535861892955968,
+                "step_cost_factor_at_limit": 22.67342202899557
+              }
+            }
+          }
+        },
+        "elapsed_hours": {
+          "4": 65.6814611111104,
+          "12": 65.8777724537036
+        }
+      },
+      {
+        "from_z": 3,
+        "to_z": 2,
+        "models": {
+          "l": {
+            "to_z": 2,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 400,
+                "hours": 8.210182638888801,
+                "spare_steps": 624,
+                "spare_hours": 37.7898173611112,
+                "minimum_advance_fraction": 0.389981982094346,
+                "step_cost_factor_at_limit": 5.64255380937969
+              },
+              "12": {
+                "steps": 400,
+                "hours": 8.23216458333332,
+                "spare_steps": 624,
+                "spare_hours": 37.76783541666668,
+                "minimum_advance_fraction": 0.3901746736167585,
+                "step_cost_factor_at_limit": 5.627356989152721
+              }
+            }
+          },
+          "q": {
+            "to_z": 2,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 59,
+                "hours": 2.1992111111111114,
+                "spare_steps": 965,
+                "spare_hours": 43.80078888888889,
+                "minimum_advance_fraction": 0.057247511855988024,
+                "step_cost_factor_at_limit": 21.739746387248065
+              },
+              "12": {
+                "steps": 59,
+                "hours": 2.1845634259259263,
+                "spare_steps": 965,
+                "spare_hours": 43.81543657407407,
+                "minimum_advance_fraction": 0.05724365205684655,
+                "step_cost_factor_at_limit": 21.89157989006469
+              }
+            }
+          }
+        },
+        "elapsed_hours": {
+          "4": 73.89164374999919,
+          "12": 74.10993703703691
+        }
+      },
+      {
+        "from_z": 2,
+        "to_z": 1,
+        "models": {
+          "l": {
+            "to_z": 1,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 563,
+                "hours": 11.535495833333208,
+                "spare_steps": 461,
+                "spare_hours": 34.46450416666679,
+                "minimum_advance_fraction": 0.5496487326530359,
+                "step_cost_factor_at_limit": 4.006012402032912
+              },
+              "12": {
+                "steps": 564,
+                "hours": 11.58691365740739,
+                "spare_steps": 460,
+                "spare_hours": 34.41308634259261,
+                "minimum_advance_fraction": 0.5499203161003487,
+                "step_cost_factor_at_limit": 3.9881268892929587
+              }
+            }
+          },
+          "q": {
+            "to_z": 1,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 56,
+                "hours": 2.0899736111111116,
+                "spare_steps": 968,
+                "spare_hours": 43.91002638888889,
+                "minimum_advance_fraction": 0.05425551954977365,
+                "step_cost_factor_at_limit": 22.925550735643416
+              },
+              "12": {
+                "steps": 56,
+                "hours": 2.0760835648148155,
+                "spare_steps": 968,
+                "spare_hours": 43.923916435185184,
+                "minimum_advance_fraction": 0.05425186147973726,
+                "step_cost_factor_at_limit": 23.0856660658864
+              }
+            }
+          }
+        },
+        "elapsed_hours": {
+          "4": 85.4271395833324,
+          "12": 85.69685069444431
+        }
+      },
+      {
+        "from_z": 1,
+        "to_z": 0,
+        "models": {
+          "l": {
+            "to_z": 0,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 963,
+                "hours": 19.695773611110898,
+                "spare_steps": 61,
+                "spare_hours": 26.304226388889102,
+                "minimum_advance_fraction": 0.939630714747382,
+                "step_cost_factor_at_limit": 2.3403107795660048
+              },
+              "12": {
+                "steps": 963,
+                "hours": 19.748772685185155,
+                "spare_steps": 61,
+                "spare_hours": 26.251227314814845,
+                "minimum_advance_fraction": 0.9400949897171074,
+                "step_cost_factor_at_limit": 2.3340077325072097
+              }
+            }
+          },
+          "q": {
+            "to_z": 0,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 42,
+                "hours": 1.5801986111111115,
+                "spare_steps": 982,
+                "spare_hours": 44.419801388888885,
+                "minimum_advance_fraction": 0.040214835220195595,
+                "step_cost_factor_at_limit": 30.753787572204583
+              },
+              "12": {
+                "steps": 42,
+                "hours": 1.5698442129629633,
+                "spare_steps": 982,
+                "spare_hours": 44.43015578703704,
+                "minimum_advance_fraction": 0.04021212381525545,
+                "step_cost_factor_at_limit": 30.96857642984761
+              }
+            }
+          }
+        },
+        "elapsed_hours": {
+          "4": 105.1229131944433,
+          "12": 105.44562337962947
+        }
+      }
+    ]
+  },
+  "doubled_cost": {
+    "candidate": false,
+    "advance_factor": 1.0,
+    "cost_factor": 2.0,
+    "first_controller_limit": {
+      "source": 39,
+      "target": 29,
+      "model": "l"
+    },
+    "legs": [
+      {
+        "from_z": 39,
+        "to_z": 29,
+        "models": {
+          "l": {
+            "to_z": 29,
+            "step_cap": 512,
+            "wall_hours": 10.0,
+            "fits": false,
+            "windows": {
+              "4": {
+                "steps": 320,
+                "hours": 13.08594861111097,
+                "spare_steps": 192,
+                "spare_hours": -3.08594861111097,
+                "minimum_advance_fraction": 0.6239711713509536,
+                "step_cost_factor_at_limit": 0.7629046372938287
+              },
+              "12": {
+                "steps": 320,
+                "hours": 13.121097685185164,
+                "spare_steps": 192,
+                "spare_hours": -3.1210976851851644,
+                "minimum_advance_fraction": 0.6242794777868137,
+                "step_cost_factor_at_limit": 0.7608499427326528
+              }
+            }
+          }
+        },
+        "elapsed_hours": null
+      },
+      {
+        "from_z": 29,
+        "to_z": 24,
+        "models": {
+          "l": {
+            "to_z": 24,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 203,
+                "hours": 8.312186111111021,
+                "spare_steps": 309,
+                "spare_hours": 37.68781388888898,
+                "minimum_advance_fraction": 0.395448330810817,
+                "step_cost_factor_at_limit": 5.5727202226299415
+              },
+              "12": {
+                "steps": 203,
+                "hours": 8.334443518518505,
+                "spare_steps": 309,
+                "spare_hours": 37.665556481481495,
+                "minimum_advance_fraction": 0.3956437232761053,
+                "step_cost_factor_at_limit": 5.557711481861228
+              }
+            }
+          },
+          "q": {
+            "to_z": 24,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 102,
+                "hours": 7.442611111111113,
+                "spare_steps": 410,
+                "spare_hours": 38.55738888888889,
+                "minimum_advance_fraction": 0.19746792840272276,
+                "step_cost_factor_at_limit": 6.242105398318753
+              },
+              "12": {
+                "steps": 102,
+                "hours": 7.3915967592592615,
+                "spare_steps": 410,
+                "spare_hours": 38.60840324074074,
+                "minimum_advance_fraction": 0.19745461452207,
+                "step_cost_factor_at_limit": 6.285701156553228
+              }
+            }
+          }
+        },
+        "elapsed_hours": null
+      },
+      {
+        "from_z": 24,
+        "to_z": 19,
+        "models": {
+          "l": {
+            "to_z": 19,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 248,
+                "hours": 10.148248611111002,
+                "spare_steps": 264,
+                "spare_hours": 35.851751388889,
+                "minimum_advance_fraction": 0.4839896414340405,
+                "step_cost_factor_at_limit": 4.557447307575903
+              },
+              "12": {
+                "steps": 248,
+                "hours": 10.175464351851836,
+                "spare_steps": 264,
+                "spare_hours": 35.824535648148164,
+                "minimum_advance_fraction": 0.4842287824844526,
+                "step_cost_factor_at_limit": 4.545172952777198
+              }
+            }
+          },
+          "q": {
+            "to_z": 19,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 112,
+                "hours": 8.170861111111114,
+                "spare_steps": 400,
+                "spare_hours": 37.829138888888885,
+                "minimum_advance_fraction": 0.2183340899403729,
+                "step_cost_factor_at_limit": 5.679753560632378
+              },
+              "12": {
+                "steps": 112,
+                "hours": 8.114795833333336,
+                "spare_steps": 400,
+                "spare_hours": 37.88520416666667,
+                "minimum_advance_fraction": 0.21831936920045625,
+                "step_cost_factor_at_limit": 5.719421773079964
+              }
+            }
+          }
+        },
+        "elapsed_hours": null
+      },
+      {
+        "from_z": 19,
+        "to_z": 14,
+        "models": {
+          "l": {
+            "to_z": 14,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 320,
+                "hours": 13.08594861111097,
+                "spare_steps": 192,
+                "spare_hours": 32.91405138888903,
+                "minimum_advance_fraction": 0.6239711713509536,
+                "step_cost_factor_at_limit": 3.528807162919273
+              },
+              "12": {
+                "steps": 320,
+                "hours": 13.121097685185164,
+                "spare_steps": 192,
+                "spare_hours": 32.87890231481484,
+                "minimum_advance_fraction": 0.6242794777868137,
+                "step_cost_factor_at_limit": 3.519303195410558
+              }
+            }
+          },
+          "q": {
+            "to_z": 14,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 127,
+                "hours": 9.263236111111114,
+                "spare_steps": 385,
+                "spare_hours": 36.73676388888889,
+                "minimum_advance_fraction": 0.24756819824702084,
+                "step_cost_factor_at_limit": 5.003592422461856
+              },
+              "12": {
+                "steps": 127,
+                "hours": 9.199594444444447,
+                "spare_steps": 385,
+                "spare_hours": 36.80040555555556,
+                "minimum_advance_fraction": 0.24755150645574342,
+                "step_cost_factor_at_limit": 5.038538228665682
+              }
+            }
+          }
+        },
+        "elapsed_hours": null
+      },
+      {
+        "from_z": 14,
+        "to_z": 9,
+        "models": {
+          "l": {
+            "to_z": 9,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 451,
+                "hours": 18.430930555555356,
+                "spare_steps": 61,
+                "spare_hours": 27.569069444444644,
+                "minimum_advance_fraction": 0.8794379722448575,
+                "step_cost_factor_at_limit": 2.501532188824996
+              },
+              "12": {
+                "steps": 451,
+                "hours": 18.48051388888886,
+                "spare_steps": 61,
+                "spare_hours": 27.51948611111114,
+                "minimum_advance_fraction": 0.879872505760558,
+                "step_cost_factor_at_limit": 2.4947949318577063
+              }
+            }
+          },
+          "q": {
+            "to_z": 9,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 150,
+                "hours": 10.938211111111114,
+                "spare_steps": 362,
+                "spare_hours": 35.061788888888884,
+                "minimum_advance_fraction": 0.29262355208035684,
+                "step_cost_factor_at_limit": 4.231225806914053
+              },
+              "12": {
+                "steps": 150,
+                "hours": 10.862952314814818,
+                "spare_steps": 362,
+                "spare_hours": 35.13704768518518,
+                "minimum_advance_fraction": 0.2926038225218402,
+                "step_cost_factor_at_limit": 4.260777294039436
+              }
+            }
+          }
+        },
+        "elapsed_hours": null
+      },
+      {
+        "from_z": 9,
+        "to_z": 7,
+        "models": {
+          "l": {
+            "to_z": 7,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 248,
+                "hours": 10.148248611111002,
+                "spare_steps": 264,
+                "spare_hours": 35.851751388889,
+                "minimum_advance_fraction": 0.4839896414340405,
+                "step_cost_factor_at_limit": 4.557447307575903
+              },
+              "12": {
+                "steps": 248,
+                "hours": 10.175464351851836,
+                "spare_steps": 264,
+                "spare_hours": 35.824535648148164,
+                "minimum_advance_fraction": 0.4842287824844526,
+                "step_cost_factor_at_limit": 4.545172952777198
+              }
+            }
+          },
+          "q": {
+            "to_z": 7,
+            "step_cap": 512,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 70,
+                "hours": 5.112211111111112,
+                "spare_steps": 442,
+                "spare_hours": 40.88778888888889,
+                "minimum_advance_fraction": 0.13636063950796495,
+                "step_cost_factor_at_limit": 9.136994858408608
+              },
+              "12": {
+                "steps": 70,
+                "hours": 5.077359722222224,
+                "spare_steps": 442,
+                "spare_hours": 40.922640277777774,
+                "minimum_advance_fraction": 0.13635144566421104,
+                "step_cost_factor_at_limit": 9.20080893930255
+              }
+            }
+          }
+        },
+        "elapsed_hours": null
+      },
+      {
+        "from_z": 7,
+        "to_z": 4,
+        "models": {
+          "l": {
+            "to_z": 4,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 522,
+                "hours": 21.327829166666437,
+                "spare_steps": 502,
+                "spare_hours": 24.672170833333563,
+                "minimum_advance_fraction": 0.5097097510808855,
+                "step_cost_factor_at_limit": 2.160632408773989
+              },
+              "12": {
+                "steps": 523,
+                "hours": 21.42614722222219,
+                "spare_steps": 501,
+                "spare_hours": 24.57385277777781,
+                "minimum_advance_fraction": 0.5099616005314597,
+                "step_cost_factor_at_limit": 2.15068528608423
+              }
+            }
+          },
+          "q": {
+            "to_z": 4,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 121,
+                "hours": 8.826286111111113,
+                "spare_steps": 903,
+                "spare_hours": 37.173713888888884,
+                "minimum_advance_fraction": 0.11799633430675277,
+                "step_cost_factor_at_limit": 5.2537720435849495
+              },
+              "12": {
+                "steps": 121,
+                "hours": 8.765675000000002,
+                "spare_steps": 903,
+                "spare_hours": 37.234325,
+                "minimum_advance_fraction": 0.11798837863959642,
+                "step_cost_factor_at_limit": 5.290465140098967
+              }
+            }
+          }
+        },
+        "elapsed_hours": null
+      },
+      {
+        "from_z": 4,
+        "to_z": 3,
+        "models": {
+          "l": {
+            "to_z": 3,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 248,
+                "hours": 10.148248611111002,
+                "spare_steps": 776,
+                "spare_hours": 35.851751388889,
+                "minimum_advance_fraction": 0.24199482071702025,
+                "step_cost_factor_at_limit": 4.557447307575903
+              },
+              "12": {
+                "steps": 248,
+                "hours": 10.175464351851836,
+                "spare_steps": 776,
+                "spare_hours": 35.824535648148164,
+                "minimum_advance_fraction": 0.2421143912422263,
+                "step_cost_factor_at_limit": 4.545172952777198
+              }
+            }
+          },
+          "q": {
+            "to_z": 3,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 46,
+                "hours": 3.364411111111112,
+                "spare_steps": 978,
+                "spare_hours": 42.63558888888889,
+                "minimum_advance_fraction": 0.04428988130043041,
+                "step_cost_factor_at_limit": 14.010058782893198
+              },
+              "12": {
+                "steps": 46,
+                "hours": 3.3416819444444457,
+                "spare_steps": 978,
+                "spare_hours": 42.658318055555554,
+                "minimum_advance_fraction": 0.04428689514364774,
+                "step_cost_factor_at_limit": 14.10790704026391
+              }
+            }
+          }
+        },
+        "elapsed_hours": null
+      },
+      {
+        "from_z": 3,
+        "to_z": 2,
+        "models": {
+          "l": {
+            "to_z": 2,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 320,
+                "hours": 13.08594861111097,
+                "spare_steps": 704,
+                "spare_hours": 32.91405138888903,
+                "minimum_advance_fraction": 0.3119855856754768,
+                "step_cost_factor_at_limit": 3.528807162919273
+              },
+              "12": {
+                "steps": 320,
+                "hours": 13.121097685185164,
+                "spare_steps": 704,
+                "spare_hours": 32.87890231481484,
+                "minimum_advance_fraction": 0.31213973889340685,
+                "step_cost_factor_at_limit": 3.519303195410558
+              }
+            }
+          },
+          "q": {
+            "to_z": 2,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 47,
+                "hours": 3.437236111111112,
+                "spare_steps": 977,
+                "spare_hours": 42.56276388888889,
+                "minimum_advance_fraction": 0.045798009484790424,
+                "step_cost_factor_at_limit": 13.70549228761291
+              },
+              "12": {
+                "steps": 47,
+                "hours": 3.4140018518518525,
+                "spare_steps": 977,
+                "spare_hours": 42.58599814814815,
+                "minimum_advance_fraction": 0.045794921645477236,
+                "step_cost_factor_at_limit": 13.801213408953826
+              }
+            }
+          }
+        },
+        "elapsed_hours": null
+      },
+      {
+        "from_z": 2,
+        "to_z": 1,
+        "models": {
+          "l": {
+            "to_z": 1,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 451,
+                "hours": 18.430930555555356,
+                "spare_steps": 573,
+                "spare_hours": 27.569069444444644,
+                "minimum_advance_fraction": 0.43971898612242877,
+                "step_cost_factor_at_limit": 2.501532188824996
+              },
+              "12": {
+                "steps": 451,
+                "hours": 18.48051388888886,
+                "spare_steps": 573,
+                "spare_hours": 27.51948611111114,
+                "minimum_advance_fraction": 0.439936252880279,
+                "step_cost_factor_at_limit": 2.4947949318577063
+              }
+            }
+          },
+          "q": {
+            "to_z": 1,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 45,
+                "hours": 3.291586111111112,
+                "spare_steps": 979,
+                "spare_hours": 42.708413888888884,
+                "minimum_advance_fraction": 0.04340441563981892,
+                "step_cost_factor_at_limit": 14.328469209777134
+              },
+              "12": {
+                "steps": 45,
+                "hours": 3.269362037037038,
+                "spare_steps": 979,
+                "spare_hours": 42.73063796296296,
+                "minimum_advance_fraction": 0.043401489183789804,
+                "step_cost_factor_at_limit": 14.428541291179
+              }
+            }
+          }
+        },
+        "elapsed_hours": null
+      },
+      {
+        "from_z": 1,
+        "to_z": 0,
+        "models": {
+          "l": {
+            "to_z": 0,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 770,
+                "hours": 31.446573611110768,
+                "spare_steps": 254,
+                "spare_hours": 14.553426388889232,
+                "minimum_advance_fraction": 0.7517045717979056,
+                "step_cost_factor_at_limit": 1.463835481106955
+              },
+              "12": {
+                "steps": 771,
+                "hours": 31.572217592592544,
+                "spare_steps": 253,
+                "spare_hours": 14.427782407407456,
+                "minimum_advance_fraction": 0.7520759917736859,
+                "step_cost_factor_at_limit": 1.4579970380986598
+              }
+            }
+          },
+          "q": {
+            "to_z": 0,
+            "step_cap": 1024,
+            "wall_hours": 46.0,
+            "fits": true,
+            "windows": {
+              "4": {
+                "steps": 33,
+                "hours": 2.4176861111111116,
+                "spare_steps": 991,
+                "spare_hours": 43.58231388888889,
+                "minimum_advance_fraction": 0.03217186817615648,
+                "step_cost_factor_at_limit": 19.701645163443562
+              },
+              "12": {
+                "steps": 33,
+                "hours": 2.401523148148149,
+                "spare_steps": 991,
+                "spare_hours": 43.59847685185185,
+                "minimum_advance_fraction": 0.032169699052204355,
+                "step_cost_factor_at_limit": 19.839244275371126
+              }
+            }
+          }
+        },
+        "elapsed_hours": null
+      }
+    ]
+  }
+}
