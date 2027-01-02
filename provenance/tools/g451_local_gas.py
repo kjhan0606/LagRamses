@@ -100,8 +100,23 @@ def combine(reports, origin, trace):
     return result
 
 
+def fixed_site(data, origin, trace, meta, xyz):
+    """Sample a fixed comoving position irrespective of local peak selection."""
+    pos = np.asarray(xyz, dtype=int) - origin
+    out = dict(xyz=list(xyz), covered=False)
+    if np.any(pos < 5) or np.any(pos + 5 >= trace.shape) or not trace[tuple(pos)]:
+        return out
+    if not np.all(data[crop(pos, 5)][..., 10] == 1):
+        return out
+    dx = meta["box_kpc"]/N
+    density = data[crop(pos, 1)][..., 0].mean()*meta["omega_m"]/meta["omega_b"]
+    rates = expansion(data[crop(pos, 4)], dx, meta["H_kms_kpc"], meta["velocity_unit_kms"])
+    return dict(out, covered=True, density=float(density), radii_proper_kpc=[2*dx, 4*dx],
+                rates=rates, contracting_both=max(rates) < 0)
+
+
 def main(epoch):
-    if epoch not in (39, 29):
+    if epoch not in (39, 29, 24):
         raise ValueError("no registered epoch")
     cells = np.genfromtxt("parent_cells.csv.gz", delimiter=",", names=True)
     if len(cells) != 2015:
@@ -113,17 +128,22 @@ def main(epoch):
         if branch in reports or branch not in ("l", "q"):
             raise ValueError("wrong model")
         path = Path(name)
-        if epoch == 29:
+        if epoch in (29, 24):
             from g451_rank_epoch import verify_output
             if verify_output(path.parents[1], branch) != path:
                 raise ValueError("wrong writer")
         data, meta = load(path, branch, origin, trace.shape)
         np.testing.assert_allclose(meta["aexp"], 1/(epoch+1), rtol=1.e-11, atol=0)
         reports[branch] = search(data, trace, origin, meta)
+        if epoch == 24:
+            # Sole common two-aperture contraction in the z29 LCDM catalogue.
+            reports[branch]["site"] = fixed_site(data, origin, trace, meta, [2066, 2019, 2000])
         del data
     result = combine(reports, origin, trace)
     result.update(redshift=epoch, radii_cells=[2, 4],
                   scope="Fixed comoving volume. Negative proper rates measure instantaneous contraction only.")
+    if epoch == 24:
+        result["fixed_position_from_z29_l"] = {m: r["site"] for m, r in reports.items()}
     if epoch == 39:
         check = reports["q"]["baseline"]
         if (check["searchable_cells"], check["above_mean"]) != (8248389, 0):

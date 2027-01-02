@@ -2,7 +2,7 @@ import unittest
 import numpy as np
 
 from g451_gas_wells import lattice, assess
-from g451_local_gas import expansion, search, summarize, combine
+from g451_local_gas import expansion, search, summarize, combine, fixed_site
 
 
 def sample():
@@ -17,6 +17,21 @@ def sample():
 
 
 class LocalGasTest(unittest.TestCase):
+    def test_fixed_position(self):
+        data, trace, origin, meta = sample()
+        origin += [100, 200, 300]
+        xyz = [111, 211, 311]
+        def measure():
+            return fixed_site(data, origin, trace, meta, xyz)
+        self.assertEqual(measure()["rates"], [1., 1.])
+        self.assertAlmostEqual(measure()["density"], search(data, trace, origin, meta)["rows"][0]["density"])
+        grid = np.moveaxis(np.indices(trace.shape), 0, -1) - 11
+        data[..., 1:4] = (12 - 2*grid) * data[..., :1]
+        self.assertTrue(measure()["contracting_both"])
+        np.testing.assert_allclose(measure()["rates"], [-1, -1])
+        data[6, 11, 11, 10] = 0
+        self.assertEqual(measure(), dict(xyz=xyz, covered=False))
+
     def test_below_then_above(self):
         args = sample()
         row, = search(*args)["rows"]

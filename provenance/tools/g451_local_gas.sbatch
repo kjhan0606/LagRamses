@@ -20,6 +20,7 @@ revision=$1 epoch=$2
 case "$epoch" in
     39) number=00005; L=1913267; Q=1910324 ;;
     29) number=00006; L=1923828; Q=1913546 ;;
+    24) number=00007; L=1927798; Q=1927799 ;;
     *) exit 2 ;;
 esac
 show() { git -C "$repo" show "$revision:provenance/$1"; }
@@ -44,7 +45,11 @@ printf '%s\n' "G451 z=$epoch. Read both sealed outputs. Compare density peaks on
     "available_bytes=$available budget_bytes=1073741824" >policy.txt
 for name in g451_local_gas test_g451_local_gas g451_well_history g451_gas_wells test_g451_gas_wells \
         g451_rank_epoch g451_writer ramses_snapshot_units lcdm_g205_spatial_refinement_z49 zoom_paired_ages; do
-    show "tools/$name.py" >"$name.py"
+    if [[ $epoch == 24 && $name == g451_rank_epoch ]]; then
+        git -C "$repo" show "2666abff7912249693b7edc988eb4acca9787401:provenance/tools/$name.py" >"$name.py"
+    else
+        show "tools/$name.py" >"$name.py"
+    fi
 done
 show results/g451_region_history_1860287/parent_cells.csv.gz >parent_cells.csv.gz
 show results/g451_region_history_1860287/artifacts.sha256 | grep '  parent_cells.csv.gz$' |
