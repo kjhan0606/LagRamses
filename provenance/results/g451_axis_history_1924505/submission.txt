@@ -1,0 +1,12 @@
+2027-01-02T10:17:06+09:00
+No z29 axis analysis in queue or accounting since Jan 1 00:00 KST
+1924440|rar-g451-local-gas-z29|PENDING|afterok:1913546(unfulfilled),afterok:1923828(unfulfilled)|/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_local_gas.sbatch
+1924489|rar-g451-rms-flow-z29|PENDING|afterok:1924440(unfulfilled)|/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_volume_flow.sbatch
+1919561|COMPLETED|0:0
+sbatch /home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_axis_history.sbatch af26a080fb670b48996830e1989e97d55c39cb9d
+sbatch: [grammar] 1코어 작업은 우선순위가 최하로 조정됩니다 (2026-09-15 운영위 기준). 1코어 작업은 RNA/DNA 클러스터 이용을 권장합니다.
+sbatch: Job 1924504 to start at 2027-01-06T11:16:06 using 1 processors on nodes grammar090 in partition normal
+submitted 1924505
+spooled script matches staged source
+1924505|rar-g451-axis-z29|PENDING|1|12G|15:00|Dependency|afterok:1924440(unfulfilled)|N/A
+2027-01-02T10:17:06+09:00
