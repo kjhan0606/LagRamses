@@ -21,17 +21,17 @@ JOBS = {
 }
 
 
-def projection(model, rows, remaining_s, now, start, initial, target, elapsed):
+def projection(model, rows, remaining_s, now, start, initial, target, elapsed, *, cap=512):
     """Bracket the time since the last log record using the allocation clock."""
     if not rows:
         return dict(phase="awaiting_first_complete_update")
     last = rows[-1]
-    if (rows[0]["step"] <= start or rows[0]["a"] <= initial or last["step"] > start+512
+    if (rows[0]["step"] <= start or rows[0]["a"] <= initial or last["step"] > start+cap
             or last["a"] > target*(1+1e-11) or not all(
                 math.isfinite(r["run_s"]) and r["run_s"] > 0 and math.isfinite(r["a"]) for r in rows)):
         raise ValueError("Unexpected restart clock")
     result = dict(completed=last["step"]-start, latest=last, z=1/last["a"]-1,
-                  remaining_step_budget=start+512-last["step"])
+                  remaining_step_budget=start+cap-last["step"])
     if math.isclose(last["a"], target, rel_tol=1e-11):
         return dict(result, phase="target_clock_seen")
     # The allocation clock includes initial staging. The difference bounds
@@ -54,7 +54,7 @@ def projection(model, rows, remaining_s, now, start, initial, target, elapsed):
                           remaining_hours=[s/3600 for s in bounds],
                           projected_epoch_kst=[(now+timedelta(seconds=s)).isoformat(timespec="seconds")
                                                for s in bounds],
-                          minimum_wall_margin_s=remaining_s-seconds, step_margin=start+512-last["step"]-left)
+                          minimum_wall_margin_s=remaining_s-seconds, step_margin=start+cap-last["step"]-left)
     return dict(result, phase="evolving", non_solver_or_unlogged_s=unaccounted, windows=windows)
 
 
@@ -63,7 +63,7 @@ def progress(model, rows, remaining_s, now, elapsed=0.):
     return projection(model,rows,remaining_s,now,start,initial,1/(1+z),elapsed)
 
 
-def status(base, model, accounting, now, *, jobs=JOBS):
+def status(base, model, accounting, now, *, jobs=JOBS, cap=512):
     job, name, z, ranks, start, initial, digest = jobs[model]
     main = accounting[job]
     if main["JobName"] != name or main["JobIDRaw"] != job:
@@ -85,14 +85,14 @@ def status(base, model, accounting, now, *, jobs=JOBS):
     policy = json.loads((run/"policy.json").read_text())
     if (hashlib.sha256((run/"effective.nml").read_bytes()).hexdigest() != digest
             or policy["start_step"] != start or not math.isclose(policy["start_aexp"], initial, rel_tol=1.e-11)
-            or policy["nstepmax"] != start+512 or policy["reader_ranks"] != ranks
+            or policy["nstepmax"] != start+cap or policy["reader_ranks"] != ranks
             or policy["hydro_transport"] != "llf_sonic_minmod"
             or not math.isclose(policy["scheduled_aout"], 1/(1+z), rel_tol=1.e-11)):
         raise ValueError("Unexpected effective deck or policy")
     result["deck_sha256"] = digest
     result["remaining_allocation_s"] = remaining
     log, rows = native_sample(run/"rank_0.log", model)
-    result.update(projection(model, rows, remaining, now, start, initial, 1/(1+z), result["elapsed_s"]))
+    result.update(projection(model, rows, remaining, now, start, initial, 1/(1+z), result["elapsed_s"], cap=cap))
     result["mesh_census"] = summarize(log, model, rows)
     return result
 

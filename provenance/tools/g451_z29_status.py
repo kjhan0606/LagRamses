@@ -18,10 +18,11 @@ WRITERS = {
 KST = timezone(timedelta(hours=9))
 
 
-def receipt(run, model, spec):
+def receipt(run, model, spec, *, number=None, cap=512):
     """Verify the writer's small records and the dump size without reading the hydro arrays."""
     job, _, z, ranks, start, initial, expected = spec
-    number = {39:5, 29:6}[z]
+    if number is None:
+        number = {39:5, 29:6}[z]
     prefix = f'output_{number:05d}/'
     info, data = prefix+f'info_{number:05d}.txt', prefix+f'data_{number:05d}.h5'
 
@@ -49,7 +50,7 @@ def receipt(run, model, spec):
             or p['hydro_transport'] != 'llf_sonic_minmod'
             or p['reader_ranks'] != ranks or int(h['ncpu']) != ranks
             or p['start_step'] != start or not isclose(p['start_aexp'], initial, rel_tol=1e-11)
-            or not start < s['step'] == int(h['nstep_coarse']) <= p['nstepmax'] == start+512
+            or not start < s['step'] == int(h['nstep_coarse']) <= p['nstepmax'] == start+cap
             or not all(isclose(a, 1/(1+z), rel_tol=1e-11)
                        for a in (s['aexp'], float(h['aexp']), p['scheduled_aout']))
             or (run/prefix/'COMPLETE').read_text().strip() != f'{number:05d}'
