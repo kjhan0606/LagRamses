@@ -1,0 +1,48 @@
+{
+  "cluster": "grammar",
+  "as_of": "2027-01-02T10:56:50+09:00",
+  "cache_age_s": 7,
+  "waited_s": 8,
+  "changed": false,
+  "all_done": false,
+  "timed_out": true,
+  "jobs": [
+    {
+      "state": "PENDING",
+      "final": false,
+      "reason": "Priority",
+      "id": "1924623"
+    },
+    {
+      "state": "PENDING",
+      "final": false,
+      "reason": "Priority",
+      "id": "1923828"
+    },
+    {
+      "state": "PENDING",
+      "final": false,
+      "reason": "Dependency",
+      "id": "1924292"
+    },
+    {
+      "state": "PENDING",
+      "final": false,
+      "reason": "Priority",
+      "id": "1924588"
+    },
+    {
+      "state": "RUNNING",
+      "final": false,
+      "nodes": "grammar090",
+      "id": "1914121"
+    },
+    {
+      "state": "RUNNING",
+      "final": false,
+      "nodes": "grammar063",
+      "id": "1914122"
+    }
+  ],
+  "hint": "Nothing changed yet. Call wait_for_job again with the same ids to keep waiting; do not poll with squeue."
+}
