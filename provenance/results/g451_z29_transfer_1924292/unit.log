@@ -1,0 +1,67 @@
+test_changed_manifest (test_g451_z29_transfer.Transfer.test_changed_manifest) ... ok
+test_controller (test_g451_z29_transfer.Transfer.test_controller) ... ok
+test_dependency (test_g451_z29_transfer.Transfer.test_dependency) ... ok
+test_duplicate (test_g451_z29_transfer.Transfer.test_duplicate) ... ok
+test_mismatch_id (test_g451_z29_transfer.Transfer.test_mismatch_id) ... ok
+test_mixed_version (test_g451_z29_transfer.Transfer.test_mixed_version) ... ok
+test_prior (test_g451_z29_transfer.Transfer.test_prior) ... ok
+test_registered (test_g451_z29_transfer.Transfer.test_registered) ... ok
+test_reject_change_to_one_writer (test_g451_z29_transfer.Transfer.test_reject_change_to_one_writer) ... ok
+test_reject_old_analysis_revision (test_g451_z29_transfer.Transfer.test_reject_old_analysis_revision) ... ok
+test_coarse_particle_blocks_the_only_interval (test_g451_stellar_watch.Stars.test_coarse_particle_blocks_the_only_interval) ... ok
+test_one_star_controls_axis (test_g451_stellar_watch.Stars.test_one_star_controls_axis) ... ok
+test_outer_candidate_and_resolution (test_g451_stellar_watch.Stars.test_outer_candidate_and_resolution) ... ok
+test_all_successors (test_g451_stellar_watch.WatchTests.test_all_successors) ... ok
+test_bad_source_and_dependency (test_g451_stellar_watch.WatchTests.test_bad_source_and_dependency) ... ok
+test_reused_q_checkpoint (test_g451_stellar_watch.WatchTests.test_reused_q_checkpoint) ... ok
+test_starless (test_g451_stellar_watch.WatchTests.test_starless) ... ok
+test_wrong_start (test_g451_stellar_watch.WatchTests.test_wrong_start) ... ok
+test_aperture_identity (test_g451_disc_context.DiscContext.test_aperture_identity) ... ok
+test_either_model_alone (test_g451_disc_context.DiscContext.test_either_model_alone) ... ok
+test_invalid_contamination_or_failed_fits (test_g451_disc_context.DiscContext.test_invalid_contamination_or_failed_fits) ... ok
+test_no_epoch_or_radius_substitution (test_g451_disc_context.DiscContext.test_no_epoch_or_radius_substitution) ... ok
+test_no_extrapolation_or_missing_partner (test_g451_disc_context.DiscContext.test_no_extrapolation_or_missing_partner) ... ok
+test_no_join_across_gap_or_source_window (test_g451_disc_context.DiscContext.test_no_join_across_gap_or_source_window) ... ok
+test_paired_reuse (test_g451_disc_context.DiscContext.test_paired_reuse) ... ok
+test_reject_poorly_resolved_or_unstable_frame (test_g451_disc_context.DiscContext.test_reject_poorly_resolved_or_unstable_frame) ... ok
+test_verified_one_sided_reuse (test_g451_disc_context.DiscContext.test_verified_one_sided_reuse) ... ok
+test_watcher_only_advances_one_epoch (test_g451_disc_context.DiscContext.test_watcher_only_advances_one_epoch) ... ok
+test_charge_first_growth_once (test_g451_original_workspace.OriginalWorkspace.test_charge_first_growth_once) ... ok
+test_read_parent_and_child_limits_separately (test_g451_original_workspace.OriginalWorkspace.test_read_parent_and_child_limits_separately) ... ok
+test_restore_and_reject_mutations (test_g451_original_workspace.OriginalWorkspace.test_restore_and_reject_mutations) ... ok
+test_controller (test_g451_epoch_chain.TestSeries.test_controller)
+Run main through its job-ID and manifest checks with a fake backend. ... ok
+test_empty_sphere (test_g451_epoch_chain.TestSeries.test_empty_sphere) ... ok
+test_late_bash_arguments (test_g451_epoch_chain.TestSeries.test_late_bash_arguments)
+Parse the actual Slurm scripts up to their first input or output access. ... ok
+test_late_gas_apertures (test_g451_epoch_chain.TestSeries.test_late_gas_apertures) ... ok
+test_local_identity (test_g451_epoch_chain.TestSeries.test_local_identity) ... ok
+test_optional_and_required_phases (test_g451_epoch_chain.TestSeries.test_optional_and_required_phases) ... ok
+test_phases (test_g451_epoch_chain.TestSeries.test_phases) ... ok
+test_present_age (test_g451_epoch_chain.TestSeries.test_present_age) ... ok
+test_readers (test_g451_epoch_chain.TestSeries.test_readers) ... ok
+test_schedule (test_g451_epoch_chain.TestSeries.test_schedule) ... ok
+test_stop_on_bad_pair (test_g451_epoch_chain.TestSeries.test_stop_on_bad_pair) ... ok
+test_terminal_review (test_g451_epoch_chain.TestSeries.test_terminal_review) ... ok
+test_finished_writer_is_an_input_without_a_live_dependency (test_g451_z29_rotation.TestRegistration.test_finished_writer_is_an_input_without_a_live_dependency) ... ok
+test_rejects_mixed_writers_and_duplicate_registration (test_g451_z29_rotation.TestRegistration.test_rejects_mixed_writers_and_duplicate_registration) ... ok
+test_rejects_wrong_parent_and_epoch (test_g451_z29_rotation.TestRegistration.test_rejects_wrong_parent_and_epoch) ... ok
+test_tracks_both_paths (test_g451_z29_rotation.TestRegistration.test_tracks_both_paths) ... ok
+test_equal_epochs_do_not_allow_swapping_the_two_backgrounds (test_g451_rotation_extent.GasStreamingTests.test_equal_epochs_do_not_allow_swapping_the_two_backgrounds) ... ok
+test_expansion_can_dominate_coherent_peculiar_streaming (test_g451_rotation_extent.GasStreamingTests.test_expansion_can_dominate_coherent_peculiar_streaming) ... ok
+test_invalid_radii_or_velocities (test_g451_rotation_extent.GasStreamingTests.test_invalid_radii_or_velocities) ... ok
+test_paired_summary_uses_each_expansion_rate_and_the_tagged_frame (test_g451_rotation_extent.GasStreamingTests.test_paired_summary_uses_each_expansion_rate_and_the_tagged_frame) ... ok
+test_proper_radial_frame_requires_consistent_first_and_second_moments (test_g451_rotation_extent.GasStreamingTests.test_proper_radial_frame_requires_consistent_first_and_second_moments) ... ok
+test_proper_radial_scatter_survives_cancellation_of_the_mean (test_g451_rotation_extent.GasStreamingTests.test_proper_radial_scatter_survives_cancellation_of_the_mean) ... ok
+test_signed_intervals_end_at_gaps_and_reversals (test_g451_rotation_extent.GasStreamingTests.test_signed_intervals_end_at_gaps_and_reversals) ... ok
+test_single_streaming_sample_sits_outside_an_interval (test_g451_rotation_extent.GasStreamingTests.test_single_streaming_sample_sits_outside_an_interval) ... ok
+test_snapshot_header_must_match_state (test_g451_rotation_extent.GasStreamingTests.test_snapshot_header_must_match_state) ... ok
+test_measured_extent_is_independent_of_rar_support (test_g451_rotation_extent.StellarRotationTests.test_measured_extent_is_independent_of_rar_support) ... ok
+test_missing_frame_differs_from_unmeasured_interval (test_g451_rotation_extent.StellarRotationTests.test_missing_frame_differs_from_unmeasured_interval) ... ok
+test_old_resolution_flag_cannot_certify_gas_resolution (test_g451_rotation_extent.StellarRotationTests.test_old_resolution_flag_cannot_certify_gas_resolution) ... ok
+test_reject_partial_or_peculiar_velocity_table (test_g451_rotation_extent.StellarRotationTests.test_reject_partial_or_peculiar_velocity_table) ... ok
+
+----------------------------------------------------------------------
+Ran 60 tests in 2.275s
+
+OK

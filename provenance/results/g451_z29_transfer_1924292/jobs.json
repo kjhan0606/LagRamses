@@ -1,0 +1,190 @@
+{
+  "1923829": {
+    "JobName": "rar-g451-z29-kin",
+    "TimeLimit": "02:10:00",
+    "ReqTRES": "cpu=2,mem=12G,node=1,billing=2",
+    "Partition": "normal,normal1,normal2",
+    "Requeue": "0",
+    "KillOInInvalidDependent": "Yes",
+    "Dependency": "afterok:1923828(unfulfilled),afterok:1913546(unfulfilled)",
+    "Reason": "Dependency",
+    "Priority": "1163",
+    "Nice": "0"
+  },
+  "1923830": {
+    "JobName": "rar-g451-z29-proper-rotation",
+    "TimeLimit": "00:05:00",
+    "ReqTRES": "cpu=1,mem=1G,node=1,billing=1",
+    "Partition": "debug,normal,normal1,normal2",
+    "Requeue": "0",
+    "KillOInInvalidDependent": "Yes",
+    "Dependency": "afterok:1923829(unfulfilled)",
+    "Reason": "Dependency",
+    "Priority": "1",
+    "Nice": "0"
+  },
+  "1923832": {
+    "JobName": "rar-g451-stellar-watch-z29",
+    "TimeLimit": "01:40:00",
+    "ReqTRES": "cpu=2,mem=16G,node=1,billing=2",
+    "Partition": "normal,normal1,normal2",
+    "Requeue": "0",
+    "KillOInInvalidDependent": "Yes",
+    "Dependency": "afterok:1923829(unfulfilled)",
+    "Reason": "Dependency",
+    "Priority": "1163",
+    "Nice": "0"
+  },
+  "1923924": {
+    "JobName": "rar-g451-disc-z29",
+    "TimeLimit": "00:30:00",
+    "ReqTRES": "cpu=1,mem=4G,node=1,billing=1",
+    "Partition": "normal,normal1,normal2",
+    "Requeue": "0",
+    "KillOInInvalidDependent": "Yes",
+    "Dependency": "afterok:1923832(unfulfilled)",
+    "Reason": "Dependency",
+    "Priority": "1",
+    "Nice": "100"
+  },
+  "1924292": {
+    "JobName": "rar-g451-z29-kin",
+    "TimeLimit": "02:10:00",
+    "ReqTRES": "cpu=2,mem=12G,node=1,billing=2",
+    "Partition": "normal,normal1,normal2",
+    "Requeue": "0",
+    "KillOInInvalidDependent": "Yes",
+    "Dependency": "afterok:1923828(unfulfilled),afterok:1913546(unfulfilled)",
+    "Reason": "Dependency",
+    "Priority": "1163",
+    "Nice": "0"
+  },
+  "1924294": {
+    "JobName": "rar-g451-z29-proper-rotation",
+    "TimeLimit": "00:05:00",
+    "ReqTRES": "cpu=1,mem=1G,node=1,billing=1",
+    "Partition": "debug,normal,normal1,normal2",
+    "Requeue": "0",
+    "KillOInInvalidDependent": "Yes",
+    "Dependency": "afterok:1924292(unfulfilled)",
+    "Reason": "Dependency",
+    "Priority": "1",
+    "Nice": "10000"
+  },
+  "1924299": {
+    "JobName": "rar-g451-stellar-watch-z29",
+    "TimeLimit": "01:40:00",
+    "ReqTRES": "cpu=2,mem=16G,node=1,billing=2",
+    "Partition": "normal,normal1,normal2",
+    "Requeue": "0",
+    "KillOInInvalidDependent": "Yes",
+    "Dependency": "afterok:1924292(unfulfilled)",
+    "Reason": "Dependency",
+    "Priority": "1163",
+    "Nice": "0"
+  },
+  "1924301": {
+    "JobName": "rar-g451-disc-z29",
+    "TimeLimit": "00:30:00",
+    "ReqTRES": "cpu=1,mem=4G,node=1,billing=1",
+    "Partition": "normal,normal1,normal2",
+    "Requeue": "0",
+    "KillOInInvalidDependent": "Yes",
+    "Dependency": "afterok:1924299(unfulfilled)",
+    "Reason": "Dependency",
+    "Priority": "1",
+    "Nice": "10000"
+  },
+  "protected_before": {
+    "1923828": {
+      "JobName": "rar-g451-z29-l",
+      "TimeLimit": "10:00:00",
+      "Partition": "normal,normal1,normal2",
+      "ReqTRES": "cpu=32,mem=320G,node=1,billing=32",
+      "Command": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_forward_1923299/tools/g451_resume.sbatch",
+      "WorkDir": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_forward_1923299",
+      "Dependency": "(null)",
+      "Nice": "0",
+      "Requeue": "0"
+    },
+    "1913546": {
+      "JobName": "rar-g451-z29-q",
+      "TimeLimit": "11:00:00",
+      "Partition": "normal",
+      "ReqTRES": "cpu=64,mem=384G,node=1,billing=64",
+      "Command": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_resume.sbatch",
+      "WorkDir": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107",
+      "Dependency": "(null)",
+      "Nice": "0",
+      "Requeue": "0"
+    },
+    "1924009": {
+      "JobName": "rar-g451-q29-kinematics",
+      "TimeLimit": "00:15:00",
+      "Partition": "normal,normal1,normal2",
+      "ReqTRES": "cpu=2,mem=4G,node=1,billing=2",
+      "Command": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_q29_kinematics.sbatch",
+      "WorkDir": "/home/kjhan",
+      "Dependency": "afterok:1913546(unfulfilled)",
+      "Nice": "100",
+      "Requeue": "0"
+    },
+    "1923278": {
+      "JobName": "rar-g451-feedback-replay",
+      "TimeLimit": "00:20:00",
+      "Partition": "debug,normal,normal1,normal2",
+      "ReqTRES": "cpu=2,mem=4G,node=1,billing=2",
+      "Command": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_feedback_replay.sbatch",
+      "WorkDir": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107",
+      "Dependency": "afterok:1913546(unfulfilled)",
+      "Nice": "0",
+      "Requeue": "0"
+    }
+  },
+  "protected_after": {
+    "1923828": {
+      "JobName": "rar-g451-z29-l",
+      "TimeLimit": "10:00:00",
+      "Partition": "normal,normal1,normal2",
+      "ReqTRES": "cpu=32,mem=320G,node=1,billing=32",
+      "Command": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_forward_1923299/tools/g451_resume.sbatch",
+      "WorkDir": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_forward_1923299",
+      "Dependency": "(null)",
+      "Nice": "0",
+      "Requeue": "0"
+    },
+    "1913546": {
+      "JobName": "rar-g451-z29-q",
+      "TimeLimit": "11:00:00",
+      "Partition": "normal",
+      "ReqTRES": "cpu=64,mem=384G,node=1,billing=64",
+      "Command": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_resume.sbatch",
+      "WorkDir": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107",
+      "Dependency": "(null)",
+      "Nice": "0",
+      "Requeue": "0"
+    },
+    "1924009": {
+      "JobName": "rar-g451-q29-kinematics",
+      "TimeLimit": "00:15:00",
+      "Partition": "normal,normal1,normal2",
+      "ReqTRES": "cpu=2,mem=4G,node=1,billing=2",
+      "Command": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_q29_kinematics.sbatch",
+      "WorkDir": "/home/kjhan",
+      "Dependency": "afterok:1913546(unfulfilled)",
+      "Nice": "100",
+      "Requeue": "0"
+    },
+    "1923278": {
+      "JobName": "rar-g451-feedback-replay",
+      "TimeLimit": "00:20:00",
+      "Partition": "debug,normal,normal1,normal2",
+      "ReqTRES": "cpu=2,mem=4G,node=1,billing=2",
+      "Command": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_feedback_replay.sbatch",
+      "WorkDir": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107",
+      "Dependency": "afterok:1913546(unfulfilled)",
+      "Nice": "0",
+      "Requeue": "0"
+    }
+  }
+}

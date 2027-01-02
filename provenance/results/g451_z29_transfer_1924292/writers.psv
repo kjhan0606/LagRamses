@@ -1,0 +1,5 @@
+JobIDRaw|JobName|State|ElapsedRaw|NTasks|AllocCPUS|TimelimitRaw|MaxRSS|ExitCode
+1913546|rar-g451-z29-q|RUNNING|19309||64|660||0:0
+1913546.batch|batch|RUNNING|19309|1|3|||0:0
+1913546.0|ramses_final3d|RUNNING|19296|64|64|||0:0
+1923828|rar-g451-z29-l|PENDING|0||0|600||0:0

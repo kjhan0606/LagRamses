@@ -1,0 +1,57 @@
+{
+  "1923829": [
+    "sbatch",
+    "--parsable",
+    "--partition=normal,normal1,normal2",
+    "--kill-on-invalid-dep=yes",
+    "--no-requeue",
+    "--job-name=rar-g451-z29-kin",
+    "--dependency=afterok:1923299:1923828:1913546",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_forward_1923299/tools/g451_epoch_chain.sbatch",
+    "e7331a8325078fe6eef3141507d146ec789888ad",
+    "z29",
+    "1923299",
+    "e7331a8325078fe6eef3141507d146ec789888ad",
+    "1923828",
+    "1913546"
+  ],
+  "1923830": [
+    "sbatch",
+    "--parsable",
+    "--no-requeue",
+    "--kill-on-invalid-dep=yes",
+    "--job-name=rar-g451-z29-proper-rotation",
+    "--partition=debug,normal,normal1,normal2",
+    "--dependency=afterok:1923829",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_register_rotation29_1923303/measure.sbatch",
+    "e7331a8325078fe6eef3141507d146ec789888ad",
+    "1923829",
+    "e7331a8325078fe6eef3141507d146ec789888ad",
+    "z29"
+  ],
+  "1923832": [
+    "sbatch",
+    "--parsable",
+    "--kill-on-invalid-dep=yes",
+    "--job-name=rar-g451-stellar-watch-z29",
+    "--dependency=afterok:1923742:1923829",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_stellar_watch_1923742/job.sbatch",
+    "1f1bae12226062ac0e4dee6b3ed6d0088e05d835",
+    "z29",
+    "1923829",
+    "1923828",
+    "1913546",
+    "1923742"
+  ],
+  "1923924": [
+    "sbatch",
+    "--parsable",
+    "--kill-on-invalid-dep=yes",
+    "--dependency=afterok:1923832",
+    "job.sbatch",
+    "4c4b6564a84a1b815b95f8c431b2ed9b1d3b064c",
+    "1923742",
+    "1923832",
+    "z29"
+  ]
+}
