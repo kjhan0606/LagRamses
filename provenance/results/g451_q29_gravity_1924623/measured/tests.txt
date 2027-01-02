@@ -1,0 +1,10 @@
+test_cuts (test_g451_q29_gravity.RingTest.test_cuts) ... ok
+test_matched_radii (test_g451_q29_gravity.RingTest.test_matched_radii) ... ok
+test_partial_cancellation (test_g451_q29_gravity.RingTest.test_partial_cancellation) ... ok
+test_plane (test_g451_q29_gravity.RingTest.test_plane) ... ok
+test_sign_is_free (test_g451_q29_gravity.RingTest.test_sign_is_free) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK

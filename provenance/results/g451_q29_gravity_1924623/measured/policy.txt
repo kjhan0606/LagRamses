@@ -1,0 +1,1 @@
+Text headers and compact ring tables only. No dumps, backups or HDF5 reads.

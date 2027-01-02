@@ -44,16 +44,37 @@ tables and two snapshot headers, with no new snapshots or backups.
 The [script](../../tools/g451_q29_gravity.sbatch) matched the Slurm copy.
 The [initial status](initial.json) records the queue after submission.
 
-At [10:56 KST on 2 January 2027](queue.json) the analysis was waiting
-for priority. The table above comes directly from the earlier profiles.
-Results including the homogeneous term at redshift 29 are pending.
-The last [paired measurement](../g451_pair_update_1923299/) is at
-redshift 39. The [controller](../g451_z29_transfer_1924292/) still
-requires the ΛCDM output from 1923828. The two common L12 controls
-1914121 and 1914122 are separate integrations.
+## Measurements at redshift 29
 
-Check the registration with `sha256sum --strict -c bundle.sha256 sources.sha256 spool.sha256`.
-The expected location on Grammar is
-`/gpfs/kjhan/RAR_QUMOND/analysis/g451_q29_gravity_1924623`.
-Check COMPLETE, the job exit code and all three manifests there before
-using gravity.json.
+[Grammar job 1924623](measured/accounting.psv) completed on 2 January.
+At all [19 resolved rings](measured/rings.csv) around five distinct
+centres, the median peculiar field points outwards. It offsets 12.7–30.2%
+of the inward acceleration from homogeneous deceleration. The sum points
+inwards on every ring. The mean proper radial velocity remains outward
+and exceeds the Hubble speed by 2.0–4.3%. These measurements describe
+expanding gas. They do not establish gravitational binding or predict
+the time of turnaround.
+
+At the current peak in tracer-rich gas the three resolved rings give
+the following velocities in km s⁻¹. Positive radial velocity denotes
+expansion. The mean azimuthal speed lies well below the dispersion.
+
+| Proper radius (kpc) | Mean azimuthal | Azimuthal dispersion | Peculiar radial | Proper radial |
+| ---: | ---: | ---: | ---: | ---: |
+| 2 | −0.00024 | 0.0495 | 0.099 | 5.016 |
+| 4 | −0.00179 | 0.0937 | 0.207 | 10.041 |
+| 8 | +0.00142 | 0.1825 | 0.402 | 20.070 |
+
+The [full table](measured/gravity.json) uses positive inward gravity.
+In the CSV, median_inward_m_s2 gives the peculiar contribution, bg_si
+the homogeneous term and relative_si their sum, all in m s⁻².
+The two sites for the intersection coincide and enter the count once.
+The [paired analysis](../g451_z29_transfer_1924292/) requires the ΛCDM
+output before we can compare the models at this epoch.
+
+Run `python3 -IsB measured/join.py | cmp - measured/rings.csv` to check
+the join against the existing velocity profiles. Verify the local files
+with `sha256sum --strict -c bundle.sha256 sources.sha256 spool.sha256`.
+The original job directory at
+`/gpfs/kjhan/RAR_QUMOND/analysis/g451_q29_gravity_1924623`
+passed all three checks for artifacts, inputs and parents.
