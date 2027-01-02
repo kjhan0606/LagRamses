@@ -1,0 +1,7 @@
+test_affine (test_g451_site_strain.Gradient.test_affine) ... ok
+test_missing (test_g451_site_strain.Gradient.test_missing) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.003s
+
+OK
