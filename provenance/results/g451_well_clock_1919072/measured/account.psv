@@ -1,0 +1,2 @@
+JobIDRaw|JobName|State|Submit|Start|End|Elapsed|ExitCode|AllocCPUS|ReqMem|Timelimit
+1919072|rar-g451-well-replay|COMPLETED|2027-01-01T16:39:18|2027-01-02T08:59:55|2027-01-02T09:16:50|00:16:55|0:0|8|128G|00:50:00

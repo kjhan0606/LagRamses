@@ -1,0 +1,399 @@
+{
+  "extend": {
+    "l": {
+      "meta": {
+        "model": "l",
+        "synchronized": false,
+        "aexp": 0.01671340772891733,
+        "redshift": 58.83220275717994,
+        "h0": 67.36000061035156,
+        "omega_m": 0.3149999976158142,
+        "omega_b": 0.04930169880390167,
+        "omega_l": 0.685000002384186,
+        "omega_k": 0.0,
+        "step": 572,
+        "Myr_since_z99": 20.01346900098735,
+        "box_kpc": 619.1603010502979,
+        "H_kms_kpc": 17.496937889675756,
+        "background_inward_m_s2_kpc": 4.960555714840456e-12,
+        "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_extend_l_1804770/output_00003/data_00003.h5",
+        "velocity_unit_kms": 149580.50591110965,
+        "active_stars": 0,
+        "births": 0,
+        "sinks": 0,
+        "native_leaf_counts": {
+          "12": 30711320
+        }
+      },
+      "counts": {
+        "traced_cells": 8253440,
+        "covered_cells": 8253392,
+        "searchable_cells": 8250622,
+        "above_mean": 4727467,
+        "tied": 0,
+        "strict_maxima": 2656,
+        "insufficient_coverage": 18,
+        "candidate": 68,
+        "below_criterion": 2570,
+        "both_radii_searchable_cells": 8193928
+      }
+    },
+    "q": {
+      "meta": {
+        "model": "q",
+        "synchronized": true,
+        "aexp": 0.016713407728917315,
+        "redshift": 58.83220275717999,
+        "h0": 67.36000061035156,
+        "omega_m": 0.04930169880390167,
+        "omega_b": 0.0493017,
+        "omega_l": 0.95069831609726,
+        "omega_k": -1.49011611938477e-08,
+        "step": 480,
+        "Myr_since_z99": 50.58677713943631,
+        "box_kpc": 619.1603010502979,
+        "H_kms_kpc": 6.922374002584669,
+        "background_inward_m_s2_kpc": 7.762690656974085e-13,
+        "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_extend_q_1804769/output_00003/data_00003.h5",
+        "velocity_unit_kms": 149580.50591110965,
+        "active_stars": 0,
+        "births": 0,
+        "sinks": 0,
+        "native_leaf_counts": {
+          "12": 28773672
+        }
+      },
+      "counts": {
+        "traced_cells": 8253440,
+        "covered_cells": 8253440,
+        "searchable_cells": 8253372,
+        "above_mean": 0,
+        "tied": 0,
+        "strict_maxima": 0,
+        "insufficient_coverage": 0,
+        "candidate": 0,
+        "below_criterion": 0,
+        "both_radii_searchable_cells": 8215936
+      }
+    },
+    "l_refreshed": {
+      "meta": {
+        "model": "l",
+        "synchronized": true,
+        "aexp": 0.01671340772891733,
+        "redshift": 58.83220275717994,
+        "h0": 67.36000061035156,
+        "omega_m": 0.3149999976158142,
+        "omega_b": 0.04930169880390167,
+        "omega_l": 0.685000002384186,
+        "omega_k": 0.0,
+        "step": 572,
+        "Myr_since_z99": 20.01346900098735,
+        "box_kpc": 619.1603010502979,
+        "H_kms_kpc": 17.496937889675756,
+        "background_inward_m_s2_kpc": 4.960555714840456e-12,
+        "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_extend_l_1804770/output_00003/data_00003.h5",
+        "velocity_unit_kms": 149580.50591110965,
+        "active_stars": 0,
+        "births": 0,
+        "sinks": 0,
+        "native_leaf_counts": {
+          "12": 30711320
+        },
+        "synchronization_scope": "Only the reported L12 peak cubes"
+      },
+      "counts": {
+        "complete": 2638,
+        "candidates": 68
+      },
+      "audit": {
+        "step": 572,
+        "cells": 10749081,
+        "rank_cells": [
+          2307889,
+          1110117,
+          1909277,
+          805553,
+          462339,
+          1264286,
+          1697914,
+          1191706
+        ],
+        "max_momentum_ulp": 2,
+        "max_energy_ulp": 2,
+        "changed_phi": 10749081,
+        "changed_force": 10749081,
+        "max_abs_delta_phi": 7.283489309368249e-09,
+        "max_abs_delta_force": 1.0467187646119935e-07,
+        "momentum_error_over_local_scale": 2.210235057913718e-16,
+        "internal_energy_error_over_total": 8.672459018283215e-16,
+        "aexp": 0.01671340772891733,
+        "time": -23.508265443640425,
+        "dt": 0.011208279020552877
+      },
+      "change": {
+        "transitions": {
+          "below_criterion to below_criterion": 2570,
+          "candidate to candidate": 68
+        },
+        "fresh_minus_saved": {
+          "8": {
+            "barrier_peculiar_km2_s2": {
+              "median": 0.0,
+              "max_abs": 0.20165670746951037
+            },
+            "barrier_proper_km2_s2": {
+              "median": -0.03390661284078078,
+              "max_abs": 0.3290789345794565
+            },
+            "centre_margin_km2_s2": {
+              "median": -1.604643307118181e-09,
+              "max_abs": 0.20165750388552084
+            },
+            "core_mass_fraction": {
+              "median": 0.0,
+              "max_abs": 0.09064648933288183
+            }
+          },
+          "12": {
+            "barrier_peculiar_km2_s2": {
+              "median": 0.0,
+              "max_abs": 0.5014060386708934
+            },
+            "barrier_proper_km2_s2": {
+              "median": -0.08060242653141358,
+              "max_abs": 0.5125793499196334
+            },
+            "centre_margin_km2_s2": {
+              "median": -1.6509046352197743e-09,
+              "max_abs": 0.5014068350869039
+            },
+            "core_mass_fraction": {
+              "median": 0.0,
+              "max_abs": 0.09064648933288183
+            }
+          }
+        }
+      }
+    }
+  },
+  "step621": {
+    "l": {
+      "meta": {
+        "model": "l",
+        "synchronized": false,
+        "aexp": 0.020007157295233988,
+        "redshift": 48.982113162983694,
+        "h0": 67.36000061035156,
+        "omega_m": 0.3149999976158142,
+        "omega_b": 0.04930169880390167,
+        "omega_l": 0.685000002384186,
+        "omega_k": 0.0,
+        "step": 772,
+        "Myr_since_z99": 31.552535643035636,
+        "box_kpc": 741.1796406213928,
+        "H_kms_kpc": 13.359280219301084,
+        "background_inward_m_s2_kpc": 2.891764271703756e-12,
+        "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_l_1804836/output_00004/data_00004.h5",
+        "velocity_unit_kms": 124955.2820872574,
+        "active_stars": 0,
+        "births": 0,
+        "sinks": 0,
+        "native_leaf_counts": {
+          "12": 30504456
+        }
+      },
+      "counts": {
+        "traced_cells": 8253440,
+        "covered_cells": 8252912,
+        "searchable_cells": 8246338,
+        "above_mean": 4685035,
+        "tied": 0,
+        "strict_maxima": 2199,
+        "insufficient_coverage": 19,
+        "candidate": 100,
+        "below_criterion": 2080,
+        "both_radii_searchable_cells": 8152760
+      }
+    },
+    "q": {
+      "meta": {
+        "model": "q",
+        "synchronized": true,
+        "aexp": 0.020007157295233967,
+        "redshift": 48.98211316298375,
+        "h0": 67.36000061035156,
+        "omega_m": 0.04930169880390167,
+        "omega_b": 0.0493017,
+        "omega_l": 0.95069831609726,
+        "omega_k": -1.49011611938477e-08,
+        "step": 621,
+        "Myr_since_z99": 79.75243294203378,
+        "box_kpc": 741.1796406213895,
+        "H_kms_kpc": 5.285529185349032,
+        "background_inward_m_s2_kpc": 4.524756263653495e-13,
+        "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/output_00004/data_00004.h5",
+        "velocity_unit_kms": 124955.28208725754,
+        "active_stars": 0,
+        "births": 0,
+        "sinks": 0,
+        "native_leaf_counts": {
+          "12": 28737120
+        }
+      },
+      "counts": {
+        "traced_cells": 8253440,
+        "covered_cells": 8253440,
+        "searchable_cells": 8253055,
+        "above_mean": 0,
+        "tied": 0,
+        "strict_maxima": 0,
+        "insufficient_coverage": 0,
+        "candidate": 0,
+        "below_criterion": 0,
+        "both_radii_searchable_cells": 8205488
+      }
+    },
+    "l_refreshed": {
+      "meta": {
+        "model": "l",
+        "synchronized": true,
+        "aexp": 0.020007157295233988,
+        "redshift": 48.982113162983694,
+        "h0": 67.36000061035156,
+        "omega_m": 0.3149999976158142,
+        "omega_b": 0.04930169880390167,
+        "omega_l": 0.685000002384186,
+        "omega_k": 0.0,
+        "step": 772,
+        "Myr_since_z99": 31.552535643035636,
+        "box_kpc": 741.1796406213928,
+        "H_kms_kpc": 13.359280219301084,
+        "background_inward_m_s2_kpc": 2.891764271703756e-12,
+        "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_l_1804836/output_00004/data_00004.h5",
+        "velocity_unit_kms": 124955.2820872574,
+        "active_stars": 0,
+        "births": 0,
+        "sinks": 0,
+        "native_leaf_counts": {
+          "12": 30504456
+        },
+        "synchronization_scope": "Only the reported L12 peak cubes"
+      },
+      "counts": {
+        "complete": 2180,
+        "candidates": 97
+      },
+      "audit": {
+        "step": 772,
+        "cells": 10182792,
+        "rank_cells": [
+          2180989,
+          1052547,
+          1753766,
+          789756,
+          473160,
+          1249440,
+          1627174,
+          1055960
+        ],
+        "max_momentum_ulp": 2,
+        "max_energy_ulp": 2,
+        "changed_phi": 10182792,
+        "changed_force": 10182792,
+        "max_abs_delta_phi": 9.447657413133378e-09,
+        "max_abs_delta_force": 1.1720716235901645e-07,
+        "momentum_error_over_local_scale": 2.2086179059435648e-16,
+        "internal_energy_error_over_total": 8.515855962455138e-16,
+        "aexp": 0.020007157295233988,
+        "time": -21.13740162880467,
+        "dt": 0.009307043735317749
+      },
+      "change": {
+        "transitions": {
+          "below_criterion to below_criterion": 2080,
+          "candidate to candidate": 97,
+          "candidate to below_criterion": 3
+        },
+        "fresh_minus_saved": {
+          "8": {
+            "barrier_peculiar_km2_s2": {
+              "median": 0.0,
+              "max_abs": 0.40500957281119554
+            },
+            "barrier_proper_km2_s2": {
+              "median": -0.03773163065820029,
+              "max_abs": 0.393835470621525
+            },
+            "centre_margin_km2_s2": {
+              "median": -1.8116178002181016e-09,
+              "max_abs": 0.4050093696517969
+            },
+            "core_mass_fraction": {
+              "median": 0.0,
+              "max_abs": 0.06256393312171277
+            }
+          },
+          "12": {
+            "barrier_peculiar_km2_s2": {
+              "median": 0.0,
+              "max_abs": 0.37966940388128023
+            },
+            "barrier_proper_km2_s2": {
+              "median": -0.08746363097884569,
+              "max_abs": 0.5709580159555117
+            },
+            "centre_margin_km2_s2": {
+              "median": -1.957469575319948e-09,
+              "max_abs": 0.37967007935936437
+            },
+            "core_mass_fraction": {
+              "median": 0.0,
+              "max_abs": 0.06180181354840958
+            }
+          }
+        }
+      }
+    }
+  },
+  "z39": {
+    "q": {
+      "meta": {
+        "model": "q",
+        "synchronized": true,
+        "aexp": 0.02500000000000004,
+        "redshift": 38.999999999999936,
+        "h0": 67.36000061035156,
+        "omega_m": 0.04930169880390167,
+        "omega_b": 0.0493017,
+        "omega_l": 0.95069831609726,
+        "omega_k": -1.49011611938477e-08,
+        "step": 779,
+        "Myr_since_z99": 128.6869573792926,
+        "box_kpc": 926.1431167909514,
+        "H_kms_kpc": 3.784324999439492,
+        "background_inward_m_s2_kpc": 2.318481828146382e-13,
+        "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_z39_q_1910324/output_00005/data_00005.h5",
+        "velocity_unit_kms": 99999.99934360356,
+        "active_stars": 0,
+        "births": 0,
+        "sinks": 0,
+        "native_leaf_counts": {
+          "12": 28588200
+        }
+      },
+      "counts": {
+        "traced_cells": 8253440,
+        "covered_cells": 8253432,
+        "searchable_cells": 8248389,
+        "above_mean": 0,
+        "tied": 0,
+        "strict_maxima": 0,
+        "insufficient_coverage": 0,
+        "candidate": 0,
+        "below_criterion": 0,
+        "both_radii_searchable_cells": 8153600
+      }
+    }
+  }
+}
