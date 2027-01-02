@@ -1,0 +1,192 @@
+{
+  "time": "2027-01-02T10:28:02+09:00",
+  "z29": {
+    "l": {
+      "job": "1923828",
+      "state": "PENDING",
+      "target_z": 29,
+      "elapsed_s": 0
+    },
+    "q": {
+      "job": "1913546",
+      "state": "COMPLETED",
+      "target_z": 29,
+      "elapsed_s": 23092,
+      "has_verified_marker": true,
+      "checkpoint": {
+        "writer_sha256": "9fd6a351b8cb6f363a5d15f20901c5ae4519b1c470f430e274e8f7cb58e9e13f",
+        "aexp": 0.03333333333333336,
+        "step": 959,
+        "cumulative_births": 0,
+        "active_stars": 0,
+        "sinks": 0,
+        "peak_tagged_hydrogen_cm3": 0.005106957731157614,
+        "checkpoint_bytes": 10989900008
+      }
+    },
+    "pair": {
+      "phase": "no_joint_forecast"
+    },
+    "as_of": "2027-01-02T10:28:02+09:00",
+    "scope": "Solver times exclude output and verification. Checkpoint receipts use the writer digests and file sizes. Counts refer to the entire box. G451 rotation and tagged stars require the separate pair analysis 1924292."
+  },
+  "z24": {
+    "l": {
+      "basis": "previous_z39",
+      "current_peak_gib": null,
+      "sampled_steps": [],
+      "previous_peak_gib": 2.37774658203125,
+      "rates": {
+        "4": {
+          "step_s": 73.4424999999992,
+          "advance": 0.0009004887942833415
+        },
+        "12": {
+          "step_s": 73.64083333333322,
+          "advance": 0.000900044079214889
+        }
+      },
+      "estimated_hours": {
+        "4": 4.191245833333288,
+        "12": 4.20237453703703
+      },
+      "estimated_steps": {
+        "4": 203,
+        "12": 203
+      },
+      "overhead_proxy_s": 253.0999999999991,
+      "proposed_wall_hours": 7,
+      "projected_time_and_step_limits_ok": true,
+      "peak_task_gib": 2.37774658203125,
+      "requested_task_gib": 10,
+      "workspace_gib_per_rank": 0.01519775390625,
+      "estimated_task_gib": 2.9873809814453125,
+      "additional_peak_before_memory_limit_gib": 5.61009521484375,
+      "projected_memory_ok": true
+    },
+    "q": {
+      "basis": "saved_z29",
+      "current_peak_gib": 2.4669036865234375,
+      "sampled_steps": [
+        {
+          "step": 946,
+          "a": 0.03262452373143629,
+          "run_s": 21336.55
+        },
+        {
+          "step": 947,
+          "a": 0.03268017493710221,
+          "run_s": 21467.89
+        },
+        {
+          "step": 948,
+          "a": 0.03273609277890378,
+          "run_s": 21598.84
+        },
+        {
+          "step": 949,
+          "a": 0.03279201062070537,
+          "run_s": 21729.25
+        },
+        {
+          "step": 950,
+          "a": 0.03284816569986034,
+          "run_s": 21855.6
+        },
+        {
+          "step": 951,
+          "a": 0.03290447139595915,
+          "run_s": 21983.7
+        },
+        {
+          "step": 952,
+          "a": 0.03296077709205796,
+          "run_s": 22111.35
+        },
+        {
+          "step": 953,
+          "a": 0.03301744278968229,
+          "run_s": 22242.07
+        },
+        {
+          "step": 954,
+          "a": 0.03307413903399851,
+          "run_s": 22374.32
+        },
+        {
+          "step": 955,
+          "a": 0.03313092891497574,
+          "run_s": 22505.67
+        },
+        {
+          "step": 956,
+          "a": 0.03318801842021896,
+          "run_s": 22636.21
+        },
+        {
+          "step": 957,
+          "a": 0.03324510792546218,
+          "run_s": 22769.61
+        },
+        {
+          "step": 958,
+          "a": 0.0333024194265864,
+          "run_s": 22898.66
+        },
+        {
+          "step": 959,
+          "a": 0.03333333333333336,
+          "run_s": 23024.69
+        }
+      ],
+      "previous_peak_gib": 2.893810272216797,
+      "rates": {
+        "4": {
+          "step_s": 131.08500000000004,
+          "advance": 0.042496265300454146
+        },
+        "12": {
+          "step_s": 130.17583333333337,
+          "advance": 0.04249913071945571
+        }
+      },
+      "estimated_hours": {
+        "4": 3.764948611111112,
+        "12": 3.739441435185186
+      },
+      "estimated_steps": {
+        "4": 102,
+        "12": 102
+      },
+      "overhead_proxy_s": 314.22999999999956,
+      "proposed_wall_hours": 6,
+      "projected_time_and_step_limits_ok": true,
+      "peak_task_gib": 2.893810272216797,
+      "requested_task_gib": 6,
+      "workspace_gib_per_rank": 0.24957275390625,
+      "estimated_task_gib": 3.866835594177246,
+      "additional_peak_before_memory_limit_gib": 1.7065315246582031,
+      "projected_memory_ok": true
+    }
+  },
+  "storage": {
+    "previous_bytes_by_model": {
+      "l": {
+        "bytes": 16985244536,
+        "source": "z39"
+      },
+      "q": {
+        "bytes": 10989900008,
+        "source": "z29"
+      }
+    },
+    "estimated_pair_bytes": 27975144544,
+    "required_free_above_bytes": 64540223680,
+    "free_bytes": 68006310838272,
+    "enough_space_at_current_sizes": true
+  },
+  "source_plan_sha256": "77950aea1e77523ba96d1d20841bd24d01b0131ddb1eb181220a08827c1a0ccd",
+  "paired_controller": "1924292",
+  "controller_revision": "2666abff7912249693b7edc988eb4acca9787401",
+  "interpretation": "Planning only. No launch. Pending rates and missing startup or output costs use the preceding z39 jobs. Memory includes the larger observed peak and the added slots. The controller recomputes resources from both verified z29 outputs. Queue delays excluded."
+}

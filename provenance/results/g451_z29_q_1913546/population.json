@@ -1,0 +1,64 @@
+{
+  "before": {
+    "step": 779,
+    "aexp": 0.02500000000000004,
+    "ranks": 64,
+    "species": {
+      "total": 0,
+      "dm": 0,
+      "stars": 0,
+      "sinks": 0,
+      "clouds": 0
+    },
+    "inventory": {
+      "particles": 0,
+      "active_stars": 0,
+      "cumulative_births": 0,
+      "sinks": 0,
+      "nonzero_particle_epochs": 0,
+      "active_stellar_mass_code": 0.0,
+      "active_initial_stellar_mass_code": 0.0
+    },
+    "star_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sink_serial": 0,
+    "sink_ids": [],
+    "sink_mass": [],
+    "cloud_count": [],
+    "cloud_mass": [],
+    "pending": {}
+  },
+  "after": {
+    "step": 959,
+    "aexp": 0.03333333333333336,
+    "ranks": 64,
+    "species": {
+      "total": 0,
+      "dm": 0,
+      "stars": 0,
+      "sinks": 0,
+      "clouds": 0
+    },
+    "inventory": {
+      "particles": 0,
+      "active_stars": 0,
+      "cumulative_births": 0,
+      "sinks": 0,
+      "nonzero_particle_epochs": 0,
+      "active_stellar_mass_code": 0.0,
+      "active_initial_stellar_mass_code": 0.0
+    },
+    "star_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sink_serial": 0,
+    "sink_ids": [],
+    "sink_mass": [],
+    "cloud_count": [],
+    "cloud_mass": [],
+    "pending": {}
+  },
+  "preserved_stars": 0,
+  "new_stars": 0,
+  "new_initial_mass": 0.0,
+  "old_stellar_mass_returned": 0.0,
+  "new_stellar_mass_returned": 0.0,
+  "new_sink_ids": []
+}
