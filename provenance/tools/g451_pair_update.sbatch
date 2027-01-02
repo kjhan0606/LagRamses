@@ -225,6 +225,21 @@ PY
     if [[ -n $pqnum && $m == q ]];then
         num=$(printf '%05d' "$((10#$pqnum+1))")
     fi
+    if [[ $stage == z24 && $m == q && -f $dir/bridge.sha256 ]]; then
+        [[ $pqnum == 00006 && $prev_q == 1913546 ]]
+        (cd "$dir"
+         grep -Fxq "$(sha256sum bridge.sha256)" inputs.sha256
+         sha256sum --strict --status -c bridge.sha256)
+        /home/kjhan/miniconda3/bin/python -sB - "$dir" <<'PY'
+from pathlib import Path
+import json, sys
+from g451_rank_epoch import verify_output
+run = Path(sys.argv[1])
+assert json.loads((run/'policy.json').read_text())['route'] == 'q24step1055'
+assert verify_output(run, 'q') == run/'output_00008/data_00008.h5'
+PY
+        num=00008
+    fi
     path=$dir/output_$num/data_$num.h5
     test -f "$path" && test ! -L "$path" || exit 1
     if [[ $stage =~ ^z(19|14|9|7|4|3|2|1|0)$ || -e $dir/population.json ]];then

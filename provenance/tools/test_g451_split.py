@@ -110,11 +110,11 @@ class Split(direct.Redshift29Restart):
             (bridge/"COMPLETE").write_text("G451_Z34_VERIFIED q\n")
         run("g451_z29_q_102", bridge)
         src = (TOOLS/"g451_pair_update.sbatch").read_text()
-        func = src[src.index("stage_live_pair(){"):].split("\n}\n", 1)[0]+"\n}\n"
+        func = src[src.index("verify_restart_parent(){"):src.index("\nif [[ $stage == z39 || $stage == z29 || -n $pqnum")]+"\n"
         def check(mid):
             return subprocess.run(["bash", "-c", 'set -Eeuo pipefail\n'+func+'stage_live_pair prior "$pin"'],
                 env=dict(os.environ, base=str(base), repo=str(REPO), pin=PIN, stage="z29", l="101",
-                         q="102", mid=mid), capture_output=True, text=True)
+                         q="102", mid=mid, pqnum=""), capture_output=True, text=True)
         mid = "103" if split else ""
         result = check(mid)
         self.assertEqual(result.returncode, 0, result.stderr)

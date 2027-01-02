@@ -32,7 +32,7 @@ FIXED_EPOCHS = {'same39': (39, 29, 5), 'same29': (29, 24, 6), 'same24': (24, 19,
                 'same2': (2, 1, 14), 'same1': (1, 0, 15), 'qfirst39': (39, 29, 5)}
 FIXED_PARENTS = {'same39': ('llf32', 'recover64'), 'qfirst39': ('recover64',),
                  'same29': ('early', 'early64', 'same39', 'qfirst39'),
-                 'same24': ('standard', 'follow', 'same29'),
+                 'same24': ('standard', 'follow', 'same29', 'q24step1055'),
                  'same19': ('same24',), 'same14': ('same19',), 'same9': ('same14',), 'same7': ('same9',),
                  'same4': ('same7',), 'same3': ('same4',), 'same2': ('same3',), 'same1': ('same2',)}
 
@@ -143,6 +143,8 @@ def verify_template(text, model, transport='hllc_minmod'):
 def workspace(model, route):
     # The two original writers and the independent z39->29 QUMOND leg
     # keep the archived template. Expand only on a same-layout restart.
+    if route == 'q24step1055' and model == 'q':
+        route = 'same29'
     if route not in FIXED_EPOCHS or FIXED_EPOCHS[route][0] > 29:
         return {}
     return dict(sink_capacity=2000, particle_total=67108864 if model == 'q' else 256000000)
@@ -183,6 +185,9 @@ def check_state(state, model, z=29, *, same_size=False, sink_capacity=8):
 def interval(model, number, route):
     """Bind the epoch and writer to the selected route before inspecting the file."""
     old, high = LAYOUT[model][2:4]
+    if route == 'q24step1055':
+        assert model == 'q' and number == 7
+        return None, 24, high
     if route in ('early', 'early64'):
         assert number == 5
         return 39, 29, high if route=='early64' and model=='q' else old
@@ -257,6 +262,9 @@ def prepare(model, parent, partner, number, ranks, builds, route='standard', *, 
     if prev == 39:
         assert (start == 621 if model == 'q' else start > 621)
         np.testing.assert_allclose(last['start_aexp'], 0.020007157295233967, rtol=1.e-11, atol=0)
+    elif last.get('route') == 'q24step1055':
+        assert route == 'same24' and model == 'q' and number == 8 and start == 1055
+        assert 1/30 < last['start_aexp'] < 1/25
     elif same and prev < 29:
         parent_route = last['route']
         previous_z = FIXED_EPOCHS[parent_route][0] if parent_route in FIXED_EPOCHS else 29
@@ -412,6 +420,32 @@ def verify_l32_z39(run):
     return data
 
 
+def check_q24_bridge(run, policy):
+    """The sole intermediate dump from the 64-rank z29 to z24 allocation."""
+    origin = Path('/gpfs/kjhan/RAR_QUMOND/runs/g451_z24_q_1927799')
+    assert policy['model'] == 'q' and policy['route'] == 'q24step1055'
+    assert policy['start_step'] == 1055 and policy['preserve_hilbert']
+    assert policy['input_number'] == 7 and policy['output_number'] == 8
+    assert policy['source_record']['writer'] == 64 and policy['source_record']['step'] == 1055
+    assert policy['bridge_writer'] == 1927799 and policy['hydro_transport'] == 'llf_sonic_minmod'
+    assert (origin/'jobcontrol.txt').read_text() == '1055 1\n'
+    assert digest(origin/'inputs.sha256') == '2375d626473f23eb961e3b01e1d14951a7550b8c6637ec6ebe69a0afe217e4dc'
+    path = origin/'output_00007/data_00007.h5'
+    assert path.resolve(strict=True) == path and (run/'output_00007/data_00007.h5').resolve(strict=True) == path
+    assert (path.parent/'COMPLETE').read_text().strip() == '00007'
+    assert (run/'bridge.sha256').read_text().splitlines().count(policy['bridge_digest']+'  '+str(path)) == 1
+    with h5py.File(path) as f:
+        h = f['header'].attrs
+        assert check_writer(f,'q',64) == policy['source_record']
+        assert h['nstep_coarse'].item() == h['qumond_source_generation'].item() == 1055
+        assert h['qumond_source_mode'].item() == 127 and h['qumond_sync_schema'].item() == 2
+        assert h['qumond_previous_step'].item() == 1054 and h['qumond_force_enabled'].item() == 1
+        epoch = h['aexp'].item()
+    assert 1/30 < epoch < 1/25
+    assert policy['population']['q']['step'] == 1055 and policy['population']['q']['aexp'] == epoch
+    return epoch
+
+
 def verify_output(run, model):
     """Check both sides of the restart, including the writer of the new file."""
     _, identity, _, reader, cap = LAYOUT[model]
@@ -450,7 +484,8 @@ def verify_output(run, model):
     assert saved['reader_ranks'] == policy['reader_ranks'] == reader
     assert saved['step'] == policy['start_step'] < summary['step'] <= policy['nstepmax']
     assert policy['nstepmax'] == saved['step'] + saved_step_limit(policy, model)
-    np.testing.assert_allclose([saved['saved_aexp'], policy['start_aexp']], 1/(1+prev), rtol=1e-11, atol=0)
+    expected_a = check_q24_bridge(run, policy) if policy.get('route') == 'q24step1055' else 1/(1+prev)
+    np.testing.assert_allclose([saved['saved_aexp'], policy['start_aexp']], expected_a, rtol=1e-11, atol=0)
     np.testing.assert_allclose(summary['aexp'], 1/(1+target_z), rtol=1e-11, atol=0)
     assert policy['output_number'] == number+1 and policy['scheduled_aout'] == 1/(1+target_z)
     assert policy['noutput'] == policy['expected_new_dumps'] == 1
