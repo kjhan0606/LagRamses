@@ -19,6 +19,24 @@ redshift 99 with maximum initial level 12 and allow further refinement.
 The [separate resolution test](../g451_ic_resolution_1913906_1913926/)
 compares levels 12 and 13 within the enlarged hierarchy.
 
+## Results at redshift 84.471
+
+The [completed comparison](comparison.json) finds the same ordering
+in both setups at all three radii. Relative to each background, gas
+expands faster in QUMOND at G451 and slower at the QUMOND peak.
+At four base cells, the QUMOND minus ΛCDM difference in D changes
+from +0.040197 to +0.040201 at G451 and from −0.010542 to −0.010542
+at the other site to six decimals. In physical units the QUMOND
+expansion rate is lower at both sites. The reversal depends on
+normalizing each rate by its own cosmological background.
+
+From redshift 99 to 84.471 the gas mass in the [2,015 fixed cells](gas.csv)
+increased by 0.3456% in the original ΛCDM run and 0.3457% in the
+new run. One cell changed the sign of its mass change. In both QUMOND
+runs every cell lost gas and the total declined by 0.0138%. These
+results test sensitivity to the two sets of inputs at level 12.
+Convergence with level 13 remains open.
+
 ## Measurements
 
 We use the same 2,015 [comoving base cells](../g451_region_history_1860287/)

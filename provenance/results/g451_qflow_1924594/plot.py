@@ -96,8 +96,8 @@ def render(rows):
                        va="top" if not rising else "bottom", transform=a.transAxes)
             else:
                 a.set_xlabel("Redshift $z$")
-                a.legend(loc="upper left" if not rising else "lower left", frameon=False,
-                         handlelength=2.2, borderpad=.35, labelspacing=.26, fontsize=9, handletextpad=.45)
+                a.legend(loc="upper left", frameon=False,
+                         handlelength=2.2, borderpad=.35, labelspacing=.26, fontsize=10, handletextpad=.45)
             if j == 0:
                 a.set_ylabel(ylabel)
     fig.savefig(root/"g451_qflow.pdf", metadata={"CreationDate": None, "ModDate": None})

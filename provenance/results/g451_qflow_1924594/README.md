@@ -1,38 +1,40 @@
-# Gas expansion in the G451 zoom and at the QUMOND parent peak
+# Gas contracts around the QUMOND parent peak while G451 expands
 
-At redshift 39, gas near the density peak selected in the QUMOND
-parent expanded at 25% and 57% of the Hubble rate. The respective
-comoving radii were 0.195 and 0.391 Mpc/h. Near G451 the gas expanded
-at 101.3% of the Hubble rate at both radii. Both sites are still
-expanding at these scales. A growing density contrast can therefore
-coexist with a growing proper radius.
+At redshift 39 the gas expanded around both positions. At redshift 29
+the gas around the peak selected in the QUMOND parent contracted at
+both radii. Gas around G451 continued to expand about 3% faster than
+the background. The table gives the instantaneous expansion rate D
+in units of H at two fixed comoving radii.
 
-[Figure in PDF](g451_qflow.pdf) · [Data](history.csv) · [Plotting code](plot.py)
+| Position | Radius (comoving Mpc/h) | D at z = 39 | D at z = 29 | Density / mean at z = 29 |
+| --- | ---: | ---: | ---: | ---: |
+| G451 | 0.195 | 1.013 | 1.030 | 0.972 |
+| G451 | 0.391 | 1.013 | 1.031 | 0.972 |
+| QUMOND peak | 0.195 | 0.253 | −1.009 | 3.063 |
+| QUMOND peak | 0.391 | 0.570 | −0.222 | 1.995 |
 
-![Gas expansion and density at the two fixed sites](g451_qflow.png)
+[PDF](g451_qflow.pdf) · [Measurements](history.csv) · [Plot](plot.py)
 
-The lines connect measurements at five outputs. Each column uses
-its own vertical scale. The dotted lines mark expansion at the
-Hubble rate and the mean gas density. The two curves for G451 nearly
-coincide. The lower panels show density in units of the cosmic mean
-at each output. These are gas measurements on a common grid.
-The two locations have different native resolutions.
+![Gas motion and density over six outputs](g451_qflow.png)
 
-The first four steps use [density and expansion](../g451_expansion_1884603/)
-and the [stored gravitational field](../g451_mode_forces_1884696/).
-The last step uses [the measured redshift 39 output](../g451_pair_update_1923299/).
-The gravity column for that output is blank. Run
-`python3 -IB plot.py` with Matplotlib to reproduce the figure from
-the archived tables. The script verifies their digests.
+The lines connect six outputs. The two columns use different vertical
+scales. Dotted lines mark the Hubble rate and the mean density.
+The solid horizontal line marks zero expansion. The first four
+outputs use [gas measurements](../g451_expansion_1884603/) and
+[stored accelerations](../g451_mode_forces_1884696/). The last two
+come from the [completed analysis](flow.json).
 
-## Follow-up at redshift 29
+At redshift 39 no sphere contracted at either radius. At redshift 29
+the smaller spheres contracted at 272 grid positions and the larger
+ones at 65. At all 65 positions the gas contracted and peculiar gravity
+acted inward on both scales. All 65 centres lie outside the 2,015
+G451 cells. The spheres overlap. These counts cannot be interpreted
+as a number of galaxies. The external peak also has coarser native
+resolution. Contraction on these scales does not establish that a
+bound object or rotating disc has formed.
 
-At submission, the new [two-epoch job](submission.txt) was pending.
-The new measurement tests whether contraction occurs anywhere in
-the periodic box, whether it occurs at both radii at the same centre
-and whether the peculiar gravitational acceleration is inward there.
-It does not change the selection of G451 for the paired zoom.
-The figure above contains no redshift 29 prediction.
+Run `python3 -IsB verify.py` to check the [results](verified.txt) and
+`python3 -IsB plot.py` to reproduce the figure.
 
 ## Observations and method
 

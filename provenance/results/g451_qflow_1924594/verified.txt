@@ -1,0 +1,16 @@
+39 2 radius_kpc 7.2354930999293074 D_min 0.2525331293796188 contracting 0
+g451 0.989448355273461 1.0127747195368488 -0.04645749884712336
+q_parent 1.4774283461295106 0.2525331293796188 3.471282193381193
+39 4 radius_kpc 14.470986199858615 D_min 0.5698016637104729 contracting 0
+g451 0.9894409812904053 1.01278244380055 -0.046492407303388106
+q_parent 1.2564124578134057 0.5698016637104729 1.902991786522063
+39 {'inside': {'centres': 2015, 'slower': 0, 'inward': 0, 'slower_inward': 0, 'contracting': 0, 'contracting_inward': 0, 'faster_outward': 2015}, 'outside': {'centres': 16775201, 'slower': 8382453, 'inward': 8371104, 'slower_inward': 8303189, 'contracting': 0, 'contracting_inward': 0, 'faster_outward': 8316656}}
+29 2 radius_kpc 9.64732413323906 D_min -1.0091478186736271 contracting 272
+g451 0.9715643616915602 1.030488951918661 -0.1015029041781692
+q_parent 3.06318238790601 -1.0091478186736271 9.778761496005657
+29 4 radius_kpc 19.29464826647812 D_min -0.22237567344134423 contracting 65
+g451 0.9715395571531067 1.0305100688686952 -0.10158766663639485
+q_parent 1.9946659066373116 -0.22237567344134423 5.21007303145263
+29 {'inside': {'centres': 2015, 'slower': 0, 'inward': 0, 'slower_inward': 0, 'contracting': 0, 'contracting_inward': 0, 'faster_outward': 2015}, 'outside': {'centres': 16775201, 'slower': 8311663, 'inward': 8293129, 'slower_inward': 8242329, 'contracting': 65, 'contracting_inward': 65, 'faster_outward': 8403545}}
+slower_inward {'both_times': 8192639, 'only_z39': 110550, 'only_z29': 49690, 'neither': 8424337}
+contracting {'both_times': 0, 'only_z39': 0, 'only_z29': 65, 'neither': 16777151}
