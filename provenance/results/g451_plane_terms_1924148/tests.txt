@@ -1,0 +1,25 @@
+test_batched_cells_preserve_order_and_repeated_rays (test_g451_plane_scan.PlaneTests.test_batched_cells_preserve_order_and_repeated_rays) ... ok
+test_central_subtraction_and_quadrupole (test_g451_plane_scan.PlaneTests.test_central_subtraction_and_quadrupole) ... ok
+test_fixed_field_or_peak (test_g451_plane_scan.PlaneTests.test_fixed_field_or_peak) ... ok
+test_hemisphere (test_g451_plane_scan.PlaneTests.test_hemisphere) ... ok
+test_manifest_path_with_real_leaf_reader (test_g451_plane_scan.PlaneTests.test_manifest_path_with_real_leaf_reader) ... ok
+test_resolution_and_angular_instability (test_g451_plane_scan.PlaneTests.test_resolution_and_angular_instability) ... ok
+test_same_source_recovers_each_radial_frame_and_newtonian_linearity (test_g451_parent_cdm.ParentCDMTest.test_same_source_recovers_each_radial_frame_and_newtonian_linearity) ... ok
+test_matched_cutout_replays_on_two_parent_meshes (test_g451_parent_ring_forces.ParentRingTests.test_matched_cutout_replays_on_two_parent_meshes) ... Solving the full 16^3 parent
+Splitting the 16^3 parent at tag
+Splitting the 16^3 parent at full
+Solving the full 32^3 parent
+Splitting the 32^3 parent at tag
+Splitting the 32^3 parent at full
+ok
+test_parent_split_stays_linear_only_for_newtonian_gravity (test_g451_parent_ring_forces.ParentRingTests.test_parent_split_stays_linear_only_for_newtonian_gravity) ... ok
+test_project_across_periodic_boundary (test_g451_parent_ring_forces.ParentRingTests.test_project_across_periodic_boundary) ... ok
+test_source_partition_wraps_and_keeps_the_periodic_zero_mode_convention (test_g451_parent_ring_forces.ParentRingTests.test_source_partition_wraps_and_keeps_the_periodic_zero_mode_convention) ... ok
+test_change_law_separately_from_source (test_g451_plane_terms.PlaneTerms.test_change_law_separately_from_source) ... ok
+test_periodic_geometry_and_conventions (test_g451_plane_terms.PlaneTerms.test_periodic_geometry_and_conventions) ... ok
+test_reference_detects_swapped_fields (test_g451_plane_terms.PlaneTerms.test_reference_detects_swapped_fields) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.284s
+
+OK
