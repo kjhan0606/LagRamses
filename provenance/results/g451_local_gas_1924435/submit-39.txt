@@ -1,0 +1,11 @@
+2027-01-02T09:50:06+09:00
+No rar-g451-local-gas-z39 in queue or accounting since Jan 1 at 00:00 KST
+1910324|rar-g451-z39-q|COMPLETED
+1913267|rar-g451-z39-l-llf32|COMPLETED
+sbatch --job-name=rar-g451-local-gas-z39 /home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_local_gas.sbatch d4af2cb7ca682f932f66febfa50c61a3d4daefdb 39
+sbatch: [grammar] 1코어 작업은 우선순위가 최하로 조정됩니다 (2026-09-15 운영위 기준). 1코어 작업은 RNA/DNA 클러스터 이용을 권장합니다.
+sbatch: Job 1924434 to start at 2027-01-06T10:36:06 using 1 processors on nodes grammar090 in partition normal
+submitted 1924435
+spooled script matches staged source
+1924435|rar-g451-local-gas-z39|PENDING|1|14G|15:00|Priority|(null)|N/A
+2027-01-02T09:50:06+09:00
