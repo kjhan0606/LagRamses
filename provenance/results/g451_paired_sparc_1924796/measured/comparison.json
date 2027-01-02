@@ -1,0 +1,318 @@
+{
+  "original_g451": [
+    {
+      "stage": "step621",
+      "pair": "1890162",
+      "writers": {
+        "l": "1804836",
+        "q": "1804835"
+      },
+      "active_stars": {
+        "l": 0,
+        "q": 0
+      },
+      "status": "no_stars",
+      "fixed_radius_status": "no_stars",
+      "native_rar_status": "no_stars",
+      "intervals": [],
+      "observer": "1923728"
+    },
+    {
+      "stage": "z39",
+      "pair": "1923299",
+      "writers": {
+        "l": "1913267",
+        "q": "1910324"
+      },
+      "active_stars": {
+        "l": 0,
+        "q": 0
+      },
+      "status": "no_stars",
+      "fixed_radius_status": "no_stars",
+      "native_rar_status": "no_stars",
+      "intervals": [],
+      "observer": "1923742"
+    }
+  ],
+  "inputs": {
+    "candidate_rows.csv": "93e4938e9526f1f71fb5e2f74dfeae07bc1346ce4faf7e7192ba2b7b0abeef6d",
+    "MassModels_Lelli2016c.mrt": "9108994b12cc401b94a1768beca61c53ec354779385c9c9cc571049f3043244c",
+    "SPARC_Lelli2016c.mrt": "5aa0501f6b0d881fa579030e315e7b5b6ef561a5bd3a07472f9929c7e5728243"
+  },
+  "intervals": [
+    {
+      "log_gbar": [
+        -12.5,
+        -12.375,
+        -12.25
+      ],
+      "strict_count": 0,
+      "matched_count": 0,
+      "selection_at_ml05": null,
+      "ml07_minus_ml05_same_galaxies": null,
+      "injected_contrast_dex": [
+        0.20000000000000107,
+        0.20000000000000107,
+        0.20000000000000107
+      ]
+    },
+    {
+      "log_gbar": [
+        -12.25,
+        -12.125,
+        -12.0
+      ],
+      "strict_count": 0,
+      "matched_count": 0,
+      "selection_at_ml05": null,
+      "ml07_minus_ml05_same_galaxies": null,
+      "injected_contrast_dex": [
+        0.20000000000000107,
+        0.20000000000000107,
+        0.20000000000000107
+      ]
+    },
+    {
+      "log_gbar": [
+        -12.0,
+        -11.875,
+        -11.75
+      ],
+      "strict_count": 2,
+      "matched_count": 2,
+      "selection_at_ml05": {
+        "at_samples_dex": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "outer_minus_inner_dex": 0.0
+      },
+      "ml07_minus_ml05_same_galaxies": {
+        "at_samples_dex": [
+          -0.016054081284384125,
+          -0.007524936252419678,
+          0.022741168743912965
+        ],
+        "outer_minus_inner_dex": -0.03879525002829709
+      },
+      "injected_contrast_dex": [
+        0.20000000000000107,
+        0.20000000000000107,
+        0.20000000000000107
+      ]
+    },
+    {
+      "log_gbar": [
+        -11.75,
+        -11.625,
+        -11.5
+      ],
+      "strict_count": 4,
+      "matched_count": 3,
+      "selection_at_ml05": {
+        "at_samples_dex": [
+          -0.016880300513069102,
+          -0.03414951885844886,
+          -0.013893847576726515
+        ],
+        "outer_minus_inner_dex": 0.011570146197536602
+      },
+      "ml07_minus_ml05_same_galaxies": {
+        "at_samples_dex": [
+          0.01400045622695778,
+          0.009270266117052728,
+          -0.00802995091165748
+        ],
+        "outer_minus_inner_dex": -0.013588610535387957
+      },
+      "injected_contrast_dex": [
+        0.20000000000000107,
+        0.20000000000000107,
+        0.20000000000000107
+      ]
+    },
+    {
+      "log_gbar": [
+        -11.5,
+        -11.375,
+        -11.25
+      ],
+      "strict_count": 9,
+      "matched_count": 7,
+      "selection_at_ml05": {
+        "at_samples_dex": [
+          -0.02129505080733729,
+          -0.02560058336626092,
+          -0.04737293642895857
+        ],
+        "outer_minus_inner_dex": 0.0012360452816455592
+      },
+      "ml07_minus_ml05_same_galaxies": {
+        "at_samples_dex": [
+          -0.01135816832134573,
+          -0.02653683314492561,
+          -0.027071307503280906
+        ],
+        "outer_minus_inner_dex": -0.006755901575971279
+      },
+      "injected_contrast_dex": [
+        0.20000000000000107,
+        0.20000000000000107,
+        0.20000000000000107
+      ]
+    },
+    {
+      "log_gbar": [
+        -11.25,
+        -11.125,
+        -11.0
+      ],
+      "strict_count": 22,
+      "matched_count": 15,
+      "selection_at_ml05": {
+        "at_samples_dex": [
+          0.03805440630515289,
+          0.031788291784667244,
+          0.01700403670870454
+        ],
+        "outer_minus_inner_dex": 0.00809759153715639
+      },
+      "ml07_minus_ml05_same_galaxies": {
+        "at_samples_dex": [
+          -0.05118605460061154,
+          -0.04429841870041251,
+          -0.07093130386669344
+        ],
+        "outer_minus_inner_dex": -0.004208001410091811
+      },
+      "injected_contrast_dex": [
+        0.20000000000000107,
+        0.20000000000000107,
+        0.20000000000000107
+      ]
+    },
+    {
+      "log_gbar": [
+        -11.0,
+        -10.875,
+        -10.75
+      ],
+      "strict_count": 20,
+      "matched_count": 16,
+      "selection_at_ml05": {
+        "at_samples_dex": [
+          -0.00035070537625347953,
+          -0.012397217993473042,
+          0.0
+        ],
+        "outer_minus_inner_dex": 0.0010015857225278424
+      },
+      "ml07_minus_ml05_same_galaxies": {
+        "at_samples_dex": [
+          -0.045039962848638204,
+          -0.05122364397335577,
+          -0.06155203349908511
+        ],
+        "outer_minus_inner_dex": -0.0030138284171075114
+      },
+      "injected_contrast_dex": [
+        0.20000000000000107,
+        0.20000000000000107,
+        0.20000000000000107
+      ]
+    },
+    {
+      "log_gbar": [
+        -10.75,
+        -10.625,
+        -10.5
+      ],
+      "strict_count": 23,
+      "matched_count": 14,
+      "selection_at_ml05": {
+        "at_samples_dex": [
+          0.03357532716802858,
+          0.00991375126898042,
+          0.031682392082784894
+        ],
+        "outer_minus_inner_dex": 0.00044662033797671086
+      },
+      "ml07_minus_ml05_same_galaxies": {
+        "at_samples_dex": [
+          -0.08623954002863421,
+          -0.07880616260587203,
+          -0.0720988745752944
+        ],
+        "outer_minus_inner_dex": 0.011798113944490929
+      },
+      "injected_contrast_dex": [
+        0.20000000000000107,
+        0.20000000000000107,
+        0.20000000000000107
+      ]
+    },
+    {
+      "log_gbar": [
+        -10.5,
+        -10.375,
+        -10.25
+      ],
+      "strict_count": 29,
+      "matched_count": 22,
+      "selection_at_ml05": {
+        "at_samples_dex": [
+          0.0033168192381332062,
+          0.0012323751084268864,
+          0.0034269027032580723
+        ],
+        "outer_minus_inner_dex": -0.0012040203321381782
+      },
+      "ml07_minus_ml05_same_galaxies": {
+        "at_samples_dex": [
+          -0.07354298157610373,
+          -0.09580914467943202,
+          -0.07529113765650575
+        ],
+        "outer_minus_inner_dex": -0.0034889355418501466
+      },
+      "injected_contrast_dex": [
+        0.20000000000000107,
+        0.20000000000000107,
+        0.20000000000000107
+      ]
+    },
+    {
+      "log_gbar": [
+        -10.25,
+        -10.125,
+        -10.0
+      ],
+      "strict_count": 35,
+      "matched_count": 28,
+      "selection_at_ml05": {
+        "at_samples_dex": [
+          0.02123657721978489,
+          0.006186250228549461,
+          0.017323323752773234
+        ],
+        "outer_minus_inner_dex": 0.0022182395236889363
+      },
+      "ml07_minus_ml05_same_galaxies": {
+        "at_samples_dex": [
+          -0.09477243835962046,
+          -0.08866775025206675,
+          -0.0834279409230243
+        ],
+        "outer_minus_inner_dex": 0.008068006925330273
+      },
+      "injected_contrast_dex": [
+        0.20000000000000107,
+        0.20000000000000107,
+        0.20000000000000107
+      ]
+    }
+  ],
+  "scope": "The mass-to-light and selection shifts use observed SPARC data. The imposed 0.2 dex contrast checks interpolation with artificial discs. It is not a G451 measurement."
+}

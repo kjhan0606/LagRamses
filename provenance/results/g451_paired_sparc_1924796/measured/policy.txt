@@ -1,0 +1,1 @@
+G451 and SPARC tables only. Zero snapshots and backups. Budget 64 MiB. Free bytes 67150404386816.

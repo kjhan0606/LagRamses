@@ -61,3 +61,35 @@ and uses artificial discs to exercise the ten archived SPARC
 intervals. The imposed contrast of 0.2 dex tests interpolation.
 It has no physical interpretation for G451. At registration this
 job was awaiting resources under the scheduler's priority rules.
+
+## What the comparison can resolve
+
+[Grammar job 1924796](measured/accounting.psv) completed in four seconds.
+It recovered the imposed contrast at all three points in each of ten
+intervals and reproduced both earlier G451 results with no stars.
+The [observed table](measured/observed.csv) contains only SPARC statistics.
+Empty cells mark intervals with no matched galaxy in this selection.
+
+At log₁₀(gbar / m s⁻²) = −11.125, restricting the sample raises the
+median residual by 0.03179 dex at a disc mass-to-light ratio of 0.5.
+Raising the ratio to 0.7 for the same 15 galaxies then lowers the median
+by 0.04430 dex. The two effects partially cancel. At −10.875 both shifts
+are negative. We therefore need to report the selection effect at each
+acceleration where the simulated curves overlap.
+
+For the five intervals with at least 14 matched galaxies, changing
+the disc mass-to-light ratio shifts the midpoint medians by −0.044 to
+−0.096 dex. The corresponding changes in the median difference between
+outer and inner residuals remain below 0.012 dex in absolute value.
+This comparison motivates reporting the radial change alongside the
+normalization. It provides no uncertainty estimate or demonstration
+that the two gravity models can be distinguished. Some galaxies enter
+multiple intervals.
+
+In the CSV, selection means the restricted median minus the original
+median at 0.5. The two columns marked ml_median_shift compare the
+medians at 0.7 and 0.5 on the restricted sample. The columns marked
+ml_median_paired give the median of the individual changes. For the
+radial statistic we first take the difference between the outer and
+inner residuals within each galaxy. Reproduce the table with
+`python3 -IsB measured/export.py | cmp - measured/observed.csv`.
