@@ -1,0 +1,2 @@
+step621 60 spin-plane medians checked and 36 ratio quantiles
+z39 60 spin-plane medians checked and 36 ratio quantiles
