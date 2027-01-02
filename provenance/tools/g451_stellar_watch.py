@@ -159,12 +159,49 @@ def audit(base, rev, stage, pair, left, right, preceding):
                 snapshots=[lpath, qpath], evidence=evidence)
 
 
+def rar_support(profile, contrasts, candidates):
+    """Check declining-branch overlaps against each model's own usable radii."""
+    check(profile["aexp"] == contrasts["aexp"] and
+          contrasts["stars"] == {m: profile["models"][m]["stars"] for m in "lq"},
+          "different RAR epoch or population")
+    result = contrasts["equal_acceleration"]
+    coverage = contrasts["outward_low_acceleration_coverage"]
+    failed = contrasts["projection_status"] == "failed"
+    check((result["status"] == "projection_failed") == failed == (coverage["projected"] is None),
+          "inconsistent projection failure")
+    if failed:
+        result = result["intrinsic_only"]
+    check(result["stage"] == profile["stage"], "different acceleration epoch")
+    low = result["outward_low_acceleration"]
+    native = low["native_intervals"]
+    check(low["reference_gbar_m_s2"] == coverage["reference_gbar_m_s2"] and
+          bool(native) == bool(coverage["native"]["bounds_m_s2"]), "inconsistent native coverage")
+    for interval in native:
+        lower, upper = interval["gbar_bounds_m_s2"]
+        check(0 < lower < upper <= low["reference_gbar_m_s2"] and
+              all(interval["segments_proper_kpc"][m] in candidates[m] for m in "lq"),
+              "invalid acceleration interval or streaming radii")
+    views = set()
+    for interval in low["intervals"]:
+        segment = {k: interval[k] for k in ("gbar_bounds_m_s2", "segments_proper_kpc")}
+        check(contrasts["projection_status"] == "evaluated" and segment in native
+              and interval["inclinations_deg"], "unmatched projected interval")
+        views.update(interval["inclinations_deg"])
+    check(views == set(low["common_projected_inclinations_deg"]) ==
+          {v["inclination_deg"] for v in coverage["projected"] or [] if v["bounds_m_s2"]},
+          "different projected inclination coverage")
+    return bool(native), sorted(views)
+
+
 def verdict(audit, profile=None, contrasts=None, resolution=None):
+    """The legacy status concerns rotation at fixed radius. RAR support is independent."""
     summary = dict(stage=audit["stage"], triggered=audit["triggered"],
                    active_stars={m: r["active_stars"] for m, r in audit["census"].items()})
+    check(audit["triggered"] == any(summary["active_stars"].values()), "inconsistent stellar census")
     if profile is None:
         check(not audit["triggered"], "missing stellar analysis")
-        return dict(summary, status="no_stars", stellar_rotation=None)
+        return dict(summary, status="no_stars", stellar_rotation=None, fixed_radius_status="no_stars",
+                    native_rar_status="no_stars", projected_rar_status="no_stars")
     check(profile["stage"] == contrasts["stage"] == audit["stage"] and
           profile["proper_radii_kpc"] == [.25, .5, 1., 2., 4., 8., 12., 16., 20.87], "wrong RAR epoch or grid")
     for m, path in zip("lq", audit["snapshots"], strict=True):
@@ -182,18 +219,67 @@ def verdict(audit, profile=None, contrasts=None, resolution=None):
     summary.update(stellar_rotation=profile["stellar_frame_gas_rotation"], **candidates,
                    projection=contrasts["projection_status"],
                    coverage=contrasts["outward_low_acceleration_coverage"])
-    if not candidates["candidate_intervals_proper_kpc"]:
-        return dict(summary, status="no_common_rar_interval" if audit["triggered"] else "no_stars")
-    quality = stellar_resolution(profile, resolution)
-    unstable = []
-    for m, row in profile["models"].items():
-        chosen, group = row["selected"], row["group"]
-        check(all(chosen[k] == group[k] for k in ("first_star_id", "stars", "centre_box", "stellar_mass_msun")),
-              "different stellar group")
-        if axis_depends_on_one_star(group["stars"], group["kinematics"]["leave_one_out_spin"]):
-            unstable.append(m)
-    return dict(summary, lcdm_resolution=quality, single_star_dependent_models=unstable,
-                status="candidate" if quality["meets_target"] and not unstable else "insufficient_resolution_or_spin")
+    intervals = candidates["candidate_intervals_by_model_proper_kpc"]
+    native, views = rar_support(profile, contrasts, intervals)
+    if not audit["triggered"]:
+        return dict(summary, status="no_stars", fixed_radius_status="no_stars",
+                    native_rar_status="no_stars", projected_rar_status="no_stars")
+    shared = bool(candidates["candidate_intervals_proper_kpc"])
+    eligible = "candidate"
+    if shared or native:
+        quality = stellar_resolution(profile, resolution)
+        unstable = []
+        for m, row in profile["models"].items():
+            chosen, group = row["selected"], row["group"]
+            check(all(chosen[k] == group[k] for k in ("first_star_id", "stars", "centre_box", "stellar_mass_msun")),
+                  "different stellar group")
+            if axis_depends_on_one_star(group["stars"], group["kinematics"]["leave_one_out_spin"]):
+                unstable.append(m)
+        summary.update(lcdm_resolution=quality, single_star_dependent_models=unstable)
+        if not quality["meets_target"] or unstable:
+            eligible = "insufficient_resolution_or_spin"
+    rotation = eligible if shared else "no_common_rotation_interval"
+    absent = ("no_shared_low_acceleration" if all(intervals.values()) else "no_paired_streaming_interval")
+    intrinsic = eligible if native else absent
+    projected = intrinsic
+    if summary["projection"] == "failed":
+        projected = "projection_failed"
+    elif native and not views:
+        projected = "no_shared_projected_inclination"
+    return dict(summary, status=rotation, fixed_radius_status=rotation,
+                native_rar_status=intrinsic, projected_rar_status=projected,
+                rar_inclinations_deg=views)
+
+
+def review(directory, watch):
+    """Reassess a completed observer from its small files, including pinned older runs."""
+    evidence = {}
+    marker, get = receipt(directory/f"g451_stellar_watch_{job_id(watch)}", evidence)
+    record = json.loads(get("audit.json"))
+    stage = record["stage"]
+    rev, phase, pair, left, right, _ = get("request.txt").split()
+    check(marker == "G451_STELLAR_WATCH_VERIFIED " + stage and
+          (rev, phase, pair, left, right) == (get("revision.txt").strip(), stage, record["pair"],
+                                             record["writers"]["l"], record["writers"]["q"]),
+          "different watcher registration")
+    manifest = get("products.sha256")
+    if not record["triggered"] and stage != "step621":
+        check(not manifest.strip(), "unexpected stellar products")
+        return verdict(record)
+
+    def verified(name, expected):
+        path = directory/f"g451_{name}_{watch}"
+        _, read = receipt(path, evidence, expected + " " + stage)
+        for file in ("COMPLETE", "artifacts.sha256"):
+            require_parent(manifest, path/file, evidence)
+        check(read("revision.txt").strip() == rev, "different stellar analysis revision")
+        return read
+
+    rar = verified("rar_epoch", "G451_RAR_EPOCH_VERIFIED")
+    resolution = verified("resolution", "G451_RESOLUTION_VERIFIED")
+    check(rar("pair.json") == resolution("stellar_rar.json"), "different resolution profile")
+    return verdict(record, json.loads(rar("pair.json")), json.loads(rar("epoch_contrasts.json")),
+                   json.loads(resolution("resolution.json")))
 
 
 if __name__ == "__main__":
@@ -206,6 +292,9 @@ if __name__ == "__main__":
         sys.exit()
     if command == "audit":
         result = audit(Path(args[0]), *args[1:])
+    elif command == "review":
+        root, watch = args
+        result = review(Path(root), watch)
     elif command == "summary":
         result = verdict(*(json.loads(Path(p).read_text()) for p in args))
     else:

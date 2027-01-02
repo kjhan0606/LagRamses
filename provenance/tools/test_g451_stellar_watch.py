@@ -69,7 +69,13 @@ class Stars(unittest.TestCase):
                       common_streaming_rings=[dict(radius_kpc=r) for r in radii[-2:]],
                       native_streaming_radii_kpc={m: radii[-2:] for m in "lq"}, stellar_frame_gas_rotation={})
         self.res = dict(stage="z4", z=4, verified_rar_report=True, models={})
-        self.sky = dict(stage="z4", projection_status="failed", outward_low_acceleration_coverage={})
+        low = dict(reference_gbar_m_s2=1.2e-10, native_intervals=[], intervals=[],
+                   common_projected_inclinations_deg=[])
+        self.sky = dict(stage="z4", aexp=.2, stars=dict(l=3, q=3), projection_status="failed",
+                        equal_acceleration=dict(status="projection_failed",
+                            intrinsic_only=dict(stage="z4", outward_low_acceleration=low)),
+                        outward_low_acceleration_coverage=dict(reference_gbar_m_s2=1.2e-10,
+                            native=dict(bounds_m_s2=[]), projected=None))
         for m in "lq":
             selected = dict(first_star_id=1, stars=3, centre_box=[.1, .2, .3], stellar_mass_msun=30.)
             spin = dict(defined_axes=3, undefined_axes=0, maximum_axis_change_deg=5.)
@@ -107,4 +113,4 @@ class Stars(unittest.TestCase):
             self.result()
         self.p["native_streaming_radii_kpc"]["l"] = [16.]
         self.p["common_streaming_rings"].pop()
-        self.assertEqual(self.result()["status"], "no_common_rar_interval")
+        self.assertEqual(self.result()["status"], "no_common_rotation_interval")
