@@ -1,0 +1,3 @@
+G451 z=39. Compare two choices of origin for the proper expansion in the same spheres.
+Read-only analysis. No simulation, new snapshots, backups or restart.
+available_bytes=68480032309248 budget_bytes=1073741824

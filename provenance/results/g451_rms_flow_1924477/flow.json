@@ -1,0 +1,313 @@
+{
+  "epoch": 39,
+  "radii_cells": [
+    2,
+    4
+  ],
+  "checks": {
+    "l": {
+      "checks": 1993,
+      "max_abs_difference": 1.1102230246251565e-15
+    },
+    "q": {
+      "checks": 1992,
+      "max_abs_difference": 1.5543122344752192e-15
+    }
+  },
+  "units": {
+    "l": {
+      "aexp": 0.02500000000000001,
+      "H_kms_kpc": 9.564333756178884,
+      "box_kpc": 926.1431167909514,
+      "Myr_since_z99": 50.91381947215717
+    },
+    "q": {
+      "aexp": 0.02500000000000004,
+      "H_kms_kpc": 3.784324999439492,
+      "box_kpc": 926.1431167909514,
+      "Myr_since_z99": 128.6869573792926
+    }
+  },
+  "at_peaks": {
+    "l": {
+      "l": {
+        "centres": 1864,
+        "contracting": [
+          0,
+          0
+        ],
+        "contracting_both": 0,
+        "slower_than_H_both": 1620,
+        "faster_than_H_both": 177,
+        "minimum": [
+          0.2663149347045968,
+          0.4294088693995899
+        ],
+        "median": [
+          0.888131005077624,
+          0.9166868879905449
+        ],
+        "maximum": [
+          1.1001533372785528,
+          1.1022839572529568
+        ]
+      },
+      "q": {
+        "centres": 1864,
+        "contracting": [
+          0,
+          0
+        ],
+        "contracting_both": 0,
+        "slower_than_H_both": 0,
+        "faster_than_H_both": 1864,
+        "minimum": [
+          1.0099782050692303,
+          1.009978215982025
+        ],
+        "median": [
+          1.0125682876900017,
+          1.012568333559503
+        ],
+        "maximum": [
+          1.0156775593617857,
+          1.0156778093999241
+        ]
+      },
+      "l_slower_q_faster_both": 1620,
+      "q_slower_l_faster_both": 0
+    },
+    "q": {
+      "l": {
+        "centres": 0,
+        "contracting": [
+          0,
+          0
+        ],
+        "contracting_both": 0,
+        "slower_than_H_both": 0,
+        "faster_than_H_both": 0,
+        "minimum": null,
+        "median": null,
+        "maximum": null
+      },
+      "q": {
+        "centres": 0,
+        "contracting": [
+          0,
+          0
+        ],
+        "contracting_both": 0,
+        "slower_than_H_both": 0,
+        "faster_than_H_both": 0,
+        "minimum": null,
+        "median": null,
+        "maximum": null
+      },
+      "l_slower_q_faster_both": 0,
+      "q_slower_l_faster_both": 0
+    }
+  },
+  "all_sites": {
+    "l": {
+      "centres": 8226318,
+      "contracting": [
+        0,
+        0
+      ],
+      "contracting_both": 0,
+      "slower_than_H_both": 4447434,
+      "faster_than_H_both": 3399044,
+      "minimum": [
+        0.2663149347045968,
+        0.40763911043674317
+      ],
+      "median": [
+        0.989570572993783,
+        0.9884267999996377
+      ],
+      "maximum": [
+        1.2297325035943842,
+        1.2132878937351126
+      ]
+    },
+    "q": {
+      "centres": 8226318,
+      "contracting": [
+        0,
+        0
+      ],
+      "contracting_both": 0,
+      "slower_than_H_both": 0,
+      "faster_than_H_both": 8226318,
+      "minimum": [
+        1.0097929918935102,
+        1.0097930322914204
+      ],
+      "median": [
+        1.0126652656885589,
+        1.0126652929425117
+      ],
+      "maximum": [
+        1.0157733958918407,
+        1.015773641548653
+      ]
+    },
+    "l_slower_q_faster_both": 4447434,
+    "q_slower_l_faster_both": 0
+  },
+  "rms": {
+    "all_sites": {
+      "l": {
+        "centres": 8226318,
+        "contracting": [
+          0,
+          0
+        ],
+        "contracting_both": 0,
+        "slower_than_H_both": 4447434,
+        "faster_than_H_both": 3399044,
+        "minimum": [
+          0.2662691381398262,
+          0.406645648905844
+        ],
+        "median": [
+          0.9895648564622046,
+          0.9884130633418617
+        ],
+        "maximum": [
+          1.2297394109250592,
+          1.2133288989078037
+        ]
+      },
+      "q": {
+        "centres": 8226318,
+        "contracting": [
+          0,
+          0
+        ],
+        "contracting_both": 0,
+        "slower_than_H_both": 0,
+        "faster_than_H_both": 8226318,
+        "minimum": [
+          1.0097929918943214,
+          1.00979303229461
+        ],
+        "median": [
+          1.0126652656898236,
+          1.0126652929473596
+        ],
+        "maximum": [
+          1.0157733958942277,
+          1.0157736415580343
+        ]
+      },
+      "l_slower_q_faster_both": 4447434,
+      "q_slower_l_faster_both": 0
+    },
+    "at_peaks": {
+      "l": {
+        "l": {
+          "centres": 1864,
+          "contracting": [
+            0,
+            0
+          ],
+          "contracting_both": 0,
+          "slower_than_H_both": 1620,
+          "faster_than_H_both": 177,
+          "minimum": [
+            0.2662691381398262,
+            0.429270852581774
+          ],
+          "median": [
+            0.888125459882495,
+            0.9166718518849091
+          ],
+          "maximum": [
+            1.1001556304839337,
+            1.1022885253742007
+          ]
+        },
+        "q": {
+          "centres": 1864,
+          "contracting": [
+            0,
+            0
+          ],
+          "contracting_both": 0,
+          "slower_than_H_both": 0,
+          "faster_than_H_both": 1864,
+          "minimum": [
+            1.0099782050700832,
+            1.0099782159853763
+          ],
+          "median": [
+            1.012568287691329,
+            1.0125683335647189
+          ],
+          "maximum": [
+            1.0156775593641154,
+            1.015677809409087
+          ]
+        },
+        "l_slower_q_faster_both": 1620,
+        "q_slower_l_faster_both": 0
+      },
+      "q": {
+        "l": {
+          "centres": 0,
+          "contracting": [
+            0,
+            0
+          ],
+          "contracting_both": 0,
+          "slower_than_H_both": 0,
+          "faster_than_H_both": 0,
+          "minimum": null,
+          "median": null,
+          "maximum": null
+        },
+        "q": {
+          "centres": 0,
+          "contracting": [
+            0,
+            0
+          ],
+          "contracting_both": 0,
+          "slower_than_H_both": 0,
+          "faster_than_H_both": 0,
+          "minimum": null,
+          "median": null,
+          "maximum": null
+        },
+        "l_slower_q_faster_both": 0,
+        "q_slower_l_faster_both": 0
+      }
+    }
+  },
+  "comparison": {
+    "l": {
+      "changed_contraction": [
+        0,
+        0
+      ],
+      "max_rate_change": [
+        0.003433600786501123,
+        0.006015171271980035
+      ],
+      "near_H_within_1e_minus_9": 0
+    },
+    "q": {
+      "changed_contraction": [
+        0,
+        0
+      ],
+      "max_rate_change": [
+        2.4935609133081016e-12,
+        9.800382727576107e-12
+      ],
+      "near_H_within_1e_minus_9": 0
+    }
+  }
+}

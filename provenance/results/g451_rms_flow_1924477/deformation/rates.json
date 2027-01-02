@@ -1,0 +1,179 @@
+{
+  "z39": {
+    "centres": 6729464,
+    "models": {
+      "l": {
+        "a": 0.02500000000000001,
+        "dx": 0.22652596235275274,
+        "old_dx": 0.22610915937279086,
+        "h": 9.564333756178884,
+        "missing": 848,
+        "active_stars": 0,
+        "sinks": 0,
+        "step": 1020
+      },
+      "q": {
+        "a": 0.02500000000000004,
+        "dx": 0.22652596235275305,
+        "old_dx": 0.22610915937279086,
+        "h": 3.784324999439492,
+        "missing": 8,
+        "active_stars": 0,
+        "sinks": 0,
+        "step": 779
+      }
+    },
+    "scales": {
+      "1": {
+        "l": {
+          "min_rates": [
+            -0.21504282915107686,
+            0.22269457633695722,
+            0.2775724840339866
+          ],
+          "min_trace": 0.3838025674772103,
+          "counts": [
+            6729426,
+            38,
+            0,
+            0
+          ],
+          "volume_contracting": 0,
+          "one_or_more_contracting": 38,
+          "rotation_above_total_strain": 0,
+          "contracting_with_rotation_excess": 0,
+          "rms_spin_over_H": 0.0058126019873942295,
+          "rms_shear_frobenius_over_H": 0.2030955441852767,
+          "rms_isotropic_frobenius_over_H": 1.6717166212951067,
+          "max_spin_over_H": 0.06468491595834587,
+          "mass_fraction_volume_contracting": 0.0,
+          "mass_fraction_rotation_above_total_strain": 0.0
+        },
+        "q": {
+          "min_rates": [
+            0.9893511134044499,
+            1.003376682407246,
+            1.0245627498211929
+          ],
+          "min_trace": 3.029774844816314,
+          "counts": [
+            6729464,
+            0,
+            0,
+            0
+          ],
+          "volume_contracting": 0,
+          "one_or_more_contracting": 0,
+          "rotation_above_total_strain": 0,
+          "contracting_with_rotation_excess": 0,
+          "rms_spin_over_H": 2.4285330313977473e-08,
+          "rms_shear_frobenius_over_H": 0.02554957358427382,
+          "rms_isotropic_frobenius_over_H": 1.7539855895894345,
+          "max_spin_over_H": 9.168668662211854e-07,
+          "mass_fraction_volume_contracting": 0.0,
+          "mass_fraction_rotation_above_total_strain": 0.0
+        }
+      },
+      "2": {
+        "l": {
+          "min_rates": [
+            0.02629103127564092,
+            0.3550886370134797,
+            0.4706144154162436
+          ],
+          "min_trace": 1.0349906081474993,
+          "counts": [
+            6729464,
+            0,
+            0,
+            0
+          ],
+          "volume_contracting": 0,
+          "one_or_more_contracting": 0,
+          "rotation_above_total_strain": 0,
+          "contracting_with_rotation_excess": 0,
+          "rms_spin_over_H": 0.005907623417463026,
+          "rms_shear_frobenius_over_H": 0.19662280100133447,
+          "rms_isotropic_frobenius_over_H": 1.6719260842818093,
+          "max_spin_over_H": 0.04677513056828849,
+          "mass_fraction_volume_contracting": 0.0,
+          "mass_fraction_rotation_above_total_strain": 0.0
+        },
+        "q": {
+          "min_rates": [
+            0.9893511017396044,
+            1.0033766826879087,
+            1.0245627856690476
+          ],
+          "min_trace": 3.029774876711483,
+          "counts": [
+            6729464,
+            0,
+            0,
+            0
+          ],
+          "volume_contracting": 0,
+          "one_or_more_contracting": 0,
+          "rotation_above_total_strain": 0,
+          "contracting_with_rotation_excess": 0,
+          "rms_spin_over_H": 2.9755614049643722e-08,
+          "rms_shear_frobenius_over_H": 0.02554955802128325,
+          "rms_isotropic_frobenius_over_H": 1.7539856289912805,
+          "max_spin_over_H": 2.679278550868068e-06,
+          "mass_fraction_volume_contracting": 0.0,
+          "mass_fraction_rotation_above_total_strain": 0.0
+        }
+      },
+      "4": {
+        "l": {
+          "min_rates": [
+            0.19830793954422965,
+            0.45979718632117217,
+            0.5571957940150886
+          ],
+          "min_trace": 1.311727020069289,
+          "counts": [
+            6729464,
+            0,
+            0,
+            0
+          ],
+          "volume_contracting": 0,
+          "one_or_more_contracting": 0,
+          "rotation_above_total_strain": 0,
+          "contracting_with_rotation_excess": 0,
+          "rms_spin_over_H": 0.009981747517972712,
+          "rms_shear_frobenius_over_H": 0.18362003561851448,
+          "rms_isotropic_frobenius_over_H": 1.672873606048506,
+          "max_spin_over_H": 0.05527676431491744,
+          "mass_fraction_volume_contracting": 0.0,
+          "mass_fraction_rotation_above_total_strain": 0.0
+        },
+        "q": {
+          "min_rates": [
+            0.9893510851700495,
+            1.0033767854643838,
+            1.0245628574437686
+          ],
+          "min_trace": 3.0297750722916454,
+          "counts": [
+            6729464,
+            0,
+            0,
+            0
+          ],
+          "volume_contracting": 0,
+          "one_or_more_contracting": 0,
+          "rotation_above_total_strain": 0,
+          "contracting_with_rotation_excess": 0,
+          "rms_spin_over_H": 1.013966403677764e-07,
+          "rms_shear_frobenius_over_H": 0.025549495735342573,
+          "rms_isotropic_frobenius_over_H": 1.753985786285433,
+          "max_spin_over_H": 1.3161387109267974e-05,
+          "mass_fraction_volume_contracting": 0.0,
+          "mass_fraction_rotation_above_total_strain": 0.0
+        }
+      }
+    }
+  }
+}
