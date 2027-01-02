@@ -119,7 +119,9 @@ def _leaf_blocks(snapshot, cap, slot):
         raise ValueError('Incomplete leaf coverage at the finest allowed level')
 
 
-def measure(path, model, cap, target=None, qumond_step=160):
+def measure(path, model, cap, target=None, qumond_step=160, *, capture=False):
+    if capture and (model != 'q' or qumond_step is not None or target is None or cap != 20):
+        raise ValueError('Capture requires a fixed-epoch QUMOND zoom')
     info = path.with_name('info_'+path.stem.split('_')[-1]+'.txt')
     meta = dict(line.strip().split('=',1) for line in info.read_text().splitlines() if '=' in line)
     meta = {key.strip():value.strip() for key,value in meta.items()}
@@ -140,7 +142,9 @@ def measure(path, model, cap, target=None, qumond_step=160):
                 assert target is not None
             else:
                 assert step == qumond_step
-            assert h['qumond_source_mode'].item()==127 and h['qumond_force_enabled'].item()==1
+            if h['qumond_source_mode'].item() != (255 if capture else 127):
+                raise ValueError('Unexpected QUMOND source mode')
+            assert h['qumond_force_enabled'].item()==1
             assert h['qumond_particle_cloud_width'].item()==h['qumond_sink_cloud_width'].item()==2.**(1-cap)
         inv = particle_inventory(f)
         max_h = mass = gas_mass = 0.
@@ -187,6 +191,7 @@ if __name__ == '__main__':
     p.add_argument('--target',type=float)
     p.add_argument('--qumond-step',type=int)
     p.add_argument('--fixed-epoch',action='store_true')
+    p.add_argument('--qumond-capture',action='store_true')
     args=parser.parse_args()
     if args.mode == 'measure':
         if args.fixed_epoch:
@@ -195,5 +200,6 @@ if __name__ == '__main__':
         elif args.qumond_step is None:
             args.qumond_step = 160
     record=(prepare(args.model,args.reference,args.partner,fixed_aexp=args.fixed_aexp) if args.mode=='prepare'
-            else measure(args.snapshot,args.model,args.cap,args.target,args.qumond_step))
+            else measure(args.snapshot,args.model,args.cap,args.target,args.qumond_step,
+                         capture=args.qumond_capture))
     print(json.dumps(record,indent=2,allow_nan=False))

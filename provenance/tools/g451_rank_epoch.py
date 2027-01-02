@@ -37,6 +37,58 @@ FIXED_PARENTS = {'same39': ('llf32', 'recover64'), 'qfirst39': ('recover64',),
                  'same4': ('same7',), 'same3': ('same4',), 'same2': ('same3',), 'same1': ('same2',)}
 
 
+# A future reviewed controller revision must pin (first input redshift,
+# SHA-256 of the completed zoom comparison manifest). Never infer approval
+# from a queue state, environment variable or the presence of a new binary.
+CAPTURE_RELEASE = None
+CAPTURE_READER = Path('/gpfs/kjhan/RAR_QUMOND/runs/g451_qdirect_capture_quTKUM88/ramses_final3d')
+CAPTURE_BINARY = 'ec33df03f923b5373526350e2599ba4baa30d4401d5f3408ef1388344b784782'
+CAPTURE_PARENTS = '7fd62ec3b68c780a9afc93476ead34590be1577e6af999aaeaa0da45e29a4325'
+CAPTURE_TRIAL = Path('/gpfs/kjhan/RAR_QUMOND/runs/g451_q29_capture_Zn0A5kZq')
+
+
+def capture_policy(model, route):
+    if model != 'q' or CAPTURE_RELEASE is None or route not in FIXED_EPOCHS:
+        return {}
+    first, receipt = CAPTURE_RELEASE
+    if (type(first) is not int or first > 29 or 'same'+str(first) not in FIXED_EPOCHS
+            or not re.fullmatch('[a-f0-9]{64}', receipt)):
+        raise ValueError('Invalid capture release')
+    z = FIXED_EPOCHS[route][0]
+    if z > first:
+        return {}
+    return dict(input_mode=127 if z == first else 255, output_mode=255,
+                first_z=first, trial=1924588, artifacts_sha256=receipt)
+
+
+def verified_reader(policy):
+    trial = CAPTURE_TRIAL
+    if (trial.resolve(strict=True) != trial or (trial/'FAILED').exists()
+            or (trial/'COMPLETE').read_text().strip() != 'G451_Q29_CAPTURE_RESTART_VERIFIED'
+            or (trial/'claimed/id').read_text().strip() != str(policy['trial'])
+            or digest(trial/'artifacts.sha256') != policy['artifacts_sha256']):
+        raise ValueError('Unverified capture restart')
+    manifest = (trial/'artifacts.sha256').read_text().splitlines()
+    for name in ('claimed/id', 'comparison.json', 'checkpoint.json', 'inputs.sha256', 'parents.sha256'):
+        if digest(trial/name)+'  '+name not in manifest:
+            raise ValueError('Changed capture evidence '+name)
+    if (digest(trial/'inputs.sha256') != 'd2f8038b3135d60fc60ef6974fe40125b887246046e1ea1d5cf003213539221e'
+            or digest(trial/'parents.sha256') != CAPTURE_PARENTS
+            or CAPTURE_BINARY+'  '+str(CAPTURE_READER) not in (trial/'parents.sha256').read_text().splitlines()
+            or CAPTURE_READER.resolve(strict=True) != CAPTURE_READER or digest(CAPTURE_READER) != CAPTURE_BINARY):
+        raise ValueError('Different capture test or reader')
+    return CAPTURE_READER
+
+
+def capture_log(path, start, policy):
+    marker = 'RAR_QUMOND_CAPTURE_RESTART_V1'
+    with path.open() as log:
+        events = [line.split() for line in log if marker in line]
+    expected = [[marker, str(start), '127', '255']] if policy['input_mode'] == 127 else []
+    if events != expected:
+        raise ValueError('Unexpected capture transition in restart log')
+
+
 def step_limit(route):
     # The intervals 7 to 4 and 1 to 0 span more than 512 updates at the
     # early measured expansion rate. Every leg still has a wall-time guard.
@@ -182,6 +234,9 @@ def prepare(model, parent, partner, number, ranks, builds, route='standard', *, 
     if not qumond_first:
         np.testing.assert_allclose(state['aexp'], partner['aexp'], rtol=1.e-11, atol=0)
     last = json.loads((parent/'policy.json').read_text())
+    capture = capture_policy(model, route)
+    if capture:
+        identity = CAPTURE_BINARY
     start, end = last['start_step'], state['step']
     parent_stop = start + step_limit(last.get('route'))
     stop = end + step_limit(route)
@@ -215,7 +270,8 @@ def prepare(model, parent, partner, number, ranks, builds, route='standard', *, 
         if not same:
             assert f['sinks'].attrs['nsink'].item() == f['sinks'].attrs['nindsink'].item() == 0
         if model == 'q':
-            assert h['qumond_source_generation'].item() == end and h['qumond_source_mode'].item() == 127
+            assert h['qumond_source_generation'].item() == end
+            assert h['qumond_source_mode'].item() == capture.get('input_mode', 127)
     old = apply_workspace((parent/'effective.nml').read_text(), model, last, restore=True)
     # Recover the entire verified control deck, including every hydro switch.
     template = replace(old, 'nrestart', number-1, 4)
@@ -240,7 +296,7 @@ def prepare(model, parent, partner, number, ranks, builds, route='standard', *, 
         estimated += partner['checkpoint_bytes']
     assert free > 2*estimated + 8*1024**3
     assert digest(Path('zoom_hydro_runtime.sh')) == RUNTIME
-    source = builds/build/'source/bin/ramses_final3d'
+    source = verified_reader(capture) if capture else builds/build/'source/bin/ramses_final3d'
     assert digest(source) == identity
     deck = Path('effective.nml')
     with deck.open('x') as stream:
@@ -259,6 +315,7 @@ def prepare(model, parent, partner, number, ranks, builds, route='standard', *, 
                 expected_new_dumps=1, expected_backups=0, estimated_dump_bytes=state['checkpoint_bytes'],
                 free_bytes=free, hydro_transport=transport, **capacity,
                 **({'estimated_pair_bytes': estimated} if not qumond_first else {}),
+                **({'capture': capture} if capture else {}),
                 **({'population': population} if same else {}))
 
 
@@ -363,6 +420,14 @@ def verify_output(run, model):
         assert policy['population'][model]['step'] == policy['start_step']
     saved = json.loads((run/'overlap.json').read_text())
     summary = json.loads((run/'summary.json').read_text())
+    capture = capture_policy(model, policy.get('route'))
+    if policy.get('capture', {}) != capture:
+        raise ValueError('Unscheduled change to capture policy')
+    if capture:
+        if policy['read_with'] != str(CAPTURE_READER):
+            raise ValueError('Wrong capture reader')
+        identity = CAPTURE_BINARY
+        capture_log(run/'rank_0.log', policy['start_step'], capture)
     assert identity == policy['binary_sha256'] == digest(run/'ramses_final3d')
     assert digest(run/'zoom_hydro_runtime.sh') == RUNTIME
     assert str((run/'effective.nml').resolve()) == policy['namelist']
@@ -400,7 +465,12 @@ def verify_output(run, model):
         assert f['sinks'].attrs['nsink'].item() == summary['sinks']
         if model == 'q':
             assert h['qumond_source_generation'].item() == summary['step']
-            assert h['qumond_source_mode'].item() == 127
+            assert h['qumond_source_mode'].item() == capture.get('output_mode', 127)
+            if capture:
+                assert h['qumond_sync_schema'].item() == 2
+                assert h['qumond_previous_step'].item() == summary['step']-1
+                assert h['qumond_force_enabled'].item() == 1
+                assert h['ngrid_current'].item() == sum(int(m['ngrid_per_cpu'][0]) for m in f['amr'].values())
     return data
 
 

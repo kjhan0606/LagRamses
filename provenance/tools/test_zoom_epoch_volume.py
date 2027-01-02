@@ -60,6 +60,19 @@ class Coverage(unittest.TestCase):
             self.assertEqual(summary["peak_tagged_hydrogen_cm3"], .75)
             self.assertEqual(summary["checkpoint_bytes"], self.path.stat().st_size)
 
+    def test_capture_requires_explicit_matching_mode(self):
+        self.build()
+        kwargs = dict(target=.02, qumond_step=None, capture=True)
+        with self.assertRaisesRegex(ValueError, "source mode"):
+            measure(self.path, "q", 20, **kwargs)
+        with h5py.File(self.path, "r+") as f:
+            f["header"].attrs.modify("qumond_source_mode", 255)
+        with self.assertRaisesRegex(ValueError, "source mode"):
+            measure(self.path, "q", 20, target=.02)
+        with self.assertRaisesRegex(ValueError, "fixed-epoch"):
+            measure(self.path, "l", 20, **kwargs)
+        self.assertAlmostEqual(measure(self.path, "q", 20, **kwargs)["gas_mass_box"], 1.)
+
     def test_missing_one_finest_leaf(self):
         self.build(special=1)
         # Counting seven L20 leaves instead of eight was invisible in float64.

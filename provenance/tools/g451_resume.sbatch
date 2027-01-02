@@ -413,6 +413,15 @@ fi
 sha256sum job.sbatch revision.txt effective.nml ramses_final3d *.json *.py "${resource_files[@]}" zoom_hydro_runtime.sh ssp/* "$prior"/{checkpoint,artifacts}.sha256 >inputs.sha256
 source zoom_hydro_runtime.sh
 export RAR_HDF5_PRESERVE_HILBERT="$preserve"
+capture_options=()
+if [[ $model == q && $same == true ]]; then
+    mode=$(py -c 'import json; print(json.load(open("policy.json")).get("capture", {}).get("output_mode", 127))')
+    [[ $mode == 127 || $mode == 255 ]]
+    if [[ $mode == 255 ]]; then
+        export RAR_QUMOND_POST_FEEDBACK_CAPTURE=1
+        capture_options=(--qumond-capture)
+    fi
+fi
 # Match the LCDM birth records without logging every subsequent SSP update.
 if [[ $target == g451 && $model == q ]]; then
     export RAR_STELLAR_BIRTH_LEDGER=1
@@ -543,7 +552,7 @@ elif [[ $model == l ]]; then
 else
     options=(--qumond-step "$end_step")
 fi
-py zoom_epoch.py measure "$model" "output_$writeout/data_$writeout.h5" --cap 20 "${options[@]}" >summary.json
+py zoom_epoch.py measure "$model" "output_$writeout/data_$writeout.h5" --cap 20 "${options[@]}" "${capture_options[@]}" >summary.json
 if [[ -n $llf_probe ]]; then
     py -c 'from pathlib import Path; from g451_rank_epoch import verify_l32_z39; print(verify_l32_z39(Path.cwd()))'
 elif [[ -n $route ]];then
