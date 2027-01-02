@@ -1,0 +1,280 @@
+{
+  "stage": "z29",
+  "preceding_stage": "z39",
+  "z": 28.999999999999975,
+  "models": {
+    "l": {
+      "step": 1340,
+      "aexp": 0.033333333333333354,
+      "box_kpc": 1234.8574890545997,
+      "Myr_since_z99": 87.69015201918029,
+      "active_stars": 0,
+      "births": 0,
+      "peaks": {
+        "full": {
+          "nH_cm3": 0.044743550661943424,
+          "level": 14,
+          "width_kpc": 0.07536971979093016,
+          "xyz_box": [
+            0.503692626953125,
+            0.491851806640625,
+            0.487091064453125
+          ],
+          "base_xyz": [
+            128,
+            125,
+            124
+          ],
+          "parent_id": 9759562,
+          "inner": true,
+          "tracer": 1.0
+        },
+        "tag": {
+          "nH_cm3": 0.044743550661943424,
+          "level": 14,
+          "width_kpc": 0.07536971979093016,
+          "xyz_box": [
+            0.503692626953125,
+            0.491851806640625,
+            0.487091064453125
+          ],
+          "base_xyz": [
+            128,
+            125,
+            124
+          ],
+          "parent_id": 9759562,
+          "inner": true,
+          "tracer": 1.0
+        },
+        "intersection": {
+          "nH_cm3": 0.044743550661943424,
+          "level": 14,
+          "width_kpc": 0.07536971979093016,
+          "xyz_box": [
+            0.503692626953125,
+            0.491851806640625,
+            0.487091064453125
+          ],
+          "base_xyz": [
+            128,
+            125,
+            124
+          ],
+          "parent_id": 9759562,
+          "inner": true,
+          "tracer": 1.0
+        }
+      },
+      "tagged_leaves_by_level": {
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 7153,
+        "12": 30600375,
+        "13": 248404,
+        "14": 640
+      },
+      "tag_to_full_kpc": 0.0,
+      "tag_to_inner_kpc": 0.0,
+      "sinks": 0,
+      "stellar_budget": {
+        "scope": "whole simulation volume",
+        "existing_stars": 0,
+        "new_stars": 0,
+        "initial_stellar_mass_msun": 0.0,
+        "birth_mass_msun": 0.0,
+        "stellar_mass_loss_msun": 0.0,
+        "final_stellar_mass_msun": 0.0,
+        "final_black_hole_mass_msun": 0.0,
+        "code_mass_msun": 2018456717555751.8
+      },
+      "full": {
+        "cells": 2015,
+        "density_over_mean": 1.065083941126255,
+        "rms_about_region_mean": 0.23630584465820612,
+        "max_density_over_mean": 2.415133555128657,
+        "change_since_z99": 0.04864751240518839,
+        "change_since_last": 0.017197822452822642,
+        "gaining_since_last": 1010,
+        "min_local_change_since_last": -0.24473525583896272,
+        "max_local_change_since_last": 0.4766109276393853,
+        "fraction_tagged": 0.9974403269597066
+      },
+      "intersection": {
+        "cells": 175,
+        "density_over_mean": 1.2904509480336341,
+        "rms_about_region_mean": 0.31517943884690636,
+        "max_density_over_mean": 2.415133555128657,
+        "change_since_z99": 0.2045320547032019,
+        "change_since_last": 0.05838248364107557,
+        "gaining_since_last": 114,
+        "min_local_change_since_last": -0.20254382537158633,
+        "max_local_change_since_last": 0.4766109276393853,
+        "fraction_tagged": 0.9999999999999928
+      }
+    },
+    "q": {
+      "step": 959,
+      "aexp": 0.03333333333333336,
+      "box_kpc": 1234.8574890545997,
+      "Myr_since_z99": 221.62591042483137,
+      "active_stars": 0,
+      "births": 0,
+      "peaks": {
+        "full": {
+          "nH_cm3": 0.005084137236320289,
+          "level": 12,
+          "width_kpc": 0.3014788791637206,
+          "xyz_box": [
+            0.5037841796875,
+            0.5194091796875,
+            0.4805908203125
+          ],
+          "base_xyz": [
+            128,
+            132,
+            123
+          ],
+          "parent_id": 11554698,
+          "inner": false,
+          "tracer": 1.000000000000002
+        },
+        "tag": {
+          "nH_cm3": 0.005106957731157614,
+          "level": 12,
+          "width_kpc": 0.3014788791637206,
+          "xyz_box": [
+            0.5389404296875,
+            0.5128173828125,
+            0.4708251953125
+          ],
+          "base_xyz": [
+            137,
+            131,
+            120
+          ],
+          "parent_id": null,
+          "inner": false,
+          "tracer": 0.5026185517721847
+        },
+        "intersection": {
+          "nH_cm3": 0.005078351349137127,
+          "level": 12,
+          "width_kpc": 0.3014788791637206,
+          "xyz_box": [
+            0.5076904296875,
+            0.5115966796875,
+            0.4844970703125
+          ],
+          "base_xyz": [
+            129,
+            130,
+            124
+          ],
+          "parent_id": 11561258,
+          "inner": true,
+          "tracer": 1.0
+        }
+      },
+      "tagged_leaves_by_level": {
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 2222,
+        "12": 31308677
+      },
+      "tag_to_full_kpc": 45.78609673066184,
+      "tag_to_inner_kpc": 42.14778241499237,
+      "sinks": 0,
+      "stellar_budget": {
+        "scope": "whole simulation volume",
+        "existing_stars": 0,
+        "new_stars": 0,
+        "initial_stellar_mass_msun": 0.0,
+        "birth_mass_msun": 0.0,
+        "stellar_mass_loss_msun": 0.0,
+        "final_stellar_mass_msun": 0.0,
+        "final_black_hole_mass_msun": 0.0,
+        "code_mass_msun": 315915383780465.8
+      },
+      "full": {
+        "cells": 2015,
+        "density_over_mean": 0.9716734820290605,
+        "rms_about_region_mean": 0.002559015092186893,
+        "max_density_over_mean": 0.9773561344590322,
+        "change_since_z99": -0.028140001034972495,
+        "change_since_last": -0.018021153827671776,
+        "gaining_since_last": 0,
+        "min_local_change_since_last": -0.022800788633271285,
+        "max_local_change_since_last": -0.014329206858248122,
+        "fraction_tagged": 0.9953257824097818
+      },
+      "intersection": {
+        "cells": 175,
+        "density_over_mean": 0.9722420659528783,
+        "rms_about_region_mean": 0.0014697546585686907,
+        "max_density_over_mean": 0.9762299190654137,
+        "change_since_z99": -0.027574840108469445,
+        "change_since_last": -0.017663768391365964,
+        "gaining_since_last": 0,
+        "min_local_change_since_last": -0.020424951876350073,
+        "max_local_change_since_last": -0.015066338240409372,
+        "fraction_tagged": 0.9999999999999516
+      }
+    }
+  },
+  "timings": {
+    "l": {
+      "4": {
+        "seconds_per_step": 75.84000000000015,
+        "mean_dln_a_before_final": 0.0009000434441969185,
+        "final_dln_a": 0.000515256975940126,
+        "forecast": {
+          "24": {
+            "approx_updates": 203,
+            "run_hours": 4.276533333333342
+          }
+        }
+      },
+      "12": {
+        "seconds_per_step": 76.58083333333343,
+        "mean_dln_a_before_final": 0.0009004212418369425,
+        "final_dln_a": 0.000515256975940126,
+        "forecast": {
+          "24": {
+            "approx_updates": 203,
+            "run_hours": 4.318308101851858
+          }
+        }
+      }
+    },
+    "q": {
+      "4": {
+        "seconds_per_step": 129.7550000000001,
+        "mean_dln_a_before_final": 0.0017195927140147838,
+        "final_dln_a": 0.0009278475198191138,
+        "forecast": {
+          "24": {
+            "approx_updates": 115,
+            "run_hours": 4.1213539608700716
+          }
+        }
+      },
+      "12": {
+        "seconds_per_step": 129.73333333333326,
+        "mean_dln_a_before_final": 0.0017138152111677944,
+        "final_dln_a": 0.0009278475198191138,
+        "forecast": {
+          "24": {
+            "approx_updates": 106,
+            "run_hours": 3.789533339590948
+          }
+        }
+      }
+    }
+  },
+  "scope": "pair",
+  "rings": 36,
+  "below_both": 36
+}
