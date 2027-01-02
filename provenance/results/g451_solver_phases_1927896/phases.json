@@ -1,0 +1,82 @@
+{
+  "z": 39,
+  "steps": [
+    779,
+    780,
+    781
+  ],
+  "arms": {
+    "reference_first": {
+      "wall": 123.51,
+      "evolution": {
+        "iterations": 29.0,
+        "solver": 38.01835775000001,
+        "precondition": 33.118419828125,
+        "operator": 1.5793257968749994,
+        "orthogonalize": 1.3532799296874998
+      },
+      "regrid": {
+        "iterations": 44.0,
+        "solver": 55.32301057031249,
+        "precondition": 48.105606609375,
+        "operator": 2.3703697031249997,
+        "orthogonalize": 2.7713801718749993
+      },
+      "other": 30.168631679687508
+    },
+    "reference_second": {
+      "wall": 121.43,
+      "evolution": {
+        "iterations": 29.0,
+        "solver": 36.6568250625,
+        "precondition": 31.966370929687496,
+        "operator": 1.5084083359374993,
+        "orthogonalize": 1.2795495781249997
+      },
+      "regrid": {
+        "iterations": 44.0,
+        "solver": 54.83450128125,
+        "precondition": 47.79083982812497,
+        "operator": 2.288961226562499,
+        "orthogonalize": 2.7050044453124995
+      },
+      "other": 29.938673656250018
+    },
+    "remap_first": {
+      "wall": 88.715,
+      "evolution": {
+        "iterations": 15.0,
+        "solver": 21.267975445312494,
+        "precondition": 18.386052148437496,
+        "operator": 0.7846311562499999,
+        "orthogonalize": 0.4078446484374999
+      },
+      "regrid": {
+        "iterations": 27.5,
+        "solver": 35.73458539062501,
+        "precondition": 31.241289609374988,
+        "operator": 1.4523931562499997,
+        "orthogonalize": 1.1597746718750004
+      },
+      "other": 31.712439164062502
+    },
+    "remap_second": {
+      "wall": 89.34,
+      "evolution": {
+        "iterations": 15.0,
+        "solver": 21.463016203125,
+        "precondition": 18.547351343750005,
+        "operator": 0.7902830312499999,
+        "orthogonalize": 0.4020596718750002
+      },
+      "regrid": {
+        "iterations": 27.5,
+        "solver": 36.943636851562516,
+        "precondition": 32.4998542578125,
+        "operator": 1.4787189218750003,
+        "orthogonalize": 1.1355545781250007
+      },
+      "other": 30.933346945312486
+    }
+  }
+}
