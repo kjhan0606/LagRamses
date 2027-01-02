@@ -52,6 +52,7 @@ if [[ $mode == stage ]]; then
         show "$name.py" >"$name.py"
     done
     git -C "$repo" show "$rev:tests/check_qumond_cosmo_step.py" >check_qumond_cosmo_step.py
+    git -C "$repo" show "$rev:tests/check_grafic_zoom_reader.py" >check_grafic_zoom_reader.py
     git -C "$repo" show "$rev:provenance/results/g451_region_history_1860287/parent_cells.csv.gz" >parent_cells.csv.gz
     git -C "$repo" show "$code:$native" >candidate.f90
     cp "$prior/zoom_hydro_runtime.sh" .
