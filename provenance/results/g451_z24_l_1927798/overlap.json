@@ -1,0 +1,10 @@
+{
+  "model": "l",
+  "step": 1340,
+  "saved_aexp": 0.033333333333333354,
+  "writer_ranks": 32,
+  "reader_ranks": 32,
+  "inventory_aexp": 0.03333333333333335,
+  "relative_gas_mass_change": 0.0,
+  "relative_tagged_mass_change": -3.3306690738754696e-16
+}
