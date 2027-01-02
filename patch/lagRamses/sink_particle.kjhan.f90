@@ -5,7 +5,7 @@
 subroutine create_sink
   use amr_commons
   use poisson_commons, only: qh_sink_sources,qh_fresh_sink,qh_seed_window,qh_mpi,qh_sequential_seed,qh_seed_start
-  use poisson_commons, only: qh_sink_capture,qh_capture_window
+  use poisson_commons, only: qh_capture_window
   use pm_commons
   use hydro_commons
   use cooling_module, ONLY: XH=>X, rhoc, mH
@@ -24,7 +24,7 @@ subroutine create_sink
   ! local constants
   integer::ilevel,ivar,info,icpu,igrid,npartbound,isink,nelvelmax_loc
   integer::tree_mode,tree_min,tree_max,tree_status
-  integer::sink_count_before_merge,capture_groups,capture_min,capture_max
+  integer::sink_count_before_merge,capture_groups
   logical::tree_append_experiment,sample_bondi
   character(len=32)::tree_env
   real(dp)::dx_min,vol_min,dx,dx_temp
@@ -37,19 +37,6 @@ subroutine create_sink
   ! Use the same FoF implementation as the commit, before touching any tree.
   if(qh_capture_window)then
      call rar_merge_sink_groups(1,.true.,capture_groups)
-#ifndef WITHOUTMPI
-     call MPI_ALLREDUCE(capture_groups,capture_min,1,MPI_INTEGER,MPI_MIN,MPI_COMM_WORLD,info)
-     if(info/=MPI_SUCCESS)call clean_stop
-     call MPI_ALLREDUCE(capture_groups,capture_max,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
-     if(info/=MPI_SUCCESS)call clean_stop
-#else
-     capture_min=capture_groups
-     capture_max=capture_groups
-#endif
-     if(capture_min/=capture_max.or.capture_min<1.or.capture_max>nsink)then
-        if(myid==1)write(*,*) 'ERROR: inconsistent QUMOND capture groups'
-        call clean_stop
-     endif
      if(myid==1)write(*,*) 'RAR_QUMOND_CAPTURE_GROUPS_V1',nstep_coarse,nsink,capture_groups
      if(capture_groups==nsink)return
   endif
@@ -160,7 +147,7 @@ subroutine create_sink
   ! Composite capture has its own pass after the completed interval's sources.
   t_stage=omp_get_wtime()
   sink_count_before_merge=nsink
-  if(.not.qh_sink_capture.or.qh_capture_window)call merge_sink(1)
+  call merge_sink(1)
   if(qh_capture_window)then
      if(nsink/=capture_groups)then
         if(myid==1)write(*,*) 'ERROR: QUMOND capture group count changed during cloud rebuild'
@@ -1307,7 +1294,7 @@ end subroutine merge_sink
 
 subroutine rar_merge_sink_groups(ilevel,probe_only,group_count)
   use poisson_commons, only: qh_sink_sources,qumond_history_abort,qh_sequential_seed,qh_seed_window
-  use poisson_commons, only: qh_capture_window
+  use poisson_commons, only: qh_sink_capture,qh_capture_window
   use agn_feedback_deposition, only: agn_merge_pending
   use pm_commons
   use amr_commons
@@ -1319,6 +1306,7 @@ subroutine rar_merge_sink_groups(ilevel,probe_only,group_count)
   integer::ilevel,ilun
   logical,intent(in)::probe_only
   integer,intent(out)::group_count
+  integer::capture_min,capture_max
   !------------------------------------------------------------------------
   ! Identify the groups first. Only the committing call may merge sinks.
   ! Each group leaves one sink at its centre of mass.
@@ -1590,9 +1578,27 @@ subroutine rar_merge_sink_groups(ilevel,probe_only,group_count)
 ! call MPI_Bcast(gsink, nsink, MPI_INTEGER, 0, MPI_COMM_WORLD, info)
 #endif
   group_count=igrp
+  if(qh_sink_capture)then
+#ifndef WITHOUTMPI
+     call MPI_ALLREDUCE(group_count,capture_min,1,MPI_INTEGER,MPI_MIN,MPI_COMM_WORLD,info)
+     if(info/=MPI_SUCCESS)call clean_stop
+     call MPI_ALLREDUCE(group_count,capture_max,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+     if(info/=MPI_SUCCESS)call clean_stop
+#else
+     capture_min=group_count
+     capture_max=group_count
+#endif
+     if(capture_min/=capture_max.or.capture_min<1.or.capture_max>nsink)then
+        if(myid==1)write(*,*) 'ERROR: inconsistent QUMOND capture groups'
+        call clean_stop
+     endif
+  endif
   if(probe_only)return
   new_sink=igrp
   if(qh_capture_window.and.new_sink==nsink)return
+  ! Outside the capture pass, preserve the normal singleton update.
+  ! Defer any actual reduction in the catalogue until after feedback.
+  if(qh_sink_capture.and..not.qh_capture_window.and.new_sink<nsink)return
   if(qh_sink_sources.and..not.qh_capture_window.and.new_sink/=nsink)then
      if(myid==1)write(*,*) 'Composite sink evolution requires an unchanged catalogue at merger search'
      call qumond_history_abort()
