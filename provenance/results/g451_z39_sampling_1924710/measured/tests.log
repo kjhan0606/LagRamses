@@ -1,0 +1,22 @@
+test_aperture_bounds (__main__.Resolution.test_aperture_bounds) ... ok
+test_bind_to_same_stellar_association_as_rar (__main__.Resolution.test_bind_to_same_stellar_association_as_rar) ... ok
+test_brute_force_radii (__main__.Resolution.test_brute_force_radii) ... ok
+test_direct_overdensity_at_a_periodic_centre (__main__.Resolution.test_direct_overdensity_at_a_periodic_centre) ... ok
+test_empty_star_census_and_cell_crossing_sphere (__main__.Resolution.test_empty_star_census_and_cell_crossing_sphere) ... ok
+test_late_output_uses_the_epoch_in_its_stage (__main__.Resolution.test_late_output_uses_the_epoch_in_its_stage) ... l {}
+q {}
+l {}
+q {}
+ok
+test_overdensity_between_samples_is_not_excluded (__main__.Resolution.test_overdensity_between_samples_is_not_excluded) ... ok
+test_parallel_model_assignment (__main__.Resolution.test_parallel_model_assignment) ... ok
+test_periodic_blocks_and_exact_cover (__main__.Resolution.test_periodic_blocks_and_exact_cover) ... ok
+test_sampling_radii_match_the_report (__main__.Resolution.test_sampling_radii_match_the_report) ... ok
+test_seam_halo_and_diffuse_box (__main__.Resolution.test_seam_halo_and_diffuse_box) ... ok
+test_shell_moments_use_requested_edges_across_blocks (__main__.Resolution.test_shell_moments_use_requested_edges_across_blocks) ... ok
+test_sink_and_stars (__main__.Resolution.test_sink_and_stars) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.131s
+
+OK

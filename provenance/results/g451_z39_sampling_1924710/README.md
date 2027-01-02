@@ -31,3 +31,32 @@ stellar centre and the radii of its RAR profile. The [isolated tests](staged-tes
 check shell boundaries, the periodic seam, unequal masses, zero-mass
 stars and the assignment of each model to a worker. The existing
 controllers continue to use their pinned revisions.
+
+## Results
+
+[Job 1924710](measured/accounting.psv) finished in 99 seconds.
+The [cross-check](measured/verify.py) matches all 24 enclosed gas
+masses and cell counts through 8 proper kpc. Both fine and coarse CDM
+counts agree with the independent census in all 18 apertures. The two
+[original outputs](measured/snapshots.txt) contain no stellar particles.
+
+The [shell counts](measured/resolution.json) show why the choice of
+centre matters. The table lists raw counts and effective counts rounded
+to the nearest cell between 12 and 16 proper kpc.
+
+| Centre | Model | Gas cells | Effective count |
+| --- | --- | ---: | ---: |
+| ΛCDM peak | ΛCDM | 858,081 | 832,452 |
+| ΛCDM peak | QUMOND | 858,081 | 858,081 |
+| QUMOND peak | ΛCDM | 689,324 | 169,108 |
+| QUMOND peak | QUMOND | 560,306 | 12,559 |
+
+The ΛCDM sphere around the QUMOND peak also includes 4,801 coarse CDM
+particles within 12 kpc and 22,470 within 16 kpc. At the ΛCDM peak the
+sphere remains free of coarse CDM particles through 20.87 kpc. A force
+comparison at the QUMOND peak beyond 8 kpc requires a separate check
+of resolution effects. These gas counts cannot establish whether a
+galaxy meets the particle threshold. Run
+`python3 -IsB measured/verify.py` to reproduce the table checks.
+The [next measurement](../g451_z29_sampling_1926673/) repeats the same
+selection at redshift 29.
