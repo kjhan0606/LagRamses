@@ -1,0 +1,15 @@
+{
+  "first_rank_own_oct_count": 108390,
+  "aexp": 0.033390818831133984,
+  "mode": 255,
+  "source": {
+    "model": "q",
+    "writer": 64,
+    "stellar_writer": null,
+    "step": 960,
+    "source_sha256": "b03ebd23180431f29e1e68d8e4a3572f7913b43c03844f8c6abc767bb4e525c4",
+    "table_sha256": "a69c395b338ae24fa852f9646a75d4bf3dbb42ecca6e0c997e7d15ba0c36c4a4"
+  },
+  "proper_time": -1.4759742365215311,
+  "bytes": 10991422568
+}

@@ -3,7 +3,15 @@
 Grammar accepted [job 1924588](job.txt) on 2 January 2027. It was
 [waiting for priority](state.psv) at registration. The [script](../../tools/g451_q29_capture.sbatch)
 matched the copy held by Slurm. The [18 tests](tests.txt) check the
-analysis code. The zoom comparison is still pending.
+analysis code. [Slurm](measured/accounting.psv) reports completion in 1,121 seconds.
+
+The [comparison](measured/comparison.json) passed. Mode 255 wrote
+step 960 and resumed through step 961. At the final comparison the
+relative rms force difference was 1.92 × 10⁻¹³ at 3,055 points in the
+zoom and 1.50 × 10⁻¹³ at 16,384 points across the box. The job
+[removed](measured/removed.tsv) the temporary 10,991,422,568-byte file.
+This short test establishes restart continuity before any black holes
+form. It does not test a merger or advance the production run.
 
 The [production snapshot](../g451_z29_q_1913546/) at step 959 has
 no stars or black holes. This test checks the gas and field evolution

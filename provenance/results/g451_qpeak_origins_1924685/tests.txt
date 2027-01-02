@@ -1,0 +1,11 @@
+test_accelerated_translation (test_g451_qpeak_origins.Origin.test_accelerated_translation) ... ok
+test_converging_flow (test_g451_qpeak_origins.Origin.test_converging_flow) ... ok
+test_marker_and_patch_are_distinct (test_g451_qpeak_origins.Origin.test_marker_and_patch_are_distinct) ... ok
+test_mask_offset_orientation_and_wrap (test_g451_qpeak_origins.Origin.test_mask_offset_orientation_and_wrap) ... ok
+test_periodic_crop (test_g451_qpeak_origins.Origin.test_periodic_crop) ... ok
+test_subcell_weighting (test_g451_qpeak_origins.Origin.test_subcell_weighting) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.022s
+
+OK

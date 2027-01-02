@@ -47,7 +47,18 @@ Neither scalar fraction measures coverage by the L13 mask.
 workers read the snapshots. The [batch script](../../tools/g451_qpeak_origins.sbatch)
 requests 8 GiB and 20 minutes. There are no new snapshots or backups.
 The check uses the [pinned revision](revision.txt).
-At submission the job was pending.
+[Slurm](accounting.psv) reports successful completion in 79 seconds.
+
+At redshift 29 the [reconstructed paths](origins.json) place all sampled
+gas within 9.65 proper kpc of the external peak inside the initial mask
+at redshift 99. Within 19.29 proper kpc the estimated mass fraction
+falls to 84.64%. Finer time and space sampling give 84.64% and 84.57%,
+respectively. Using fewer outputs gives 81.27%. The sampling interval
+between outputs therefore matters more here than the integration step.
+These paths approximate the gas flow on the base grid. They cannot
+certify full coverage of the inner aperture. A future zoom targeting
+the larger aperture would need a wider initial mask. This test does
+not change the G451 target.
 
 The [analysis](../../tools/g451_qpeak_origins.py) sums the gas mass
 and momentum on the base grid and interpolates peculiar velocity
