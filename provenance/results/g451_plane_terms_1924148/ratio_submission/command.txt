@@ -1,0 +1,2 @@
+sbatch --parsable --dependency=afterok:1924148 --kill-on-invalid-dep=yes ratios.sbatch 163d40c01b90d1bc3dc72b536752a64c77430b3b
+1924221

@@ -1,0 +1,998 @@
+{
+  "stage": "step621",
+  "redshift": 48.98211316298375,
+  "mesh_checks": {
+    "256": {
+      "cells": 256,
+      "cell_proper_kpc": 2.8952329711773026,
+      "lcdm_masses_msun": {
+        "gas": 315915383780484.94,
+        "stars": 0.0,
+        "black_holes": 0.0,
+        "cdm": 1702541333775275.8
+      },
+      "poisson_residuals": {
+        "lcdm_newtonian_total": 3.7228790335569875e-13,
+        "lcdm_gas": {
+          "newtonian": 3.6403611167890607e-13,
+          "qumond": 3.432452132797812e-13
+        },
+        "qumond_gas": {
+          "newtonian": 1.8312190407506815e-12,
+          "qumond": 1.9238697057251838e-12
+        }
+      }
+    },
+    "512": {
+      "cells": 512,
+      "cell_proper_kpc": 1.4476164855886513,
+      "lcdm_masses_msun": {
+        "gas": 315915383780484.94,
+        "stars": 0.0,
+        "black_holes": 0.0,
+        "cdm": 1702541333775275.8
+      },
+      "poisson_residuals": {
+        "lcdm_newtonian_total": 2.1179483981687596e-13,
+        "lcdm_gas": {
+          "newtonian": 1.4901385667141124e-12,
+          "qumond": 1.4678509055210366e-12
+        },
+        "qumond_gas": {
+          "newtonian": 7.465060952791553e-12,
+          "qumond": 8.027445755725115e-12
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "centre": "l",
+      "radius_kpc": 8.0,
+      "planes": 144,
+      "comparisons": {
+        "models": {
+          "in_out": 0.9999999999999999,
+          "out_in": 0.0,
+          "in_in": 0.0,
+          "out_out": 0.0,
+          "zero": 0.0,
+          "coarse_opposite": 0.9999999999999999,
+          "fine_opposite": 0.9999999999999999,
+          "stable_opposite": 0.9999999999999999,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "remove_cdm": {
+          "in_out": 0.0,
+          "out_in": 0.0,
+          "in_in": 0.9999999999999999,
+          "out_out": 0.0,
+          "zero": 0.0,
+          "coarse_opposite": 0.0,
+          "fine_opposite": 0.0,
+          "stable_opposite": 0.0,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "law_l": {
+          "in_out": 0.0,
+          "out_in": 0.0,
+          "in_in": 0.9999999999999999,
+          "out_out": 0.0,
+          "zero": 0.0,
+          "coarse_opposite": 0.0,
+          "fine_opposite": 0.0,
+          "stable_opposite": 0.0,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "law_q": {
+          "in_out": 0.0,
+          "out_in": 0.0,
+          "in_in": 0.0,
+          "out_out": 0.9999999999999999,
+          "zero": 0.0,
+          "coarse_opposite": 0.0,
+          "fine_opposite": 0.0,
+          "stable_opposite": 0.0,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "gas_newton": {
+          "in_out": 0.9999999999999999,
+          "out_in": 0.0,
+          "in_in": 0.0,
+          "out_out": 0.0,
+          "zero": 0.0,
+          "coarse_opposite": 0.9999999999999999,
+          "fine_opposite": 0.9999999999999999,
+          "stable_opposite": 0.9999999999999999,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "gas_qumond": {
+          "in_out": 0.9999999999999999,
+          "out_in": 0.0,
+          "in_in": 0.0,
+          "out_out": 0.0,
+          "zero": 0.0,
+          "coarse_opposite": 0.9999999999999999,
+          "fine_opposite": 0.9999999999999999,
+          "stable_opposite": 0.9999999999999999,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        }
+      }
+    },
+    {
+      "centre": "l",
+      "radius_kpc": 8.0,
+      "planes": 576,
+      "comparisons": {
+        "models": {
+          "in_out": 0.9999999999999996,
+          "out_in": 0.0,
+          "in_in": 0.0,
+          "out_out": 0.0,
+          "zero": 0.0,
+          "coarse_opposite": 0.9999999999999996,
+          "fine_opposite": 0.9999999999999996,
+          "stable_opposite": 0.9999999999999996,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "remove_cdm": {
+          "in_out": 0.0,
+          "out_in": 0.0,
+          "in_in": 0.9999999999999996,
+          "out_out": 0.0,
+          "zero": 0.0,
+          "coarse_opposite": 0.0,
+          "fine_opposite": 0.0,
+          "stable_opposite": 0.0,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "law_l": {
+          "in_out": 0.0,
+          "out_in": 0.0,
+          "in_in": 0.9999999999999996,
+          "out_out": 0.0,
+          "zero": 0.0,
+          "coarse_opposite": 0.0,
+          "fine_opposite": 0.0,
+          "stable_opposite": 0.0,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "law_q": {
+          "in_out": 0.0,
+          "out_in": 0.0,
+          "in_in": 0.0,
+          "out_out": 0.9999999999999996,
+          "zero": 0.0,
+          "coarse_opposite": 0.0,
+          "fine_opposite": 0.0,
+          "stable_opposite": 0.0,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "gas_newton": {
+          "in_out": 0.9999999999999996,
+          "out_in": 0.0,
+          "in_in": 0.0,
+          "out_out": 0.0,
+          "zero": 0.0,
+          "coarse_opposite": 0.9999999999999996,
+          "fine_opposite": 0.9999999999999996,
+          "stable_opposite": 0.9999999999999996,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "gas_qumond": {
+          "in_out": 0.9999999999999996,
+          "out_in": 0.0,
+          "in_in": 0.0,
+          "out_out": 0.0,
+          "zero": 0.0,
+          "coarse_opposite": 0.9999999999999996,
+          "fine_opposite": 0.9999999999999996,
+          "stable_opposite": 0.9999999999999996,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        }
+      }
+    },
+    {
+      "centre": "l",
+      "radius_kpc": 12.0,
+      "planes": 144,
+      "comparisons": {
+        "models": {
+          "in_out": 0.9999999999999999,
+          "out_in": 0.0,
+          "in_in": 0.0,
+          "out_out": 0.0,
+          "zero": 0.0,
+          "coarse_opposite": 0.9999999999999999,
+          "fine_opposite": 0.9999999999999999,
+          "stable_opposite": 0.9999999999999999,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "remove_cdm": {
+          "in_out": 0.0,
+          "out_in": 0.0,
+          "in_in": 0.9999999999999999,
+          "out_out": 0.0,
+          "zero": 0.0,
+          "coarse_opposite": 0.0,
+          "fine_opposite": 0.0,
+          "stable_opposite": 0.0,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "law_l": {
+          "in_out": 0.0,
+          "out_in": 0.0,
+          "in_in": 0.9999999999999999,
+          "out_out": 0.0,
+          "zero": 0.0,
+          "coarse_opposite": 0.0,
+          "fine_opposite": 0.0,
+          "stable_opposite": 0.0,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "law_q": {
+          "in_out": 0.0,
+          "out_in": 0.0,
+          "in_in": 0.0,
+          "out_out": 0.9999999999999999,
+          "zero": 0.0,
+          "coarse_opposite": 0.0,
+          "fine_opposite": 0.0,
+          "stable_opposite": 0.0,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "gas_newton": {
+          "in_out": 0.9999999999999999,
+          "out_in": 0.0,
+          "in_in": 0.0,
+          "out_out": 0.0,
+          "zero": 0.0,
+          "coarse_opposite": 0.9999999999999999,
+          "fine_opposite": 0.9999999999999999,
+          "stable_opposite": 0.9999999999999999,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "gas_qumond": {
+          "in_out": 0.9999999999999999,
+          "out_in": 0.0,
+          "in_in": 0.0,
+          "out_out": 0.0,
+          "zero": 0.0,
+          "coarse_opposite": 0.9999999999999999,
+          "fine_opposite": 0.9999999999999999,
+          "stable_opposite": 0.9999999999999999,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        }
+      }
+    },
+    {
+      "centre": "l",
+      "radius_kpc": 12.0,
+      "planes": 576,
+      "comparisons": {
+        "models": {
+          "in_out": 0.9999999999999996,
+          "out_in": 0.0,
+          "in_in": 0.0,
+          "out_out": 0.0,
+          "zero": 0.0,
+          "coarse_opposite": 0.9999999999999996,
+          "fine_opposite": 0.9999999999999996,
+          "stable_opposite": 0.9999999999999996,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "remove_cdm": {
+          "in_out": 0.0,
+          "out_in": 0.0,
+          "in_in": 0.9999999999999996,
+          "out_out": 0.0,
+          "zero": 0.0,
+          "coarse_opposite": 0.0,
+          "fine_opposite": 0.0,
+          "stable_opposite": 0.0,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "law_l": {
+          "in_out": 0.0,
+          "out_in": 0.0,
+          "in_in": 0.9999999999999996,
+          "out_out": 0.0,
+          "zero": 0.0,
+          "coarse_opposite": 0.0,
+          "fine_opposite": 0.0,
+          "stable_opposite": 0.0,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "law_q": {
+          "in_out": 0.0,
+          "out_in": 0.0,
+          "in_in": 0.0,
+          "out_out": 0.9999999999999996,
+          "zero": 0.0,
+          "coarse_opposite": 0.0,
+          "fine_opposite": 0.0,
+          "stable_opposite": 0.0,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "gas_newton": {
+          "in_out": 0.9999999999999996,
+          "out_in": 0.0,
+          "in_in": 0.0,
+          "out_out": 0.0,
+          "zero": 0.0,
+          "coarse_opposite": 0.9999999999999996,
+          "fine_opposite": 0.9999999999999996,
+          "stable_opposite": 0.9999999999999996,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "gas_qumond": {
+          "in_out": 0.9999999999999996,
+          "out_in": 0.0,
+          "in_in": 0.0,
+          "out_out": 0.0,
+          "zero": 0.0,
+          "coarse_opposite": 0.9999999999999996,
+          "fine_opposite": 0.9999999999999996,
+          "stable_opposite": 0.9999999999999996,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        }
+      }
+    },
+    {
+      "centre": "l",
+      "radius_kpc": 16.0,
+      "planes": 144,
+      "comparisons": {
+        "models": {
+          "in_out": 0.9999999999999999,
+          "out_in": 0.0,
+          "in_in": 0.0,
+          "out_out": 0.0,
+          "zero": 0.0,
+          "coarse_opposite": 0.9999999999999999,
+          "fine_opposite": 0.9999999999999999,
+          "stable_opposite": 0.9999999999999999,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "remove_cdm": {
+          "in_out": 0.0,
+          "out_in": 0.0,
+          "in_in": 0.9999999999999999,
+          "out_out": 0.0,
+          "zero": 0.0,
+          "coarse_opposite": 0.0,
+          "fine_opposite": 0.0,
+          "stable_opposite": 0.0,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "law_l": {
+          "in_out": 0.0,
+          "out_in": 0.0,
+          "in_in": 0.9999999999999999,
+          "out_out": 0.0,
+          "zero": 0.0,
+          "coarse_opposite": 0.0,
+          "fine_opposite": 0.0,
+          "stable_opposite": 0.0,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "law_q": {
+          "in_out": 0.0,
+          "out_in": 0.0,
+          "in_in": 0.0,
+          "out_out": 0.9999999999999999,
+          "zero": 0.0,
+          "coarse_opposite": 0.0,
+          "fine_opposite": 0.0,
+          "stable_opposite": 0.0,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "gas_newton": {
+          "in_out": 0.9999999999999999,
+          "out_in": 0.0,
+          "in_in": 0.0,
+          "out_out": 0.0,
+          "zero": 0.0,
+          "coarse_opposite": 0.9999999999999999,
+          "fine_opposite": 0.9999999999999999,
+          "stable_opposite": 0.9999999999999999,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "gas_qumond": {
+          "in_out": 0.9999999999999999,
+          "out_in": 0.0,
+          "in_in": 0.0,
+          "out_out": 0.0,
+          "zero": 0.0,
+          "coarse_opposite": 0.9999999999999999,
+          "fine_opposite": 0.9999999999999999,
+          "stable_opposite": 0.9999999999999999,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        }
+      }
+    },
+    {
+      "centre": "l",
+      "radius_kpc": 16.0,
+      "planes": 576,
+      "comparisons": {
+        "models": {
+          "in_out": 0.9999999999999996,
+          "out_in": 0.0,
+          "in_in": 0.0,
+          "out_out": 0.0,
+          "zero": 0.0,
+          "coarse_opposite": 0.9999999999999996,
+          "fine_opposite": 0.9999999999999996,
+          "stable_opposite": 0.9999999999999996,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "remove_cdm": {
+          "in_out": 0.0,
+          "out_in": 0.0,
+          "in_in": 0.9999999999999996,
+          "out_out": 0.0,
+          "zero": 0.0,
+          "coarse_opposite": 0.0,
+          "fine_opposite": 0.0,
+          "stable_opposite": 0.0,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "law_l": {
+          "in_out": 0.0,
+          "out_in": 0.0,
+          "in_in": 0.9999999999999996,
+          "out_out": 0.0,
+          "zero": 0.0,
+          "coarse_opposite": 0.0,
+          "fine_opposite": 0.0,
+          "stable_opposite": 0.0,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "law_q": {
+          "in_out": 0.0,
+          "out_in": 0.0,
+          "in_in": 0.0,
+          "out_out": 0.9999999999999996,
+          "zero": 0.0,
+          "coarse_opposite": 0.0,
+          "fine_opposite": 0.0,
+          "stable_opposite": 0.0,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "gas_newton": {
+          "in_out": 0.9999999999999996,
+          "out_in": 0.0,
+          "in_in": 0.0,
+          "out_out": 0.0,
+          "zero": 0.0,
+          "coarse_opposite": 0.9999999999999996,
+          "fine_opposite": 0.9999999999999996,
+          "stable_opposite": 0.9999999999999996,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "gas_qumond": {
+          "in_out": 0.9999999999999996,
+          "out_in": 0.0,
+          "in_in": 0.0,
+          "out_out": 0.0,
+          "zero": 0.0,
+          "coarse_opposite": 0.9999999999999996,
+          "fine_opposite": 0.9999999999999996,
+          "stable_opposite": 0.9999999999999996,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        }
+      }
+    },
+    {
+      "centre": "q",
+      "radius_kpc": 8.0,
+      "planes": 144,
+      "comparisons": {
+        "models": {
+          "in_out": 0.15252482536743803,
+          "out_in": 0.05060109210487155,
+          "in_in": 0.010381126908891779,
+          "out_out": 0.7864929556187985,
+          "zero": 0.0,
+          "coarse_opposite": 0.18747174012412465,
+          "fine_opposite": 0.20312591747230957,
+          "stable_opposite": 0.17328707918522157,
+          "unstable": 0.04467577044578473,
+          "mesh_disagreement": 0.024565787847794847
+        },
+        "remove_cdm": {
+          "in_out": 0.0,
+          "out_in": 0.12167117163357712,
+          "in_in": 0.1629059522763298,
+          "out_out": 0.715422876090093,
+          "zero": 0.0,
+          "coarse_opposite": 0.059811010248551906,
+          "fine_opposite": 0.12167117163357712,
+          "stable_opposite": 0.0500821545594538,
+          "unstable": 0.08131787276322142,
+          "mesh_disagreement": 0.08131787276322142
+        },
+        "law_l": {
+          "in_out": 0.004455805249804961,
+          "out_in": 0.13518386036819646,
+          "in_in": 0.2801213186601019,
+          "out_out": 0.5802390157218966,
+          "zero": 0.0,
+          "coarse_opposite": 0.1019877891039127,
+          "fine_opposite": 0.13963966561800142,
+          "stable_opposite": 0.051905634544458894,
+          "unstable": 0.15740723068556844,
+          "mesh_disagreement": 0.1444861159889691
+        },
+        "law_q": {
+          "in_out": 0.0,
+          "out_in": 0.06098221901376333,
+          "in_in": 0.0,
+          "out_out": 0.9390177809862366,
+          "zero": 0.0,
+          "coarse_opposite": 0.06098221901376333,
+          "fine_opposite": 0.06098221901376333,
+          "stable_opposite": 0.04087223641577344,
+          "unstable": 0.020109982597989885,
+          "mesh_disagreement": 0.0
+        },
+        "gas_newton": {
+          "in_out": 0.2845771239099069,
+          "out_in": 0.0,
+          "in_in": 0.0,
+          "out_out": 0.715422876090093,
+          "zero": 0.0,
+          "coarse_opposite": 0.22782503899448034,
+          "fine_opposite": 0.2845771239099069,
+          "stable_opposite": 0.22782503899448034,
+          "unstable": 0.05675208491542656,
+          "mesh_disagreement": 0.05675208491542656
+        },
+        "gas_qumond": {
+          "in_out": 0.35432296001453506,
+          "out_in": 0.0,
+          "in_in": 0.06098221901376333,
+          "out_out": 0.5846948209717016,
+          "zero": 0.0,
+          "coarse_opposite": 0.2988344213414122,
+          "fine_opposite": 0.35432296001453506,
+          "stable_opposite": 0.279376709963216,
+          "unstable": 0.11770620303500645,
+          "mesh_disagreement": 0.09440396142951529
+        }
+      }
+    },
+    {
+      "centre": "q",
+      "radius_kpc": 8.0,
+      "planes": 576,
+      "comparisons": {
+        "models": {
+          "in_out": 0.16851626248256968,
+          "out_in": 0.04143067136013519,
+          "in_in": 0.01057398548723251,
+          "out_out": 0.7794790806700622,
+          "zero": 0.0,
+          "coarse_opposite": 0.19851089691334275,
+          "fine_opposite": 0.2099469338427049,
+          "stable_opposite": 0.18254973535024338,
+          "unstable": 0.04737631208838433,
+          "mesh_disagreement": 0.03364462721046815
+        },
+        "remove_cdm": {
+          "in_out": 0.0026653790697240003,
+          "out_in": 0.12410575600282435,
+          "in_in": 0.17642486890007822,
+          "out_out": 0.6968039960273733,
+          "zero": 0.0,
+          "coarse_opposite": 0.06097971714919974,
+          "fine_opposite": 0.12677113507254834,
+          "stable_opposite": 0.04022608290281077,
+          "unstable": 0.11217056586912982,
+          "mesh_disagreement": 0.09928811914225333
+        },
+        "law_l": {
+          "in_out": 0.008471845200204983,
+          "out_in": 0.12104627172268226,
+          "in_in": 0.29205877970269756,
+          "out_out": 0.5784231033744153,
+          "zero": 0.0,
+          "coarse_opposite": 0.10765775457009344,
+          "fine_opposite": 0.12951811692288723,
+          "stable_opposite": 0.04038181552509164,
+          "unstable": 0.16550566821361523,
+          "mesh_disagreement": 0.15704919065928638
+        },
+        "law_q": {
+          "in_out": 0.0,
+          "out_in": 0.0520046568473677,
+          "in_in": 0.0,
+          "out_out": 0.9479953431526319,
+          "zero": 0.0,
+          "coarse_opposite": 0.0520046568473677,
+          "fine_opposite": 0.0520046568473677,
+          "stable_opposite": 0.04693290969319108,
+          "unstable": 0.005071747154176616,
+          "mesh_disagreement": 0.0
+        },
+        "gas_newton": {
+          "in_out": 0.3005306249029026,
+          "out_in": 0.0,
+          "in_in": 0.0,
+          "out_out": 0.6994693750970973,
+          "zero": 0.0,
+          "coarse_opposite": 0.23929544446853585,
+          "fine_opposite": 0.3005306249029026,
+          "stable_opposite": 0.23304223968705826,
+          "unstable": 0.07611920571639968,
+          "mesh_disagreement": 0.07189669671326274
+        },
+        "gas_qumond": {
+          "in_out": 0.36110039457801213,
+          "out_in": 0.0,
+          "in_in": 0.0520046568473677,
+          "out_out": 0.5868949485746202,
+          "zero": 0.0,
+          "coarse_opposite": 0.28476279844418395,
+          "fine_opposite": 0.36110039457801213,
+          "stable_opposite": 0.27326559538599304,
+          "unstable": 0.10241623938814248,
+          "mesh_disagreement": 0.09103267151029712
+        }
+      }
+    },
+    {
+      "centre": "q",
+      "radius_kpc": 12.0,
+      "planes": 144,
+      "comparisons": {
+        "models": {
+          "in_out": 0.03638833027178503,
+          "out_in": 0.05060109210487155,
+          "in_in": 0.010381126908891779,
+          "out_out": 0.9026294507144517,
+          "zero": 0.0,
+          "coarse_opposite": 0.06098221901376333,
+          "fine_opposite": 0.08698942237665658,
+          "stable_opposite": 0.05060109210487155,
+          "unstable": 0.04676945718067681,
+          "mesh_disagreement": 0.04676945718067681
+        },
+        "remove_cdm": {
+          "in_out": 0.0,
+          "out_in": 0.04972819098373056,
+          "in_in": 0.04676945718067681,
+          "out_out": 0.9035023518355925,
+          "zero": 0.0,
+          "coarse_opposite": 0.07703993678621116,
+          "fine_opposite": 0.04972819098373056,
+          "stable_opposite": 0.030270479605534348,
+          "unstable": 0.06622716855887302,
+          "mesh_disagreement": 0.06622716855887302
+        },
+        "law_l": {
+          "in_out": 0.008465309446794406,
+          "out_in": 0.041524507635567115,
+          "in_in": 0.08803233871761296,
+          "out_out": 0.8619778442000254,
+          "zero": 0.0,
+          "coarse_opposite": 0.059066401551665954,
+          "fine_opposite": 0.04998981708236152,
+          "stable_opposite": 0.031143380726675336,
+          "unstable": 0.038304147733882396,
+          "mesh_disagreement": 0.029838838287087992
+        },
+        "law_q": {
+          "in_out": 0.0,
+          "out_in": 0.06098221901376333,
+          "in_in": 0.0,
+          "out_out": 0.9390177809862366,
+          "zero": 0.0,
+          "coarse_opposite": 0.06098221901376333,
+          "fine_opposite": 0.06098221901376333,
+          "stable_opposite": 0.06098221901376333,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "gas_newton": {
+          "in_out": 0.09649764816440737,
+          "out_in": 0.0,
+          "in_in": 0.0,
+          "out_out": 0.9035023518355925,
+          "zero": 0.0,
+          "coarse_opposite": 0.07703993678621116,
+          "fine_opposite": 0.09649764816440737,
+          "stable_opposite": 0.07703993678621116,
+          "unstable": 0.019457711378196216,
+          "mesh_disagreement": 0.019457711378196216
+        },
+        "gas_qumond": {
+          "in_out": 0.09841346562650474,
+          "out_in": 0.029838838287087992,
+          "in_in": 0.031143380726675336,
+          "out_out": 0.8406043153597318,
+          "zero": 0.0,
+          "coarse_opposite": 0.11787117700470096,
+          "fine_opposite": 0.1282523039135927,
+          "stable_opposite": 0.11787117700470096,
+          "unstable": 0.018846436355686183,
+          "mesh_disagreement": 0.010381126908891779
+        }
+      }
+    },
+    {
+      "centre": "q",
+      "radius_kpc": 12.0,
+      "planes": 576,
+      "comparisons": {
+        "models": {
+          "in_out": 0.04650317943953375,
+          "out_in": 0.05178941125792806,
+          "in_in": 0.002621613673892255,
+          "out_out": 0.8990857956286455,
+          "zero": 0.0,
+          "coarse_opposite": 0.05441102493182032,
+          "fine_opposite": 0.09829259069746182,
+          "stable_opposite": 0.046976675089022826,
+          "unstable": 0.056559142956223496,
+          "mesh_disagreement": 0.049124793113426005
+        },
+        "remove_cdm": {
+          "in_out": 0.0,
+          "out_in": 0.03713938514914475,
+          "in_in": 0.049124793113426005,
+          "out_out": 0.9137358217374288,
+          "zero": 0.0,
+          "coarse_opposite": 0.08220330457745662,
+          "fine_opposite": 0.03713938514914475,
+          "stable_opposite": 0.02040039482142974,
+          "unstable": 0.07318449810359298,
+          "mesh_disagreement": 0.06782709612344406
+        },
+        "law_l": {
+          "in_out": 0.009123875970295688,
+          "out_in": 0.04884459533300668,
+          "in_in": 0.07714030229227506,
+          "out_out": 0.8648912264044222,
+          "zero": 0.0,
+          "coarse_opposite": 0.05567573839919528,
+          "fine_opposite": 0.05796847130330238,
+          "stable_opposite": 0.0378955171733974,
+          "unstable": 0.03849339819050461,
+          "mesh_disagreement": 0.033135996210355706
+        },
+        "law_q": {
+          "in_out": 0.0,
+          "out_in": 0.05441102493182032,
+          "in_in": 0.0,
+          "out_out": 0.9455889750681793,
+          "zero": 0.0,
+          "coarse_opposite": 0.05441102493182032,
+          "fine_opposite": 0.05441102493182032,
+          "stable_opposite": 0.04693290969319108,
+          "unstable": 0.010099728912521484,
+          "mesh_disagreement": 0.0
+        },
+        "gas_newton": {
+          "in_out": 0.08626417826257075,
+          "out_in": 0.0,
+          "in_in": 0.0,
+          "out_out": 0.9137358217374288,
+          "zero": 0.0,
+          "coarse_opposite": 0.08220330457745662,
+          "fine_opposite": 0.08626417826257075,
+          "stable_opposite": 0.06952518793485575,
+          "unstable": 0.02672508405989097,
+          "mesh_disagreement": 0.018702303010018066
+        },
+        "gas_qumond": {
+          "in_out": 0.10208401678942924,
+          "out_in": 0.030510144095967806,
+          "in_in": 0.02390088083585251,
+          "out_out": 0.84350495827875,
+          "zero": 0.0,
+          "coarse_opposite": 0.11575409960060679,
+          "fine_opposite": 0.13259416088539705,
+          "stable_opposite": 0.10831974975780931,
+          "unstable": 0.02427441112758774,
+          "mesh_disagreement": 0.016840061284790257
+        }
+      }
+    },
+    {
+      "centre": "q",
+      "radius_kpc": 16.0,
+      "planes": 144,
+      "comparisons": {
+        "models": {
+          "in_out": 0.0,
+          "out_in": 0.06098221901376333,
+          "in_in": 0.0,
+          "out_out": 0.9390177809862366,
+          "zero": 0.0,
+          "coarse_opposite": 0.06098221901376333,
+          "fine_opposite": 0.06098221901376333,
+          "stable_opposite": 0.06098221901376333,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "remove_cdm": {
+          "in_out": 0.0,
+          "out_in": 0.02539592834038322,
+          "in_in": 0.0,
+          "out_out": 0.9746040716596167,
+          "zero": 0.0,
+          "coarse_opposite": 0.016930618893588812,
+          "fine_opposite": 0.02539592834038322,
+          "stable_opposite": 0.016930618893588812,
+          "unstable": 0.008465309446794406,
+          "mesh_disagreement": 0.008465309446794406
+        },
+        "law_l": {
+          "in_out": 0.0,
+          "out_in": 0.019457711378196216,
+          "in_in": 0.02539592834038322,
+          "out_out": 0.9551463602814205,
+          "zero": 0.0,
+          "coarse_opposite": 0.026659474582686922,
+          "fine_opposite": 0.019457711378196216,
+          "stable_opposite": 0.009728855689098108,
+          "unstable": 0.026659474582686922,
+          "mesh_disagreement": 0.026659474582686922
+        },
+        "law_q": {
+          "in_out": 0.0,
+          "out_in": 0.06098221901376333,
+          "in_in": 0.0,
+          "out_out": 0.9390177809862366,
+          "zero": 0.0,
+          "coarse_opposite": 0.06098221901376333,
+          "fine_opposite": 0.06098221901376333,
+          "stable_opposite": 0.06098221901376333,
+          "unstable": 0.0,
+          "mesh_disagreement": 0.0
+        },
+        "gas_newton": {
+          "in_out": 0.02539592834038322,
+          "out_in": 0.0,
+          "in_in": 0.0,
+          "out_out": 0.9746040716596167,
+          "zero": 0.0,
+          "coarse_opposite": 0.016930618893588812,
+          "fine_opposite": 0.02539592834038322,
+          "stable_opposite": 0.016930618893588812,
+          "unstable": 0.008465309446794406,
+          "mesh_disagreement": 0.008465309446794406
+        },
+        "gas_qumond": {
+          "in_out": 0.04485363971857943,
+          "out_in": 0.06098221901376333,
+          "in_in": 0.0,
+          "out_out": 0.8941641412676572,
+          "zero": 0.0,
+          "coarse_opposite": 0.08764169359645024,
+          "fine_opposite": 0.10583585873234276,
+          "stable_opposite": 0.08764169359645024,
+          "unstable": 0.018194165135892514,
+          "mesh_disagreement": 0.018194165135892514
+        }
+      }
+    },
+    {
+      "centre": "q",
+      "radius_kpc": 16.0,
+      "planes": 576,
+      "comparisons": {
+        "models": {
+          "in_out": 0.002033721918835707,
+          "out_in": 0.057032638605712574,
+          "in_in": 0.0,
+          "out_out": 0.9409336394754513,
+          "zero": 0.0,
+          "coarse_opposite": 0.05441102493182032,
+          "fine_opposite": 0.05906636052454828,
+          "stable_opposite": 0.0520046568473677,
+          "unstable": 0.009683317351072833,
+          "mesh_disagreement": 0.004655335592727962
+        },
+        "remove_cdm": {
+          "in_out": 0.0,
+          "out_in": 0.025119923585459662,
+          "in_in": 0.002033721918835707,
+          "out_out": 0.9728463544957042,
+          "zero": 0.0,
+          "coarse_opposite": 0.016202988994006108,
+          "fine_opposite": 0.025119923585459662,
+          "stable_opposite": 0.012373638709921376,
+          "unstable": 0.014780006794373992,
+          "mesh_disagreement": 0.012984378429124966
+        },
+        "law_l": {
+          "in_out": 0.007658700568169464,
+          "out_in": 0.01917191996463416,
+          "in_in": 0.019494944936125903,
+          "out_out": 0.95367443453107,
+          "zero": 0.0,
+          "coarse_opposite": 0.01948308284456916,
+          "fine_opposite": 0.026830620532803627,
+          "stable_opposite": 0.008770519887866582,
+          "unstable": 0.02921545753047321,
+          "mesh_disagreement": 0.025181406871141572
+        },
+        "law_q": {
+          "in_out": 0.0,
+          "out_in": 0.054367259535988574,
+          "in_in": 0.0026653790697240003,
+          "out_out": 0.942967361394287,
+          "zero": 0.0,
+          "coarse_opposite": 0.05174564586209632,
+          "fine_opposite": 0.054367259535988574,
+          "stable_opposite": 0.046717664103751444,
+          "unstable": 0.01293658817585338,
+          "mesh_disagreement": 0.002621613673892255
+        },
+        "gas_newton": {
+          "in_out": 0.027153645504295366,
+          "out_in": 0.0026653790697240003,
+          "in_in": 0.0,
+          "out_out": 0.9701809754259803,
+          "zero": 0.0,
+          "coarse_opposite": 0.018868368063730108,
+          "fine_opposite": 0.029819024574019366,
+          "stable_opposite": 0.014407360628757082,
+          "unstable": 0.01803327761915454,
+          "mesh_disagreement": 0.01095065651028926
+        },
+        "gas_qumond": {
+          "in_out": 0.038666864900760066,
+          "out_in": 0.057032638605712574,
+          "in_in": 0.0,
+          "out_out": 0.904300496493527,
+          "zero": 0.0,
+          "coarse_opposite": 0.07884713947172807,
+          "fine_opposite": 0.09569950350647265,
+          "stable_opposite": 0.07420234909319284,
+          "unstable": 0.024118768087172053,
+          "mesh_disagreement": 0.016852364034744566
+        }
+      }
+    }
+  ]
+}

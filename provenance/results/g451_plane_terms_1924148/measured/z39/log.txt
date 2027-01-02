@@ -1,0 +1,8 @@
+Depositing gas and CDM in the 256^3 Lambda CDM parent
+Solving the 256^3 Lambda CDM source with and without CDM
+Depositing gas in the 256^3 QUMOND parent
+Solving the 256^3 QUMOND source in both frames
+Depositing gas and CDM in the 512^3 Lambda CDM parent
+Solving the 512^3 Lambda CDM source with and without CDM
+Depositing gas in the 512^3 QUMOND parent
+Solving the 512^3 QUMOND source in both frames
