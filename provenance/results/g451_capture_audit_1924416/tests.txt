@@ -1,0 +1,7 @@
+test_count_and_multiple_differences (test_g451_capture_audit.Audit.test_count_and_multiple_differences) ... ok
+test_reject_nonfinite_and_wrong_grid_totals (test_g451_capture_audit.Audit.test_reject_nonfinite_and_wrong_grid_totals) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.014s
+
+OK
