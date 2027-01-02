@@ -1,0 +1,115 @@
+{
+  "model": "q",
+  "start": 480,
+  "ranks": [
+    16,
+    128
+  ],
+  "throughput_ratio": 4.912691844718627,
+  "core_hour_ratio": 1.6284351335002565,
+  "cost": [
+    {
+      "a_begin": 0.01673379876854678,
+      "a_end": 0.01679526984002297,
+      "delta_ln_a": 0.0036667371269284437,
+      "wall_s": 1305.99,
+      "ln_a_per_hour": 0.010107469166641703,
+      "core_hours": 5.8044,
+      "four_step_core_hours": 8.773733333333332,
+      "slowest_s": 437.68,
+      "fastest_s": 433.66
+    },
+    {
+      "a_begin": 0.01673379876854678,
+      "a_end": 0.01679526984002297,
+      "delta_ln_a": 0.0036667371269284437,
+      "wall_s": 265.84000000000003,
+      "ln_a_per_hour": 0.04965488134570567,
+      "core_hours": 9.45208888888889,
+      "four_step_core_hours": 15.06168888888889,
+      "slowest_s": 90.34,
+      "fastest_s": 85.44
+    }
+  ],
+  "baseline": [
+    634.01,
+    434.65,
+    433.66,
+    437.68
+  ],
+  "trial": [
+    129.41,
+    85.44,
+    90.06,
+    90.34
+  ],
+  "speedup_excluding_first": 4.912691844718627,
+  "inventory_violations": [
+    {
+      "step": 480,
+      "column": 5,
+      "original": 3.715058899736028e-13,
+      "value": 3.715057758359131e-13
+    },
+    {
+      "step": 480,
+      "column": 6,
+      "original": -1.632470254789584e-12,
+      "value": -1.63247083045435e-12
+    },
+    {
+      "step": 481,
+      "column": 4,
+      "original": 1.390493828532718e-12,
+      "value": 1.390493564576076e-12
+    },
+    {
+      "step": 481,
+      "column": 5,
+      "original": 3.630364966842247e-13,
+      "value": 3.630362514681865e-13
+    },
+    {
+      "step": 482,
+      "column": 4,
+      "original": 1.385670363309799e-12,
+      "value": 1.385670076271509e-12
+    },
+    {
+      "step": 482,
+      "column": 5,
+      "original": 3.545108108557216e-13,
+      "value": 3.545112604184583e-13
+    },
+    {
+      "step": 482,
+      "column": 6,
+      "original": -1.616621324381176e-12,
+      "value": -1.616621150368844e-12
+    },
+    {
+      "step": 483,
+      "column": 5,
+      "original": 3.459351354720121e-13,
+      "value": 3.459356485622199e-13
+    },
+    {
+      "step": 483,
+      "column": 6,
+      "original": -1.608654664998328e-12,
+      "value": -1.608655516160561e-12
+    }
+  ],
+  "peak_momentum_error_over_energy_scale": 1.927062996691088e-14,
+  "speedup_with_startup": 4.660159108614055,
+  "relative_efficiency": 0.6140864805898284,
+  "max_relative_gas_error": 1.9984014443252818e-14,
+  "max_relative_energy_error": 2.6645352591003757e-14,
+  "max_relative_tagged_error": 4.596323321948148e-14,
+  "max_relative_force_amplitude_change": 4.6629367034256575e-15,
+  "peak_residual": 9.933064368765875e-10,
+  "iterations": [
+    336,
+    336
+  ]
+}
