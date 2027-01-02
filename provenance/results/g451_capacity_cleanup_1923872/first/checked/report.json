@@ -1,0 +1,119 @@
+{
+  "l": {
+    "step": 5,
+    "aexp": 0.027000000000001027,
+    "stars": 111,
+    "sinks": 1,
+    "datasets": 217,
+    "groups": 21,
+    "snapshot_file_bytes": [
+      44342080,
+      44342080
+    ],
+    "peak_particles": 605,
+    "events": {
+      "RAR_STELLAR_BIRTH_V1": {
+        "rows": 16,
+        "differing_columns_after_tag": {}
+      },
+      "RAR_STELLAR_COMMIT_V1": {
+        "rows": 95,
+        "differing_columns_after_tag": {}
+      },
+      "RAR_NATIVE_SINK_ACCRETION_V1": {
+        "rows": 4218,
+        "differing_columns_after_tag": {
+          "8": {
+            "changes": 2109,
+            "max_relative": 3.99128779075337e-13,
+            "max_absolute": 3.2311742677852644e-27,
+            "example": [
+              "5.2857831455200103E-120",
+              "5.2857831455200165E-120"
+            ]
+          },
+          "9": {
+            "changes": 2109,
+            "max_relative": 3.9906563577853667e-13,
+            "max_absolute": 2.8272774843121063e-27,
+            "example": [
+              "4.7572048309680092E-120",
+              "4.7572048309680147E-120"
+            ]
+          },
+          "11": {
+            "changes": 2109,
+            "max_relative": 3.9916982139007476e-13,
+            "max_absolute": 9.800132167323028e+40,
+            "example": [
+              "1.5276906118127420E-052",
+              "1.5276906118127437E-052"
+            ]
+          },
+          "48": {
+            "changes": 2109,
+            "max_relative": 3.9909017127362527e-13,
+            "max_absolute": 4.3140830754274083e-32,
+            "example": [
+              "-7.4460356705589638E-125",
+              "-7.4460356705589722E-125"
+            ]
+          },
+          "49": {
+            "changes": 2109,
+            "max_relative": 3.991554165417013e-13,
+            "max_absolute": 3.851859888774472e-34,
+            "example": [
+              "-4.0674342159900699E-126",
+              "-4.0674342159900745E-126"
+            ]
+          },
+          "50": {
+            "changes": 2109,
+            "max_relative": 3.9912597776895654e-13,
+            "max_absolute": 9.62964972193618e-34,
+            "example": [
+              "1.0501510176581733E-126",
+              "1.0501510176581745E-126"
+            ]
+          }
+        }
+      },
+      "RAR_AGN_LOCATION_V1": {
+        "rows": 2,
+        "differing_columns_after_tag": {}
+      }
+    }
+  },
+  "q": {
+    "step": 8,
+    "aexp": 0.020240000000000025,
+    "stars": 65,
+    "sinks": 2,
+    "datasets": 250,
+    "groups": 24,
+    "snapshot_file_bytes": [
+      44616872,
+      44616872
+    ],
+    "peak_particles": 1532,
+    "events": {
+      "RAR_STELLAR_BIRTH_V1": {
+        "rows": 32,
+        "differing_columns_after_tag": {}
+      },
+      "RAR_STELLAR_COMMIT_V1": {
+        "rows": 180,
+        "differing_columns_after_tag": {}
+      },
+      "RAR_NATIVE_SINK_ACCRETION_V1": {
+        "rows": 16872,
+        "differing_columns_after_tag": {}
+      },
+      "RAR_AGN_LOCATION_V1": {
+        "rows": 152,
+        "differing_columns_after_tag": {}
+      }
+    }
+  }
+}

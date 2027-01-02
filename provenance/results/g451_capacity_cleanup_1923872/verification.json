@@ -1,0 +1,371 @@
+{
+  "checked": "2027-01-02T09:29:09.623966+09:00",
+  "ledgers": 37,
+  "paths": 1028,
+  "shared_originals": 455,
+  "files": 149,
+  "hdf5": 120,
+  "links_removed": 9,
+  "copies_linked": 870,
+  "net_bytes": 701476448256,
+  "net_GiB": 653.301,
+  "checkpoint_bytes": {
+    "runs/g451_step621_l_1804836/output_00004/data_00004.h5": 17004660696,
+    "runs/g451_step621_q_1804835/output_00004/data_00004.h5": 10865654568,
+    "runs/g451_z39_q_1910324/output_00005/data_00005.h5": 10883748248,
+    "runs/g451_extend_l_1804770/output_00003/data_00003.h5": 17016522480,
+    "runs/g451_extend_q_1804769/output_00003/data_00003.h5": 10852315008
+  },
+  "ic_files": {
+    "g451_l13_ic_pair_1912083": 114,
+    "g451_seed_pair_1801685": 95
+  },
+  "g451": {
+    "manifests": 52,
+    "distinct": 482,
+    "hashed": 324,
+    "metadata_only": 158,
+    "protected_paths": 832,
+    "missing": [],
+    "read_bytes": 105887367
+  },
+  "receipts": [
+    {
+      "receipt": "g451_raw_cleanup_1913050/removed.tsv",
+      "sha256": "c77a5028377021924537ac2c6638f03b589c5905bda0bb355aef2bb95d87b90d",
+      "files": 5,
+      "hdf5": 5,
+      "links_removed": 0,
+      "copies_linked": 0,
+      "net_bytes": 72766636032
+    },
+    {
+      "receipt": "g451_q4_repack_cleanup_1896632/receipt.json",
+      "sha256": "d05af34108201d653e1ad63f3638b5db11fbb5cdbebe490d2f4f7d6e8c9f8a51",
+      "files": 1,
+      "hdf5": 1,
+      "links_removed": 0,
+      "copies_linked": 0,
+      "net_bytes": 10865672192
+    },
+    {
+      "receipt": "rar_completed_test_cleanup_20270101/removed.tsv",
+      "sha256": "2effa27545c18580fffc6af74a3d6a86655f59ee2524b9a5ec2d7a38219817ac",
+      "files": 10,
+      "hdf5": 10,
+      "links_removed": 0,
+      "copies_linked": 0,
+      "net_bytes": 3708223488
+    },
+    {
+      "receipt": "g434_raw_cleanup_20270101/removed.tsv",
+      "sha256": "e6706846d075b890ed257a2ef94cee33212c2dc09fee681e369714d9eec612cb",
+      "files": 2,
+      "hdf5": 2,
+      "links_removed": 0,
+      "copies_linked": 0,
+      "net_bytes": 49647665152
+    },
+    {
+      "receipt": "rar_rejected_snapshots_20270101_1804895_1269303/removed.tsv",
+      "sha256": "07a5122a65061d064ff9dc00b53bc1d4110ad0b18f21541e6a8c8bacf73ae75f",
+      "files": 2,
+      "hdf5": 2,
+      "links_removed": 0,
+      "copies_linked": 0,
+      "net_bytes": 24789139456
+    },
+    {
+      "receipt": "rar_benchmark_raw_cleanup_20270101/removed.tsv",
+      "sha256": "afb5760f261a355a3ade3a32e38f448ff658b12375af7b18ed08269c0e09ade8",
+      "files": 3,
+      "hdf5": 3,
+      "links_removed": 0,
+      "copies_linked": 0,
+      "net_bytes": 50211946496
+    },
+    {
+      "receipt": "rar_retired_hydro_raw_20270101_073512/removed.tsv",
+      "sha256": "a65d477aca900952b8ad4b92ca98290503f30c7fa465d9166cf7268114c55812",
+      "files": 3,
+      "hdf5": 3,
+      "links_removed": 0,
+      "copies_linked": 0,
+      "net_bytes": 46128496640
+    },
+    {
+      "receipt": "rar_retired_validation_raw_20270101_084105/removed.tsv",
+      "sha256": "cadb6e794342924c2a2f45b16d462feefa6aa47773b4004a784265767ce619a3",
+      "files": 9,
+      "hdf5": 9,
+      "links_removed": 0,
+      "copies_linked": 0,
+      "net_bytes": 20225736704
+    },
+    {
+      "receipt": "rar_retired_static_raw_20270101_095046/removed.tsv",
+      "sha256": "359a06c984d8b7983d858accf899acfce058b3b33f11fc306841e8ba69439363",
+      "files": 22,
+      "hdf5": 22,
+      "links_removed": 0,
+      "copies_linked": 0,
+      "net_bytes": 34527510528
+    },
+    {
+      "receipt": "rar_rejected_z9_ddo154_raw_20270101/removed.tsv",
+      "sha256": "d68bd1a83c33801a97ffce47fd4bb882f4dac34b5fa95bb69076565368131b13",
+      "files": 4,
+      "hdf5": 4,
+      "links_removed": 0,
+      "copies_linked": 0,
+      "net_bytes": 16364027904
+    },
+    {
+      "receipt": "g451_l32_repack_cleanup_1899194/removed.tsv",
+      "sha256": "b9aa17408c8bb3e982012b337c3c273af72e016b699646066b46bc8b22b0dca7",
+      "files": 2,
+      "hdf5": 2,
+      "links_removed": 0,
+      "copies_linked": 0,
+      "net_bytes": 34033074176
+    },
+    {
+      "receipt": "rar_rejected_lcdm_z71_raw_1793735/removed.tsv",
+      "sha256": "c44e0271523c825d9cce3f61471a086537771fd66a0d4d3fbf6467abc0c4e6ac",
+      "files": 1,
+      "hdf5": 1,
+      "links_removed": 0,
+      "copies_linked": 0,
+      "net_bytes": 16724574208
+    },
+    {
+      "receipt": "rar_retired_qpp_g480_raw_20270101_142357/removed.tsv",
+      "sha256": "c7f818dcec77f141fc2634c4889678442b12c9e1ee62c52683af41c4b726d880",
+      "files": 2,
+      "hdf5": 2,
+      "links_removed": 0,
+      "copies_linked": 0,
+      "net_bytes": 14287585280
+    },
+    {
+      "receipt": "rar_raw_cleanup_20270101_test_data/caches/removed.tsv",
+      "sha256": "a5edc1d07e93656b90f5ff20fe0a17d09c6a90394ec8857c72dffd9c9a83ad9c",
+      "files": 9,
+      "hdf5": 0,
+      "links_removed": 5,
+      "copies_linked": 0,
+      "net_bytes": 8750678016
+    },
+    {
+      "receipt": "rar_raw_cleanup_20270101_test_data/bimond/removed.tsv",
+      "sha256": "46be9eeb261e3c666e8ecafc361a4e83efa9a75d76c701a04482143bef106e43",
+      "files": 8,
+      "hdf5": 8,
+      "links_removed": 0,
+      "copies_linked": 0,
+      "net_bytes": 8781824
+    },
+    {
+      "receipt": "g451_uniform_duplicates_20270101/removed.tsv",
+      "sha256": "ecb47067990a33311e7fb4897ebe1f92a446c2c71d6dd42a9488c26d5b5242e0",
+      "files": 10,
+      "hdf5": 0,
+      "links_removed": 4,
+      "copies_linked": 0,
+      "net_bytes": 805470208
+    },
+    {
+      "receipt": "rar_storage_audit_20270101/removed.tsv",
+      "sha256": "5db47f197fb0906339b82ee2c66f642b4e14f488878ec8e4179c10b909e1cb34",
+      "files": 1,
+      "hdf5": 0,
+      "links_removed": 0,
+      "copies_linked": 0,
+      "net_bytes": 201342976
+    },
+    {
+      "receipt": "g451_compact_duplicates_1802602/replaced.tsv",
+      "sha256": "234987d509d198e0e5c2ed82a32409698814bcc944846fe5d5034608e08d0360",
+      "files": 0,
+      "hdf5": 0,
+      "links_removed": 0,
+      "copies_linked": 30,
+      "net_bytes": 2826012672
+    },
+    {
+      "receipt": "rar_timestep_cleanup_20270101_1914/removed.tsv",
+      "sha256": "0ce868c780539b2690e77b3b57991e03d2f87d4dd5c7c15a855fdf68f6980227",
+      "files": 3,
+      "hdf5": 3,
+      "links_removed": 0,
+      "copies_linked": 0,
+      "net_bytes": 14901657600
+    },
+    {
+      "receipt": "rar_failed_trials_20270101/removed.tsv",
+      "sha256": "cb1a00dd4f888abe7a2378e91c5c778c8038b5bde17d787c5d2743c12b681290",
+      "files": 27,
+      "hdf5": 19,
+      "links_removed": 0,
+      "copies_linked": 0,
+      "net_bytes": 11432394752
+    },
+    {
+      "receipt": "rar_phase_archive_20270101/replaced.tsv",
+      "sha256": "afcef7d54be3baf30ee3c45027e140328e24d714455ac142de594f7768ad000b",
+      "files": 0,
+      "hdf5": 0,
+      "links_removed": 0,
+      "copies_linked": 26,
+      "net_bytes": 119978399744
+    },
+    {
+      "receipt": "rar_peak_fdm_cleanup_20270101/phase/replaced.tsv",
+      "sha256": "65b5669a34014cc34d344aa81f2595adb4e3634a40948d6f5e2782403324cf9b",
+      "files": 0,
+      "hdf5": 0,
+      "links_removed": 0,
+      "copies_linked": 34,
+      "net_bytes": 28656760832
+    },
+    {
+      "receipt": "rar_peak_fdm_cleanup_20270101/fdm/removed.tsv",
+      "sha256": "1555802da4f4fb3e82a1dfc2e8c02c6e925706cec2f2d0eb019eda3cb3168856",
+      "files": 3,
+      "hdf5": 3,
+      "links_removed": 0,
+      "copies_linked": 0,
+      "net_bytes": 1619656704
+    },
+    {
+      "receipt": "rar_tracer_cleanup_20270102/removed.tsv",
+      "sha256": "c7cdfc9525bb67e3ccffa62ff5742c5f2a51ec825e5dc2c69ec12d75cc50710d",
+      "files": 1,
+      "hdf5": 0,
+      "links_removed": 0,
+      "copies_linked": 0,
+      "net_bytes": 5159796736
+    },
+    {
+      "receipt": "rar_tracer_cleanup_20270102/replaced.tsv",
+      "sha256": "3c26dae235f4d3a134e47cc8c8cbeacf20ffac9c71a618cb5aed7893619fc4bb",
+      "files": 0,
+      "hdf5": 0,
+      "links_removed": 0,
+      "copies_linked": 75,
+      "net_bytes": 10226979840
+    },
+    {
+      "receipt": "rar_peak_fields_20270102/replaced.tsv",
+      "sha256": "c20ec8cb05fde79ee63dc663d10c6cc48cbb4ff6861adb2920f70df2b7f33168",
+      "files": 0,
+      "hdf5": 0,
+      "links_removed": 0,
+      "copies_linked": 198,
+      "net_bytes": 11785168896
+    },
+    {
+      "receipt": "rar_zoom_noise_20270102/replaced.tsv",
+      "sha256": "e8162028e4bc13dcc82c57526267bcb50b0be982e1c164d4ffa92db61d36d8d7",
+      "files": 0,
+      "hdf5": 0,
+      "links_removed": 0,
+      "copies_linked": 34,
+      "net_bytes": 28747298816
+    },
+    {
+      "receipt": "rar_zoom_masks_20270102/replaced.tsv",
+      "sha256": "f18501bb235f2f8ca8a089bdaa8673fef82730809eb13661b34aa12c82b96041",
+      "files": 0,
+      "hdf5": 0,
+      "links_removed": 0,
+      "copies_linked": 147,
+      "net_bytes": 12849542144
+    },
+    {
+      "receipt": "rar_test_copies_20270102/replaced.tsv",
+      "sha256": "5df57848c97b0e8cb1e114f3f49745a3571c4dd34f79514d3e3f2b59ad111dec",
+      "files": 0,
+      "hdf5": 0,
+      "links_removed": 0,
+      "copies_linked": 259,
+      "net_bytes": 18820772864
+    },
+    {
+      "receipt": "rar_test_copies_20270102/removed.tsv",
+      "sha256": "ae68ad87e7a520dfcee577e96949de9a956e96b17acce06425f0d3eefea6716d",
+      "files": 1,
+      "hdf5": 1,
+      "links_removed": 0,
+      "copies_linked": 0,
+      "net_bytes": 3585654784
+    },
+    {
+      "receipt": "rar_pilot_fields_20270102/replaced.tsv",
+      "sha256": "0a64771a661c31be5714f042558904c2f458d004d9d79cfd2c18ea8dd5090595",
+      "files": 0,
+      "hdf5": 0,
+      "links_removed": 0,
+      "copies_linked": 67,
+      "net_bytes": 2501604352
+    },
+    {
+      "receipt": "rar_nepoch_cleanup_20270102/removed.tsv",
+      "sha256": "c96b1a3b252393ed4aad2d9cdfc01b224cd696ca3ec0f7df10cda7cc2dfcee3e",
+      "files": 1,
+      "hdf5": 1,
+      "links_removed": 0,
+      "copies_linked": 0,
+      "net_bytes": 3629318144
+    },
+    {
+      "receipt": "rar_g205_cleanup_20270102/removed.tsv",
+      "sha256": "88c7cd91743b95bc0f898599ed8c5fc21e746f5ec32a1d1caa5e9047115ab0e8",
+      "files": 2,
+      "hdf5": 2,
+      "links_removed": 0,
+      "copies_linked": 0,
+      "net_bytes": 13559463936
+    },
+    {
+      "receipt": "rar_dmo_tests_20270102/removed.tsv",
+      "sha256": "c28c871983551a3db76bdf9391931778de877dfb67578a63cef589ff922dcd12",
+      "files": 2,
+      "hdf5": 2,
+      "links_removed": 0,
+      "copies_linked": 0,
+      "net_bytes": 6469992448
+    },
+    {
+      "receipt": "g451_q_grid_restart_1920177/removed.tsv",
+      "sha256": "08f1264f03c1a493f24fec3b0ba6033bd1ceb04c783b78c911385c181def7696",
+      "files": 1,
+      "hdf5": 1,
+      "links_removed": 0,
+      "copies_linked": 0,
+      "net_bytes": 44630016
+    },
+    {
+      "receipt": "g451_capacity_cleanup_1923872/first/removed.tsv",
+      "sha256": "76bdea8f830fe2e3aefc8e84b78751d47856a29698a596d72bf800861f3b7a84",
+      "files": 6,
+      "hdf5": 6,
+      "links_removed": 0,
+      "copies_linked": 0,
+      "net_bytes": 272875520
+    },
+    {
+      "receipt": "g451_capacity_cleanup_1923872/removed.tsv",
+      "sha256": "226f965ff0b821e9f9082f5161dbe16aac20666137be8f80bb36c4d281460280",
+      "files": 8,
+      "hdf5": 8,
+      "links_removed": 0,
+      "copies_linked": 0,
+      "net_bytes": 361906176
+    }
+  ],
+  "z39_pair_bytes": {
+    "g451_z39_l_1913267": 16985244536,
+    "g451_z39_q_1910324": 10883748248
+  }
+}
