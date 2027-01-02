@@ -95,7 +95,7 @@ def sample(base, bills, now):
     result['as_of'] = now.isoformat(timespec='seconds')
     result['scope'] = ('Solver times exclude output and verification. Checkpoint receipts use the writer '
                        'digests and file sizes. Counts refer to the entire box. G451 rotation and tagged '
-                       'stars require the separate pair analysis 1923829.')
+                       'stars require the separate pair analysis 1924292.')
     return result
 
 

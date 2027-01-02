@@ -19,6 +19,18 @@ class Cost(unittest.TestCase):
         self.assertAlmostEqual(result["estimated_hours"][4], (182*80+200)/3600)
         self.assertTrue(result["projected_memory_ok"])
 
+    def test_expansion_is_charged_once_at_restart(self):
+        rate = clock("l", self.rows, None)
+        for m, requested in (("l",10), ("q",6)):
+            peak = requested/1.25
+            small = projection(m,rate,200.,peak,requested)
+            large = projection(m,rate,200.,peak,requested,expanded=True)
+            self.assertEqual(large["estimated_hours"], small["estimated_hours"])
+            self.assertEqual(large["workspace_gib_per_rank"]*1024, 15.5625+(240 if m=="q" else 0))
+            self.assertTrue(small["projected_memory_ok"])
+            self.assertFalse(large["projected_memory_ok"])
+            self.assertLess(large["additional_peak_before_memory_limit_gib"], 0.)
+
     def test_pending_is_only_a_proxy(self):
         prev = dict(windows={str(k):dict(step_s=120., advance=.0425) for k in (4, 12)})
         label, value = rates("q", dict(state="PENDING"), prev, [])
