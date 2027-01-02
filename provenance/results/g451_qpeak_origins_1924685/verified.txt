@@ -1,0 +1,16 @@
+Checked 87 files from lcdm_peak_l13_ic_1772684
+Checked 46 files from qumond_peak_l13_ic_1768731
+cf459d49b7e0a507c2c9ffd5acf33bb492f0e5740291c91a2e3655dd1f5ccd79  zoom/g434/wnoise_0008.bin
+Matched mask payload for zoom/ics/level_008/ic_refmap
+7518383f2df248adf7fd4d16ec31d7a546a397756413ce3e19f08bad423193dc  zoom/g434/wnoise_0009.bin
+Matched mask payload for zoom/ics/level_009/ic_refmap
+258c004ce7a48fd20491f403acd6e040ca756a56a71479ca786bd04852bb641b  zoom/g434/wnoise_0010.bin
+Matched mask payload for zoom/ics/level_010/ic_refmap
+d6b4f485a55c197fcc74478fd9f4dc11afb0107ea285b48a79cd261a4246afb6  zoom/g434/wnoise_0011.bin
+Matched mask payload for zoom/ics/level_011/ic_refmap
+77b0e2a55b1eff37153e622dbde3ea01b7ea77923967147cfd8e3d4c79aec4bd  zoom/g434/wnoise_0012.bin
+Matched mask payload for zoom/ics/level_012/ic_refmap
+d2b3192c41a723f751d6c592f0f6aea99e16addf92df37a45600a3934d2d8b7c  zoom/g434/wnoise_0013.bin
+Matched mask payload for zoom/ics/level_013/ic_refmap
+QUMOND_PEAK_L13_FOUR_STEP_CHECKPOINT_VERIFIED
+Bytes in first checkpoint 10216801048
