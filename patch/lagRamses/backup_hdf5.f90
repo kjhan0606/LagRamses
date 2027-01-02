@@ -645,7 +645,10 @@ subroutine backup_header_hdf5()
   include 'mpif.h'
 #endif
   integer(HID_T) :: grp_id
-  integer :: generation
+  integer :: generation, header_oct_count
+#ifndef WITHOUTMPI
+  integer :: count_error
+#endif
 
   call hdf5_create_group('/header', grp_id)
   if(rar_early_gas_refine)then
@@ -685,7 +688,16 @@ subroutine backup_header_hdf5()
   call hdf5_write_attr_int(grp_id, 'ngridmax', ngridmax)
   call hdf5_write_attr_int(grp_id, 'nboundary', nboundary)
   call hdf5_write_attr_int(grp_id, 'ncoarse', ncoarse)
-  call hdf5_write_attr_int(grp_id, 'ngrid_current', ngrid_current)
+  ! Match the G451 HDF5 repartitioner. The scalar counts owned octs
+  ! on MPI rank zero at output. The per-level ngrid_per_cpu arrays
+  ! describe all ranks. The allocator counter may include ghosts and
+  ! may still hold the count from the most recent restart or defrag.
+  header_oct_count = sum(numbl(myid,1:nlevelmax))
+#ifndef WITHOUTMPI
+  call MPI_BCAST(header_oct_count, 1, MPI_INTEGER, 0, MPI_COMM_WORLD, count_error)
+  if(count_error /= MPI_SUCCESS) call hdf5_restart_abort
+#endif
+  call hdf5_write_attr_int(grp_id, 'ngrid_current', header_oct_count)
   call hdf5_write_attr_dp(grp_id, 'boxlen', boxlen)
 
   ! Hydro

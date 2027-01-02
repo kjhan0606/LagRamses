@@ -146,7 +146,7 @@ def check_seeded(arm):
     return dict(**event, final_sinks=final_sinks, stars=stars)
 
 
-def check(root):
+def check(root, *, comparator=compare_native_snapshots):
     continuous = root / "continuous"
     restarted = root / "resume"
     captures = dict(serial=read_arm(root / "serial", True, 1), mpi=read_arm(continuous, True, 1))
@@ -164,7 +164,7 @@ def check(root):
                 or int(native["sinks"].attrs["nindsink"].item()) != 2 or native["sinks/idsink"][:].tolist() != [2]):
             raise ValueError("The first checkpoint must store the completed capture and refreshed field")
     final = (output(continuous, 2), output(restarted, 2))
-    comparison = compare_native_snapshots(final, relative_roundoff=1.e-6)
+    comparison = comparator(final, relative_roundoff=1.e-6)
     if comparison["step"] != 4 or comparison["sinks"] != 1:
         raise ValueError("The uninterrupted and resumed runs must reach the same one-sink endpoint")
     return dict(capture=captures, restarted=comparison, seeded_promotion=check_seeded(root / "seeded/run"))

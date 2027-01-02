@@ -112,7 +112,10 @@ PY
         'sink_AGN=.true.' 'spin_bh=.false.' 'rmerge=2.' 'vrel_merge=.false.' 'create_sinks=.true.'; do
         grep -Fxq " $entry" seeded/run/effective.nml
     done
-    for f in g451_q_capture_check g451_cooling_reuse_compare; do show "provenance/tools/$f.py" >"$f.py"; done
+    show patch/cuRamses/hilbert.f90 >hilbert.f90
+    for f in g451_q_capture_check g451_cooling_reuse_compare g451_capture_audit g451_capture_rows \
+        g451_capture_restart g451_repack g451_hilbert test_g451_capture_restart test_g451_capture_rows \
+        test_g451_capture_audit test_g451_q_capture_check; do show "provenance/tools/$f.py" >"$f.py"; done
     for f in check_qumond_cosmo_step check_grafic_zoom_reader; do show "tests/$f.py" >"$f.py"; done
     show patch/lagRamses/aux/validate_smbh_capture_ledger.py >validate_smbh_capture_ledger.py
     "$py" -sB - <<'PYSEED'
@@ -140,7 +143,7 @@ PYSEED
         "$fixture/"{parents.sha256,artifacts.sha256,ranks_4/run/ic_sink,ranks_4/run/effective.nml} \
         "$seed_archive/"{artifacts.sha256,inputs.sha256,resume/effective.nml} seeded/input/* \
         >parents.sha256
-    sha256sum revision.txt output_policy.txt parents.sha256 source-*.patch patch/lagRamses/* *.py \
+    sha256sum revision.txt output_policy.txt parents.sha256 source-*.patch patch/lagRamses/* hilbert.f90 *.py \
         */effective.nml seeded/run/effective.nml {separated,serial,continuous}/ic_sink >stage.sha256
     cat output_policy.txt
     printf 'CAPTURE_ROOT=%s\n' "$root"
@@ -169,6 +172,8 @@ test "$(df -B1 --output=avail . | tail -1)" -gt 1073741824
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
+env -u LD_LIBRARY_PATH -u PYTHONPATH OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 "$py" -sB -m unittest -v \
+    test_g451_capture_restart test_g451_capture_rows test_g451_capture_audit test_g451_q_capture_check >validation.txt 2>&1
 mpiifx --version >compiler.txt
 cmp compiler.txt "$build/compiler.txt"
 python3 -sB - "$origin" "$build" "${source_paths[@]}" >build.log 2>&1 <<'PY'
@@ -249,11 +254,11 @@ done
     run_fixture 4 ../../ramses_final3d
     test "$(find . -maxdepth 1 -type d -name 'output_*' | wc -l)" -eq 1
 )
-env -u LD_LIBRARY_PATH "$py" -sB g451_q_capture_check.py >result.json
+env -u LD_LIBRARY_PATH -u PYTHONPATH "$py" -sB g451_capture_restart.py >result.json
 test "$(du -sb . | cut -f1)" -lt 1073741824
 sha256sum --strict --status -c stage.sha256 parents.sha256
-sha256sum claimed/id job.sbatch stage.sha256 compiler.txt build.log ramses_final3d runtime.txt result.json \
+sha256sum claimed/id job.sbatch stage.sha256 compiler.txt build.log ramses_final3d runtime.txt validation.txt result.json \
     */rank_*.log serial/smbh_capture_ledger_v1.jsonl continuous/smbh_capture_ledger_v1.jsonl \
     continuous/output_*/data_*.h5 resume/output_00002/data_00002.h5 seeded/run/rank_*.log \
     seeded/run/{runtime.txt,smbh_capture_ledger_v1.jsonl,output_00002/data_00002.h5} >artifacts.sha256
-echo G451_QUMOND_POST_FEEDBACK_CAPTURE_VERIFIED >COMPLETE
+echo G451_QUMOND_CAPTURE_ALIGNED_RESTART_VERIFIED >COMPLETE
