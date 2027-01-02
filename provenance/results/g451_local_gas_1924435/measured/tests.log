@@ -1,0 +1,20 @@
+test_amr_restriction_and_dispersion (test_g451_gas_wells.Confinement.test_amr_restriction_and_dispersion) ... ok
+test_coverage_and_plateau (test_g451_gas_wells.Confinement.test_coverage_and_plateau) ... ok
+test_free_fall_and_hot_gas (test_g451_gas_wells.Confinement.test_free_fall_and_hot_gas) ... ok
+test_hdf5_leaf_layout_and_sync (test_g451_gas_wells.Confinement.test_hdf5_leaf_layout_and_sync) ... ok
+test_matching_periodic_drift_and_epoch_spacing (test_g451_gas_wells.Confinement.test_matching_periodic_drift_and_epoch_spacing) ... ok
+test_minimum_path_including_diagonal (test_g451_gas_wells.Confinement.test_minimum_path_including_diagonal) ... ok
+test_no_confinement_from_uniform_background (test_g451_gas_wells.Confinement.test_no_confinement_from_uniform_background) ... ok
+test_off_centre_substructure_in_deeper_well (test_g451_gas_wells.Confinement.test_off_centre_substructure_in_deeper_well) ... ok
+test_saddle_with_one_open_axis (test_g451_gas_wells.Confinement.test_saddle_with_one_open_axis) ... ok
+test_below_then_above (test_g451_local_gas.LocalGasTest.test_below_then_above) ... ok
+test_common_coverage (test_g451_local_gas.LocalGasTest.test_common_coverage) ... ok
+test_distinguish_slow_expansion (test_g451_local_gas.LocalGasTest.test_distinguish_slow_expansion) ... ok
+test_expansion_and_bulk (test_g451_local_gas.LocalGasTest.test_expansion_and_bulk) ... ok
+test_mask_and_tie (test_g451_local_gas.LocalGasTest.test_mask_and_tie) ... ok
+test_match_well_rate (test_g451_local_gas.LocalGasTest.test_match_well_rate) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.136s
+
+OK
