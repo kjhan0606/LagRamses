@@ -1,0 +1,5 @@
+D 0 negative values among 72 combinations
+projected_min 1 negative values among 72 combinations
+{'stage': 'z39', 'redshift': 38.999999999999936, 'model': 'q', 'centre': 'q_parent', 'R_cells': 2, 'R_cMpc_h': 0.1953125, 'cells': 33, 'rho_over_mean': 1.4774283461295106, 'H_km_s_kpc': 3.784324999439492, 'D': 0.25253312937961847, 'projected_min': -0.12888144274943247, 'projected_mid': 0.32086258989704686, 'projected_max': 0.5286008280198728}
+projected_mid 0 negative values among 72 combinations
+projected_max 0 negative values among 72 combinations
