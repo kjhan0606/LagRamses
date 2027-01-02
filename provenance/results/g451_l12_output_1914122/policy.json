@@ -1,0 +1,31 @@
+{
+  "namelist": "/gpfs/kjhan/RAR_QUMOND/runs/g451_l12_epoch_q_1914122/effective.nml",
+  "model": "q",
+  "matched_aexp": 0.011699877790578905,
+  "scheduled_aout": 0.011699877790578905,
+  "periodic_steps": 1000000000,
+  "expected_dumps": 1,
+  "expected_backups": 0,
+  "estimated_bytes": 10871176936,
+  "reference_bytes": 10839950448,
+  "free_bytes": 70598071943168,
+  "reader_gate": "1914116",
+  "ranks": 16,
+  "allocated_gib_per_rank": 16,
+  "allocated_hours": 16,
+  "minimum_hours": 12,
+  "first_step": {
+    "elapsed_s": 439,
+    "peak_rank_gib": 9.582965850830078
+  },
+  "reference_epoch": {
+    "elapsed_s": 27228,
+    "peak_rank_gib": 9.561134338378906
+  },
+  "forecast": {
+    "estimated_steps": 160,
+    "estimated_hours": 7.597948131197559,
+    "requested_hours": 12
+  },
+  "output_number": 1
+}

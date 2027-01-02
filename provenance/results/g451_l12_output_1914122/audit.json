@@ -1,0 +1,39 @@
+{
+  "integration": {
+    "first": {
+      "a": 0.01000947043329947,
+      "gas": 1.00000002426079,
+      "tracer_mass": 0.0004459453426346302,
+      "fraction": 0.00044594533181564413,
+      "leaves": 48583578
+    },
+    "last": {
+      "a": 0.01169987779057891,
+      "gas": 1.00000002426078,
+      "tracer_mass": 0.0004459453426346253,
+      "fraction": 0.0004459453318156437,
+      "leaves": 48583578
+    },
+    "completed": 160,
+    "field_records": 321,
+    "max_solver_residual": 9.652739234731955e-10,
+    "max_fractional_phantom_imbalance": 1.902604844497607e-14,
+    "max_gas_drift": 1.9984014443252818e-14,
+    "max_tracer_drift": 9.447997939560082e-14,
+    "cdm": 0,
+    "stars": 0,
+    "sinks": 0,
+    "cooling_pairs": 2080,
+    "levels_with_energy_change": [
+      8,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  "solver_seconds_at_output": 29271.72,
+  "elapsed_records_after_step": 0,
+  "last_twelve_seconds_per_step": 180.92666666666688,
+  "checkpoint_sha256_from_writer": "2b75a7139d925b0daf2fcb5093e3a2f9438290f86f338325ca15eb684e8f5101"
+}
