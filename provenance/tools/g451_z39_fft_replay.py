@@ -1,4 +1,4 @@
-"""Compare the QUMOND solver on the original z=39 G451 zoom at fixed MPI layout."""
+"""Compare the QUMOND solver on the original G451 zoom at fixed MPI layout."""
 
 import json
 from pathlib import Path
@@ -11,7 +11,7 @@ from check_qumond_cosmo_step import records
 from g451_regrid import compare_samples
 
 
-def history(log, count=3):
+def history(log, count=3, *, start=779, leaves=48_640_530):
     """Check the saved-domain restart and the completed integration clocks."""
     for marker in ("Run completed", "FFTW3 CPU direct Poisson solver enabled",
                    "HDF5: streaming restore with saved Hilbert ownership",
@@ -19,7 +19,7 @@ def history(log, count=3):
         if marker not in log:
             raise ValueError(f"Missing native replay marker: {marker}")
     steps = records(log, "RAR_QUMOND_EVOLVE_END_V1", 5)
-    np.testing.assert_array_equal(steps[:, 0], np.arange(779, 779 + count))
+    np.testing.assert_array_equal(steps[:, 0], np.arange(start, start + count))
     np.testing.assert_allclose(steps[:, 3], 0.0425, rtol=0, atol=1e-12)
     meshes = records(log, "RAR_QUMOND_MPI_REGRID_V1", 4)
     fields = records(log, "RAR_QUMOND_PUBLICATION_V1", 10)
@@ -30,7 +30,7 @@ def history(log, count=3):
         r"Time elapsed since last coarse step:\s+([0-9.]+) s", log)])
     if (len(timings) != count or np.any(timings <= 0)
             or len(fields) != 1 + 2 * count + len(meshes)
-            or fields[0, 2] != 48_640_530 or fields[-1, 0] != steps[-1, 0]):
+            or fields[0, 2] != leaves or fields[-1, 0] != steps[-1, 0]):
         raise ValueError("The replay has an unexpected mesh history or number of completed steps")
     if (np.max(abs(fields[:, 5:7])) > 1e-9 or np.max(abs(fields[:, 7])) > 1e-12
             or np.any(gas[:, [3, 7, 21]] <= 0) or np.any(gas[:, 23:])
@@ -80,10 +80,10 @@ def route_summary(routes, solves, enabled):
                 fraction_of_full_return=(totals[:, 1] / (64*256**3)).tolist())
 
 
-def arm(path):
+def arm(path, *, start=779, leaves=48_640_530):
     """Collect matched timings and the deterministic field sample from each rank."""
     main_log = (path / "rank_0.log").read_text()
-    steps, meshes, fields, gas, timings = history(main_log)
+    steps, meshes, fields, gas, timings = history(main_log, start=start, leaves=leaves)
     remapping = check_remapping(main_log, steps, meshes, path.name.startswith("remap_"))
     samples, profiles, setups, placement, routes = [], [], [], [], []
     expected_iterations = fields[:, 3:5].ravel()
@@ -129,11 +129,16 @@ def arm(path):
     return steps, meshes, fields, gas, np.concatenate(samples), summary
 
 
-def comparison(root, variant="shared"):
+def comparison(root, variant="shared", *, start=779, leaves=48_640_530, redshift=39):
+    if redshift == 39:
+        if start != 779 or leaves != 48_640_530:
+            raise ValueError("wrong redshift 39 checkpoint")
+    elif redshift != 29 or variant != "remap" or not 779 < start <= 1291 or leaves < 256**3:
+        raise ValueError("unsupported restart")
     if variant not in {"shared", "remap", "sparse"}:
         raise ValueError("Unknown G451 solver comparison")
     names = ("reference_first", f"{variant}_first", f"{variant}_second", "reference_second")
-    runs = {name: arm(root / name) for name in names}
+    runs = {name: arm(root / name, start=start, leaves=leaves) for name in names}
     steps, meshes, fields, gas, samples, _ = runs["reference_first"]
     cells = np.genfromtxt(root / "parent_cells.csv.gz", names=True, delimiter=",")
     target = np.zeros((256,)*3, dtype=bool)
@@ -182,7 +187,7 @@ def comparison(root, variant="shared"):
     timing = {name: runs[name][-1] for name in names}
     ratios = [timing[f"reference_{order}"]["warm_step_seconds"] / timing[f"{variant}_{order}"]["warm_step_seconds"]
               for order in ("first", "second")]
-    return {"variant": variant, "checkpoint_redshift": 39, "ranks": 64, "status": "verified",
+    return {"variant": variant, "checkpoint_redshift": redshift, "ranks": 64, "status": "verified",
             "completed_steps": [int(n) for n in steps[:, 0]], "final_scale_factor": float(gas[-1, 1]),
             "arms": timing, "force_agreement_against_first_reference": agreement,
             "warm_step_speedup_per_order": ratios, "warm_step_median_speedup": float(np.median(ratios)),
