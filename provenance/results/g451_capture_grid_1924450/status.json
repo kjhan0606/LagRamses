@@ -1,0 +1,31 @@
+{
+  "cluster": "grammar",
+  "as_of": "2027-01-02T09:54:02+09:00",
+  "cache_age_s": 0,
+  "waited_s": 1,
+  "changed": true,
+  "all_done": false,
+  "timed_out": false,
+  "jobs": [
+    {
+      "state": "RUNNING",
+      "final": false,
+      "nodes": "grammar023",
+      "id": "1924450",
+      "was": "PENDING"
+    },
+    {
+      "state": "RUNNING",
+      "final": false,
+      "nodes": "grammar[005,014,057-058,065-066,073-074,082,098-100,112]",
+      "id": "1913546"
+    },
+    {
+      "state": "PENDING",
+      "final": false,
+      "reason": "Priority",
+      "id": "1923828"
+    }
+  ],
+  "hint": "Call wait_for_job again to wait for the next change."
+}

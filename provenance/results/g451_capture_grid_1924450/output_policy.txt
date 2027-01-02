@@ -1,0 +1,13 @@
+/gpfs/kjhan/RAR_QUMOND/runs/g451_q_capture_KFSyJM0x/separated/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g451_q_capture_KFSyJM0x/serial/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g451_q_capture_KFSyJM0x/continuous/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g451_q_capture_KFSyJM0x/resume/effective.nml
+One step for the separated control on four ranks and for the close pair on one rank. No dumps.
+Four-rank close pair through step 4, with two dumps at steps 2 and 4 and a restart from step 2.
+The restart writes one step-4 dump. Plan for up to 80 MiB per dump, about 240 MiB total.
+The step-2 and step-4 dumps are near a=0.4 (z=1.5), with exact epochs set by the timestep bound.
+/gpfs/kjhan/RAR_QUMOND/runs/g451_q_capture_KFSyJM0x/seeded/run/effective.nml
+One step from the archived two-tracer QUMOND checkpoint at a=0.02012 (z=48.70).
+One step-5 dump near a=0.02015 (z=48.6), up to 80 MiB. All four dumps total up to 320 MiB.
+One unreachable a=1.1 output and no backups in each effective deck.
+Staging free space 68489310109696 bytes. Build, logs and output allowance 1 GiB.
