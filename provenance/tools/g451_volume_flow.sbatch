@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=rar-g451-volume-flow
+#SBATCH --job-name=rar-g451-rms-flow
 #SBATCH --partition=normal,normal1,normal2
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
@@ -8,8 +8,8 @@
 #SBATCH --nice=1000
 #SBATCH --no-requeue
 #SBATCH --kill-on-invalid-dep=yes
-#SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/g451_volume_flow_%j.out
-#SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/g451_volume_flow_%j.err
+#SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/g451_rms_flow_%j.out
+#SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/g451_rms_flow_%j.err
 set -Eeuo pipefail
 umask 077
 ulimit -c 0
@@ -32,7 +32,7 @@ unset LD_LIBRARY_PATH PYTHONPATH PYTHONOPTIMIZE PYTHONHOME NUMBA_DISABLE_JIT
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMBA_NUM_THREADS=1
 python=/home/kjhan/miniconda3/bin/python
 ref=$base/analysis/g451_local_gas_$parent
-out=$base/analysis/g451_volume_flow_$SLURM_JOB_ID
+out=$base/analysis/g451_rms_flow_$SLURM_JOB_ID
 mkdir "$out"
 cd "$out"
 trap 'echo "$LINENO" >FAILED' ERR
@@ -41,17 +41,19 @@ echo "$revision" >revision.txt
 echo "$epoch" >epoch.txt
 available=$(df -PB1 . | awk 'END {print $4}')
 (( available > 1073741824 ))
-printf '%s\n' "G451 z=$epoch. Compare gas velocities at common centres in the original local peak masks." \
+printf '%s\n' "G451 z=$epoch. Compare two choices of origin for the proper expansion in the same spheres." \
     'Read-only analysis. No simulation, new snapshots, backups or restart.' \
     "available_bytes=$available budget_bytes=1073741824" >policy.txt
 (cd "$ref"; test ! -e FAILED;grep -Fxq "G451_LOCAL_GAS_VERIFIED $epoch" COMPLETE
  grep -Fxq "$source_rev" revision.txt; sha256sum --strict --status -c inputs.sha256 parents.sha256 artifacts.sha256)
 if [[ $epoch == 39 ]];then
+    git -C "$repo" show "$revision:provenance/results/g451_volume_flow_1924463/flow.json" >aperture.json
+    sha256sum aperture.json >>reference.sha256
     for name in report.json peaks.json.gz artifacts.sha256;do
         cmp "$ref/$name" <(git -C "$repo" show "$revision:provenance/results/g451_local_gas_1924435/measured/$name")
     done
 fi
-sha256sum "$ref"/{inputs.sha256,parents.sha256,artifacts.sha256,revision.txt,report.json,peaks.json.gz} >reference.sha256
+sha256sum "$ref"/{inputs.sha256,parents.sha256,artifacts.sha256,revision.txt,report.json,peaks.json.gz} >>reference.sha256
 cp "$ref"/{parent_cells.csv.gz,report.json,peaks.json.gz,snapshots.txt,parents.sha256} .
 for name in g451_local_gas test_g451_local_gas g451_well_history g451_gas_wells test_g451_gas_wells \
         ramses_snapshot_units lcdm_g205_spatial_refinement_z49 zoom_paired_ages; do
@@ -83,4 +85,4 @@ cmp before.txt after.txt
 gzip -t matched.json.gz
 sha256sum job.sbatch revision.txt epoch.txt snapshots.txt tests.log inputs.sha256 parents.sha256 \
     before.txt after.txt versions.txt policy.txt reference.sha256 flow.json matched.json.gz >artifacts.sha256
-echo "G451_VOLUME_FLOW_VERIFIED $epoch" >COMPLETE
+echo "G451_RMS_FLOW_VERIFIED $epoch" >COMPLETE

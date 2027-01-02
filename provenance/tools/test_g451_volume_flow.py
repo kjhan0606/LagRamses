@@ -29,6 +29,16 @@ class FlowTest(unittest.TestCase):
         mask, d, _ = evaluate(data, trace, meta, {(6,8,9)})
         np.testing.assert_allclose(d[mask], 1., rtol=0, atol=2.e-13)
 
+    def test_off_centre_infall(self):
+        data, trace, meta = sample(-.1)
+        data[9,8,8,0] = 1.e4
+        data[..., 1:4] *= data[..., 0, None]
+        trace[:] = False
+        trace[8,8,8] = True
+        mask, d, _ = evaluate(data, trace, meta, {(8,8,8)})
+        self.assertTrue((d[mask, :2] > 0).all())
+        np.testing.assert_allclose(d[mask, 2:], -.1, atol=2.e-12)
+
     def test_missing_coverage(self):
         data, trace, meta = sample(.6)
         data[3,8,8,10] = 0

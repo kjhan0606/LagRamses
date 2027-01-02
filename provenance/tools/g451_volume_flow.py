@@ -25,7 +25,7 @@ def offsets():
 @njit(boundscheck=True)
 def rates(gas, sites, points, units):
     """Accumulate both spheres once, with the same origin as the peak calculation."""
-    out = np.empty((len(sites), 2))
+    out = np.empty((len(sites), 4))
     for n in range(len(sites)):
         a, b, c = sites[n]
         mass = mx = my = mz = px = py = pz = radial = moment = 0.
@@ -49,8 +49,29 @@ def rates(gas, sites, points, units):
                 # r is in cells, p in code units. Supply H r only after removing
                 # bulk peculiar motion, including in an asymmetric aperture.
                 peculiar = radial - (mx*px + my*py + mz*pz)/mass
-                out[n, int(t == 256)] = 1. + units*peculiar/moment
+                inertia = moment - (mx*mx + my*my + mz*mz)/mass
+                if inertia <= 0:
+                    raise ValueError("unresolved centroid")
+                column = int(t == 256)
+                out[n, column] = 1. + units*peculiar/moment
+                out[n, column+2] = 1. + units*peculiar/inertia
     return out
+
+
+def centroid_expansion(block, dx, hubble, scale):
+    """Direct check in proper units with positions measured from the gas centroid."""
+    xyz, d2, _ = lattice(4)
+    result = []
+    for radius in (2, 4):
+        use = d2 <= radius**2
+        fluid = block[use, :4]
+        m = fluid[:, 0]
+        r = xyz[use]*dx
+        r -= np.average(r, axis=0, weights=m)
+        v = fluid[:, 1:4]*scale/m[:, None] + hubble*r
+        v -= np.average(v, axis=0, weights=m)
+        result.append(float(np.sum(m[:, None]*r*v)/(hubble*np.sum(m[:, None]*r*r))))
+    return result
 
 
 def evaluate(fields, trace, meta, check_sites):
@@ -70,7 +91,7 @@ def evaluate(fields, trace, meta, check_sites):
     v = rates(np.ascontiguousarray(fields[..., :4]), sites, offsets(), scale/(hubble*dx))
     if not np.isfinite(v).all():
         raise ValueError("nonfinite rate")
-    d = np.full((int(trace.sum()), 2), np.nan)
+    d = np.full((int(trace.sum()), 4), np.nan)
     d[eligible] = v
     # Cross-check the independent aperture implementation in both models at
     # every common peak, at the extrema and along a systematic spatial sample.
@@ -83,7 +104,8 @@ def evaluate(fields, trace, meta, check_sites):
     for site in audit:
         if any(i < 0 or i >= sz for i, sz in zip(site, trace.shape)) or lookup[site] < 0:
             raise ValueError("peak outside common support")
-        expected = expansion(fields[crop(site, 4)], dx, hubble, scale)
+        block = fields[crop(site, 4)]
+        expected = expansion(block, dx, hubble, scale) + centroid_expansion(block, dx, hubble, scale)
         error = max(error, float(np.max(np.abs(v[lookup[site]] - expected))))
     if error > 1.e-9:
         raise ValueError("rate differs from direct measurement")
@@ -144,7 +166,21 @@ def main(epoch):
     common = masks["l"] & masks["q"]
     if int(common.sum()) != ref["common"] or not common.any():
         raise ValueError("different common region")
-    output["all_sites"] = paired(values["l"][common], values["q"][common])
+    # The two definitions must give the same sign relative to H, but can
+    # differ in sign relative to zero when the gas is far off centre.
+    grid = {m:values[m][:, :2] for m in "lq"}
+    rms = {m:values[m][:, 2:] for m in "lq"}
+    output["all_sites"] = paired(grid["l"][common], grid["q"][common])
+    output["rms"] = dict(all_sites=paired(rms["l"][common], rms["q"][common]), at_peaks={})
+    output["comparison"] = {}
+    for m in "lq":
+        g, c = grid[m][common], rms[m][common]
+        if ((g-1)*(c-1) < -1.e-18).any():
+            raise ValueError("inconsistent direction relative to H")
+        output["comparison"][m] = dict(
+            changed_contraction=((g < 0) != (c < 0)).sum(axis=0).tolist(),
+            max_rate_change=np.max(np.abs(g-c), axis=0).tolist(),
+            near_H_within_1e_minus_9=int((np.abs(c-1) < 1.e-9).sum()))
     index = np.full(trace.shape, -1, dtype=np.int32)
     index[trace] = np.arange(common.size, dtype=np.int32)
     sample = {}
@@ -154,11 +190,18 @@ def main(epoch):
                 or len(np.unique(sites)) != len(sites) or (sites < 0).any() or not common[sites].all()):
             raise ValueError("inconsistent common peaks")
         if len(sites):
-            np.testing.assert_allclose(values[source][sites], [r["rates"] for r in peaks[source]],
+            np.testing.assert_allclose(grid[source][sites], [r["rates"] for r in peaks[source]],
                                        rtol=0, atol=1.e-9)
-        output["at_peaks"][source] = paired(values["l"][sites], values["q"][sites])
-        sample[source] = [dict(xyz=r["xyz"], density=r["density"], l=values["l"][i].tolist(),
-                               q=values["q"][i].tolist()) for r,i in zip(peaks[source], sites)]
+        output["at_peaks"][source] = paired(grid["l"][sites], grid["q"][sites])
+        output["rms"]["at_peaks"][source] = paired(rms["l"][sites], rms["q"][sites])
+        sample[source] = [dict(xyz=r["xyz"], density=r["density"], l=grid["l"][i].tolist(),
+                               q=grid["q"][i].tolist(), rms_l=rms["l"][i].tolist(),
+                               rms_q=rms["q"][i].tolist()) for r,i in zip(peaks[source], sites)]
+    if epoch == 39:
+        anchor = json.loads(Path("aperture.json").read_text())
+        for field in ("all_sites", "at_peaks", "units", "radii_cells", "epoch"):
+            if output[field] != anchor[field]:
+                raise ValueError("original aperture rates did not reproduce")
     Path("flow.json").write_text(json.dumps(output, indent=2, allow_nan=False)+"\n")
     with gzip.open("matched.json.gz", "wt") as f:
         json.dump(sample, f, allow_nan=False)
