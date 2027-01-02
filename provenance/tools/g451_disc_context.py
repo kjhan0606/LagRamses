@@ -8,7 +8,7 @@ import sys
 import numpy as np
 
 from g451_equal_acceleration import FINE, interpolate, segments
-from g451_z29_transfer import check_transfer
+from g451_z29_transfer import bridge_pair, check_transfer
 from g451_first_rar_observer import job_id, parse_manifest, receipt
 from g451_joint_rar import profile_statistics
 from g451_l13_history import LATE_SUCCESSORS, axis_depends_on_one_star
@@ -203,14 +203,19 @@ def register(base, previous, watch, stage, *, revision=WATCH):
     _, prior = receipt(root/f'g451_stellar_watch_{job_id(previous)}', evidence)
     audit = json.loads(prior('audit.json'))
     link = follow(audit, prior('next.txt').split())
-    if stage=='z29' and previous=='1923742' and revision!=WATCH:
+    expected = audit['next']
+    if stage=='z24' and previous=='1924299' and link and link['watch']!=watch:
+        _, read = receipt(root/f'g451_stellar_watch_{job_id(watch)}', evidence, 'G451_STELLAR_WATCH_VERIFIED z24')
+        pair = json.loads(read('audit.json'))['pair']
+        expected = bridge_pair(base, evidence, previous, watch, revision, pair)
+        link = dict(stage=stage,watch=watch,pair=pair)
+    elif stage=='z29' and previous=='1923742' and revision!=WATCH:
         replacement=check_transfer(base, evidence, previous, watch, revision)
         link=dict(stage=stage,watch=watch,pair=replacement)
     else:
         check(prior('revision.txt').strip()==revision, 'different predecessor revision')
     check(link and link['stage']==stage and link['watch']==job_id(watch), 'observer is not the registered successor')
     _, current = receipt(root/f'g451_stellar_watch_{watch}', evidence, 'G451_STELLAR_WATCH_VERIFIED '+stage)
-    expected = audit['next']
     check(current('request.txt').split()==[revision,stage,link['pair'],expected['l'],expected['q'],previous],
           'unrelated stellar observer')
     return evidence

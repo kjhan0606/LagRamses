@@ -15,7 +15,7 @@ from g451_first_rar_observer import job_id, parse_manifest, receipt, require_par
 from g451_l13_history import EPOCHS, LATE_PREDECESSORS, LATE_SUCCESSORS, axis_depends_on_one_star
 from g451_rotation_extent import rotation_candidates, stellar_resolution, streaming_intervals
 from g451_z29_rotation import next_pair
-from g451_z29_transfer import EXPANDED, check_transfer
+from g451_z29_transfer import EXPANDED, BRIDGE, bridge_pair, check_transfer
 from peak_qpp_p3_epoch import particle_inventory
 
 
@@ -32,7 +32,7 @@ def check(condition, message):
 
 def successor(stage, owner, writers, plan, jobs, children, *, pin=PIN):
     """Require an actual pair reservation in the hydro controller's receipt."""
-    check(pin in (PIN, EXPANDED) and (stage != "z39" or pin == PIN), "wrong continuation revision")
+    check((pin in (PIN, EXPANDED) or (pin == BRIDGE and stage not in ("z39","z29"))) and (stage != "z39" or pin == PIN), "wrong continuation revision")
     target = LATE_SUCCESSORS[stage]
     check(plan["analysis_execution"] == "paired_epoch_chain" and
           plan["source_z"] == int(stage[1:]) and plan["mode"] == "--same-"+stage and
@@ -113,10 +113,13 @@ def audit(base, rev, stage, pair, left, right, preceding):
             replacement = check_transfer(base, evidence, preceding, os.environ["SLURM_JOB_ID"], rev, pair=pair)
             expected = dict(expected, pair=replacement)
             pin = EXPANDED
+        elif stage == "z24" and preceding == "1924299" and expected["pair"] != pair:
+            expected = bridge_pair(base, evidence, preceding, os.environ["SLURM_JOB_ID"], rev, pair)
+            pin = BRIDGE
         else:
             check(get("revision.txt").strip() == rev, "wrong parent observer revision")
             pin = prior["pair_revision"]
-            check(pin in (PIN, EXPANDED), "unknown controller revision")
+            check(pin in (PIN, EXPANDED, BRIDGE), "unknown controller revision")
         check(LATE_SUCCESSORS[prior["stage"]] == stage and expected == dict(stage=stage, pair=pair, **writers),
               "wrong parent observer")
     source = base/"analysis"/f"g451_pair_update_{job_id(pair)}"

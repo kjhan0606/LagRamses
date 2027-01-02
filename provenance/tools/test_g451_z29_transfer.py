@@ -48,6 +48,39 @@ class Transfer(unittest.TestCase):
     def read(self):
         return check_transfer(self.root, {}, "1923742", "33", self.rev, pair="31")
 
+    def test_z24_replacement(self):
+        from g451_z29_transfer import BRIDGE, Z29_OBSERVER
+        old = dict(pair="1924292", stage="z29", writers=WRITERS, pair_revision=EXPANDED,
+                   next=dict(stage="z24", pair="1927800", l="1927798", q="1927799"))
+        self.save("g451_stellar_watch_1924299", "G451_STELLAR_WATCH_VERIFIED z29",
+                  {"audit.json":json.dumps(old), "revision.txt":Z29_OBSERVER, "next.txt":"z24 1927800 1927801"})
+        claim = self.root/"analysis/g451_stellar_watch_pair_41"
+        claim.mkdir()
+        (claim/"parent.txt").write_text("1924299")
+        (claim/"job.txt").write_text("42")
+        runs = self.root/"runs"
+        left = runs/"g451_z24_l_1927798/output_00007/data_00007.h5"
+        right = runs/"g451_z24_q_43/output_00008/data_00008.h5"
+        policy = dict(route="q24step1055", bridge_writer=1927799, start_step=1055, input_number=7, output_number=8)
+        self.save(right.parents[1], "G451_Z24_VERIFIED q",
+                  {"revision.txt":BRIDGE, "policy.json":json.dumps(policy)})
+        self.save("g451_stellar_watch_42", "G451_STELLAR_WATCH_VERIFIED z24",
+                  {"request.txt":self.rev+" z24 41 1927798 43 1924299", "audit.json":json.dumps(dict(pair="41"))})
+
+        def verify(l=left, q=right):
+            self.save("g451_pair_update_41", "G451_PAIR_VERIFIED z24",
+                      {"revision.txt":BRIDGE, "snapshots.txt":f"z24 {l} {q}"})
+            return register(self.root,"1924299","42","z24",revision=self.rev)
+
+        self.assertTrue(verify())
+        with self.assertRaises(ValueError):
+            verify(l=str(left).replace("1927798","1927799"))
+        with self.assertRaises(ValueError):
+            verify(q=str(right).replace("00008","00007"))
+        (claim/"job.txt").write_text("99")
+        with self.assertRaises(ValueError):
+            verify()
+
     def test_registered(self):
         self.assertEqual(self.read(), "31")
         self.assertTrue(register(self.root, "1923742", "33", "z29", revision=self.rev))
