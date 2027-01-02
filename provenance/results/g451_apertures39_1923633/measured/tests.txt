@@ -1,0 +1,13 @@
+test_all_outer_fields_are_checked (test_g451_radial_purity.TestRadialPurity.test_all_outer_fields_are_checked) ... ok
+test_global_finest_particle_outside_sphere (test_g451_radial_purity.TestRadialPurity.test_global_finest_particle_outside_sphere) ... ok
+test_inconsistent_profile (test_g451_radial_purity.TestRadialPurity.test_inconsistent_profile) ... ok
+test_invalid_mass_class_outside_sphere (test_g451_radial_purity.TestRadialPurity.test_invalid_mass_class_outside_sphere) ... ok
+test_periodic_enclosed_mass_and_exact_surface (test_g451_radial_purity.TestRadialPurity.test_periodic_enclosed_mass_and_exact_surface) ... ok
+test_qumond_has_no_cdm_anywhere (test_g451_radial_purity.TestRadialPurity.test_qumond_has_no_cdm_anywhere) ... ok
+test_empty_spheres_do_not_measure_a_fraction (test_g451_apertures39.PeakCensus.test_empty_spheres_do_not_measure_a_fraction) ... ok
+test_periodic_shift_and_fixed_radius (test_g451_apertures39.PeakCensus.test_periodic_shift_and_fixed_radius) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.104s
+
+OK
