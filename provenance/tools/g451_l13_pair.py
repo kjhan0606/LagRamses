@@ -9,7 +9,7 @@ from g451_ic_resolution import registration
 from g451_l13_history import EPOCHS as CHECKPOINT_EPOCHS, LATE_EPOCHS
 from g451_rar_epoch import L13_RADII_KPC, paired_epoch
 from g451_region_history import measure as region_measure
-from g451_resolution import initial_cdm_ledger, measure, stellar_associations
+from g451_resolution import initial_cdm_ledger, measure, sampling_radii, stellar_associations
 from g451_rotation_extent import common_tagged_intervals, measure_branch, stellar_frame_readiness
 
 
@@ -58,8 +58,10 @@ def analyse(paths, origin, capacity, *, stage=STAGE):
     rar = paired_epoch(paths, report, radii=L13_RADII_KPC)
     write("stellar_rar.json", rar)
     associations = stellar_associations(rar, report)
+    radii = sampling_radii(rar)
     with ThreadPoolExecutor(max_workers=2) as pool:
-        census = {m: pool.submit(measure, path, m, report, ledger, association=associations.get(m))
+        census = {m: pool.submit(measure, path, m, report, ledger, association=associations.get(m),
+                                 sample_radii=radii)
                   for m, path in paths.items()}
         models = {m: result.result() for m, result in census.items()}
     resolution = dict(stage=stage, z=report["z"], models=models, verified_rar_report=True)

@@ -12,7 +12,7 @@ import numpy as np
 
 from g451_l13_pair import EPOCH, STAGE, analyse
 from g451_rar_epoch import L13_RADII_KPC
-from g451_resolution import cdm_mass, density_factor, initial_cdm_ledger
+from g451_resolution import SAMPLING_RADII, cdm_mass, density_factor, initial_cdm_ledger
 from g451_rotation_extent import stellar_frame_readiness
 from g451_sf_coverage import BirthCoverage, ZONES
 
@@ -59,7 +59,8 @@ class InitialLedger(unittest.TestCase):
         centre = dict(first_star_id=9, stars=5, centre_box=[.98, .12, .45])
         cohort = dict(finest_level=13, count=3, lightest_mass=1.e-12)
         rar = dict(stage=stage, aexp=epoch, proper_radii_kpc=[1., 2., 3.], common_streaming_rings=[],
-                   models={"l": dict(selected=centre, group=centre, rings=[], hubble_kms_per_kpc=8.),
+                   models={"l": dict(selected=centre, group=centre, rings=[dict(radius_kpc=r, vphi_kms=0.) for r in (1., 2., 3.)],
+                                     hubble_kms_per_kpc=8.),
                            "q": dict(rings=[], hubble_kms_per_kpc=3.)})
 
         def region(path, model, ids, masks, lookup, *, coverage_ic_level):
@@ -87,11 +88,13 @@ class InitialLedger(unittest.TestCase):
                 analyse(paths, paths["l"], capacity, stage=stage)
             self.assertEqual(epoch_report.call_args.kwargs["radii"], L13_RADII_KPC)
             self.assertEqual(L13_RADII_KPC[-1], 20.87)
+            self.assertEqual(SAMPLING_RADII, L13_RADII_KPC)
             self.assertEqual({args[1] for args, _ in census.call_args_list}, {"l", "q"})
             for args, options in census.call_args_list:
                 model = args[1]
                 self.assertEqual(args[:2], (paths[model], model))
                 self.assertEqual(args[3]["finest_level"], 13)
+                self.assertEqual(options["sample_radii"], (1., 2., 3.))
                 self.assertEqual(options["association"], centre if model == "l" else None)
             for args, options in streaming.call_args_list:
                 self.assertEqual(options["hubble_kms_per_kpc"], rar["models"][args[1]]["hubble_kms_per_kpc"])

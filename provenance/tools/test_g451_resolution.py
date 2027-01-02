@@ -12,7 +12,7 @@ import numpy as np
 
 from g451_resolution import (Apertures, all_centres, catalogue, coarsen,
                              density_factor, main, neighbors, overdensity_bracket,
-                             stellar_associations, TARGET)
+                             sampling_radii, stellar_associations, TARGET)
 
 
 class Resolution(unittest.TestCase):
@@ -144,6 +144,60 @@ class Resolution(unittest.TestCase):
                 main()
             out = json.loads(Path('resolution.json').read_text())
             self.assertEqual((out['stage'], out['z']), ('z14', 14))
+
+    def test_shell_moments_use_requested_edges_across_blocks(self):
+        ap = Apertures([0., 0., 0.], 64., [.25, .75, 1., 1.5, 2., 8., 12., 16., 20.87])
+        def positions(*r):
+            return np.array([[x/64., 0., 0.] for x in r])
+        ap.add('gas', positions(63., 1.25, 2., 20.5, 21.), np.array([1., 2., 4., 5., 99.]), .01)
+        ap.add('gas', positions(1.75), np.array([3.]), .01)
+        ap.add('star', positions(.5, .75, 2., 12.), np.array([1., 0., 3., 1.e-20], dtype='f4'))
+        ap.add('sink', positions(1.), np.array([1.e5]))
+        profile = ap.rows(2.)
+        a, b, c, d = ap.sampled_rows(profile, [1., 2., 16., 20.87], 2.)
+        self.assertEqual((a['gas_count'], a['star_count']), (1, 2))
+        self.assertEqual(a['star_sampling']['enclosed']['positive_count'], 1)
+        self.assertEqual(b['shell_inner_kpc'], 1.)
+        self.assertEqual(b['gas_sampling']['shell']['positive_count'], 3)
+        self.assertEqual(b['gas_sampling']['shell']['mass_msun'], 18.)
+        self.assertAlmostEqual(b['gas_sampling']['shell']['effective_count'], 81./29)
+        self.assertAlmostEqual(b['gas_sampling']['enclosed']['effective_count'], 100./30)
+        self.assertAlmostEqual(b['star_sampling']['enclosed']['effective_count'], 16./10)
+        self.assertEqual(c['star_msun'], b['star_msun'])
+        self.assertAlmostEqual(c['star_sampling']['shell']['mass_msun']/2.e-20, 1.)
+        self.assertEqual(c['star_sampling']['shell']['effective_count'], 1.)
+        self.assertIsNone(c['gas_sampling']['shell']['effective_count'])
+        self.assertEqual(d['gas_sampling']['shell']['mass_msun'], 10.)
+        self.assertEqual(d['gas_count'], 5)
+        self.assertIsNone(d['star_sampling']['shell']['effective_count'])
+        self.assertNotIn('gas_sampling', profile[2])
+        for invalid in ([], [2., 2.], [2., 1.], [1., 1.8], [1., 22.]):
+            with self.assertRaises(ValueError):
+                ap.sampled_rows(profile, invalid, 2.)
+
+    def test_empty_star_census_and_cell_crossing_sphere(self):
+        ap = Apertures([0., 0., 0.], 64., [1., 2., 3.])
+        ap.add('gas', np.array([[1.5/64, 0, 0]]), np.array([2.]), 1./64)
+        rows = ap.sampled_rows(ap.rows(3.), [1., 2., 3.], 3.)
+        self.assertEqual(rows[0]['gas_upper_msun'], 6.)
+        self.assertIsNone(rows[0]['gas_sampling']['enclosed']['effective_count'])
+        self.assertEqual(rows[1]['gas_lower_msun'], 0.)
+        self.assertEqual(rows[1]['gas_sampling']['shell']['effective_count'], 1.)
+        self.assertEqual(rows[-1]['star_sampling']['enclosed'],
+                         dict(positive_count=0, mass_msun=0., effective_count=None))
+        json.dumps(rows, allow_nan=False)
+
+    def test_sampling_radii_match_the_report(self):
+        radii = [.5, 4., 20.87]
+        model = dict(selected={}, rings=[dict(radius_kpc=x) for x in radii])
+        rar = dict(proper_radii_kpc=radii, models=dict(l=model, q=dict(rings=[])))
+        self.assertEqual(sampling_radii(rar), tuple(radii))
+        for invalid in ([.5, 4., 20.], [1., 1., 3.], [.5, 4., np.inf], [0., 1., 2.]):
+            with self.assertRaises(ValueError):
+                sampling_radii(dict(rar, proper_radii_kpc=invalid))
+        model.pop('selected')
+        with self.assertRaises(ValueError):
+            sampling_radii(rar)
 
     def test_sink_and_stars(self):
         with h5py.File('fixture.h5', 'w', driver='core', backing_store=False) as f:

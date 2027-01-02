@@ -14,6 +14,9 @@ from lcdm_g205_spatial_refinement_z49 import CHILD_BITS, grid_parent_coordinates
 from ramses_snapshot_units import physical_units
 
 RADII = np.array([.25, .5, 1., 2., 4., 8.])  # proper kpc, as in g451_centre_rings
+# Default when a stellar RAR report is unavailable. The six historical gas
+# apertures remain a separate product for the earlier CDM comparisons.
+SAMPLING_RADII = (*RADII, 12., 16., 20.87)
 TARGET = 1_000_000
 LBASE = 8
 N = 2**LBASE
@@ -139,11 +142,11 @@ class Apertures:
         self.hist = {}
 
     def add(self, species, xyz, mass, half=0.):
-        # The input arrays come from positive-mass particles or entire leaf cells.
+        # Star records may include remnants with zero current mass.
         delta = np.abs(xyz-self.centre)
         delta = np.minimum(delta, 1.-delta)
         near = np.all(delta <= self.r[-1]+half+1.e-15, axis=1)
-        delta, m = delta[near], mass[near]
+        delta, m = delta[near], np.asarray(mass[near], dtype=float)
 
         def accumulate(label, dist, weights=None):
             idx = np.searchsorted(self.r, dist, side='left')
@@ -153,11 +156,59 @@ class Apertures:
         d = np.linalg.norm(delta, axis=1)
         accumulate(species+'_count', d)
         accumulate(species+'_code', d, m)
+        if species in ('gas', 'star'):
+            accumulate(species+'_positive', d[m > 0])
+            accumulate(species+'_second', d, m*m)
         if species == 'gas':
             # Closest/farthest distances bound the contribution of a cut cell.
             assert half > 0
             accumulate('gas_lower_code', np.linalg.norm(delta+half, axis=1)+1.e-15, m)
             accumulate('gas_upper_code', np.linalg.norm(np.maximum(delta-half, 0), axis=1)-1.e-15, m)
+
+    def sampled_rows(self, rows, radii, unit):
+        """Mass sampling in spheres and shells between consecutive requested radii.
+
+        Assign each leaf to its centre. The effective count measures the spread
+        of masses, not the number of independent velocity measurements.
+        """
+        indices = np.searchsorted(self.radii, radii)
+        if (not len(indices) or (indices >= len(self.radii)).any()
+                or not np.array_equal(self.radii[indices], radii) or (np.diff(indices) <= 0).any()):
+            raise ValueError("Sampling radii must be an ordered subset of the profile")
+
+        def moments(species, lo, stop):
+            if species+'_code' not in self.hist:
+                return dict(positive_count=0, mass_msun=0., effective_count=None)
+            def total(suffix):
+                return self.hist[species+suffix][lo:stop].sum()
+            n = int(total('_positive'))
+            m, m2 = float(total('_code')), float(total('_second'))
+            if n:
+                assert m > 0 and m2 > 0
+                effective = m*m/m2
+                assert 1-MARGIN <= effective <= n*(1+MARGIN)
+                effective = min(float(n), max(1., effective))
+            else:
+                assert m == m2 == 0
+                effective = None
+            return dict(positive_count=n, mass_msun=m*unit, effective_count=effective)
+
+        sampled = []
+        start, inner = 0, 0.
+        for i in indices:
+            row = dict(rows[i], shell_inner_kpc=inner)
+            assert row['radius_kpc'] == self.radii[i]
+            for species in ('gas', 'star'):
+                enclosed = moments(species, 0, i+1)
+                # Sum bins directly so a tiny shell outside a massive centre
+                # is measurable even when cumulative masses round to equality.
+                shell = moments(species, start, i+1)
+                assert enclosed['positive_count'] <= row[species+'_count']
+                np.testing.assert_allclose(enclosed['mass_msun'], row[species+'_msun'], rtol=1.e-11, atol=0)
+                row[species+'_sampling'] = dict(enclosed=enclosed, shell=shell)
+            sampled.append(row)
+            start, inner = i+1, row['radius_kpc']
+        return sampled
 
     def rows(self, unit):
         values = {k: v.cumsum() for k, v in self.hist.items()}
@@ -353,7 +404,20 @@ def stellar_associations(rar, pair):
     return selected
 
 
-def measure(path, model, pair, ledger, *, association=None):
+def sampling_radii(rar):
+    """Check the ring grid before matching it to spherical mass measurements."""
+    radii = np.asarray(rar['proper_radii_kpc'], dtype=float)
+    if (radii.ndim != 1 or radii.size < 3 or not np.isfinite(radii).all()
+            or radii[0] <= 0 or not np.all(np.diff(radii) > 0)):
+        raise ValueError("Invalid RAR radii")
+    for row in rar['models'].values():
+        expected = radii.tolist() if 'selected' in row else []
+        if [ring['radius_kpc'] for ring in row['rings']] != expected:
+            raise ValueError("Stellar frame and RAR ring radii disagree")
+    return tuple(radii)
+
+
+def measure(path, model, pair, ledger, *, association=None, sample_radii=SAMPLING_RADII):
     s = read(path.parents[1]/'summary.json')
     ref = pair['models'][model]
     assert s['model'] == model and s['checkpoint_bytes'] == path.stat().st_size
@@ -377,13 +441,13 @@ def measure(path, model, pair, ledger, *, association=None):
             [.315 if model == 'l' else .0493017, .0493017, 1.-om, 0., 25., 67.36], rtol=1.e-6, atol=2.e-8)
         units = physical_units(path, a, width, h0, om)
         np.testing.assert_allclose(units.box_kpc, ref['box_kpc'], rtol=1.e-12, atol=0)
-        radii = RADII
+        radii = np.union1d(RADII, sample_radii)
         if model == 'l':
             density = density_factor(a, om, ol, ok)
             # The outer sample would need two box masses to reach 200c.
             limit = units.box_kpc*np.cbrt(2/(4*np.pi/3*density))
             finest_width = units.box_kpc/2**h['nlevelmax'].item()
-            radii = np.unique(np.r_[RADII, np.geomspace(finest_width/2, limit, PROFILE_RADII)])
+            radii = np.unique(np.r_[radii, np.geomspace(finest_width/2, limit, PROFILE_RADII)])
         centres = {key: info['peaks']['full']['xyz_box'] for key, info in pair['models'].items()}
         if association is not None:
             centres['stellar'] = association['centre_box']
@@ -400,13 +464,18 @@ def measure(path, model, pair, ledger, *, association=None):
     expected = gas + inventory['stellar_mass_code'] + inventory['sink_mass_code'] + inventory.get('dark_mass_code', 0.)
     np.testing.assert_allclose(total.sum(), expected, rtol=1.e-10, atol=0)
     profiles = {key: ap.rows(units.mass_msun) for key, ap in aps.items()}
-    fixed = {key: [row for row in rows if row['radius_kpc'] in RADII]
-             for key, rows in profiles.items()}
+    sampled = {key: ap.sampled_rows(profiles[key], sample_radii, units.mass_msun)
+               for key, ap in aps.items()}
     result = dict(model=model, step=s['step'], aexp=a, box_kpc=units.box_kpc, unit_msun=units.mass_msun,
                   inventory=dict(**inventory, gas_cells=leaves, gas_mass_code=gas),
-                  peak_apertures={key: fixed[key] for key in pair['models']})
+                  peak_apertures={key: [row for row in profiles[key] if row['radius_kpc'] in RADII]
+                                  for key in pair['models']},
+                  peak_sampling={key: sampled[key] for key in pair['models']},
+                  sampling_scope=('Proper spheres and successive spherical shells by cell or particle centre. '
+                                  'Effective count = (sum m)^2 / sum(m^2) using current positive masses. '
+                                  'This statistic measures mass sampling only.'))
     if association is not None:
-        result.update(stellar_association=association, stellar_apertures=fixed['stellar'])
+        result.update(stellar_association=association, stellar_apertures=sampled['stellar'])
     if fine is not None:
         result['finest_initial_cdm_level'] = initial_level
         result['fine_mass_msun'] = ledger['lightest_mass']*units.mass_msun
@@ -427,10 +496,15 @@ def main():
     ledger = read('particles.json')
     assert pair['stage'] == stage and pair['scope'] == 'pair' and set(pair['models']) == {'l', 'q'}
     rar = Path('stellar_rar.json')
-    associations = stellar_associations(read(rar), pair) if rar.is_file() else {}
+    associations, radii = {}, SAMPLING_RADII
+    if rar.is_file():
+        report = read(rar)
+        associations = stellar_associations(report, pair)
+        radii = sampling_radii(report)
     measurements = {}
     for key, path in [('l', lp), ('q', qp)]:
-        measurements[key] = measure(Path(path), key, pair, ledger, association=associations.get(key))
+        measurements[key] = measure(Path(path), key, pair, ledger, association=associations.get(key),
+                                    sample_radii=radii)
         print(key, measurements[key]['inventory'], flush=True)
     a, b = [measurements[m]['aexp'] for m in ('l', 'q')]
     np.testing.assert_allclose([a, 1./b-1], [b, pair['z']], rtol=1.e-11, atol=0)
