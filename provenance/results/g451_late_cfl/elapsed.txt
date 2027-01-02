@@ -1,0 +1,9 @@
+2026-12-21 17:13:25 2027-01-02 21:25:18 KST
+total hours 292.198
+gap 178.417
+COMPLETED 83.856
+overlap 21.464
+NODE_FAIL 0.2
+FAILED 4.844
+RUNNING 3.417
+unsuccessful job hours including overlaps 19.446
