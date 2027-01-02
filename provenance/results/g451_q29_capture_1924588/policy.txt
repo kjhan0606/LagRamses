@@ -1,0 +1,28 @@
+Short G451 gas evolution from z=29 (a=1/30), step 959. Three runs, 64 ranks each.
+/gpfs/kjhan/RAR_QUMOND/runs/g451_q29_capture_Zn0A5kZq/original/effective.nml
+ nrestart=6
+ nstepmax=961
+ noutput=1
+ aout=1.1
+ tout=1.0d100
+ foutput=1000000000
+ fbackup=1000000000
+/gpfs/kjhan/RAR_QUMOND/runs/g451_q29_capture_Zn0A5kZq/promote/effective.nml
+ nrestart=6
+ nstepmax=960
+ noutput=1
+ aout=1.1
+ tout=1.0d100
+ foutput=960
+ fbackup=1000000000
+/gpfs/kjhan/RAR_QUMOND/runs/g451_q29_capture_Zn0A5kZq/resume/effective.nml
+ nrestart=7
+ nstepmax=961
+ noutput=1
+ aout=1.1
+ tout=1.0d100
+ foutput=1000000000
+ fbackup=1000000000
+Only promote saves step 960 near a=0.03339, z=28.95. Original and resume end at 961.
+One HDF5 dump estimated at 10989900008 bytes, 16 GiB allowance, no backups. Total budget 24 GiB.
+available_bytes=68371030736896

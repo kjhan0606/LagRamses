@@ -1,0 +1,23 @@
+test_decks (test_g451_q29_capture.Restart.test_decks) ... ok
+test_split (test_g451_q29_capture.Restart.test_split) ... ok
+test_switch (test_g451_q29_capture.Restart.test_switch) ... ok
+test_zoom_cannot_be_diluted_by_the_box (test_g451_q29_capture.Restart.test_zoom_cannot_be_diluted_by_the_box) ... ok
+test_new_checkpoint (test_g451_q29_remap.TestRestart.test_new_checkpoint) ... ok
+test_no_contaminated_control (test_g451_q29_remap.TestRestart.test_no_contaminated_control) ... ok
+test_reject_stellar_and_stale_parent (test_g451_q29_remap.TestRestart.test_reject_stellar_and_stale_parent) ... ok
+test_wrong_epoch (test_g451_q29_remap.TestRestart.test_wrong_epoch) ... ok
+test_expected_regrids_and_iterations (test_g451_z39_replay.ReplayTest.test_expected_regrids_and_iterations) ... ok
+test_missing_and_unexpected_routes (test_g451_z39_replay.ReplayTest.test_missing_and_unexpected_routes) ... ok
+test_no_silent_fallback (test_g451_z39_replay.ReplayTest.test_no_silent_fallback) ... ok
+test_nonconverged_field (test_g451_z39_replay.ReplayTest.test_nonconverged_field) ... ok
+test_original_fft_comparison (test_g451_z39_replay.ReplayTest.test_original_fft_comparison) ... ok
+test_reference_cannot_remap (test_g451_z39_replay.ReplayTest.test_reference_cannot_remap) ... ok
+test_short_lived_local_error (test_g451_z39_replay.ReplayTest.test_short_lived_local_error) ... ok
+test_sparse_exchange (test_g451_z39_replay.ReplayTest.test_sparse_exchange) ... ok
+test_wrong_affinity (test_g451_z39_replay.ReplayTest.test_wrong_affinity) ... ok
+test_wrong_history (test_g451_z39_replay.ReplayTest.test_wrong_history) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 1.587s
+
+OK
