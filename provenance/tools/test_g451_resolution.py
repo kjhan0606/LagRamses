@@ -11,11 +11,26 @@ import h5py
 import numpy as np
 
 from g451_resolution import (Apertures, all_centres, catalogue, coarsen,
-                             density_factor, main, neighbors, overdensity_bracket,
+                             density_factor, main, measure_pair, neighbors, overdensity_bracket,
                              sampling_radii, stellar_associations, TARGET)
 
 
+def fake_model(path, key, pair, ledger, *, association, sample_radii):
+    return dict(key=key, path=path, association=association, radii=sample_radii)
+
+
 class Resolution(unittest.TestCase):
+    def test_parallel_model_assignment(self):
+        args = (dict(l=Path("left"), q=Path("right")), {}, {}, {"q": {"stars": 7}}, (1., 2., 3.))
+        with patch("g451_resolution.measure", fake_model):
+            serial = measure_pair(*args, workers=1)
+            parallel = measure_pair(*args, workers=2)
+        self.assertEqual(serial, parallel)
+        self.assertEqual(parallel["q"]["association"]["stars"], 7)
+        self.assertIsNone(parallel["l"]["association"])
+        with self.assertRaises(ValueError):
+            measure_pair(*args, workers=3)
+
     def test_periodic_blocks_and_exact_cover(self):
         rng = np.random.default_rng(451)
         cells = rng.integers(0, 200, (8, 8, 8), dtype=np.int64)

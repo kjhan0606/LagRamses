@@ -2,7 +2,7 @@
 #SBATCH --job-name=rar-g451-resolution
 #SBATCH --partition=normal
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=1
+#SBATCH --cpus-per-task=2
 #SBATCH --mem-per-cpu=6G
 #SBATCH --time=00:20:00
 #SBATCH --no-requeue
@@ -109,7 +109,8 @@ echo 'd10e3708114a354946d5111e6c770f4427e3faed797312aa69471bfd2090246f  particle
 sha256sum *.py hilbert.f90 report.json particles.json snapshots.txt snapshots.sha256 parents.sha256 revision.txt job.sbatch "${stellar[@]}" >inputs.sha256
 python=/home/kjhan/miniconda3/bin/python
 "$python" -sB test_g451_resolution.py >tests.log 2>&1 || { cat tests.log >&2; exit 1; }
-"$python" -sB g451_resolution.py
+[[ $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 2 ]]
+"$python" -sB g451_resolution.py --workers "$SLURM_CPUS_PER_TASK"
 sha256sum --strict --status -c inputs.sha256 parents.sha256 snapshots.sha256
 sha256sum job.sbatch revision.txt snapshots.txt snapshots.sha256 parents.sha256 inputs.sha256 tests.log report.json particles.json resolution.json "${stellar[@]}" >artifacts.sha256
 echo "G451_RESOLUTION_VERIFIED $stage" >COMPLETE

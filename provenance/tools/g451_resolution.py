@@ -490,7 +490,22 @@ def measure(path, model, pair, ledger, *, association=None, sample_radii=SAMPLIN
     return result
 
 
-def main():
+def measure_pair(paths, pair, ledger, associations, radii, workers):
+    # Each worker opens one model's HDF5 file after process creation.
+    if workers == 1:
+        return {key: measure(path, key, pair, ledger, association=associations.get(key),
+                             sample_radii=radii) for key, path in paths.items()}
+    if workers != 2 or set(paths) != {'l', 'q'}:
+        raise ValueError('Expected one worker per gravity model')
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(max_workers=2) as pool:
+        tasks = {key: pool.submit(measure, path, key, pair, ledger,
+                                  association=associations.get(key), sample_radii=radii)
+                 for key, path in paths.items()}
+        return {key: task.result() for key, task in tasks.items()}
+
+
+def main(workers=1):
     stage, lp, qp = Path('snapshots.txt').read_text().split()
     pair = read('report.json')
     ledger = read('particles.json')
@@ -501,11 +516,10 @@ def main():
         report = read(rar)
         associations = stellar_associations(report, pair)
         radii = sampling_radii(report)
-    measurements = {}
-    for key, path in [('l', lp), ('q', qp)]:
-        measurements[key] = measure(Path(path), key, pair, ledger, association=associations.get(key),
-                                    sample_radii=radii)
-        print(key, measurements[key]['inventory'], flush=True)
+    measurements = measure_pair(dict(l=Path(lp), q=Path(qp)), pair, ledger, associations,
+                                radii, workers)
+    for key, model in measurements.items():
+        print(key, model['inventory'], flush=True)
     a, b = [measurements[m]['aexp'] for m in ('l', 'q')]
     np.testing.assert_allclose([a, 1./b-1], [b, pair['z']], rtol=1.e-11, atol=0)
     if stage.startswith('z'):
@@ -526,5 +540,9 @@ def main():
 
 
 if __name__ == '__main__':
-    assert __debug__
-    main()
+    import argparse
+    if not __debug__:
+        raise SystemExit("Run without -O")
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--workers', type=int, choices=(1, 2), default=1)
+    main(parser.parse_args().workers)
