@@ -1,0 +1,14 @@
+G451_STELLAR_WATCH_VERIFIED step621
+G451_STELLAR_WATCH_VERIFIED z39
+G451_SPARC_REFERENCE_VERIFIED
+         Avail
+68044361564160
+2027-01-02T11:47:43+09:00
+1924685|rar-g451-qpeak-origins|PENDING|N/A|Priority
+1924594|rar-g451-qflow-29|PENDING|N/A|Priority
+1914122|rar-g451-l12-common-q|RUNNING|2027-01-02T04:02:21|None
+1914121|rar-g451-l12-common-l|RUNNING|2027-01-02T02:42:22|None
+1923828|rar-g451-z29-l|PENDING|N/A|Priority
+1924299|rar-g451-stellar-watch-z29|PENDING|N/A|Dependency
+sbatch: [grammar] 1코어 작업은 우선순위가 최하로 조정됩니다 (2026-09-15 운영위 기준). 1코어 작업은 RNA/DNA 클러스터 이용을 권장합니다.
+sbatch: Job 1924792 to start at 2027-01-04T11:47:43 using 1 processors on nodes grammar-debug in partition debug

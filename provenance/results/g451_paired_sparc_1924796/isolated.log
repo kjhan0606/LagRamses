@@ -1,0 +1,24 @@
+test_different_angular_origins (test_g451_paired_sparc.OriginalPair.test_different_angular_origins) ... ok
+test_disjoint_radii_one_sample_per_galaxy (test_g451_paired_sparc.OriginalPair.test_disjoint_radii_one_sample_per_galaxy) ... ok
+test_never_extend_or_shrink_intersection (test_g451_paired_sparc.OriginalPair.test_never_extend_or_shrink_intersection) ... ok
+test_no_galaxy_covers_full_interval (test_g451_paired_sparc.OriginalPair.test_no_galaxy_covers_full_interval) ... ok
+test_no_mixing_mass_to_light_samples (test_g451_paired_sparc.OriginalPair.test_no_mixing_mass_to_light_samples) ... ok
+test_no_observational_match_without_a_valid_pair (test_g451_paired_sparc.OriginalPair.test_no_observational_match_without_a_valid_pair) ... ok
+test_no_replacement_azimuth_or_inclination (test_g451_paired_sparc.OriginalPair.test_no_replacement_azimuth_or_inclination) ... ok
+test_both_or_neither (test_g451_watch_contrasts.Comparisons.test_both_or_neither) ... ok
+test_common_radii_disjoint_acceleration (test_g451_watch_contrasts.Comparisons.test_common_radii_disjoint_acceleration) ... ok
+test_disjoint_radii_common_acceleration (test_g451_watch_contrasts.Comparisons.test_disjoint_radii_common_acceleration) ... ok
+test_disjoint_radius_still_requires_resolution_and_stable_spin (test_g451_watch_contrasts.Comparisons.test_disjoint_radius_still_requires_resolution_and_stable_spin) ... ok
+test_mixed_epochs_radii_or_sightlines (test_g451_watch_contrasts.Comparisons.test_mixed_epochs_radii_or_sightlines) ... ok
+test_projection_loss_preserves_intrinsic_measurement (test_g451_watch_contrasts.Comparisons.test_projection_loss_preserves_intrinsic_measurement) ... ok
+test_replay_checks_products_without_hydro_or_scheduler (test_g451_watch_contrasts.CompletedObserver.test_replay_checks_products_without_hydro_or_scheduler) ... ok
+test_interpolate_then_compute_residual (test_g451_sparc.ObservedBranches.test_interpolate_then_compute_residual) ... ok
+test_no_change_of_galaxies_or_branches_for_paired_ml (test_g451_sparc.ObservedBranches.test_no_change_of_galaxies_or_branches_for_paired_ml) ... ok
+test_no_skipped_rows_duplicate_knots_or_invalid_radius (test_g451_sparc.ObservedBranches.test_no_skipped_rows_duplicate_knots_or_invalid_radius) ... ok
+test_outermost_branch_once_and_common_scaling (test_g451_sparc.ObservedBranches.test_outermost_branch_once_and_common_scaling) ... ok
+test_signed_acceleration (test_g451_sparc.ObservedBranches.test_signed_acceleration) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.067s
+
+OK

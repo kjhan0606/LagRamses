@@ -1,0 +1,17 @@
+{
+  "stage": "z39",
+  "pair": "1923299",
+  "writers": {
+    "l": "1913267",
+    "q": "1910324"
+  },
+  "active_stars": {
+    "l": 0,
+    "q": 0
+  },
+  "status": "no_stars",
+  "fixed_radius_status": "no_stars",
+  "native_rar_status": "no_stars",
+  "intervals": [],
+  "observer": "1923742"
+}
