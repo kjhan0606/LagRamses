@@ -8,6 +8,7 @@ import sys
 import numpy as np
 
 from g451_equal_acceleration import FINE, interpolate, segments
+from g451_z29_transfer import check_transfer
 from g451_first_rar_observer import job_id, parse_manifest, receipt
 from g451_joint_rar import profile_statistics
 from g451_l13_history import LATE_SUCCESSORS, axis_depends_on_one_star
@@ -134,17 +135,17 @@ def follow(audit, link):
     return dict(stage=phase, watch=job_id(child), pair=pair)
 
 
-def observe(base, watch, stage, samples):
+def observe(base, watch, stage, samples, *, revision=WATCH):
     evidence={}
     a=base/'analysis'
     _,get=receipt(a/f'g451_stellar_watch_{job_id(watch)}',evidence,'G451_STELLAR_WATCH_VERIFIED '+stage)
-    check(get('revision.txt').strip()==WATCH,'unexpected observer revision')
+    check(get('revision.txt').strip()==revision,'unexpected observer revision')
     audit=json.loads(get('audit.json'))
     summary=json.loads(get('summary.json'))
     check(stage==audit['stage']==summary['stage'] and audit['triggered']==summary['triggered']
           and audit['triggered']==any(summary['active_stars'].values()),'inconsistent stellar census')
     rev,phase,pair,l,q,_=get('request.txt').split()
-    check((rev,phase,pair,l,q)==(WATCH,stage,audit['pair'],audit['writers']['l'],audit['writers']['q']),
+    check((rev,phase,pair,l,q)==(revision,stage,audit['pair'],audit['writers']['l'],audit['writers']['q']),
           'wrong writer IDs')
     result=dict(watch=watch,stage=stage,pair=pair,writers=audit['writers'],models={},evidence=evidence,
                 next=follow(audit,get('next.txt').split()), paired_status=summary['status'])
@@ -159,7 +160,7 @@ def observe(base, watch, stage, samples):
         directory=a/f'g451_{kind}_{watch}'
         _,read=receipt(directory,evidence,marker+' '+stage)
         check(evidence[str(directory/'artifacts.sha256')]==manifests[str(directory/'artifacts.sha256')]
-              and read('revision.txt').strip()==WATCH, 'different watcher products')
+              and read('revision.txt').strip()==revision, 'different watcher products')
         return read
     native=verified('rar_epoch','G451_RAR_EPOCH_VERIFIED')
     resolved=verified('resolution','G451_RESOLUTION_VERIFIED')
@@ -195,18 +196,22 @@ def observe(base, watch, stage, samples):
     return result
 
 
-def register(base, previous, watch, stage):
+def register(base, previous, watch, stage, *, revision=WATCH):
     """Bind a new analysis to the successful stellar observer and its predecessor."""
     evidence = {}
     root = base/'analysis'
     _, prior = receipt(root/f'g451_stellar_watch_{job_id(previous)}', evidence)
     audit = json.loads(prior('audit.json'))
     link = follow(audit, prior('next.txt').split())
-    check(link and link['stage']==stage and link['watch']==job_id(watch)
-          and prior('revision.txt').strip()==WATCH, 'observer is not the registered successor')
+    if stage=='z29' and previous=='1923742' and revision!=WATCH:
+        replacement=check_transfer(base, evidence, previous, watch, revision)
+        link=dict(stage=stage,watch=watch,pair=replacement)
+    else:
+        check(prior('revision.txt').strip()==revision, 'different predecessor revision')
+    check(link and link['stage']==stage and link['watch']==job_id(watch), 'observer is not the registered successor')
     _, current = receipt(root/f'g451_stellar_watch_{watch}', evidence, 'G451_STELLAR_WATCH_VERIFIED '+stage)
     expected = audit['next']
-    check(current('request.txt').split()==[WATCH,stage,link['pair'],expected['l'],expected['q'],previous],
+    check(current('request.txt').split()==[revision,stage,link['pair'],expected['l'],expected['q'],previous],
           'unrelated stellar observer')
     return evidence
 
@@ -214,9 +219,11 @@ def register(base, previous, watch, stage):
 if __name__ == '__main__':
     root,previous,watch,stage=sys.argv[1:]
     base=Path(root)
-    parent=register(base,previous,watch,stage)
+    # The job stages both observers at the same Git revision.
+    revision=Path('revision.txt').read_text().strip()
+    parent=register(base,previous,watch,stage,revision=revision)
     points,_=read_points(Path.cwd())
-    data=observe(base,watch,stage,samples_for(points))
+    data=observe(base,watch,stage,samples_for(points),revision=revision)
     data.update(sparc_sha256=INPUTS, prior=parent, scope='Separate local context per model. No paired detection, '
                 'cosmological calibration or resolution convergence follows from these offsets.')
     print(json.dumps(data,indent=2,allow_nan=False))

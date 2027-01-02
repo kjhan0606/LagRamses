@@ -32,7 +32,7 @@ cp "$0" job.sbatch
 echo "$rev" >revision.txt
 echo 'Existing paired snapshots only. No simulation, dumps or backups.' >policy.txt
 printf '%s\n' "$*" >request.txt
-for name in g451_stellar_watch test_g451_stellar_watch peak_qpp_p3_epoch g451_z29_rotation \
+for name in g451_stellar_watch g451_z29_transfer test_g451_stellar_watch peak_qpp_p3_epoch g451_z29_rotation \
     g451_first_rar_observer g451_z49_registration g451_l13_history g451_rotation_extent ramses_snapshot_units;do
     show "$name.py" >"$name.py"
 done

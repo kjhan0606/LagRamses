@@ -4,6 +4,7 @@ from concurrent.futures import ProcessPoolExecutor
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import re
 import sys
@@ -14,6 +15,7 @@ from g451_first_rar_observer import job_id, parse_manifest, receipt, require_par
 from g451_l13_history import EPOCHS, LATE_PREDECESSORS, LATE_SUCCESSORS, axis_depends_on_one_star
 from g451_rotation_extent import rotation_candidates, stellar_resolution, streaming_intervals
 from g451_z29_rotation import next_pair
+from g451_z29_transfer import EXPANDED, check_transfer
 from peak_qpp_p3_epoch import particle_inventory
 
 
@@ -28,8 +30,9 @@ def check(condition, message):
         raise ValueError(message)
 
 
-def successor(stage, owner, writers, plan, jobs, children):
+def successor(stage, owner, writers, plan, jobs, children, *, pin=PIN):
     """Require an actual pair reservation in the hydro controller's receipt."""
+    check(pin in (PIN, EXPANDED) and (stage != "z39" or pin == PIN), "wrong continuation revision")
     target = LATE_SUCCESSORS[stage]
     check(plan["analysis_execution"] == "paired_epoch_chain" and
           plan["source_z"] == int(stage[1:]) and plan["mode"] == "--same-"+stage and
@@ -45,7 +48,7 @@ def successor(stage, owner, writers, plan, jobs, children):
             row, = [r for r in children if r["role"] == role]
             check(row["id"] == jobs[role], "job list mismatch")
         args = next(r["argv"] for r in children if r["role"] == "pair")
-        tail = [PIN, target, owner, PIN, left, right, writers["l"], writers["q"],
+        tail = [pin, target, owner, pin, left, right, writers["l"], writers["q"],
                 f'{plan["models"]["q"]["policy"]["input_number"]:05d}']
         deps = [a for a in args if a.startswith("--dependency=")]
         check(Path(args[-10]).name == "g451_epoch_chain.sbatch" and args[-9:] == tail and
@@ -53,11 +56,11 @@ def successor(stage, owner, writers, plan, jobs, children):
     return dict(stage=target, pair=pair, l=left, q=right)
 
 
-def route(base, stage, pair, writers, evidence):
+def route(base, stage, pair, writers, evidence, pin):
     if stage == "step621":
         return None
     marker, product = receipt(base/"analysis"/f"g451_forward_{pair}", evidence)
-    check(product("revision.txt").strip() == PIN, "controller revision changed")
+    check(product("revision.txt").strip() == pin, "controller revision changed")
     if marker != "G451_FORWARD_SUBMITTED":
         review = json.loads(product("rotation_review.json"))
         check(review["stage"] == stage and review["paired_analysis"] == pair, "wrong review")
@@ -68,7 +71,7 @@ def route(base, stage, pair, writers, evidence):
     check(stage in LATE_SUCCESSORS, "no successor at the present")
     return successor(stage, pair, writers, json.loads(product("plan.json")),
                      json.loads(product("jobs.json")),
-                     [json.loads(s) for s in product("children.jsonl").splitlines()])
+                     [json.loads(s) for s in product("children.jsonl").splitlines()], pin=pin)
 
 
 def audit_writer(path, model, epoch, summary, hashes):
@@ -105,8 +108,17 @@ def audit(base, rev, stage, pair, left, right, preceding):
         root = base/"analysis"/f"g451_stellar_watch_{job_id(preceding)}"
         _, get = receipt(root, evidence, "G451_STELLAR_WATCH_VERIFIED "+LATE_PREDECESSORS[stage])
         prior = json.loads(get("audit.json"))
-        check(get("revision.txt").strip() == rev and LATE_SUCCESSORS[prior["stage"]] == stage
-              and prior["next"] == dict(stage=stage, pair=pair, **writers), "wrong parent observer")
+        expected = prior["next"]
+        if stage == "z29" and preceding == "1923742" and expected["pair"] != pair:
+            replacement = check_transfer(base, evidence, preceding, os.environ["SLURM_JOB_ID"], rev, pair=pair)
+            expected = dict(expected, pair=replacement)
+            pin = EXPANDED
+        else:
+            check(get("revision.txt").strip() == rev, "wrong parent observer revision")
+            pin = prior["pair_revision"]
+            check(pin in (PIN, EXPANDED), "unknown controller revision")
+        check(LATE_SUCCESSORS[prior["stage"]] == stage and expected == dict(stage=stage, pair=pair, **writers),
+              "wrong parent observer")
     source = base/"analysis"/f"g451_pair_update_{job_id(pair)}"
     _, product = receipt(source, evidence, "G451_PAIR_VERIFIED "+stage)
     check(product("revision.txt").strip() == pin, "wrong paired analysis")
@@ -138,7 +150,7 @@ def audit(base, rev, stage, pair, left, right, preceding):
         gas[model] = (streaming_intervals(profile["rings"], hubble_kms_per_kpc=spheres["H_kms_per_kpc"])
                       if profile["rings"] else None)
         data[model] = (path, model, epoch, summary, hashes)
-    follow = route(base, stage, pair, writers, evidence)
+    follow = route(base, stage, pair, writers, evidence, pin)
     with ProcessPoolExecutor(2) as pool:
         tasks = {m: pool.submit(audit_writer, *data[m]) for m in "lq"}
         census = {m: tasks[m].result() for m in "lq"}

@@ -34,7 +34,7 @@ unset PYTHONPATH PYTHONHOME PYTHONOPTIMIZE LD_LIBRARY_PATH
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 export MPLCONFIGDIR="$out/mpl" MPLBACKEND=Agg TMPDIR="$out"
 py=/home/kjhan/miniconda3/bin/python
-modules=(g451_disc_context test_g451_disc_context g451_l13_history g451_z49_registration
+modules=(g451_disc_context g451_z29_transfer test_g451_disc_context g451_l13_history g451_z49_registration
     g451_first_rar_observer g451_joint_rar g451_gas_weights g451_selection g451_rotation_shape
     g451_force_ordering g451_pressure g451_radial_purity analyze_qumond_spherical_reference
     g451_equal_acceleration g451_sky_rotation g451_galaxy_figure zoom_stellar_groups
