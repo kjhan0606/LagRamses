@@ -1,0 +1,143 @@
+{
+  "attributes": 82,
+  "datasets": 250,
+  "changed_attributes": {
+    "header/ngrid_current": [
+      "[127]",
+      "[44]"
+    ],
+    "header/qumond_source_mode": [
+      "[127]",
+      "[255]"
+    ]
+  },
+  "changed_datasets": {
+    "particles/birth_epoch": {
+      "elements": 4283,
+      "unequal": 78,
+      "dtype": "float64",
+      "absolute": 50.2750716189495,
+      "scaled": 0.997220776469941
+    },
+    "particles/identity": {
+      "elements": 4283,
+      "unequal": 827,
+      "dtype": "int64"
+    },
+    "particles/indtab": {
+      "elements": 4283,
+      "unequal": 64,
+      "dtype": "float64",
+      "absolute": 8.144888529360017e-05,
+      "scaled": 0.5905470771356016
+    },
+    "particles/levelp": {
+      "elements": 4283,
+      "unequal": 76,
+      "dtype": "int32"
+    },
+    "particles/mass": {
+      "elements": 4283,
+      "unequal": 827,
+      "dtype": "float64",
+      "absolute": 0.00013412571259978752,
+      "scaled": 0.9999999856204851
+    },
+    "particles/metallicity": {
+      "elements": 4283,
+      "unequal": 78,
+      "dtype": "float64",
+      "absolute": 0.0019531297577494943,
+      "scaled": 1.0
+    },
+    "particles/mp0": {
+      "elements": 4283,
+      "unequal": 78,
+      "dtype": "float64",
+      "absolute": 0.0001342773470076749,
+      "scaled": 1.0
+    },
+    "particles/ptypep": {
+      "elements": 4283,
+      "unequal": 76,
+      "dtype": "int32"
+    },
+    "particles/tpp": {
+      "elements": 4283,
+      "unequal": 78,
+      "dtype": "float64",
+      "absolute": 1.485723145300558,
+      "scaled": 0.9999619915464321
+    },
+    "particles/v_1": {
+      "elements": 4283,
+      "unequal": 827,
+      "dtype": "float64",
+      "absolute": 0.0037526595855700918,
+      "scaled": 1.0783367362440195
+    },
+    "particles/v_2": {
+      "elements": 4283,
+      "unequal": 827,
+      "dtype": "float64",
+      "absolute": 0.003291129129988135,
+      "scaled": 1.9788959296048947
+    },
+    "particles/v_3": {
+      "elements": 4283,
+      "unequal": 2545,
+      "dtype": "float64",
+      "absolute": 0.0032493230544324973,
+      "scaled": 1.9489820616298172
+    },
+    "particles/x_1": {
+      "elements": 4283,
+      "unequal": 1408,
+      "dtype": "float64",
+      "absolute": 0.20037266869796133,
+      "scaled": 0.27078307938446516
+    },
+    "particles/x_2": {
+      "elements": 4283,
+      "unequal": 1405,
+      "dtype": "float64",
+      "absolute": 0.19956575734019188,
+      "scaled": 0.2698476002523839
+    },
+    "particles/x_3": {
+      "elements": 4283,
+      "unequal": 1444,
+      "dtype": "float64",
+      "absolute": 0.3442478079421636,
+      "scaled": 0.4654967444446306
+    },
+    "sinks/jsink_1": {
+      "elements": 2,
+      "unequal": 1,
+      "dtype": "float64",
+      "absolute": 1.6940658945086007e-21,
+      "scaled": 1.3280457930820776e-16
+    },
+    "sinks/jsink_2": {
+      "elements": 2,
+      "unequal": 1,
+      "dtype": "float64",
+      "absolute": 2.541098841762901e-21,
+      "scaled": 5.008267860915471e-16
+    },
+    "sinks/jsink_3": {
+      "elements": 2,
+      "unequal": 1,
+      "dtype": "float64",
+      "absolute": 3.3881317890172014e-21,
+      "scaled": 1.3924542298074544e-15
+    },
+    "sinks/vsink_3": {
+      "elements": 2,
+      "unequal": 1,
+      "dtype": "float64",
+      "absolute": 2.168404344971009e-19,
+      "scaled": 1.3299514384732207e-16
+    }
+  }
+}

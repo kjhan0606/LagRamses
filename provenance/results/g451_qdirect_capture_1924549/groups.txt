@@ -1,0 +1,5 @@
+ RAR_QUMOND_CAPTURE_GROUPS_V1           4           2           2
+ RAR_QUMOND_CAPTURE_GROUPS_V1           5           2           2
+ RAR_QUMOND_CAPTURE_GROUPS_V1           6           2           2
+ RAR_QUMOND_CAPTURE_GROUPS_V1           7           2           2
+ RAR_QUMOND_CAPTURE_GROUPS_V1           4           2           1

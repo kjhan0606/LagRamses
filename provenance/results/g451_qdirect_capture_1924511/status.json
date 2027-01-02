@@ -1,0 +1,19 @@
+{
+  "cluster": "grammar",
+  "as_of": "2027-01-02T10:22:24+09:00",
+  "cache_age_s": 0,
+  "waited_s": 0,
+  "changed": true,
+  "all_done": true,
+  "timed_out": false,
+  "jobs": [
+    {
+      "state": "FAILED",
+      "final": true,
+      "exit_code": "1:0",
+      "id": "1924511",
+      "was": "RUNNING"
+    }
+  ],
+  "hint": "All listed jobs are finished. Use job_efficiency or job_history for the results."
+}

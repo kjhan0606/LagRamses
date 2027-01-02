@@ -1,0 +1,9 @@
+/gpfs/kjhan/RAR_QUMOND/runs/g451_qdirect_capture_w7RM7xlL/original/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g451_qdirect_capture_w7RM7xlL/guarded/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g451_qdirect_capture_w7RM7xlL/promoted/effective.nml
+Three periodic gas restarts from step 4 at a=0.02012 (z=48.70) through step 8 near a=0.02025 (z=48.38).
+One output per restart at nstepmax=8, foutput=8, dummy aout=1.1.
+/gpfs/kjhan/RAR_QUMOND/runs/g451_qdirect_capture_w7RM7xlL/forced/effective.nml
+One enlarged-radius control through step 5 near a=0.02015 (z=48.63), foutput=5, nstepmax=5, dummy aout=1.1.
+All arms use nrestart=1 noutput=1 tout=1.0d100 fbackup=1000000000. No backups.
+Four dumps of at most 80 MiB each, 320 MiB total. 1 GiB with build and logs. Free bytes 68133498912768.

@@ -1,0 +1,18 @@
+test_capture_groups (test_g451_qdirect_capture.TestProductionReader.test_capture_groups) ... ok
+test_no_field_changes (test_g451_qdirect_capture.TestProductionReader.test_no_field_changes) ... ok
+test_only_declared_changes (test_g451_qdirect_capture.TestProductionReader.test_only_declared_changes) ... ok
+test_header_checks_owned_rank_zero_count (test_g451_capture_restart.CaptureRestart.test_header_checks_owned_rank_zero_count) ... ok
+test_metadata_and_exact_integers (test_g451_capture_restart.CaptureRestart.test_metadata_and_exact_integers) ... ok
+test_structure_and_tolerance (test_g451_capture_restart.CaptureRestart.test_structure_and_tolerance) ... ok
+test_bad_ids_and_repeated_locations (test_g451_capture_rows.TestRows.test_bad_ids_and_repeated_locations) ... ok
+test_permutation_and_periodicity (test_g451_capture_rows.TestRows.test_permutation_and_periodicity) ... ok
+test_count_and_multiple_differences (test_g451_capture_audit.Audit.test_count_and_multiple_differences) ... ok
+test_reject_nonfinite_and_wrong_grid_totals (test_g451_capture_audit.Audit.test_reject_nonfinite_and_wrong_grid_totals) ... ok
+test_requires_feedback_and_publication_at_same_time (test_g451_q_capture_check.CaptureReplay.test_requires_feedback_and_publication_at_same_time) ... ok
+test_requires_recorded_source_kernel_and_live_stars (test_g451_q_capture_check.CaptureReplay.test_requires_recorded_source_kernel_and_live_stars) ... ok
+test_wrapped_transaction (test_g451_q_capture_check.CaptureReplay.test_wrapped_transaction) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.033s
+
+OK

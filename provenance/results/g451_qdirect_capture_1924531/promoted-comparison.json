@@ -1,0 +1,51 @@
+{
+  "attributes": 82,
+  "datasets": 250,
+  "changed_attributes": {
+    "header/ngrid_current": [
+      "[127]",
+      "[44]"
+    ],
+    "header/qumond_source_mode": [
+      "[127]",
+      "[255]"
+    ]
+  },
+  "changed_datasets": {
+    "particles/v_3": {
+      "elements": 4283,
+      "unequal": 2109,
+      "dtype": "float64",
+      "absolute": 2.168404344971009e-19,
+      "scaled": 1.3006343474969632e-16
+    },
+    "sinks/jsink_1": {
+      "elements": 2,
+      "unequal": 1,
+      "dtype": "float64",
+      "absolute": 1.6940658945086007e-21,
+      "scaled": 1.3280457930820776e-16
+    },
+    "sinks/jsink_2": {
+      "elements": 2,
+      "unequal": 1,
+      "dtype": "float64",
+      "absolute": 2.541098841762901e-21,
+      "scaled": 5.008267860915471e-16
+    },
+    "sinks/jsink_3": {
+      "elements": 2,
+      "unequal": 1,
+      "dtype": "float64",
+      "absolute": 3.3881317890172014e-21,
+      "scaled": 1.3924542298074544e-15
+    },
+    "sinks/vsink_3": {
+      "elements": 2,
+      "unequal": 1,
+      "dtype": "float64",
+      "absolute": 2.168404344971009e-19,
+      "scaled": 1.3299514384732207e-16
+    }
+  }
+}
