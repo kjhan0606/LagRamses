@@ -1,0 +1,155 @@
+{
+  "stars": {
+    "count": 4,
+    "moved": 4,
+    "fields": {
+      "birth_epoch": {
+        "unequal": 0,
+        "absolute": 0.0,
+        "scaled": 0.0
+      },
+      "identity": {
+        "unequal": 0
+      },
+      "indtab": {
+        "unequal": 0,
+        "absolute": 0.0,
+        "scaled": 0.0
+      },
+      "levelp": {
+        "unequal": 0
+      },
+      "mass": {
+        "unequal": 0,
+        "absolute": 0.0,
+        "scaled": 0.0
+      },
+      "metallicity": {
+        "unequal": 2,
+        "absolute": 4.336808689942018e-19,
+        "scaled": 2.2204459065106223e-16
+      },
+      "mp0": {
+        "unequal": 0,
+        "absolute": 0.0,
+        "scaled": 0.0
+      },
+      "ptypep": {
+        "unequal": 0
+      },
+      "tpp": {
+        "unequal": 0,
+        "absolute": 0.0,
+        "scaled": 0.0
+      },
+      "v_1": {
+        "unequal": 4,
+        "absolute": 1.3544346850677402e-13,
+        "scaled": 3.352031534768537e-10
+      },
+      "v_2": {
+        "unequal": 4,
+        "absolute": 1.3544373955731714e-13,
+        "scaled": 1.0007846400963231e-10
+      },
+      "v_3": {
+        "unequal": 4,
+        "absolute": 2.65543338186236e-14,
+        "scaled": 6.898952897825069e-11
+      },
+      "x_1": {
+        "unequal": 0,
+        "absolute": 0.0,
+        "scaled": 0.0
+      },
+      "x_2": {
+        "unequal": 0,
+        "absolute": 0.0,
+        "scaled": 0.0
+      },
+      "x_3": {
+        "unequal": 0,
+        "absolute": 0.0,
+        "scaled": 0.0
+      }
+    }
+  },
+  "cloud": {
+    "count": 2109,
+    "moved": 733,
+    "fields": {
+      "birth_epoch": {
+        "unequal": 0,
+        "absolute": 0.0,
+        "scaled": 0.0
+      },
+      "identity": {
+        "unequal": 0
+      },
+      "indtab": {
+        "unequal": 0,
+        "absolute": 0.0,
+        "scaled": 0.0
+      },
+      "levelp": {
+        "unequal": 0
+      },
+      "mass": {
+        "unequal": 2109,
+        "absolute": 9.576069618721799e-23,
+        "scaled": 7.780953044758952e-12
+      },
+      "metallicity": {
+        "unequal": 0,
+        "absolute": 0.0,
+        "scaled": 0.0
+      },
+      "mp0": {
+        "unequal": 0,
+        "absolute": 0.0,
+        "scaled": 0.0
+      },
+      "ptypep": {
+        "unequal": 0
+      },
+      "tpp": {
+        "unequal": 0,
+        "absolute": 0.0,
+        "scaled": 0.0
+      },
+      "v_1": {
+        "unequal": 2109,
+        "absolute": 2.2380196112135875e-14,
+        "scaled": 2.2604957341960206e-10
+      },
+      "v_2": {
+        "unequal": 2109,
+        "absolute": 1.9470109389758267e-14,
+        "scaled": 5.527762597989025e-10
+      },
+      "v_3": {
+        "unequal": 2109,
+        "absolute": 6.039785371055734e-15,
+        "scaled": 1.0987752826387893e-10
+      },
+      "x_1": {
+        "unequal": 0,
+        "absolute": 0.0,
+        "scaled": 0.0
+      },
+      "x_2": {
+        "unequal": 0,
+        "absolute": 0.0,
+        "scaled": 0.0
+      },
+      "x_3": {
+        "unequal": 0,
+        "absolute": 0.0,
+        "scaled": 0.0
+      }
+    },
+    "cloud_id": -1,
+    "max_distance": 0.0,
+    "min_second_distance": 0.03905429034164476
+  }
+}
