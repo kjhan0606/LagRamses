@@ -51,7 +51,8 @@ def force_rows(lcdm, qumond, total, native, spacing):
     return rows
 
 
-def compare_mesh(paths, state, geometry, native, level, base_level, gas_mass):
+def project_mesh(paths, state, geometry, level, base_level, gas_mass):
+    """Solve once per source on the periodic mesh and project onto arbitrary rings."""
     n = 2**level
     print(f"Depositing gas and CDM in the {n}^3 Lambda CDM parent", file=sys.stderr, flush=True)
     gas, cdm, meta = extract(paths["l"], [.5, .5, .5], level, n)
@@ -80,12 +81,16 @@ def compare_mesh(paths, state, geometry, native, level, base_level, gas_mass):
     qumond, residual_q = solve_samples(gas, scale_q, geometry)
     del gas
 
-    spacing = box/n
-    rows = force_rows(lcdm, qumond, total, native, spacing)
-    return dict(cells=n, cell_proper_kpc=spacing, lcdm_masses_msun=meta["mass_msun"],
+    meta = dict(cells=n, cell_proper_kpc=box/n, lcdm_masses_msun=meta["mass_msun"],
                 poisson_residuals=dict(lcdm_newtonian_total=residual_total, lcdm_gas=residual_l,
-                                       qumond_gas=residual_q),
-                frames=rows)
+                                       qumond_gas=residual_q))
+    return (lcdm, qumond, total), meta
+
+
+def compare_mesh(paths, state, geometry, native, level, base_level, gas_mass):
+    fields, meta = project_mesh(paths, state, geometry, level, base_level, gas_mass)
+    meta["frames"] = force_rows(*fields, native, meta["cell_proper_kpc"])
+    return meta
 
 
 def compare(paths, report, measurements, cutout, old_qumond, prior_parent):
